@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Atomic Structure Unit Summary | Chemistry 11", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/10-summary.html", "description": "Atomic structure summary. Look back across the Unit 1b instruments and the evidence for the shell model, PES and electron configurations.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/suite.css">
 <style>
 .mono-label,
@@ -41,7 +41,7 @@
   text-transform:uppercase;color:var(--faint);margin:0.35rem 0 0.85rem;
 }
 .act-panel[hidden]{display:none !important;}
-.plate-body{padding:0.35rem 0 0;}
+.plate-body{padding:0.35rem 1.1rem 1.1rem;}
 .unit-path{
   list-style:none;margin:0;padding:0;
   border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
@@ -76,12 +76,12 @@
 .model-card.ember{border-left-color:var(--ember);}
 .model-tag{
   display:block;font-size:var(--label-xs);font-weight:600;letter-spacing:0.14em;
-  text-transform:uppercase;color:var(--olive-deep);margin-bottom:0.25rem;
+  text-transform:uppercase;color:var(--olive-deep);margin:-0.15rem 0 0.35rem;
 }
 .model-card.signal .model-tag{color:var(--signal);}
 .model-card.ember .model-tag{color:var(--ember);}
 .model-card h3{
-  font-family:var(--font-display);font-size:1.2rem;font-weight:400;
+  font-family:var(--font-display);font-size:1.2rem;font-weight:700;
   letter-spacing:-0.02em;margin-bottom:0.3rem;
 }
 .model-card p{margin:0;font-size:1rem;line-height:1.5;color:var(--ink-soft);}
@@ -92,6 +92,8 @@
   .path-go{display:none;}
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -99,7 +101,7 @@
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 10 · Summary</div>
   </div>
 
@@ -122,14 +124,14 @@
   </section>
 
   <div id="moduleStage" hidden>
-    <div class="act-meta" id="actMeta">Act 1 of 2 · The instruments</div>
     <h1>Summary</h1>
+    <div class="act-meta" id="actMeta">Act 1 of 2 · The instruments</div>
     <p class="framing" id="framing" aria-live="polite">Ten instruments. Revisit any of them — the path is open.</p>
     <p class="discovery-line" id="discoveryLine" aria-live="polite"></p>
     <p class="scaffold-note">Scaffold — reflective prompts live on paper; this page is the map and the model spine.</p>
 
     <div class="act-panel" id="act1" data-act="1">
-      <div class="viewport" data-fig="FIG. 10  ·  THE PATH">
+      <div class="viewport" data-fig="The path">
         <div class="plate-body">
           <ol class="unit-path" id="unitPath"></ol>
         </div>
@@ -137,22 +139,22 @@
     </div>
 
     <div class="act-panel" id="act2" data-act="2" hidden>
-      <div class="viewport" data-fig="FIG. 10  ·  WHAT SURVIVED">
+      <div class="viewport" data-fig="What survived">
         <div class="plate-body">
           <div class="model-stack">
             <div class="model-card">
-              <span class="model-tag">From IE jumps</span>
               <h3>Shell model</h3>
+              <span class="model-tag">From IE jumps</span>
               <p>Electrons live in shells. Core charge — not full Z — sets how hard the valence electron is held. Module 03 built it; Module 06 broke its two-peak promise.</p>
             </div>
             <div class="model-card signal">
-              <span class="model-tag">From PES peaks</span>
               <h3>Subshells</h3>
+              <span class="model-tag">From PES peaks</span>
               <p>Ne’s third peak split n=2. Configurations are measured from peak positions and heights — then 4s before 3d falls out of K and Sc.</p>
             </div>
             <div class="model-card ember">
-              <span class="model-tag">From magnetic moments</span>
               <h3>Spin</h3>
+              <span class="model-tag">From magnetic moments</span>
               <p>Unpaired arrows explain paramagnetism. Measured moments force Hund’s arrangement; three-in-a-box never matches — Pauli as impossibility.</p>
             </div>
           </div>

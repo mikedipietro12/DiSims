@@ -1,8 +1,10 @@
-/* Acids and Bases Guide controller (Guide 1: review.html). Built on the ICE Tables pattern (equilibrium/assets/ice-guide.js):
+/* Acids and Bases Guide controller (Guide 1: review.html, Guide 2: acid-base-equilibrium.html). Built on the ICE Tables pattern (equilibrium/assets/ice-guide.js):
    the section nearest the reading line drives the stage; presentation view hides the text and steps through each worked
    line, then each picture tab, then the next section. Step buttons sit in a footer at the bottom right that never moves.
    Full explanation: off by default (the teacher talks through each step); the checkbox shows every note for home study.
-   Stage presets live in SECTIONS below. Pictures are canvas scenes from AbDraw; numbers come from AbChem (Data Booklet). */
+   Stage presets live in SECTIONS below (Guide 1). Another Guide adds its own by defining window.AbGuideMore(kit) before
+   this file loads (Guide 2: assets/ab-guide-2.js); kit hands it the stage helpers below.
+   Pictures are canvas scenes from AbDraw; numbers come from AbChem (Data Booklet). */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -150,12 +152,13 @@
 
   // ---------- stage pieces ----------
   const W = 760;                                       // logical canvas width; heights per scene
-  function canvas(h, draw, onTap, aria) {
+  // w: the picture's logical width (760 by default); host: where it goes (the left column by default)
+  function canvas(h, draw, onTap, aria, w, host) {
     const wrap = el('div', 'ab-canvas-wrap');
-    const cv = el('canvas', 'ab-canvas'); cv.width = W * 2; cv.height = h * 2; cv.setAttribute('role', 'img');
+    const cv = el('canvas', 'ab-canvas'); cv.width = (w || W) * 2; cv.height = h * 2; cv.setAttribute('role', 'img');
     if (aria) cv.setAttribute('aria-label', aria);
-    wrap.appendChild(cv); left.appendChild(wrap);
-    const c = { cv, g: cv.getContext('2d'), h, draw, t0: performance.now() };
+    wrap.appendChild(cv); (host || left).appendChild(wrap);
+    const c = { cv, g: cv.getContext('2d'), h, w: w || W, draw, t0: performance.now() };
     cv.addEventListener('click', e => { if (onTap) onTap(e); else c.t0 = performance.now(); });
     cur.canvases.push(c);
     return c;
@@ -802,6 +805,13 @@
     }
   };
 
+  // ---------- another Guide's sections (Guide 2: assets/ab-guide-2.js) ----------
+  if (typeof window.AbGuideMore === 'function') Object.assign(SECTIONS, window.AbGuideMore({
+    A, CH, UI, U, el, top, left, right, grid, footL, footR,
+    cur: () => cur, model: m => { if (m) model = m; return model; },
+    anim, stepAnim, tap, steps, work, canvas, transferScene, T, sub, sciHTML, W
+  }));
+
   // ---------- one section on the stage ----------
   function clear() {
     top.innerHTML = ''; left.innerHTML = ''; right.innerHTML = ''; footL.innerHTML = ''; footR.innerHTML = '';
@@ -867,7 +877,7 @@
     if (active) dock(stageBeat(active));   // after a resize the inline slots hand the stage back to Part 1.1's dock
     if (cur) cur.canvases.forEach(c => {
       c.g.setTransform(2, 0, 0, 2, 0, 0);
-      c.draw(c.g, W, c.h, (now - c.t0) / 1000 + (+q.get('t') || 0), dt);
+      c.draw(c.g, c.w, c.h, (now - c.t0) / 1000 + (+q.get('t') || 0), dt);
     });
     requestAnimationFrame(frame);
   }

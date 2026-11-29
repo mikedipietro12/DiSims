@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Nucleus & Isotopes Simulation | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/01-nucleus-isotopes.html", "description": "Build atoms from protons, neutrons and electrons. An interactive simulation on the nucleus, atomic mass and isotopes.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#e6e1cf;
@@ -851,6 +851,8 @@ body::before{
 .task-kicker::before,.mod-tag::before{display:none;}
 .task-kicker .step{letter-spacing:normal;}
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -858,7 +860,7 @@ body::before{
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 01 · Nucleus &amp; Isotopes</div>
   </div>
 
@@ -890,7 +892,7 @@ body::before{
 
   <div class="tier-bar" id="tierBar"></div>
 
-  <div class="viewport" id="viewport" data-fig="FIG. 01  ·  NUCLEAR MODEL">
+  <div class="viewport" id="viewport" data-fig="Nuclear model">
     <canvas id="simCanvas"></canvas>
     <div class="t3-sim-controls" id="t3SimControls"></div>
     <div class="hud">
@@ -1286,14 +1288,26 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 // ============================================================
 // TEXTBOOK ILLUSTRATION — soft shade, ink, hairline
 // ============================================================
-const FONT_DISPLAY = 'Archivo Black, Helvetica, sans-serif';
-const FONT_UI = 'Barlow, Helvetica, sans-serif';
-const FONT_TECH = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
-const INK = '#16140e';
-const INK_LINE = 'rgba(22,20,14,0.78)';
-const INK_MID = 'rgba(22,20,14,0.52)';
-const INK_SOFT = 'rgba(22,20,14,0.62)';
-const OLIVE_DEEP = '#4f5a28';
+const FONT_DISPLAY = '"Space Grotesk", Helvetica, sans-serif';
+const FONT_UI = '"Space Grotesk", Helvetica, sans-serif';
+const FONT_TECH = '"Space Mono", ui-monospace, Menlo, monospace';
+// Canvas ink follows the page theme (../../assets/theme.js). Particle colours never change.
+let INK, INK_LINE, INK_MID, INK_SOFT, OLIVE_DEEP, STAGE_RGB;
+const ON_PALE = '#1d2433';     // text printed on a pale particle or swatch: always dark
+const ON_DEEP = '#ffffff';     // text printed on a deep particle: always light
+function syncCanvasTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  INK = dark ? '#ffffff' : '#1d2433';
+  INK_LINE = dark ? 'rgba(255,255,255,0.72)' : 'rgba(29,36,51,0.78)';
+  INK_MID = dark ? 'rgba(255,255,255,0.55)' : 'rgba(29,36,51,0.52)';
+  INK_SOFT = dark ? 'rgba(255,255,255,0.62)' : 'rgba(29,36,51,0.62)';
+  OLIVE_DEEP = dark ? '#b5c47a' : '#4f5a28';
+  STAGE_RGB = dark ? [22, 26, 34] : [255, 255, 255];
+}
+syncCanvasTheme();
+// knockout behind canvas labels: the stage colour, so rings and haze don't run through the letters
+function stageKnock(a) { return `rgba(${STAGE_RGB[0]},${STAGE_RGB[1]},${STAGE_RGB[2]},${a})`; }
+window.addEventListener('themechange', () => { syncCanvasTheme(); if (typeof draw === 'function') draw(0); });
 const PARTICLE_HEX = { proton: '#a85a32', neutron: '#7e8c45', electron: '#c4a35a' };
 
 function hexToRgb(hex) {
@@ -1419,16 +1433,16 @@ function drawAtomSphere(x, y, r, hex, label) {
     ctx.font = canvasFont(700, px + 'px', FONT_UI);
   }
 
-  const onPale = readableOn(hex) === INK;
+  const onPale = readableOn(hex) === ON_PALE;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineWidth = Math.max(1.6, r * 0.18);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
-  ctx.strokeStyle = onPale ? 'rgba(239,233,212,0.94)' : 'rgba(10,8,4,0.88)';
+  ctx.strokeStyle = onPale ? 'rgba(255,255,255,0.94)' : 'rgba(10,8,4,0.88)';
   ctx.strokeText(label, x, y);
-  ctx.fillStyle = onPale ? INK : '#efe9d4';
+  ctx.fillStyle = onPale ? ON_PALE : ON_DEEP;
   ctx.fillText(label, x, y);
   ctx.restore();
 }
@@ -1436,7 +1450,7 @@ function drawAtomSphere(x, y, r, hex, label) {
 // pick ink or paper for text sitting on a filled colour
 function readableOn(hex) {
   const [r, g, b] = hexToRgb(hex);
-  return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? INK : '#efe9d4';
+  return (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? ON_PALE : ON_DEEP;
 }
 
 function strokeHandCircle(cx, cy, r, seed) {
@@ -1711,19 +1725,19 @@ function draw(t) {
     ctx.textBaseline = 'middle';
     // paper knockout so the haze and shell rings don't chew up the letterforms
     ctx.font = canvasFont(600, '0.72rem', FONT_TECH);
-    const nucW = ctx.measureText('NUCLEUS').width;
-    ctx.fillStyle = 'rgba(230,225,207,0.82)';
+    const nucW = ctx.measureText('Nucleus').width;
+    ctx.fillStyle = stageKnock(0.82);
     ctx.fillRect(NUCLEUS.cx - nucW / 2 - 5, NUCLEUS.cy - 8, nucW + 10, 16);
     ctx.fillStyle = INK;
-    ctx.fillText('NUCLEUS', NUCLEUS.cx, NUCLEUS.cy);
+    ctx.fillText('Nucleus', NUCLEUS.cx, NUCLEUS.cy);
 
     // park the call to action at the foot of the plate so it never fights the
     // shell rings on a narrow canvas
-    const hint = 'ADD PARTICLES BELOW';
+    const hint = 'Add particles below';
     const hintY = H - 16;
     ctx.font = canvasFont(500, '0.7rem', FONT_TECH);
     const hintW = ctx.measureText(hint).width;
-    ctx.fillStyle = 'rgba(230,225,207,0.9)';
+    ctx.fillStyle = stageKnock(0.9);
     ctx.fillRect(NUCLEUS.cx - hintW / 2 - 8, hintY - 9, hintW + 16, 18);
     ctx.fillStyle = INK_MID;
     ctx.fillText(hint, NUCLEUS.cx, hintY);
@@ -1770,14 +1784,14 @@ function drawPrebuiltAtom() {
 // rather than type floating over the atom.
 function drawParticleKey(protons, neutrons, electrons, bandY, bandH) {
   const items = [
-    { text: `${protons} PROTONS`, hex: PARTICLE_HEX.proton },
-    { text: `${neutrons} NEUTRONS`, hex: PARTICLE_HEX.neutron },
-    { text: `${electrons} ELECTRONS`, hex: PARTICLE_HEX.electron }
+    { text: `${protons} protons`, hex: PARTICLE_HEX.proton },
+    { text: `${neutrons} neutrons`, hex: PARTICLE_HEX.neutron },
+    { text: `${electrons} electrons`, hex: PARTICLE_HEX.electron }
   ];
   const swatch = 5.5;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(230,225,207,0.94)';
+  ctx.fillStyle = stageKnock(0.94);
   ctx.fillRect(0, bandY, W, bandH);
   ctx.strokeStyle = INK_LINE;
   ctx.lineWidth = 1.6;
@@ -2387,7 +2401,7 @@ function drawCarbonBridge() {
   ctx.font = canvasFont(500, '0.72rem', FONT_TECH);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.fillText('FIG.  —  THREE KINDS OF CARBON', W / 2, 8);
+  ctx.fillText('Three kinds of carbon', W / 2, 8);
 
   carbons.forEach((iso, i) => {
     const cx = W * ((i + 0.5) / n);
@@ -2469,10 +2483,10 @@ function drawWeightedAverage() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   const title = model.kind === 'bag'
-    ? 'FIG.  —  A BAG OF 10 TOKENS'
+    ? 'A bag of 10 tokens'
     : model.kind === 'grade'
-      ? 'FIG.  —  A FINAL COURSE MARK'
-      : `FIG.  —  A SAMPLE OF ${ISO_SAMPLE_N} ${model.sym} ATOMS`;
+      ? 'A final course mark'
+      : `A sample of ${ISO_SAMPLE_N} ${model.sym} atoms`;
   ctx.fillText(title, W / 2, 8);
 
   if (model.kind === 'grade') drawGradeMarks(model, sampleCy, bandH);
@@ -2664,7 +2678,7 @@ function setMassSpecStage() {
   setPrompt(null, 'How Abundance Is Measured',
     'Pick a sample, then run it through the instrument. The printed spectrum below is what the chart recorder draws.');
   taskStep.textContent = 'Mass Spec · Instrument';
-  setFigureCaption('FIG. 04  ·  MASS SPECTROMETER');
+  setFigureCaption('Mass spectrometer');
   helpText.innerHTML = HELP_TEXTS[4];
   renderMsPicker();
   renderMsSpectrum(false);
@@ -3077,7 +3091,7 @@ function setChallenge() {
     STATE.target = { sym: ch.sym, Z: getElement(ch.sym).Z, A: ch.A, hint: ch.hint };
     setPrompt('Your task:', `Build ${ch.sym}-${ch.A}`,
       `Click protons, neutrons, and electrons to build a neutral ${getElement(ch.sym).name}-${ch.A} atom.`);
-    setFigureCaption(`FIG. 01  ·  BUILD ${ch.sym}-${ch.A}`);
+    setFigureCaption(`Build ${ch.sym}-${ch.A}`);
     particleControls.style.display = '';
     checkBtn.style.display = '';
     clearBtn.style.display = '';
@@ -3087,7 +3101,7 @@ function setChallenge() {
     STATE.target = { sym: ch.sym, Z: getElement(ch.sym).Z, A: ch.A, hint: ch.hint };
     setPrompt('Your task:', 'Identify This Atom',
       'Look at the particles and enter the element symbol, <strong>atomic number</strong> Z, and <strong>mass number</strong> A.');
-    setFigureCaption('FIG. 02  ·  IDENTIFY THE ISOTOPE');
+    setFigureCaption('Identify the isotope');
     particleControls.style.display = 'none';
     t2Panel.style.display = '';
     document.getElementById('t2Symbol').value = '';
@@ -3144,14 +3158,14 @@ function setTutorialStep() {
   taskStep.textContent = `Avg Mass · Learn ${step + 1} of ${T3_LEARN_STEPS}`;
   helpText.innerHTML = TUTORIAL_HELP[step];
   const t3Caps = [
-    'FIG. 03  ·  CARBON ISOTOPES',
-    'FIG. 03  ·  EQUAL MIX',
-    'FIG. 03  ·  WEIGHTED MIX',
-    'FIG. 03  ·  COURSE MARK',
-    'FIG. 03  ·  ISOTOPE SAMPLE',
-    'FIG. 03  ·  FIND THE ABUNDANCE'
+    'Carbon isotopes',
+    'Equal mix',
+    'Weighted mix',
+    'Course mark',
+    'Isotope sample',
+    'Find the abundance'
   ];
-  setFigureCaption(t3Caps[step] || 'FIG. 03  ·  WEIGHTED AVERAGE');
+  setFigureCaption(t3Caps[step] || 'Weighted average');
 
   const markHintQ = (el) => {
     if (!el) return;
@@ -3227,7 +3241,7 @@ function setPlayChallenge() {
     'Find the <strong>average atomic mass</strong> for each <strong>isotope</strong> using algebra. Then check your answer with the sliders below.');
   taskStep.textContent = `Avg Mass · ${el.name}`;
   helpText.innerHTML = HELP_TEXTS[3];
-  setFigureCaption(`FIG. 03  ·  AVERAGE MASS OF ${el.sym}`);
+  setFigureCaption(`Average mass of ${el.sym}`);
   particleControls.style.display = 'none';
   t3Panel.style.display = '';
   document.getElementById('t3Tutorial').style.display = 'none';
@@ -3800,7 +3814,7 @@ function showCompletion() {
   setPrompt(null, 'Module Complete',
     'Here’s everything you did — then try any element in the sandbox.');
   taskStep.textContent = 'Complete';
-  setFigureCaption('FIG.  ·  MODULE COMPLETE');
+  setFigureCaption('Module complete');
   checkBtn.style.display = 'none';
   clearBtn.style.display = 'none';
   nextBtn.style.display = 'none';
@@ -4009,7 +4023,7 @@ function startSandboxBuild(sym) {
   clearPlaced();
   const el = getElement(sym);
   const mainIso = ISOTOPES[sym][0];
-  setFigureCaption(`FIG.  ·  SANDBOX  ·  ${el.sym}`);
+  setFigureCaption(`Sandbox · ${el.sym}`);
   document.getElementById('sandboxPrompt').innerHTML = `Build ${el.name} — Z = ${el.Z}. Try ${sym}-${mainIso.A} or any <strong>isotope</strong>.`;
   particleControls.style.display = '';
   checkBtn.style.display = 'none';
@@ -4038,7 +4052,7 @@ function startSandboxAvgMass(sym) {
   clearPlaced();
   const el = getElement(sym);
   STATE.target = { sym, Z: el.Z, accepted: acceptedAvgMass(sym) };
-  setFigureCaption(`FIG.  ·  SANDBOX  ·  ${el.sym} MASS`);
+  setFigureCaption(`Sandbox · ${el.sym} mass`);
   document.getElementById('sandboxPrompt').innerHTML = `${el.name}: adjust sliders to see how <strong>percent abundance</strong> changes <strong>average atomic mass</strong>.`;
   particleControls.style.display = 'none';
   checkBtn.style.display = 'none';

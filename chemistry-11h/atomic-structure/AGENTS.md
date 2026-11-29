@@ -835,11 +835,18 @@ mode. A restyled module's `<head>` carries, in this order:
 <script src="../../assets/theme.js?v=1"></script>
 ```
 
-Rules in `atomic.css` are written `.module-wrap :is(…)` so they outrank the inline rules they replace. When
-restyling a module, add its own label classes to the label list there, never `#ids` inside `:is()` (an id
-makes the whole rule outrank `.btn.submit`). Check every act in both themes with
-`dev/shot.html?page=<module>&part=<demo part>&theme=light|dark` (and `&w=390` for phone width) through
-`.claude/scripts/run-page.sh`.
+Rules in `atomic.css` are written `.module-wrap :is(…)` so they outrank the inline rules they replace; never
+put an `#id` inside `:is()` (the id makes the whole rule outrank `.btn.submit`). Labels are reset in one blanket
+rule (`text-transform` / `letter-spacing`, `!important`), so new label classes need nothing. Copy typed in
+capitals (captions, canvas text) does: write it in sentence case.
+
+**Checking a change** (all through `.claude/scripts/run-page.sh`):
+- `dev/shot.html?page=<module>&part=<demo part>&theme=light|dark` screenshots one act; `&w=390` frames it at
+  phone width; `&toggle=1` flips the theme on that act and prints PASS / FAIL for script errors.
+- `dev/sheet.html?theme=dark&s=<module>:<part>,<module>:<part>,…` puts several acts on one half-size sheet.
+- Demo part ids: 01 `t1–t4`, 02 `sandbox part2`, 03 `li period compare group`, 04 `define hypothesize across
+  down ions summary`, 05–06 `act1–act3`, 07 `act1–act6`, 08 `act1–act5`, 09 `act1–act4`, 10 `act1 act2`; all
+  have `briefing` and `debrief`. 02's `part2` renders blank headless (it did before the restyle too).
 
 **Kept from the original suite (user, 2026-11-28): the particle colours and the data inks.**
 
@@ -850,8 +857,10 @@ makes the whole rule outrank `.btn.submit`). Check every act in both themes with
 | `--electron` / `--mustard` | `#c4a35a` | the electron, and only the electron. Never neon green |
 | `--phosphor` | `#5c6b28` | measured data, spectra (PES peaks) |
 
-In dark mode the particle *fills* keep these colours; `--ember` and `--olive-deep` used as *text* get
-lighter (`#e3926a`, `#b5c47a`) so they read on black.
+In dark mode the particle *fills* keep these colours; `--ember`, `--olive-deep` and `--phosphor` used as
+*text and lines* get lighter (`#e3926a`, `#b5c47a`, `#b5c47a`) so they read on black. `--paper` turns dark
+(`#161a22`): it is both a surface colour and the text colour on ink fills, and ink turns white. Labels printed on
+a nucleus or particle (`.nuc-label` and friends) are pinned white in both themes.
 
 **Taken from the newer suites:**
 
@@ -868,7 +877,9 @@ lighter (`#e3926a`, `#b5c47a`) so they read on black.
 - **Dark mode:** `../../assets/theme.js` adds the sun / moon keycap to `.top-nav`; the dark tokens are at the
   end of `atomic.css`.
 - **No eyebrow labels over headings** (repo `AGENTS.md`). The old anchor-bar kickers (`::before` rule) are
-  turned off.
+  turned off, and the `.act-meta` line ("Act 2 of 5 · Shell limit") sits *under* the h1 in modules 05–10.
+- **Stage captions** (`data-fig`, set in markup and by `setFigureCaption` / `dataset.fig`) are short sentence-case
+  names, no "FIG. 04B ·" numbering: "Across a period", "K: measured PES".
 - **No Bohr model, still.** Shells may be drawn; electrons don't orbit in new pictures.
 
 **Hub (`index.html`):** uses `../../assets/suite.css` cards plus the hub section of `atomic.css`. Each module
@@ -879,14 +890,11 @@ Visited counter is kept and now counts every card, Summary included.
 
 ### 7.1 Suite status
 
-| Page | Styling |
-|---|---|
-| `index.html` (hub) | new: suite cards, one animation per module, dark mode |
-| `03-shell-core-charge.html` | new (pilot, 2026-11-28) |
-| 01, 02, 04–10 | original printed-textbook look; restyle one at a time with the steps above |
+Every page (hub and modules 01–10) uses the newer styling as of 2026-11-28, checked in both themes.
 
-Modules 01, 02, 05 and 06 draw on Canvas; their colours are written in the drawing code, so the token remap
-won't reach them. Give each canvas its own colour pass (and a dark-mode check) when that module is restyled.
+Canvas drawings (01, 02, 05, 06) read their ink from a small theme palette (`syncCanvasTheme()` / `specInk()` in
+each module) and redraw on the `themechange` event from `theme.js`. A new canvas colour that means "ink",
+"line" or "dim text" goes in that palette, never as a literal; particle and data colours stay literal.
 
 ---
 

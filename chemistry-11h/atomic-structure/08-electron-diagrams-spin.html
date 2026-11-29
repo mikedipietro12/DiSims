@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Orbital Diagrams, Quantum Numbers & Spin | Chemistry", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/08-electron-diagrams-spin.html", "description": "Orbital box diagrams, quantum numbers and electron spin. Practise the Aufbau principle, Hund's rule and the Pauli exclusion principle.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/suite.css">
 <style>
 .mono-label,
@@ -442,6 +442,8 @@
   letter-spacing:0.12em;text-transform:uppercase;color:var(--signal);margin:0;
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -449,7 +451,7 @@
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 08 · Electron Configuration Diagrams, Quantum Numbers, and Spin</div>
   </div>
 
@@ -472,13 +474,13 @@
   </section>
 
   <div id="moduleStage" hidden>
-    <div class="act-meta" id="actMeta">Act 1 of 5 · Shell limit</div>
     <h1>Electron Configuration Diagrams, Quantum Numbers, and Spin</h1>
+    <div class="act-meta" id="actMeta">Act 1 of 5 · Shell limit</div>
     <p class="framing" id="framing" aria-live="polite">Neon’s shell model sits here the way you’ve drawn it all unit.</p>
     <p class="discovery-line" id="discoveryLine" aria-live="polite"></p>
 
     <div class="act-panel" id="act1" data-act="1">
-      <div class="viewport" id="shellLimitPlate" data-fig="FIG. 08  ·  SHELL LIMIT" data-beat="1">
+      <div class="viewport" id="shellLimitPlate" data-fig="Shell limit" data-beat="1">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="storyKicker">Shell model</div>
@@ -542,7 +544,7 @@
     </div>
 
     <div class="act-panel" id="act2" data-act="2" hidden>
-      <div class="viewport" id="orbitalTourPlate" data-fig="FIG. 08  ·  ORBITAL DIAGRAM">
+      <div class="viewport" id="orbitalTourPlate" data-fig="Orbital diagram">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="tourKicker">s orbital</div>
@@ -557,7 +559,7 @@
     </div>
 
     <div class="act-panel" id="act3" data-act="3" hidden>
-      <div class="viewport" data-fig="FIG. 08  ·  ORBITAL BUILDER">
+      <div class="viewport" data-fig="Orbital builder">
         <div class="plate-body">
           <div class="builder-layout">
             <div class="el-picker" id="elPicker" role="group" aria-label="Element picker"></div>
@@ -581,7 +583,7 @@
     </div>
 
     <div class="act-panel" id="act4" data-act="4" hidden>
-      <div class="viewport" id="ieExPlate" data-fig="FIG. 08  ·  IE EXCEPTIONS">
+      <div class="viewport" id="ieExPlate" data-fig="IE exceptions">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="ieExKicker">Looking back</div>
@@ -618,7 +620,7 @@
     </div>
 
     <div class="act-panel" id="act5" data-act="5" hidden>
-      <div class="viewport" id="qnPlate" data-fig="FIG. 08  ·  UNIQUE SEATS">
+      <div class="viewport" id="qnPlate" data-fig="Unique seats">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="qnKicker">Unique seats</div>
@@ -1387,7 +1389,7 @@
     sym.setAttribute('x', cx);
     sym.setAttribute('y', size - 8);
     sym.setAttribute('text-anchor', 'middle');
-    sym.setAttribute('font-family', 'IBM Plex Mono, ui-monospace, monospace');
+    sym.setAttribute('font-family', 'Space Mono, ui-monospace, monospace');
     sym.setAttribute('font-size', '14');
     sym.setAttribute('font-weight', '600');
     sym.setAttribute('fill', '#16140e');

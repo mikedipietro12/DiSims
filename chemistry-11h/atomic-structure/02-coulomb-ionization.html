@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Coulomb's Law & Ionization Energy | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/02-coulomb-ionization.html", "description": "Coulomb's law and ionization energy simulation. Change charge and distance and see how the potential energy between charges changes.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#e6e1cf;
@@ -901,6 +901,8 @@ h1,.task-title{
   .practice-answers[hidden]{display:block;}
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -908,7 +910,7 @@ h1,.task-title{
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 02 · Coulomb &amp; Ionization</div>
   </div>
 
@@ -1145,8 +1147,23 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
-const INK_LINE = 'rgba(22,20,14,0.78)';
-const INK_MID = 'rgba(22,20,14,0.52)';
+// Canvas ink follows the page theme (../../assets/theme.js). Particle colours never change.
+let INK_LINE, INK_MID, INK_55, OLIVE_TEXT, EMBER_TEXT, DIM_TEXT;
+function syncCanvasTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  INK_LINE = dark ? 'rgba(255,255,255,0.72)' : 'rgba(29,36,51,0.78)';
+  INK_MID = dark ? 'rgba(255,255,255,0.55)' : 'rgba(29,36,51,0.52)';
+  INK_55 = dark ? 'rgba(255,255,255,0.6)' : 'rgba(29,36,51,0.55)';
+  OLIVE_TEXT = dark ? '#b5c47a' : '#4f5a28';
+  EMBER_TEXT = dark ? '#e3926a' : '#a85a32';
+  DIM_TEXT = dark ? '#aeb5c4' : '#5b6474';
+}
+syncCanvasTheme();
+window.addEventListener('themechange', () => {
+  syncCanvasTheme();
+  if (typeof drawPlate === 'function') drawPlate();
+  if (typeof ION !== 'undefined' && ION.animId == null && typeof drawIon === 'function') { try { drawIon(); } catch (e) { /* stage not started */ } }
+});
 const CHARGE_HEX = { left: '#1a6aa3', right: '#c4a35a' };
 const EMBER = '#a85a32';
 const OLIVE = '#7e8c45';
@@ -1202,7 +1219,7 @@ function drawSphere(x, y, r, hex, q, alpha = 1) {
   ctx.fill();
 
   // charge printed on the sphere
-  ctx.font = `600 ${Math.max(11, drawR * 0.62)}px 'IBM Plex Mono',monospace`;
+  ctx.font = `600 ${Math.max(11, drawR * 0.62)}px 'Space Mono',monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(232,230,217,0.95)';
@@ -2519,7 +2536,7 @@ function drawInnerElectrons() {
       ictx.save();
       ictx.globalAlpha = alpha;
       ictx.fillStyle = 'rgba(12,18,8,0.7)';
-      ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'IBM Plex Mono',monospace`;
+      ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
       ictx.textAlign = 'center';
       ictx.textBaseline = 'middle';
       ictx.fillText('−', x, y + 0.4);
@@ -2546,7 +2563,7 @@ function drawSharedShellElectrons() {
       ictx.save();
       ictx.globalAlpha = alpha;
       ictx.fillStyle = 'rgba(12,18,8,0.7)';
-      ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'IBM Plex Mono',monospace`;
+      ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
       ictx.textAlign = 'center';
       ictx.textBaseline = 'middle';
       ictx.fillText('−', x, y + 0.4);
@@ -2676,7 +2693,7 @@ function drawIonElectron() {
     ictx.save();
     ictx.globalAlpha = alpha;
     ictx.fillStyle = 'rgba(12,18,8,0.75)';
-    ictx.font = `600 ${Math.max(11, eR * 0.95)}px 'IBM Plex Mono',monospace`;
+    ictx.font = `600 ${Math.max(11, eR * 0.95)}px 'Space Mono',monospace`;
     ictx.textAlign = 'center';
     ictx.textBaseline = 'middle';
     ictx.fillText('−', ION.ex, ION.ey + 0.5);
@@ -2729,7 +2746,7 @@ function drawFinaleElectron(x, y, eR, alpha) {
     ictx.save();
     ictx.globalAlpha = alpha;
     ictx.fillStyle = 'rgba(12,18,8,0.75)';
-    ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'IBM Plex Mono',monospace`;
+    ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
     ictx.textAlign = 'center';
     ictx.textBaseline = 'middle';
     ictx.fillText('−', x, y + 0.5);
@@ -2817,8 +2834,8 @@ function drawFinaleArrow(x1, y1, x2, y2, alpha) {
   const head = Math.min(11, len * 0.18);
   ictx.save();
   ictx.globalAlpha = alpha;
-  ictx.strokeStyle = 'rgba(22,20,14,0.55)';
-  ictx.fillStyle = 'rgba(22,20,14,0.55)';
+  ictx.strokeStyle = INK_55;
+  ictx.fillStyle = INK_55;
   ictx.lineWidth = 1.25;
   ictx.beginPath();
   ictx.moveTo(x1, y1);
@@ -2847,7 +2864,7 @@ function drawFinaleBranchArrows(L, alpha) {
   // hairline stem He → fork (no arrowhead — the fork does the pointing)
   ictx.save();
   ictx.globalAlpha = fade * 0.85;
-  ictx.strokeStyle = 'rgba(22,20,14,0.55)';
+  ictx.strokeStyle = INK_55;
   ictx.lineWidth = 1.25;
   ictx.beginPath();
   ictx.moveTo(startX, startY);
@@ -2867,14 +2884,14 @@ function drawFinaleIE(cx, baseY, ie, q, alpha) {
   ictx.globalAlpha = alpha;
   ictx.textAlign = 'center';
   ictx.textBaseline = 'top';
-  ictx.fillStyle = '#4f5a28';
-  ictx.font = `600 ${Math.max(10, ION.iW * 0.018)}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = OLIVE_TEXT;
+  ictx.font = `600 ${Math.max(10, ION.iW * 0.018)}px 'Space Mono',monospace`;
   ictx.fillText(`q₁ = +${q}`, cx, baseY);
-  ictx.fillStyle = '#a85a32';
-  ictx.font = `600 ${Math.max(11, ION.iW * 0.02)}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = EMBER_TEXT;
+  ictx.font = `600 ${Math.max(11, ION.iW * 0.02)}px 'Space Mono',monospace`;
   ictx.fillText(`IE ≈ ${ie.toFixed(2)}`, cx, baseY + Math.max(14, ION.iW * 0.024));
-  ictx.fillStyle = '#55513f';
-  ictx.font = `500 ${Math.max(9, ION.iW * 0.015)}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = DIM_TEXT;
+  ictx.font = `500 ${Math.max(9, ION.iW * 0.015)}px 'Space Mono',monospace`;
   ictx.fillText('MJ/mol', cx, baseY + Math.max(28, ION.iW * 0.048));
   ictx.restore();
 }
@@ -2888,14 +2905,14 @@ function drawFinaleIEBeside(x, cy, ie, q, alpha) {
   ictx.globalAlpha = alpha;
   ictx.textAlign = 'left';
   ictx.textBaseline = 'middle';
-  ictx.fillStyle = '#4f5a28';
-  ictx.font = `600 ${fs * 0.92}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = OLIVE_TEXT;
+  ictx.font = `600 ${fs * 0.92}px 'Space Mono',monospace`;
   ictx.fillText(`q₁ = +${q}`, x, cy - gap);
-  ictx.fillStyle = '#a85a32';
-  ictx.font = `600 ${fs}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = EMBER_TEXT;
+  ictx.font = `600 ${fs}px 'Space Mono',monospace`;
   ictx.fillText(`IE ≈ ${ie.toFixed(2)}`, x, cy);
-  ictx.fillStyle = '#55513f';
-  ictx.font = `500 ${fs * 0.82}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = DIM_TEXT;
+  ictx.font = `500 ${fs * 0.82}px 'Space Mono',monospace`;
   ictx.fillText('MJ/mol', x, cy + gap);
   ictx.restore();
 }
@@ -2906,8 +2923,8 @@ function drawFinaleAtomLabel(cx, bottomY, label, alpha, cell) {
   const fs = Math.max(10, cell * (long ? 0.065 : 0.11));
   ictx.save();
   ictx.globalAlpha = alpha;
-  ictx.fillStyle = '#4f5a28';
-  ictx.font = `600 ${fs}px 'IBM Plex Mono',monospace`;
+  ictx.fillStyle = OLIVE_TEXT;
+  ictx.font = `600 ${fs}px 'Space Mono',monospace`;
   ictx.textAlign = 'center';
   ictx.textBaseline = 'bottom';
   if (label === 'hypothetical atom 3') {

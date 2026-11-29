@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Atomic Size & Atomic Radius Trends | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/04-atomic-size.html", "description": "Atomic radius simulation. Compare relative atomic size across the periodic table using the shell model and core charge.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#e6e1cf;
@@ -823,6 +823,8 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
 .task-kicker::before,.mod-tag::before{display:none;}
 .task-kicker .step{letter-spacing:normal;}
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -830,7 +832,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 04 · Atomic Size</div>
   </div>
 
@@ -866,7 +868,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
       The <span class="story-term">atomic radius</span> is the distance from the nucleus out to the furthest electron.
       For carbon, that means the valence shell — the electrons outside the core.
     </p>
-    <div class="viewport" data-fig="FIG. 04A  ·  CARBON RADIUS">
+    <div class="viewport" data-fig="Carbon radius">
       <div class="plate-body">
         <div class="atom-row" id="defineHost"></div>
         <div class="meta-grid" id="defineMeta"></div>
@@ -891,7 +893,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
   <!-- Act: across period -->
   <section class="act" id="actAcross" hidden aria-labelledby="actTitle">
     <p class="student-q">The radius decreases moving left to right on the periodic table; does this match your hypothesis? Why might this be the case?</p>
-    <div class="viewport" data-fig="FIG. 04B  ·  ACROSS A PERIOD">
+    <div class="viewport" data-fig="Across a period">
       <div class="plate-body">
         <div class="atom-row" id="acrossHost"></div>
       </div>
@@ -903,7 +905,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
     <p class="student-q">
       Look what happens as we move down the group, how would you describe this change?
     </p>
-    <div class="viewport" data-fig="FIG. 04C  ·  DOWN A GROUP">
+    <div class="viewport" data-fig="Down a group">
       <div class="plate-body">
         <div class="atom-row" id="downHost"></div>
       </div>
@@ -927,7 +929,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
       <p class="story student-q">
         Grab sodium’s outer electron and drag it onto chlorine — see how it matches your hypothesis.
       </p>
-      <div class="viewport" data-fig="FIG. 04D  ·  ELECTRON TRANSFER">
+      <div class="viewport" data-fig="Electron transfer">
         <div class="plate-body">
           <div class="atom-row" id="ionsTransferHost"></div>
         </div>
@@ -937,7 +939,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
 
     <div id="ionsExamplesView" hidden>
       <p class="story">A few more — neutral atom beside its ion.</p>
-      <div class="viewport" data-fig="FIG. 04E  ·  ATOMS &amp; IONS">
+      <div class="viewport" data-fig="Atoms &amp; ions">
         <div class="plate-body" id="ionsExamplesHost"></div>
       </div>
     </div>
@@ -945,7 +947,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
 
   <!-- Act 6: summary -->
   <section class="act" id="actSummary" hidden aria-labelledby="actTitle">
-    <div class="viewport" data-fig="FIG. 04F  ·  RELATIVE SIZE">
+    <div class="viewport" data-fig="Relative size">
       <div class="plate-body" id="summaryHost"></div>
     </div>
   </section>

@@ -67,22 +67,26 @@ body::before{display:none !important;}   /* the paper grain */
   letter-spacing:-0.03em;
   line-height:1.04;
 }
+/* the display font was Archivo Black, heavy even at 400; Space Grotesk needs 700 to read as a heading */
+.module-wrap :is(h1, h2, h3, h4, .task-title, .path-title, .pt-overlay-title, .t3-result .value, .ms-readout .value){font-weight:700;}
+.module-wrap .task-title .task-lead{font-weight:700;}
 .module-wrap :is(.briefing h2, .debrief h2){
   font-family:var(--font-display);
   font-weight:700;
   letter-spacing:-0.02em;
 }
 
-/* -------- labels: sentence case, no wide tracking. Mono stays for small meta and numbers -------- */
-.module-wrap :is(.back-link, .mod-meta, .task-kicker, .mod-tag, .briefing-kicker, .debrief-kicker,
-  .debrief-tag, .debrief-revisit, .cc-name, .atom-kicker, .atom-sym, .eq-note, .stepper-label, .shield-tag,
-  .ie-kicker, .ie-unit, .core-badge, .shell-tag, .group-kicker, .group-finale-label, .shield-word,
-  .period-intro em, .progress, .ie-strip caption){
-  text-transform:none;
-  letter-spacing:0;
-}
+/* -------- labels: sentence case, no wide tracking. Mono stays for small meta and numbers --------
+   The original suite set dozens of micro-labels in uppercase with 0.1-0.16em tracking, each module with its
+   own class names. One blanket reset covers them all; headings get their tight tracking back below.
+   Copy typed in capitals (data-fig captions, JS strings) still has to be rewritten by hand. */
+.module-wrap *,
+.module-wrap *::before,
+.module-wrap *::after{text-transform:none !important;letter-spacing:normal !important;}
+.module-wrap :is(h1, h2, .task-title){letter-spacing:-0.03em !important;}
+.module-wrap :is(h3, .mod-title){letter-spacing:-0.02em !important;}
+/* anchor bars: the short heavy rule before a kicker, tied to the headline under it (an eyebrow) */
 .module-wrap :is(.task-kicker, .mod-tag, .briefing-kicker, .group-kicker)::before{display:none;}
-.module-wrap .group-kicker::before{display:none;}
 
 /* -------- top nav -------- */
 .module-wrap .top-nav{
@@ -269,7 +273,8 @@ body::before{display:none !important;}   /* the paper grain */
 /* questions to answer on paper: the accent blue, bold */
 .module-wrap :is(.student-q, .reveal-prompt, .compare-prompt, .group-pair-note){color:var(--accent);}
 .module-wrap :is(.shield-tag, .core-badge, .shield-word, .period-intro em){color:var(--accent);font-weight:700;}
-.module-wrap :is(.group-kicker, .group-finale-label){font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--ink);}
+.module-wrap .story-panel .beat-kicker::before{display:none;}
+.module-wrap :is(.group-kicker, .group-finale-label, .story-panel .beat-kicker){font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--ink);}
 
 /* numbers and small data labels in Space Mono */
 .module-wrap :is(.atom-kicker){font-family:var(--font-body);font-size:0.9rem;font-weight:700;color:var(--dim);}
@@ -279,6 +284,55 @@ body::before{display:none !important;}   /* the paper grain */
 .module-wrap .ie-strip .ie-p1-vals td,
 .module-wrap .ie-strip .ie-els th{border-bottom-color:var(--line-strong);}
 .module-wrap .ie-strip caption{font-weight:700;}
+
+/* -------- module components: the custom controls each module built for itself --------
+   Chips and tiles become keycaps. Their pressed states (ink fill, --paper text) already work in both
+   themes, because --paper turns dark when ink turns white. */
+.module-wrap :is(.particle-btn, .ms-sample-btn, .inline-pt-btn, .atom-tile, .fill-tile, .fill-zoom-btn, .el-btn){
+  background:var(--tray);
+  color:var(--ink);
+  border:2px solid var(--line-strong);
+  border-radius:10px;
+  box-shadow:var(--key-drop);
+  font-weight:700;
+  transition:transform 0.08s, box-shadow 0.08s, background 0.12s;
+}
+.module-wrap :is(.particle-btn, .ms-sample-btn, .inline-pt-btn, .atom-tile, .fill-tile, .fill-zoom-btn, .el-btn):hover{background:var(--accent-soft);color:var(--ink);}
+.module-wrap :is(.particle-btn, .ms-sample-btn, .inline-pt-btn, .atom-tile, .fill-tile, .fill-zoom-btn, .el-btn):active{transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.module-wrap :is(.ms-sample-btn.active, .atom-tile.on, .atom-tile[aria-pressed="true"], .fill-tile[aria-pressed="true"], .el-btn[aria-pressed="true"]){
+  background:var(--ink);color:var(--paper);transform:translateY(3px);box-shadow:0 0 0 var(--ink);
+}
+.module-wrap .fill-zoom-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink);}
+.module-wrap :is(.atom-tile, .fill-tile, .el-btn, .ms-sample-btn):disabled{opacity:0.35;box-shadow:none;transform:none;}
+.module-wrap .ms-sample-btn.unknown{border-style:dashed;}
+.module-wrap .ms-sample-btn.done{border-color:var(--accent);}
+.module-wrap :is(.particle-btn, .ms-sample-btn, .inline-pt-btn, .atom-tile, .fill-tile, .fill-zoom-btn, .el-btn, .cases-reveal-btn):focus-visible{
+  outline:3px solid var(--accent);outline-offset:3px;
+}
+/* 01: the particle bar was one ruled strip; now three keys */
+.module-wrap .particle-bar{border:none;gap:0.65rem;}
+.module-wrap .particle-btn:last-child{border-right:2px solid var(--line-strong);}
+.module-wrap .particle-btn .orb{border-color:rgba(29,36,51,0.35);}
+/* 09: text-link reveal */
+.module-wrap .cases-reveal-btn{color:var(--accent);border-bottom-color:var(--accent);font-weight:700;}
+
+/* panels the modules framed with a square 1px ink box become trays (01's HUD sits inside its stage: left alone) */
+.module-wrap :is(.controls, .hud, .energy-eq, .photon-aside, .wave-eq, .qn-card, .t3-cat-grid, .summary-grid,
+  .trend-chart, .cases-ea-table):not(.viewport *){
+  border:2px solid var(--line-strong);
+  border-radius:14px;
+  background:var(--tray);
+}
+.module-wrap :is(.controls, .hud, .energy-eq, .wave-eq):not(.viewport *){margin-top:0.6rem;}
+
+/* "Act 2 of 5 · Shell limit": small meta under the module heading (moved below the h1, 2026-11-28) */
+.module-wrap .act-meta{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  font-weight:700;
+  color:var(--dim);
+  margin:-0.25rem 0 0.75rem;
+}
 
 /* =====================================================================================
    Dark mode. ../../assets/theme.js sets <html data-theme="dark">; the shared dark tokens in
@@ -313,6 +367,8 @@ body::before{display:none !important;}   /* the paper grain */
   --signal:#8f9bff;
   --line:rgba(255,255,255,0.16);
   --line-strong:#c9cfdb;
+  --paper:#161a22;           /* surfaces, and text on an ink fill (ink is white here) */
+  --paper-2:#1d222c;
   --paper-3:rgba(255,255,255,0.16);
   --grid:rgba(255,255,255,0.16);
   --key-drop:0 3px 0 #4a5264;
@@ -322,8 +378,13 @@ body::before{display:none !important;}   /* the paper grain */
   /* data inks as text: lighter on black. Particle fills (--proton, --neutron, --electron) stay. */
   --ember:#e3926a;
   --olive-deep:#b5c47a;
+  --phosphor:#b5c47a;        /* measured data and PES peaks, as lines and text */
 }
+:root[data-theme="dark"] .module-wrap stop[stop-color="#5c6b28"]{stop-color:#b5c47a;}
+:root[data-theme="dark"] .module-wrap .ie-ex-chart .bar{fill:rgba(181,196,122,0.55);}
 :root[data-theme="dark"] body{background:var(--field);}
+/* labels printed on a nucleus or particle stay white in both themes (--paper turns dark above) */
+.module-wrap :is(.nuc-label, .e-count-label, .hypo-shell-sym, .sym-lab, svg .atom-sym){fill:#ffffff;}
 :root[data-theme="dark"] .module-wrap :is(.briefing, .debrief){box-shadow:0 4px 0 #4a5264;}
 :root[data-theme="dark"] .module-wrap #stuckBtn:active,
 :root[data-theme="dark"] .module-wrap :is(.btn, .stepper button):active{box-shadow:0 0 0 #4a5264;}

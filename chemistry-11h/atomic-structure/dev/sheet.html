@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Unit 1 contact sheet</title>
+  <!-- Dev only: several module views at half size in one screenshot (2 columns).
+       dev/sheet.html?theme=dark&s=01-nucleus-isotopes.html:t1,01-nucleus-isotopes.html:t2,...
+       Each entry is page:part (part optional). Shoot at 1280 x (500 x rows). -->
+  <style>
+    html,body{margin:0;background:#888;}
+    .grid{display:grid;grid-template-columns:repeat(2,640px);gap:0;}
+    .cell{width:640px;height:500px;overflow:hidden;position:relative;outline:1px solid #555;}
+    .cell iframe{border:0;width:1280px;height:1000px;transform:scale(0.5);transform-origin:0 0;}
+    .cell b{position:absolute;left:4px;bottom:4px;font:11px monospace;background:#ff0;padding:1px 4px;z-index:2;}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="grid" id="g"></div>
+  <script>
+    var q = new URLSearchParams(location.search);
+    var theme = q.get('theme') || 'light';
+    (q.get('s') || '').split(',').filter(Boolean).forEach(function (e) {
+      var bits = e.split(':');
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      var f = document.createElement('iframe');
+      f.src = 'shot.html?page=' + encodeURIComponent(bits[0]) + (bits[1] ? '&part=' + bits[1] : '') + '&theme=' + theme;
+      var b = document.createElement('b');
+      b.textContent = bits[0].slice(0, 2) + ' ' + (bits[1] || '') + ' ' + theme;
+      cell.appendChild(f); cell.appendChild(b);
+      document.getElementById('g').appendChild(cell);
+    });
+  </script>
+</body>
+</html>

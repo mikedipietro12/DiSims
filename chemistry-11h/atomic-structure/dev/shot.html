@@ -36,10 +36,27 @@
       css.textContent = '#demoSkip{display:none !important;} body.demo-skip-on{padding-bottom:0 !important;}' +
         (t !== null ? '.hub-anim *{animation-play-state:paused !important;animation-delay:-' + t + 's !important;}' : '');
       d.head.appendChild(css);
+      var errs = [];
+      f.contentWindow.addEventListener('error', function (e) { errs.push(e.message); });
+      f.contentWindow.addEventListener('unhandledrejection', function (e) { errs.push(String(e.reason)); });
       setTimeout(function () {
-        if (!part) return;
-        var btn = d.querySelector('[data-demo-part="' + part + '"]');
-        if (btn) btn.click();
+        if (part) {
+          var btn = d.querySelector('[data-demo-part="' + part + '"]');
+          if (btn) btn.click();
+        }
+        // toggle=1: flip the theme twice on this part and report script errors (run-page.sh prints PASS / FAIL)
+        if (!q.get('toggle')) return;
+        setTimeout(function () {
+          var tg = d.querySelector('.theme-toggle');
+          if (!tg) { errs.push('no theme toggle'); }
+          else { tg.click(); tg.click(); tg.click(); }
+          setTimeout(function () {
+            var out = document.createElement('pre');
+            var label = page + (part ? ':' + part : '');
+            out.textContent = errs.length ? 'FAIL ' + label + ' ' + errs.join(' | ') : 'PASS ' + label;
+            document.body.appendChild(out);
+          }, 600);
+        }, 900);
       }, 400);
     });
     f.src = src;

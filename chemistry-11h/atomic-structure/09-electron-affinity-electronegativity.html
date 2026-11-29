@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Electron Affinity & Electronegativity | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/09-electron-affinity-electronegativity.html", "description": "Electron affinity and electronegativity simulation. Compare periodic trends using atomic radius, ionization energy and core charge.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/suite.css">
 <style>
 .mono-label,
@@ -1240,6 +1240,8 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   .en-simple{transition:none;}
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -1247,7 +1249,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 09 · Electron Affinity &amp; Electronegativity</div>
   </div>
 
@@ -1270,13 +1272,13 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   </section>
 
   <div id="moduleStage" hidden>
-    <div class="act-meta" id="actMeta">Act 1 of 4 · Electron affinity</div>
     <h1 id="stageTitle">Electron Affinity</h1>
+    <div class="act-meta" id="actMeta">Act 1 of 4 · Electron affinity</div>
 
     <div class="act-panel" id="act1" data-act="1">
       <p class="student-q review-q" id="reviewQ">REVIEW: How do radius, IE, and core charge relate? Compare the data below, does it make sense given what you know about these two atoms?</p>
 
-      <div class="viewport" id="eaViewport" data-fig="FIG. 09A  ·  WHO TAKES THE ELECTRON?">
+      <div class="viewport" id="eaViewport" data-fig="Which atom gains the electron?">
         <div class="plate-body ea-stage">
           <div class="atom-row" id="atomRow"></div>
 
@@ -1302,7 +1304,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     <div class="act-panel" id="act2" data-act="2" hidden>
       <p class="student-q f-prompt" id="fPrompt">Fluorine is one electron shy of a full outer shell. Toss an electron onto it and watch the energy.</p>
 
-      <div class="viewport" id="fViewport" data-fig="FIG. 09B  ·  MEASURING AFFINITY">
+      <div class="viewport" id="fViewport" data-fig="Measuring affinity">
         <div class="plate-body f-stage">
           <div class="f-workbench">
             <div class="f-pair">
@@ -1363,7 +1365,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     <div class="act-panel" id="act3" data-act="3" hidden>
       <div class="cases-step" id="casesStep0" data-cases-step="0">
         <p class="cases-frame" id="casesFrame0">Across boron to fluorine, core charge climbs and radius shrinks. Watch what that does to electron affinity.</p>
-        <div class="viewport" id="casesViewport0" data-fig="FIG. 09C  ·  B → F">
+        <div class="viewport" id="casesViewport0" data-fig="B → F">
           <div class="plate-body cases-stage">
             <div class="cases-trend-lab">Core charge ↑ &nbsp;·&nbsp; Radius ↓ &nbsp;·&nbsp; EA ↑ ?</div>
             <div class="cases-trend-row" id="casesTrendRow" role="list" aria-label="Boron through fluorine"></div>
@@ -1375,7 +1377,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
 
       <div class="cases-step" id="casesStep1" data-cases-step="1" hidden>
         <p class="student-q cases-prompt">Three atoms with EA blank — look at how their electrons sit.</p>
-        <div class="viewport" id="casesViewport1" data-fig="FIG. 09D  ·  Mg · N · Ar">
+        <div class="viewport" id="casesViewport1" data-fig="Mg · N · Ar">
           <div class="plate-body cases-stage">
             <p class="cases-valence-note">(only valence shell shown)</p>
             <div class="zero-row" id="casesZeroRow" role="list" aria-label="Magnesium, nitrogen, and argon"></div>
@@ -1404,7 +1406,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
 
       <div class="cases-step" id="casesStep2" data-cases-step="2" hidden>
         <p class="cases-frame">Electron affinities across the representative elements. Blanks mean no stable anion — never a measured zero.</p>
-        <div class="viewport" id="casesViewport2" data-fig="FIG. 09E  ·  EA MAP">
+        <div class="viewport" id="casesViewport2" data-fig="EA map">
           <div class="plate-body cases-stage">
             <div class="cases-ea-wrap">
               <div class="cases-ea-table" id="casesEaTable" role="img" aria-label="Electron affinity map for representative elements"></div>
@@ -1420,9 +1422,9 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     </div>
 
     <div class="act-panel" id="act4" data-act="4" hidden>
-      <p class="en-frame" id="enFrame">Pick two atoms that can share a pair. Watch who pulls harder.</p>
+      <p class="en-frame" id="enFrame">Pick two atoms that can share a pair. Watch which atom pulls the shared electrons more.</p>
 
-      <div class="viewport" id="enViewport" data-fig="FIG. 09F  ·  SHARED PAIR">
+      <div class="viewport" id="enViewport" data-fig="Shared pair">
         <div class="plate-body en-stage">
           <div class="en-slots" role="group" aria-label="Pair slots">
             <button type="button" class="en-slot is-active" id="enSlotA" data-slot="a" aria-pressed="true">

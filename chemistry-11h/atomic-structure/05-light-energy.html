@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Light, Wavelength & Photon Energy | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/05-light-energy.html", "description": "Light and energy simulation. Drag wavelength or frequency and explore how they relate to photon energy, and light as both a wave and a particle.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#e6e1cf;
@@ -1115,6 +1115,8 @@ input[type="range"]:focus-visible{
   #stuckBtn,.module-footer,.controls,input[type="range"],.eq-bridge{display:none;}
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -1122,7 +1124,7 @@ input[type="range"]:focus-visible{
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 05 · Light &amp; Energy</div>
   </div>
 
@@ -1145,8 +1147,8 @@ input[type="range"]:focus-visible{
   </section>
 
   <div id="moduleStage" hidden>
-  <div class="act-meta" id="actMeta">Act 1 of 3 · Wave</div>
   <h1>Light &amp; Energy</h1>
+  <div class="act-meta" id="actMeta">Act 1 of 3 · Wave</div>
   <p class="framing" id="framing" aria-live="polite">A wave on the plate. Drag wavelength or frequency — watch what stays fixed and what moves.</p>
   <div class="act-prompts" id="actPrompts" hidden>
     <div class="prompt-kicker">As you explore</div>
@@ -1156,7 +1158,7 @@ input[type="range"]:focus-visible{
     <p class="student-q">What if we replaced the sodium atom with a bromine atom — how would the simulation change?</p>
   </div>
 
-  <div class="viewport viewport-stage" id="viewport" data-fig="FIG. 05  ·  WAVE &amp; SPECTRUM">
+  <div class="viewport viewport-stage" id="viewport" data-fig="Wave &amp; spectrum">
     <canvas id="simCanvas" aria-label="Electromagnetic wave and spectrum"></canvas>
     <div class="source-callout" id="sourceCallout" aria-live="polite">
       <div class="source-kicker">Familiar source</div>
@@ -1385,10 +1387,10 @@ resize();
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const INK = {
-  paper: '#e6e1cf',
-  ink: '#16140e',
-  inkSoft: 'rgba(22,20,14,0.55)',
-  inkLine: 'rgba(22,20,14,0.35)',
+  paper: '#ffffff',            // text printed on the nucleus: always light
+  ink: '#1d2433',
+  inkSoft: 'rgba(29,36,51,0.55)',
+  inkLine: 'rgba(29,36,51,0.35)',
   phosphor: '#5c6b28',
   ember: '#a85a32',
   signal: '#1a6aa3',
@@ -1396,9 +1398,22 @@ const INK = {
   mustard: '#c4a35a',
   photon: '#6b4a78',
   proton: '#a85a32',
-  dim: '#55513f',
-  grid: 'rgba(207,200,174,0.55)'
+  dim: '#5b6474',
+  grid: 'rgba(29,36,51,0.1)'
 };
+// Canvas ink follows the page theme (../../assets/theme.js); the draw loop picks it up next frame.
+function syncCanvasTheme(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  INK.ink = dark ? '#ffffff' : '#1d2433';
+  INK.inkSoft = dark ? 'rgba(255,255,255,0.6)' : 'rgba(29,36,51,0.55)';
+  INK.inkLine = dark ? 'rgba(255,255,255,0.38)' : 'rgba(29,36,51,0.35)';
+  INK.dim = dark ? '#aeb5c4' : '#5b6474';
+  INK.grid = dark ? 'rgba(255,255,255,0.1)' : 'rgba(29,36,51,0.1)';
+  INK.ember = dark ? '#e3926a' : '#a85a32';
+  INK.photon = dark ? '#b08fc4' : '#6b4a78';
+}
+syncCanvasTheme();
+window.addEventListener('themechange', () => { syncCanvasTheme(); if (typeof drawFrame === 'function') drawFrame(); });
 
 /* ---------- REFERENCE DATA (§8.5) ---------- */
 const DATA = {
@@ -1459,9 +1474,9 @@ const PHOTON_INTRO = {
 };
 
 const FIG = {
-  1: 'FIG. 05  ·  WAVE & SPECTRUM',
-  2: 'FIG. 05  ·  PHOTON ENERGY',
-  3: 'FIG. 05  ·  PHOTON & IONIZATION'
+  1: 'Wave & spectrum',
+  2: 'Photon energy',
+  3: 'Photon & ionization'
 };
 
 const gates = {};
@@ -1638,9 +1653,10 @@ function rgbCss(rgb, a = 1){
 function plateWashColor(nm){
   const rgb = wavelengthToRgb(nm);
   if(!rgb) return null;
-  // Blend toward paper so type/grid stay readable (printed plate, not neon glow)
-  const paper = { r: 230, g: 225, b: 207 };
-  const t = 0.42;
+  // Blend toward the stage colour so type/grid stay readable (a tint, not a neon glow)
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const paper = dark ? { r: 22, g: 26, b: 34 } : { r: 255, g: 255, b: 255 };
+  const t = dark ? 0.32 : 0.42;
   return {
     r: Math.round(paper.r * (1 - t) + rgb.r * t),
     g: Math.round(paper.g * (1 - t) + rgb.g * t),
@@ -2024,16 +2040,16 @@ function drawSpectrumStrip(){
 
   // axis hints
   ctx.fillStyle = INK.dim;
-  ctx.font = '600 10px "IBM Plex Mono", monospace';
+  ctx.font = '600 10px "Space Mono", monospace';
   ctx.textAlign = 'left';
   if(STATE.act >= 2){
-    ctx.fillText('LOW E', pad, y + stripH + 14);
+    ctx.fillText('Low E', pad, y + stripH + 14);
     ctx.textAlign = 'right';
-    ctx.fillText('HIGH E →', pad + width, y + stripH + 14);
+    ctx.fillText('High E →', pad + width, y + stripH + 14);
   } else {
-    ctx.fillText('LONG λ', pad, y + stripH + 14);
+    ctx.fillText('Long λ', pad, y + stripH + 14);
     ctx.textAlign = 'right';
-    ctx.fillText('SHORT λ', pad + width, y + stripH + 14);
+    ctx.fillText('Short λ', pad + width, y + stripH + 14);
   }
 }
 
@@ -2067,7 +2083,7 @@ function drawWave(){
     ctx.lineTo(xMark, waveY + amp + 10);
     ctx.stroke();
     ctx.fillStyle = INK.ink;
-    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.font = '700 12px "Space Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText('X', xMark, waveY - amp - 16);
     ctx.restore();
@@ -2156,13 +2172,13 @@ function drawTravelingPhotons(waveY, amp, wl){
 
   // Quiet label once during intro / sandbox
   ctx.fillStyle = INK.photon;
-  ctx.font = '600 10px "IBM Plex Mono", monospace';
+  ctx.font = '600 10px "Space Mono", monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('PHOTONS', 16, 22);
+  ctx.fillText('Photons', 16, 22);
   if(STATE.photonIntro && !STATE.introPaused){
     const mj = energyMJmol(STATE.lambdaNm);
     ctx.fillStyle = INK.ink;
-    ctx.font = '600 16px "IBM Plex Mono", monospace';
+    ctx.font = '600 16px "Space Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(
       formatLambda(STATE.lambdaNm) + '  ·  E ≈ ' +
@@ -2254,7 +2270,7 @@ function drawIonScene(){
   ctx.stroke();
 
   ctx.fillStyle = INK.paper;
-  ctx.font = '700 12px "IBM Plex Mono", monospace';
+  ctx.font = '700 12px "Space Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText(STATE.atom.sym, cx, cy + 4);
 
@@ -2728,7 +2744,7 @@ function startPhotonIntro(){
   if(els.photonAside) els.photonAside.hidden = true;
   els.framing.textContent = 'Before the sliders — step through what a photon is.';
   els.actMeta.textContent = 'Act 2 of 3 · Photons';
-  els.viewport.setAttribute('data-fig', 'FIG. 05  ·  WHAT IS A PHOTON?');
+  els.viewport.setAttribute('data-fig', 'What is a photon?');
   els.sourceCallout.classList.remove('visible');
   applyPhotonIntroStep(0);
 }

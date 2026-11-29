@@ -16,7 +16,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Electron Configurations from PES | Atomic Structure", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/07-electron-configurations.html", "description": "Electron configurations simulation. Turn PES peaks into written electron configurations, starting from neon's spectrum.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/suite.css">
 <style>
 /* Module 07 — Act 1: shell-model Ne vs real PES */
@@ -1003,6 +1003,8 @@
   .shorthand-dropping.is-explained .sh-desc{opacity:1;transform:none;transition-delay:0s;}
 }
 </style>
+<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -1010,7 +1012,7 @@
 <body>
 <div class="module-wrap">
   <div class="top-nav">
-    <a href="index.html" class="back-link">← Unit 1b</a>
+    <a href="index.html" class="back-link">← Atomic Structure</a>
     <div class="mod-meta">Module 07 · Electron Configurations</div>
   </div>
 
@@ -1033,13 +1035,13 @@
   </section>
 
   <div id="moduleStage" hidden>
-    <div class="act-meta" id="actMeta">Act 1 of · Neon’s spectrum</div>
     <h1>Electron Configurations</h1>
+    <div class="act-meta" id="actMeta">Act 1 of · Neon’s spectrum</div>
     <p class="framing" id="framing" aria-live="polite">Neon’s shell model sits beside a spectrum. Click through and watch what changes.</p>
     <p class="discovery-line" id="discoveryLine" aria-live="polite"></p>
 
     <div class="act-panel" id="act1" data-act="1">
-      <div class="viewport" id="openerPlate" data-fig="FIG. 07  ·  NEON — SHELL MODEL VS PES" data-beat="1">
+      <div class="viewport" id="openerPlate" data-fig="Neon: shell model vs PES" data-beat="1">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="storyKicker">Shell-model spectrum</div>
@@ -1177,7 +1179,7 @@
     </div>
 
     <div class="act-panel" id="act2" data-act="2" hidden>
-      <div class="viewport guess-plate" id="guessPlate" data-fig="FIG. 07  ·  UNKNOWN PES">
+      <div class="viewport guess-plate" id="guessPlate" data-fig="Unknown PES">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="guessKicker">Unknown spectrum</div>
@@ -1205,7 +1207,7 @@
     </div>
 
     <div class="act-panel" id="act3" data-act="3" hidden>
-      <div class="viewport shells-ie-plate" id="shellsIePlate" data-fig="FIG. 07  ·  SUBSHELL IONIZATION ENERGIES">
+      <div class="viewport shells-ie-plate" id="shellsIePlate" data-fig="Subshell ionization energies">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker">Electron shells, subshells, and IE</div>
@@ -1241,7 +1243,7 @@
     </div>
 
     <div class="act-panel" id="act4" data-act="4" hidden>
-      <div class="viewport fill-plate" id="fillPlate" data-fig="FIG. 07  ·  K — MEASURED PES">
+      <div class="viewport fill-plate" id="fillPlate" data-fig="K: measured PES">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="fillKicker">Potassium</div>
@@ -1276,7 +1278,7 @@
     </div>
 
     <div class="act-panel" id="act5" data-act="5" hidden>
-      <div class="viewport blocks-plate blocks-mode-why" id="blocksPlate" data-fig="FIG. 07  ·  PERIOD 4 — WHY 3d">
+      <div class="viewport blocks-plate blocks-mode-why" id="blocksPlate" data-fig="Period 4: why 3d">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="blocksKicker">Why 3d appears</div>
@@ -1313,7 +1315,7 @@
     </div>
 
     <div class="act-panel" id="act6" data-act="6" hidden>
-      <div class="viewport shorthand-plate" id="shorthandPlate" data-fig="FIG. 07  ·  SHORT-HAND CONFIGURATIONS">
+      <div class="viewport shorthand-plate" id="shorthandPlate" data-fig="Short-hand configurations">
         <div class="plate-body">
           <div class="story-panel" aria-live="polite">
             <div class="beat-kicker" id="shorthandKicker">Full configurations</div>
@@ -1544,7 +1546,7 @@
     {
       sym: 'Mg',
       name: 'Magnesium',
-      fig: 'FIG. 07  ·  UNKNOWN PES',
+      fig: 'Unknown PES',
       kicker: 'Unknown spectrum',
       story: 'Here is another photoelectron spectrum. Use the peak heights and binding energies to decide which element it is.',
       help: 'Count electrons from the heights, then match the binding energies to an atom you already know.',
@@ -1565,7 +1567,7 @@
     {
       sym: 'Ar',
       name: 'Argon',
-      fig: 'FIG. 07  ·  UNKNOWN PES',
+      fig: 'Unknown PES',
       kicker: 'Unknown spectrum',
       story: 'Another measured spectrum. Peak heights count electrons; binding energies place each subshell. Which atom is this?',
       help: 'Five peaks — one deep, a pair in the middle, a pair on the right. How many electrons total?',
@@ -1588,7 +1590,7 @@
     {
       sym: 'Cl',
       name: 'Chlorine',
-      fig: 'FIG. 07  ·  UNKNOWN PES',
+      fig: 'Unknown PES',
       kicker: 'Unknown spectrum',
       story: 'Last unknown for this section. Compare heights carefully on the rightmost peaks before you guess.',
       help: 'Look at the shallowest peak height — is it full like argon’s, or one electron short?',
@@ -1644,7 +1646,7 @@
       sym: 'K',
       name: 'Potassium',
       z: 19,
-      fig: 'FIG. 07  ·  K — MEASURED PES',
+      fig: 'K: measured PES',
       configAria: 'Potassium electron configuration: 1s2 2s2 2p6 3s2 3p6 4s1',
       configHtml: cfgTerm(1,'s',2) + cfgTerm(2,'s',2) + cfgTerm(2,'p',6) +
         cfgTerm(3,'s',2) + cfgTerm(3,'p',6) + cfgTerm(4,'s',1),
@@ -1668,7 +1670,7 @@
       sym: 'Ca',
       name: 'Calcium',
       z: 20,
-      fig: 'FIG. 07  ·  Ca — MEASURED PES',
+      fig: 'Ca: measured PES',
       configAria: 'Calcium electron configuration: 1s2 2s2 2p6 3s2 3p6 4s2',
       configHtml: cfgTerm(1,'s',2) + cfgTerm(2,'s',2) + cfgTerm(2,'p',6) +
         cfgTerm(3,'s',2) + cfgTerm(3,'p',6) + cfgTerm(4,'s',2),
@@ -1692,7 +1694,7 @@
       sym: 'Sc',
       name: 'Scandium',
       z: 21,
-      fig: 'FIG. 07  ·  Sc — MEASURED PES',
+      fig: 'Sc: measured PES',
       configAria: 'Scandium electron configuration: 1s2 2s2 2p6 3s2 3p6 4s2 3d1',
       configHtml: cfgTerm(1,'s',2) + cfgTerm(2,'s',2) + cfgTerm(2,'p',6) +
         cfgTerm(3,'s',2) + cfgTerm(3,'p',6) + cfgTerm(4,'s',2) + cfgTerm(3,'d',1),
@@ -2016,7 +2018,7 @@
       kicker: 'Why 3d appears',
       story: 'Scandium’s spectrum showed a new place for electrons — 3d. As we’ve seen so far, s holds two, p holds six, and now we see that d holds 10. Now we can see that the periodic table is actually organized in a way that shows this pattern. On the next page, we can see the entire periodic table, and each electron configuration.',
       help: 'Count the shaded cells between Ca and Ga. How does that number relate to a full 3d subshell?',
-      fig: 'FIG. 07  ·  PERIOD 4 — WHY 3d'
+      fig: 'Period 4: why 3d'
     },
     {
       mode: 'table',
@@ -2024,7 +2026,7 @@
       kicker: 'Configurations across the table',
       story: 'Each cell is softly coloured by where its last electron goes. Move across and down — the configuration above tracks with you.',
       help: 'Pick a mustard cell, then a blue one. What letter just changed in the configuration?',
-      fig: 'FIG. 07  ·  PERIODIC TABLE — CONFIGURATIONS'
+      fig: 'Periodic table: configurations'
     }
   ];
 
@@ -2621,7 +2623,7 @@
     STATE.fillZoom = zoom;
 
     els.fillPlate.dataset.fig = zoom
-      ? ('FIG. 07  ·  ' + spec.sym + ' — VALENCE ZOOM')
+      ? (spec.sym + ': valence zoom')
       : spec.fig;
 
     buildFillSpectrum(spec, {
@@ -3208,7 +3210,7 @@
 
     els.actMeta.textContent = 'Act 2 · Unknown spectra · ' + (i + 1) + ' / ' + GUESS_SPECTRA.length;
     els.guessPlate.dataset.fig = STATE.guessRevealed
-      ? ('FIG. 07  ·  ' + spec.sym + ' — MEASURED PES')
+      ? (spec.sym + ': measured PES')
       : spec.fig;
     els.guessKicker.textContent = STATE.guessRevealed ? (spec.sym + ' — measured') : spec.kicker;
     els.guessStory.textContent = STATE.guessRevealed
@@ -3259,7 +3261,7 @@
     const spec = currentGuess();
     STATE.guessRevealed = true;
     els.guessPlate.classList.add('guess-revealed');
-    els.guessPlate.dataset.fig = 'FIG. 07  ·  ' + spec.sym + ' — MEASURED PES';
+    els.guessPlate.dataset.fig = spec.sym + ': measured PES';
     els.guessConfig.setAttribute('aria-hidden', 'false');
     els.guessSolvedTag.textContent = spec.name + ' · ' + spec.sym;
     els.guessKicker.textContent = spec.sym + ' — measured';
