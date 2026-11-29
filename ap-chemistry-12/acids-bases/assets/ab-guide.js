@@ -156,7 +156,7 @@
     if (aria) cv.setAttribute('aria-label', aria);
     wrap.appendChild(cv); left.appendChild(wrap);
     const c = { cv, g: cv.getContext('2d'), h, draw, t0: performance.now() };
-    cv.addEventListener('click', () => { if (onTap) onTap(); else c.t0 = performance.now(); });
+    cv.addEventListener('click', e => { if (onTap) onTap(e); else c.t0 = performance.now(); });
     cur.canvases.push(c);
     return c;
   }
@@ -759,8 +759,8 @@
       load() {
         const d = AbTitration.demo();
         d.controls(top);
-        const c = canvas(560, (g, W, H, t, dt) => d.draw(g, W, H, t, dt), () => d.swirl(),
-          'A titration: NaOH in a burette above an Erlenmeyer flask of acid with phenolphthalein, and a magnifying lens on the burette reading');
+        const c = canvas(560, (g, W, H, t, dt) => d.draw(g, W, H, t, dt), e => d.tap(e),
+          'A titration: NaOH in a burette above an Erlenmeyer flask of acid with phenolphthalein, and a magnifying lens on the burette reading. Click the flask or the burette to see the particles in it.');
         d.rig(c.cv);
         d.table(right);
         grid.classList.add('is-demo');

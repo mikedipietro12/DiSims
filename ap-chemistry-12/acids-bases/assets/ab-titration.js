@@ -6,9 +6,11 @@
    point nears; past the equivalence point the whole flask stays pink, faint for one drop, deep for an overshoot.
    The acid concentrations are made up for the demo (labs keep their secrets: strategy principle 6).
    The state lives here, not in the stage, so trials survive moving between sections.
+   The particle view: click the flask (or press M) and the lens shows the particles in the flask as the titration runs;
+   click the burette and it shows the NaOH; click the lens to go back to the reading.
 
    const d = AbTitration.demo();      d.controls(host) (sample) · d.rig(canvas) (burette controls on the picture)
-                                      · d.table(host) · d.draw(g, W, H, t, dt) · d.swirl()
+                                      · d.table(host) · d.draw(g, W, H, t, dt) · d.swirl() · d.tap(clickEvent)
    AbTitration.bench(host, onPick)    the glassware, each piece a button                                    */
 (function (global) {
   'use strict';
@@ -26,7 +28,7 @@
   const PINK = '#f25aa8';                             // phenolphthalein (pink means phenolphthalein, nothing else)
 
   const st = {
-    sample: 'HCl', flow: 'closed', v: 0, r0: STARTS[0], startIx: 0, flash: 0, swirlT: 0, dropT: 0,
+    sample: 'HCl', flow: 'closed', view: 'read', v: 0, r0: STARTS[0], startIx: 0, flash: 0, swirlT: 0, dropT: 0,
     drops: [], trials: { HCl: [], H2SO4: [] }, listeners: []
   };
   const S = () => SAMPLES[st.sample];
@@ -56,12 +58,12 @@
   // ---------- drawing: a stand and clamp, a glass burette with a turning stopcock, an Erlenmeyer flask on a white tile,
   // and a magnifying lens on the burette reading ----------
   const BX = 150;                                     // the burette's centre line
-  const TIP = { x: BX, y: 418 };                      // the end of the burette tip, just inside the flask's neck
-  const SCALE = { top: 34, mlPx: 6 };                 // 0 mL at the top of the scale, 6 px per mL
+  const TIP = { x: BX, y: 396 };                      // the end of the burette tip, just inside the flask's neck
+  const SCALE = { top: 34, mlPx: 5.6 };               // 0 mL at the top of the scale, 5.6 px per mL
   const yOf = r => SCALE.top + r * SCALE.mlPx;
-  const FLASK = { y: 512, neck: 13, body: 66, shoulder: 440, top: 402 };
+  const FLASK = { y: 512, top: 376, rimH: 7, rim: 19, neck: 15, shoulder: 412, body: 52 };   // base 104 wide, 136 tall
   const LENS = { x: 565, y: 205, r: 148 };
-  const surfaceY = () => FLASK.y - 24 - st.v * 0.42;  // the flask's liquid rises as NaOH goes in
+  const surfaceY = () => FLASK.y - 26 - st.v * 0.55;  // the flask's liquid rises as NaOH goes in
   function step(dt) {
     if (st.flow === 'stream') { add(0.65 * dt); if (Math.random() < 0.5) st.drops.push({ y: TIP.y, stream: true }); }
     if (st.flow === 'drop') { st.dropT += dt; if (st.dropT > 0.45) { st.dropT = 0; st.drops.push({ y: TIP.y }); } }
@@ -92,16 +94,93 @@
   }
   function hGrad(g, x0, x1, stops) { const gr = g.createLinearGradient(x0, 0, x1, 0); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
   function vGrad(g, y0, y1, stops) { const gr = g.createLinearGradient(0, y0, 0, y1); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c)); return gr; }
-  function flaskPath(g, inset) {
-    const f = FLASK, i = inset || 0, n = f.neck - i, b = f.body - i;
+  function flaskPath(g, inset) {   // the body and neck, from under the rim, round the base and back up
+    const f = FLASK, i = inset || 0, n = f.neck - i, b = f.body - i, top = f.top - f.y + f.rimH + i, sh = f.shoulder - f.y;
     g.beginPath();
-    g.moveTo(-n, f.top - f.y + 4 + i); g.lineTo(-n, f.shoulder - f.y);
-    g.lineTo(-b + 4, -10 - i); g.quadraticCurveTo(-b, -i, -b + 10, -i);
-    g.lineTo(b - 10, -i); g.quadraticCurveTo(b, -i, b - 4, -10 - i);
-    g.lineTo(n, f.shoulder - f.y); g.lineTo(n, f.top - f.y + 4 + i);
+    g.moveTo(-n, top); g.lineTo(-n, sh);
+    g.lineTo(-b, -9 - i * 0.4); g.quadraticCurveTo(-b + 1, -i, -b + 9, -i);
+    g.lineTo(b - 9, -i); g.quadraticCurveTo(b - 1, -i, b, -9 - i * 0.4);
+    g.lineTo(n, sh); g.lineTo(n, top);
   }
   const halfAt = y => { const f = FLASK, k = A.clamp((f.y - y) / (f.y - f.shoulder), 0, 1); return f.body - (f.body - f.neck) * k; };
+  // ---------- the particle view ----------
+  // The flask: the acid's ions plus the NaOH added so far, scaled so the acid gives UNITS H⁺ (every particle stands for
+  // the same amount, whatever its kind). Each new unit of NaOH comes in at the top as Na⁺ + OH⁻, and each OH⁻ that
+  // meets an H₃O⁺ makes 2 H₂O. H₂SO₄: the first H⁺ is strong and HSO₄⁻ is weak (Data Booklet), so the flask starts with
+  // H₃O⁺ and HSO₄⁻; once the H₃O⁺ is used up, the H⁺ moves from HSO₄⁻ to OH⁻ (SO₄²⁻ + H₂O). Past the equivalence
+  // point OH⁻ builds up. The burette: Na⁺ and OH⁻ in water, the same all the way down.
+  const UNITS = 8, PS = 15, NWATER = 18;
+  const TANK = { w: 2 * (LENS.r - 5), h: 2 * (LENS.r - 5) };
+  const unitMol = () => V_SAMPLE * S().c * S().protons / UNITS;
+  const unitsAdded = () => Math.floor(st.v * C_NAOH / unitMol() + 1e-6);
+  function flaskList(n) {   // what the flask holds after n units of NaOH, as particles
+    const left = UNITS - n, half = UNITS / 2, L = [], put = (k, m) => { for (let i = 0; i < m; i++) L.push(k); };
+    if (S().protons === 1) { put('Cl', UNITS); put('H3O', Math.max(0, left)); }
+    else { const hs = A.clamp(left, 0, half); put('H3O', Math.max(0, left - half)); put('HSO4', hs); put('SO4', half - hs); }
+    put('Na', n); put('OH', Math.max(0, -left));
+    return L;
+  }
+  function newTank(t, list, react) {
+    const b = A.tank.make(t); b.round = true; b.mergeWater = true; b.react = react || null;
+    for (let i = 0; i < NWATER; i++) A.tank.add(b, 'H2O', TANK, PS, { instant: true });
+    list.forEach(k => A.tank.add(b, k, TANK, PS, { instant: true }));
+    return b;
+  }
+  const tanks = { flask: null, burette: null };
+  function flaskTank(t) {
+    const n = unitsAdded(); let tk = tanks.flask;
+    // a new trial, the other sample, or a jump (a dev hook): start again with the right particles in place
+    if (!tk || tk.sample !== st.sample || n < tk.n || n - tk.n > 3) tk = tanks.flask = { b: newTank(t, flaskList(n), 'neutralize'), sample: st.sample, n };
+    while (tk.n < n) {   // the NaOH that just landed comes in at the top
+      tk.n++;
+      ['Na', 'OH'].forEach((k, i) => { const p = A.tank.add(tk.b, k, TANK, PS, { x: TANK.w / 2 + (i ? 12 : -12) + (Math.random() - 0.5) * 20, y: 26, vy: 45 }); p.born = 0; });
+    }
+    return tk.b;
+  }
+  function buretteTank(t) { return tanks.burette || (tanks.burette = newTank(t, ['Na', 'OH', 'Na', 'OH', 'Na', 'OH', 'Na', 'OH', 'Na', 'OH'])); }
+  // where a click lands: the lens, the flask or the burette
+  function hit(x, y) {
+    if (Math.hypot(x - LENS.x, y - LENS.y) <= LENS.r + 8) return 'lens';
+    if (y >= FLASK.top - 4 && y <= FLASK.y + 6 && Math.abs(x - BX) <= halfAt(y) + 6) return 'flask';
+    if (y >= 6 && y < FLASK.top - 4 && Math.abs(x - BX) <= 18) return 'burette';
+    return null;
+  }
+  function tapAt(x, y) {
+    const h = hit(x, y);
+    if (!h) { st.swirlT = 1.1; return; }
+    st.view = h === 'lens' || st.view === h ? 'read' : h;
+  }
+  const VIEWS = ['read', 'flask', 'burette'];
+  const nextView = () => { st.view = VIEWS[(VIEWS.indexOf(st.view) + 1) % VIEWS.length]; };
+  let dims = { W: 760, H: 560 }, cvRef = null;
+  const toCanvas = e => { const r = cvRef.getBoundingClientRect(); return [(e.clientX - r.left) * dims.W / r.width, (e.clientY - r.top) * dims.H / r.height]; };
+  function tap(e) { if (!cvRef || !e || e.clientX == null) { st.swirlT = 1.1; return; } tapAt(...toCanvas(e)); }
+  // the callout: a ring on the part being looked at, joined to the lens
+  function callout(g, P, x, y, r) {
+    const dx = LENS.x - x, dy = LENS.y - y, d = Math.hypot(dx, dy), nx = -dy / d, ny = dx / d, R = LENS.r + 3;
+    g.save(); g.strokeStyle = P.dark ? 'rgba(160,190,235,0.45)' : 'rgba(86,101,124,0.45)'; g.lineWidth = 1.4;
+    g.beginPath(); g.rect(0, 0, dims.W, dims.H); g.rect(188, 40, 166, 262); g.clip('evenodd');   // not through the burette controls
+    g.beginPath(); g.moveTo(x + nx * r, y + ny * r); g.lineTo(LENS.x + nx * R, LENS.y + ny * R);
+    g.moveTo(x - nx * r, y - ny * r); g.lineTo(LENS.x - nx * R, LENS.y - ny * R); g.stroke();
+    g.strokeStyle = P.dark ? '#cfe3ff' : '#56657c'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }
+  function drawTank(g, P, b, dt, pink, flash) {
+    const Lx = LENS.x, Ly = LENS.y, R = LENS.r;
+    g.save(); g.beginPath(); g.arc(Lx, Ly, R, 0, Math.PI * 2); g.clip();
+    g.fillStyle = P.water; g.fillRect(Lx - R, Ly - R, 2 * R, 2 * R);
+    if (pink > 0) { g.fillStyle = A.hexA(PINK, pink * 0.4); g.fillRect(Lx - R, Ly - R, 2 * R, 2 * R); }
+    if (flash > 0.01) {   // the NaOH lands at the top of the view
+      const gr = g.createRadialGradient(Lx, Ly - R, 4, Lx, Ly - R, R * 1.1);
+      gr.addColorStop(0, A.hexA(PINK, Math.min(0.6, flash * 0.6))); gr.addColorStop(1, A.hexA(PINK, 0));
+      g.fillStyle = gr; g.fillRect(Lx - R, Ly - R, 2 * R, 2 * R);
+    }
+    A.tank.step(b, TANK, Math.min(dt, 0.05));
+    A.tank.draw(g, b, { x: Lx - TANK.w / 2, y: Ly - TANK.h / 2 }, P);
+    g.restore();
+  }
   function draw(g, W, H, t, dt) {
+    dims = { W, H };
     step(dt || 0);
     const P = A.pal(), L = look(P);
     g.fillStyle = P.stage; g.fillRect(0, 0, W, H);
@@ -173,14 +252,27 @@
     g.restore();
     // printed graduations, the outline, the rim, a shine down the left
     g.strokeStyle = L.print; g.lineWidth = 1.2; g.fillStyle = L.print; g.font = '700 8px ' + A.FONT; g.textAlign = 'left';
-    [[-28, '50'], [-52, '100'], [-70, '150']].forEach(([y, lab]) => { const w = halfAt(FLASK.y + y); g.beginPath(); g.moveTo(w - 22, y); g.lineTo(w - 10, y); g.stroke(); g.fillText(lab, w - 40, y + 3); });
+    [[-30, '50'], [-56, '100'], [-80, '150']].forEach(([y, lab]) => { const w = halfAt(FLASK.y + y); g.beginPath(); g.moveTo(w - 20, y); g.lineTo(w - 9, y); g.stroke(); g.textAlign = 'right'; g.fillText(lab, w - 23, y + 3); });
     flaskPath(g, 0); g.strokeStyle = L.edge; g.lineWidth = 1.8; g.stroke();
-    g.beginPath(); g.ellipse(0, FLASK.top - FLASK.y + 4, FLASK.neck + 2.5, 2.6, 0, 0, Math.PI * 2); g.stroke();
+    A.rrect(g, -FLASK.rim, FLASK.top - FLASK.y, 2 * FLASK.rim, FLASK.rimH, 3);   // the flared rim
+    g.fillStyle = hGrad(g, -FLASK.rim, FLASK.rim, [L.glassA, L.glassB, L.glassA]); g.fill(); g.stroke();
     g.strokeStyle = L.shine; g.lineWidth = 3; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(-FLASK.neck + 4, FLASK.top - FLASK.y + 12); g.lineTo(-FLASK.neck + 4, FLASK.shoulder - FLASK.y - 2); g.lineTo(-FLASK.body + 18, -16); g.stroke();
+    g.beginPath(); g.moveTo(-FLASK.neck + 5, FLASK.top - FLASK.y + FLASK.rimH + 6); g.lineTo(-FLASK.neck + 5, FLASK.shoulder - FLASK.y + 2); g.lineTo(-FLASK.body + 13, -15); g.stroke();
     g.restore();
-    // the lens: a magnified view of the burette at the liquid level, joined to it, read to 0.01 mL
+    // the lens: a magnified view of the burette at the liquid level, read to 0.01 mL, or the particles in the flask or
+    // the burette, joined to the part they come from
     const r = reading(), Lx = LENS.x, Ly = LENS.y, R = LENS.r;
+    if (st.view === 'flask') {
+      callout(g, P, BX, FLASK.y - 24, 20);
+      drawTank(g, P, flaskTank(t), dt || 0, bulk, st.flash);
+      A.text(g, 'In the flask', Lx, Ly - R - 18, L.ink, 17, 700);
+    } else if (st.view === 'burette') {
+      callout(g, P, BX, Math.min(yBot - 12, Math.max(lvl + 14, yBot - 26)), 14);
+      drawTank(g, P, buretteTank(t), dt || 0, 0, 0);
+      A.text(g, 'In the burette', Lx, Ly - R - 18, L.ink, 17, 700);
+    }
+    if (st.view !== 'read') A.text(g, 'scaled', Lx + R + 8, Ly + R - 2, P.dim, 10, 500, 'left');
+    else {
     g.save(); g.beginPath(); g.arc(Lx, Ly, R, 0, Math.PI * 2); g.clip();
     g.fillStyle = P.dark ? '#0e1830' : '#f6f9fd'; g.fillRect(Lx - R, Ly - R, 2 * R, 2 * R);
     const pxPerMl = 300, tw = 150, tx = Lx - tw / 2;
@@ -197,6 +289,7 @@
     g.beginPath(); g.moveTo(tx + 6, Ly - 18); g.quadraticCurveTo(Lx, Ly + 18, tx + tw - 6, Ly - 18); g.stroke();
     g.setLineDash([7, 6]); g.strokeStyle = P.dim; g.lineWidth = 1.5; g.beginPath(); g.moveTo(Lx - R, Ly); g.lineTo(Lx + R, Ly); g.stroke(); g.setLineDash([]);
     g.restore();
+    }
     // the lens rim, with a glint
     g.save(); g.lineWidth = 9; g.strokeStyle = hGrad(g, Lx - R, Lx + R, L.metal); g.beginPath(); g.arc(Lx, Ly, R + 3, 0, Math.PI * 2); g.stroke();
     g.lineWidth = 6; g.strokeStyle = P.dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(Lx, Ly, R - 10, Math.PI * 1.1, Math.PI * 1.35); g.stroke();
@@ -206,8 +299,9 @@
 
   // ---------- controls and the trials table (HTML) ----------
   // The stopcock controls sit on the picture, right beside the burette, so the flask stays in view while they are used.
-  // Keyboard (a game-like feel): hold S to stream, D dropwise on / off, F one drop, hold W to swirl, N new trial,
-  // 1 / 2 the sample. Arrow keys, Space and P are left alone: presentation view and clickers use them.
+  // New trial sits above the trials table, away from the burette controls, so it isn't pressed by accident.
+  // Keyboard (a game-like feel): hold S to stream, D dropwise on / off, F one drop, X stop, hold W to swirl, N new trial,
+  // M the lens view (reading, flask, burette), 1 / 2 the sample. Arrow keys, Space and P are left alone: presentation view and clickers use them.
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const keys = { s: false, w: false };
   let streamByKey = false;
@@ -224,6 +318,7 @@
   const kbd = k => ' <kbd class="ab-key">' + k + '</kbd>';
   const oneDrop = () => { if (reading() < 50) st.drops.push({ y: TIP.y }); };
   const setFlow = f => { st.flow = st.flow === f ? 'closed' : f; st.dropT = 0.45; changed(); };
+  const stop = () => { if (st.flow !== 'closed') { st.flow = 'closed'; changed(); } };
   // sample: a row above the picture. The rig: the burette controls placed on the picture beside the burette.
   function controls(host) {
     const r1 = el('div', 'ab-switch-row');
@@ -232,6 +327,8 @@
     st.listeners.push(refreshSample);
   }
   function rig(cv) {
+    cvRef = cv;
+    cv.addEventListener('mousemove', e => { cv.style.cursor = hit(...toCanvas(e)) ? 'pointer' : ''; });
     const wrap = cv.parentNode, box = el('div', 'ab-ti-rig');
     wrap.insertBefore(box, cv); box.appendChild(cv);
     const panel = el('div', 'ab-ti-panel'); panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Burette controls');
@@ -239,9 +336,9 @@
     const stream = btn('Stream' + kbd('S'), 'ab-ti-flow', () => setFlow('stream'));
     const drop = btn('Dropwise' + kbd('D'), 'ab-ti-flow', () => setFlow('drop'));
     btn('One drop' + kbd('F'), '', oneDrop);
+    btn('Stop' + kbd('X'), 'ab-ti-stop', stop);
     panel.appendChild(el('span', 'ab-ti-gap'));
     btn('Swirl' + kbd('W'), '', () => { st.swirlT = 1.1; });
-    btn('New trial' + kbd('N'), 'primary', newTrial);
     box.appendChild(panel);
     const refresh = () => { stream.setAttribute('aria-pressed', st.flow === 'stream' ? 'true' : 'false'); drop.setAttribute('aria-pressed', st.flow === 'drop' ? 'true' : 'false'); };
     refresh(); st.listeners.push(refresh);
@@ -256,8 +353,10 @@
     if (k === 's') { if (!e.repeat) { keys.s = true; if (st.flow !== 'stream') { streamByKey = true; st.flow = 'stream'; changed(); } } }
     else if (k === 'd') { if (!e.repeat) setFlow('drop'); }
     else if (k === 'f') oneDrop();
+    else if (k === 'x') stop();
     else if (k === 'w') { keys.w = true; st.swirlT = Math.max(st.swirlT, 0.6); }
     else if (k === 'n') { if (!e.repeat) newTrial(); }
+    else if (k === 'm') { if (!e.repeat) nextView(); }
     else if (k === '1') setSample('HCl');
     else if (k === '2') setSample('H2SO4');
     else return;
@@ -271,6 +370,8 @@
   addEventListener('blur', () => { keys.w = false; if (keys.s && streamByKey) { st.flow = 'closed'; changed(); } keys.s = false; streamByKey = false; });
   const ua = () => global.SolUI && global.SolUI.ua;
   function table(host) {
+    const bar = el('div', 'ab-ti-actions'), nt = el('button', 'btn primary', 'New trial' + kbd('N'));
+    nt.type = 'button'; nt.addEventListener('click', newTrial); bar.appendChild(nt); host.appendChild(bar);
     const box = el('div', 'ab-ti-table'); host.appendChild(box);
     const render = () => {
       const tr = st.trials[st.sample], s = S();
@@ -311,9 +412,11 @@
   if (q.get('sample') && SAMPLES[q.get('sample')]) st.sample = q.get('sample');
   if (q.get('trials')) q.get('trials').split(',').forEach((v, i) => st.trials[st.sample].push({ i: STARTS[i % STARTS.length], f: STARTS[i % STARTS.length] + +v, v: +v }));
   if (q.get('ti')) st.v = +q.get('ti');
+  if (VIEWS.indexOf(q.get('view')) >= 0) st.view = q.get('view');   // &view=flask or burette
   function demo() {
     st.listeners = [];   // the stage was rebuilt: old controls are gone
-    return { draw, controls, rig, table, swirl: () => { st.swirlT = 1.1; }, state: st, vEq };
+    return { draw, controls, rig, table, swirl: () => { st.swirlT = 1.1; }, tap, tapAt, state: st, vEq,
+      flaskList, unitsAdded, tank: () => tanks.flask && tanks.flask.b, hit };
   }
 
   // ---------- the glassware bench: drawn to look like the real equipment, each piece a button ----------
@@ -333,10 +436,10 @@
     '</defs>';
   const ticks = (x, y0, n, dy, long) => Array.from({ length: n }, (_, i) => '<line x1="' + x + '" x2="' + (x + (i % long ? 5 : 9)) + '" y1="' + (y0 + i * dy) + '" y2="' + (y0 + i * dy) + '" class="b-tick"/>').join('');
   const shine = d => '<path d="' + d + '" class="b-shine"/>';
-  const ERL = '<path d="M131 356 V372 L100 404 Q98 408 103 408 L181 408 Q186 408 184 404 L153 372 V356" fill="url(#bGlass)" class="b-edge"/>' +
-    '<path d="M110 394 L174 394 L183 404 Q185 407.5 181 407.5 L103 407.5 Q99 407.5 101 404 Z" fill="url(#bLiq)"/>' +
-    '<ellipse cx="142" cy="356" rx="13" ry="2.4" class="b-rim"/>' + shine('M135 362 V374 L110 401') +
-    '<line x1="160" x2="168" y1="385" y2="385" class="b-print"/><line x1="156" x2="164" y1="378" y2="378" class="b-print"/>';
+  const ERL = '<path d="M132 335 V352 L111 402 Q110 408 116 408 H168 Q174 408 173 402 L152 352 V335" fill="url(#bGlass)" class="b-edge"/>' +
+    '<path d="M115.5 391 H168.5 L172.5 401 Q173.5 406.5 168 406.5 H116 Q110.5 406.5 111.5 401 Z" fill="url(#bLiq)"/>' +
+    '<rect x="129.5" y="329" width="25" height="6" rx="2" fill="url(#bGlass)" class="b-edge"/>' + shine('M136 340 V353 L117 398') +
+    '<line x1="158" x2="165" y1="382" y2="382" class="b-print"/><line x1="155" x2="162" y1="372" y2="372" class="b-print"/>';
   function beaker(cx) {   // a 250 mL beaker with a spout, a little liquid, printed graduations and WASTE
     const x0 = cx - 34, x1 = cx + 34;
     return '<path d="M' + (x0 - 5) + ' 318 Q' + x0 + ' 319 ' + x0 + ' 324 V400 Q' + x0 + ' 408 ' + (x0 + 8) + ' 408 H' + (x1 - 8) + ' Q' + x1 + ' 408 ' + x1 + ' 400 V320" fill="url(#bGlass)" class="b-edge"/>' +

@@ -275,16 +275,24 @@ body.learn-mode .ab-sq-side{font-size:clamp(1.05rem,1.5vw,1.5rem);}
 .ab-ti-panel .btn{font-size:max(11px,2.05cqi);padding:0.9cqi 1.2cqi;min-height:0;justify-content:space-between;display:flex;align-items:center;gap:0.4em;text-align:left;}
 .ab-ti-panel .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink,#fff);}
 .ab-ti-gap{height:1.6cqi;}
+.ab-ti-actions{display:flex;justify-content:flex-end;margin:0 0 0.6rem;}
+.ab-ti-actions .btn{display:flex;align-items:center;gap:0.4em;}
 .ab-key{display:inline-block;min-width:1.6em;padding:0.05em 0.35em;font:700 0.85em var(--font-mono, monospace);text-align:center;color:var(--ink);
   background:var(--field, #f3f5f9);border:1.5px solid var(--line-strong);border-bottom-width:3px;border-radius:5px;line-height:1.3;}
 .btn[aria-pressed="true"] .ab-key,.btn.primary .ab-key{color:var(--ink);}
-body.learn-mode .ab-stage .ab-canvas-wrap .ab-ti-rig{height:100%;width:auto;max-width:100%;aspect-ratio:760 / 560;}
+/* presentation view: the picture fills its space at its own shape (a round lens stays round), whichever way it runs out */
+body.learn-mode .ab-stage .ice-grid.is-demo .ab-canvas-wrap{container-type:size;}
+body.learn-mode .ab-stage .ab-canvas-wrap .ab-ti-rig{width:min(100cqw, 100cqh * 760 / 560);height:auto;max-width:none;aspect-ratio:760 / 560;}
 body.learn-mode .ab-stage .ab-ti-rig .ab-canvas{width:100%;height:100%;max-height:none;}
 body.learn-mode .ab-stage .ice-grid.is-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,24rem);grid-template-rows:auto minmax(0,1fr);gap:0.7rem 1rem;}
 body.learn-mode .ab-stage .ice-grid.is-demo .ice-top{grid-column:1 / -1;}
 body.learn-mode .ab-stage .ice-grid.is-demo .ice-left{grid-column:1;min-height:0;}
 body.learn-mode .ab-stage .ice-grid.is-demo .ice-right{grid-column:2;overflow:auto;align-self:start;max-height:100%;}
 body.learn-mode .ab-stage .ice-grid.is-demo .ab-ti-table .ab-table{font-size:clamp(0.9rem,1.1vw,1.15rem);}
+@media (max-width: 900px) {   /* tablet portrait: the table goes under the picture so the picture keeps the width */
+  body.learn-mode .ab-stage .ice-grid.is-demo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;}
+  body.learn-mode .ab-stage .ice-grid.is-demo .ice-right{grid-column:1;align-self:stretch;max-height:32vh;}
+}
 body.learn-mode .ab-stage .ice-grid.is-demo .ab-ti-table th,body.learn-mode .ab-stage .ice-grid.is-demo .ab-ti-table td{padding:0.35rem 0.4rem;}
 /* the titration demo */
 .ab-ti-controls{display:flex;flex-direction:column;gap:0.45rem;}

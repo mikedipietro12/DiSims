@@ -74,9 +74,11 @@
     HCl: { label:'HCl',  role:'mol',    charge:'',  heavy:'Cl', hs:[0] },
     H2O: { label:'H₂O',  role:'water',  charge:'',  heavy:'O',  hs:[38, 142] },
     Sr:  { label:'Sr²⁺', role:'cation', charge:'+', heavy:'Sr', hs:[] },
+    HSO4:{ label:'HSO₄⁻', role:'anion', charge:'−', heavy:'S',  hs:[-60] },
+    SO4: { label:'SO₄²⁻', role:'anion', charge:'2−', heavy:'S', hs:[] },
     Wn:  { label:'H₂O',  role:'h2o',    charge:'',  heavy:'O',  hs:[38, 142] }   // water made by neutralization: full strength
   };
-  const HEAVY_R = { O:1.0, Cl:1.28, F:0.98, N:1.05, Na:1.1, Sr:1.2 };
+  const HEAVY_R = { O:1.0, Cl:1.28, F:0.98, N:1.05, Na:1.1, Sr:1.2, S:1.3 };
   function roleColour(role, P) {
     return role === 'acid' ? C.acid : role === 'base' ? C.base : role === 'anion' ? C.anion : role === 'cation' ? C.cation
       : role === 'mol' ? P.molFill : role === 'h2o' ? (P.dark ? '#aab4cc' : '#e4ebf3') : P.waterMol;
@@ -84,10 +86,10 @@
   function particle(g, key, x, y, s, rot, alpha, P) {
     P = P || pal();
     const sp = SPECIES[key], water = sp.role === 'water', k = water ? 0.62 : 1;
-    const col = roleColour(sp.role, P), R = s * k * HEAVY_R[sp.heavy], hr = s * k * 0.56;
+    const col = roleColour(sp.role, P), R = s * k * HEAVY_R[sp.heavy], hr = s * k * 0.56, hd = s * k * Math.max(0.95, HEAVY_R[sp.heavy] * 0.85);
     g.save(); g.globalAlpha = alpha * (water ? 0.6 : 1);
     sp.hs.forEach(a => {
-      const t = rot + a * Math.PI / 180, hx = x + Math.cos(t) * s * k * 0.95, hy = y + Math.sin(t) * s * k * 0.95;
+      const t = rot + a * Math.PI / 180, hx = x + Math.cos(t) * hd, hy = y + Math.sin(t) * hd;
       if (P.dark) { g.fillStyle = water ? P.waterMol : P.h; if (!water) { g.shadowColor = P.h; g.shadowBlur = 5; } circ(g, hx, hy, hr); g.shadowBlur = 0; }
       else { ball(g, hx, hy, hr, '#ffffff', false); ring(g, hx, hy, hr, water ? 'rgba(29,36,51,0.25)' : P.ink, water ? 1 : 1.3); }
     });
@@ -99,7 +101,7 @@
     if (!water) {
       const onDark = sp.role === 'acid' || sp.role === 'base';
       if (!sp.hs.length || sp.role === 'mol' || sp.role === 'h2o') { // Cl⁻, F⁻, Na⁺, HF, new H₂O: formula inside the big atom
-        text(g, sp.label, x, y + 0.5, (P.dark && sp.role === 'mol') ? '#ffffff' : C.ink, Math.round(s * 0.6), 700, 'center', 'middle');
+        text(g, sp.label, x, y + 0.5, (P.dark && sp.role === 'mol') ? '#ffffff' : C.ink, Math.round(s * (sp.label.length > 4 ? 0.52 : 0.6)), 700, 'center', 'middle');
       } else { // H₃O⁺, OH⁻: charge on the oxygen, formula underneath
         text(g, sp.charge, x, y + 0.5, onDark ? '#ffffff' : C.ink, Math.round(s * 0.9), 700, 'center', 'middle');
         text(g, sp.label, x, y + s * 1.55, P.dark ? shade(col, 0.45) : P.ink, Math.round(s * 0.62), 700, 'center', 'top');
@@ -118,6 +120,10 @@
   //     proton (H₃O⁺ + OH⁻) while both are below target; H₃O⁺ and OH⁻ that bump neutralize while either is above it.
   //     An acid or base that is added (one count far below target) appears in the water; a removed one fades.
   //   Any two waters that bump may pass a proton back and forth (a short red hop; both stay water).
+  //   react 'neutralize' also: OH⁻ + HSO₄⁻ → H₂O + SO₄²⁻, once no H₃O⁺ is left (the strong acid goes first). The two
+  //     ions don't attract, so the H⁺ hops across when they come near, or across the tank after a short wait.
+  //   b.round: the tank is the circle inside its box (a lens). b.mergeWater: water made by neutralization shows at full
+  //     strength for a moment, then fades into the solvent.
   // The particle counts are scaled for the picture; the numbers on the stage are exact.
   const BK = { back: 0.66, fade: 0.38, speed: 26, thermo: 1.4, jitter: 26, zJitter: 0.5, zSpeed: 0.28, dz: 0.5, rest: 0.9 };
   const SIMS = new Map(), MIXES = new WeakMap();
@@ -132,10 +138,11 @@
   function addPart(b, kind, box, s, at) {
     const r = bodyR(kind, s);
     let x, y, z = Math.random() * 2 - 1, tries = 0;
+    const outside = (x, y) => b.round && Math.hypot(x - box.w / 2, y - box.h / 2) > Math.min(box.w, box.h) / 2 - r;
     do {   // a free spot, so nothing starts overlapping
       x = r + Math.random() * (box.w - 2 * r); y = r + Math.random() * (box.h - 2 * r);
       tries++;
-    } while (tries < 30 && b.parts.some(q => Math.abs(q.z - z) < BK.dz && Math.hypot(q.x - x, q.y - y) < q.r + r));
+    } while (tries < 60 && (outside(x, y) || (tries < 30 && b.parts.some(q => Math.abs(q.z - z) < BK.dz && Math.hypot(q.x - x, q.y - y) < q.r + r))));
     if (at && at.x != null) { x = at.x; y = at.y; if (at.z != null) z = at.z; }
     const a = Math.random() * Math.PI * 2, v = BK.speed * (0.6 + Math.random() * 0.8);
     const p = { id: b.id++, kind, x, y, z, vx: Math.cos(a) * v + (at && at.vx || 0), vy: Math.sin(a) * v + (at && at.vy || 0), vz: (Math.random() - 0.5) * 0.6,
@@ -159,10 +166,18 @@
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.vr * dt;
       if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * BK.rest; } else if (p.x > box.w - p.r) { p.x = box.w - p.r; p.vx = -Math.abs(p.vx) * BK.rest; }
       if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * BK.rest; } else if (p.y > box.h - p.r) { p.y = box.h - p.r; p.vy = -Math.abs(p.vy) * BK.rest; }
+      if (b.round) {   // the wall of a round tank
+        const cx = box.w / 2, cy = box.h / 2, rr = Math.min(cx, cy) - p.r, ex = p.x - cx, ey = p.y - cy, d = Math.hypot(ex, ey);
+        if (d > rr && d > 1e-6) {
+          const nx = ex / d, ny = ey / d, vn = p.vx * nx + p.vy * ny;
+          p.x = cx + nx * rr; p.y = cy + ny * rr;
+          if (vn > 0) { p.vx -= (1 + BK.rest) * vn * nx; p.vy -= (1 + BK.rest) * vn * ny; }
+        }
+      }
       if (p.z < -1) { p.z = -1; p.vz = Math.abs(p.vz); } else if (p.z > 1) { p.z = 1; p.vz = -Math.abs(p.vz); }
       p.born = Math.min(1, p.born + dt * 3); if (p.cd > 0) p.cd -= dt;
       if (p.pop > 0) p.pop = Math.max(0, p.pop - dt);
-      if (p.toWater > 0) { p.toWater -= dt; if (p.toWater <= 0) { p.kind = 'H2O'; p.r = bodyR('H2O', p.s); } }
+      if (p.toWater > 0) { p.toWater -= dt; if (p.toWater <= 0) { if (b.mergeWater) p.gone = 0.01; else { p.kind = 'H2O'; p.r = bodyR('H2O', p.s); } } }
       if (p.gone) p.gone += dt * 2.5;
     });
     // H₃O⁺ and OH⁻ attract when they can react (opposite charges)
@@ -187,6 +202,17 @@
       if (A.cd > 0 || B.cd > 0) continue;
       react(b, A, B);
     }
+    // 'neutralize' with no H₃O⁺ left: an OH⁻ near an HSO₄⁻ (or one that has waited) gets its H⁺
+    if (b.react === 'neutralize' && !count(b, 'H3O')) {
+      ps.forEach(o => {
+        if (o.kind !== 'OH' || o.gone || o.cd > 0) return;
+        let best = null, bd = 1e9;
+        ps.forEach(h => { if (h.kind === 'HSO4' && !h.gone && h.cd <= 0) { const d = Math.hypot(h.x - o.x, h.y - o.y); if (d < bd) { bd = d; best = h; } } });
+        if (!best) { o.wait = 0; return; }
+        o.wait = (o.wait || 0) + dt;
+        if (bd < (o.r + best.r) * 1.8 || o.wait > 3) { o.wait = 0; react(b, o, best); }
+      });
+    }
     // 'kw': an acid or base added or taken away
     if (b.react === 'kw' && b.target) {
       ['H3O', 'OH'].forEach(k => {
@@ -210,8 +236,16 @@
       const h = A.kind === 'H3O' ? A : B, o = h === A ? B : A;
       flash(b, h.x, h.y, o.x, o.y, 'hop'); flash(b, mx, my, mx, my, 'burst');
       setKind(A, 'Wn'); setKind(B, 'Wn');
-      if (b.react === 'kw') A.toWater = B.toWater = 0.9;   // full-strength water for a moment, then back into the background
+      if (b.react === 'kw') A.toWater = B.toWater = 0.9;
+      else if (b.mergeWater) A.toWater = B.toWater = 1.4;   // full-strength water for a moment, then back into the background
       b.recombined = (b.recombined || 0) + 1;
+      return;
+    }
+    if (pair('OH', 'HSO4') && b.react === 'neutralize' && !count(b, 'H3O')) {
+      const o = A.kind === 'OH' ? A : B, h = o === A ? B : A;
+      flash(b, h.x, h.y, o.x, o.y, 'hop'); flash(b, o.x, o.y, o.x, o.y, 'burst');
+      setKind(o, 'Wn'); setKind(h, 'SO4');
+      if (b.mergeWater) o.toWater = 1.4;
       return;
     }
     if (isWater(A.kind) && isWater(B.kind)) {
@@ -814,5 +848,5 @@
   const sup = s => String(s).split('').map(ch => SUP[ch] || ch).join('');
 
   global.AbDraw = { C, ATOM, DPOS, DNEG, FONT, pal, isDark, clamp, ease, tri, rnd, hexA, shade, mix, circ, ring, rrect, text, ball, haze,
-    SPECIES, particle, solutionWindow, transfer, protonStory, polyprotic, dissolve, kwBalance, phStrip, mixScene, MIX_COLS, sciStr, tokens, logBars, sup };
+    SPECIES, particle, solutionWindow, tank: { make: newBeaker, add: addPart, step: stepBeaker, draw: drawBeaker, count }, transfer, protonStory, polyprotic, dissolve, kwBalance, phStrip, mixScene, MIX_COLS, sciStr, tokens, logBars, sup };
 })(window);
