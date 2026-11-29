@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acid-Base Equilibrium Guide: Ka, Kb and the pH of Weak Acids and Bases | AP Chemistry</title>
+  <meta name="description" content="Guided lessons on acid-base equilibrium: Ka and Kb, Ka × Kb = Kw, proton competition and which side is favoured, and ICE tables for the pH, Ka and starting concentration of weak acids and weak bases.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/acid-base-equilibrium.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Acid-Base Equilibrium Guide: Ka, Kb and the pH of Weak Acids and Bases | AP Chemistry">
+  <meta property="og:description" content="Guided lessons on acid-base equilibrium: Ka and Kb, Ka × Kb = Kw, proton competition and which side is favoured, and ICE tables for the pH, Ka and starting concentration of weak acids and weak bases.">
+  <meta property="og:url" content="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/acid-base-equilibrium.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Acid-Base Equilibrium Guide: Ka, Kb and the pH of Weak Acids and Bases | AP Chemistry", "url": "https://atomicsimulations.ca/ap-chemistry-12/acids-bases/acid-base-equilibrium.html", "description": "Guided lessons on acid-base equilibrium: Ka and Kb, Ka × Kb = Kw, proton competition and which side is favoured, and ICE tables for the pH, Ka and starting concentration of weak acids and weak bases.", "inLanguage": "en", "educationalLevel": "Grade 12", "learningResourceType": "Simulation", "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=7">
+  <link rel="stylesheet" href="assets/ab.css?v=31">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Unit 4 - Acids and Bases</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Guide 2 · Equilibrium</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Acid-Base Equilibrium</h1>
+      <p>In Guide 1, we saw that a weak acid only partly ionizes in water. In this guide, we will put numbers on that: K<sub>a</sub> and K<sub>b</sub> tell us how strong a weak acid or base is, which way a proton moves when two of them are mixed, and what the pH of the solution will be.</p>
+      <p class="guide-hero-note">Each Part is one lesson. Practice questions for each Part are from Hebden, <i>Chemistry 12</i>, Unit IV. Nothing is saved.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p21-brief"><span class="pp-title">Part 2.1: K<sub>a</sub>, K<sub>b</sub> and Strength</span><span class="pp-teaser">Ka and Kb, strong and weak side by side, proton competition, and the ranking lab.</span></a>
+      <a href="#p22-brief"><span class="pp-title">Part 2.2: pH of Weak Acids</span><span class="pp-teaser">ICE tables for weak acids, the 5% rule, and the three types of problem.</span></a>
+      <a href="#p23-brief"><span class="pp-title">Part 2.3: pH of Weak Bases</span><span class="pp-teaser">Ka × Kb = Kw, Kb from the table, salts as bases, and the same three problems for bases.</span></a>
+    </nav>
+
+    <!-- Each Part: Before we begin runs the full page width, then its sections with the stage beside them.
+         The one stage moves into the dock of the Part being read (ab-guide.js). Stage sections: assets/ab-guide-2.js -->
+    <!-- ================= Part 2.1 ================= -->
+    <section class="guide-part" id="part-21" aria-labelledby="p21-title">
+    <article class="guide-beat brief-beat" id="p21-brief" data-nav="Part 2.1: Before we begin" data-badge="Part 2.1: Before we begin">
+      <h2 id="p21-title">Part 2.1: K<sub>a</sub>, K<sub>b</sub> and Strength</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will discover the difference between a strong and weak acid based on observations in the lab.</li>
+            <li>We will compare the strengths of weak acids and hypothesize potential products of reactions using stoichiometry and the data booklet.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and predicting:</strong> We will formulate multiple hypotheses and predict multiple outcomes.</li>
+            <li><strong>Applying and innovating:</strong> We will implement multiple strategies to solve problems in real life and conceptual situations.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p21-ka" data-nav="Ka and Kb" data-badge="Ka and Kb">
+          <h2>K<sub>a</sub> and K<sub>b</sub></h2>
+          <p>In Guide 1, we saw that a weak acid only partly ionizes in water. That means it reaches an equilibrium, so, like any equilibrium, it has a K value. This K will be one of our main tools for the rest of the unit.</p>
+          <p>To see why, we will put two acid solutions side by side, both 1.00 M, each with its own ICE table.</p>
+          <p><strong>Solution A, HCl (a strong acid):</strong> ALL of the HCl ionizes. 1.00 M HCl turns into 1.00 M H<sub>3</sub>O<sup>+</sup> and 1.00 M Cl<sup>−</sup>, and no HCl is left.<br>
+          <strong>Solution B, HF (a weak acid):</strong> NOT all of the HF ionizes. At equilibrium, there is still 0.981 M HF, and only 0.0185 M of H<sub>3</sub>O<sup>+</sup> and F<sup>−</sup>. We will learn how to find these numbers in Part 2.2.</p>
+          <p><strong>Acid ionization constant, K<sub>a</sub>:</strong> the K for a weak acid reacting with water.<br>
+          K<sub>a</sub> = [H<sub>3</sub>O<sup>+</sup>][F<sup>−</sup>] ÷ [HF]</p>
+          <p><strong>Recall:</strong> we write any K as products over reactants. Water is the solvent, so its concentration stays constant, and it is left out.</p>
+          <p><strong>Strong acids have no K<sub>a</sub>:</strong> no HCl is left, so the bottom of the expression would be 0.</p>
+          <p><strong>Base ionization constant, K<sub>b</sub>:</strong> the same idea for a weak base reacting with water. Solution A is NaOH, a strong base: ALL of it separates into Na<sup>+</sup> and OH<sup>−</sup>. Solution B is NH<sub>3</sub>, a weak base: only a little of it reacts with water to make NH<sub>4</sub><sup>+</sup> and OH<sup>−</sup>.<br>
+          K<sub>b</sub> = [NH<sub>4</sub><sup>+</sup>][OH<sup>−</sup>] ÷ [NH<sub>3</sub>]</p>
+          <p>The HIGHER the K<sub>a</sub>, the STRONGER the acid: more of it ionizes.<br>
+          The LOWER the K<sub>a</sub>, the WEAKER the acid. The same goes for K<sub>b</sub> and bases.</p>
+          <p><strong>Find them in the Data Booklet (page 6):</strong> the table lists K<sub>a</sub> for each weak acid. It does not list K<sub>b</sub>; we will find those in Part 2.3.</p>
+          <p>In the simulation, click the “Next step” button to fill in both ICE tables one row at a time and watch each solution ionize, then write each K<sub>a</sub> expression. The “Kb” tab does the same for NaOH and NH<sub>3</sub>. Then try “Check yourself”.</p>
+        </article>
+
+        <article class="guide-beat" id="p21-strength" data-nav="What does Ka tell us?" data-badge="What does Ka tell us?">
+          <h2>What Does K<sub>a</sub> Tell Us?</h2>
+          <p>K<sub>a</sub> tells us how far a weak acid ionizes. If we put acids side by side at the same concentration, the one with the bigger K<sub>a</sub> makes more H<sub>3</sub>O<sup>+</sup>, so it has a lower pH.</p>
+          <p><strong>The picture:</strong> each grid has 1000 squares, one for each formula unit of acid. The squares that ionized turn red. The numbers under each grid are exact.</p>
+          <p><strong>Notice:</strong> going down the table, H<sub>3</sub>O<sup>+</sup> drops fast. The K<sub>a</sub> of HCN is about a million times smaller than the K<sub>a</sub> of HNO<sub>2</sub>, so fewer than 1 in 1000 HCN molecules ionize.</p>
+          <p><strong>Bases:</strong> the same idea, with K<sub>b</sub> and OH<sup>−</sup>. The bigger the K<sub>b</sub>, the more OH<sup>−</sup>, and the higher the pH.</p>
+          <p><strong>The lens:</strong> the box on each grid picks out 12 of the 1000 squares. Under the grid, those same 12 are drawn as particles, so we can see what ionized looks like.</p>
+          <p>In the simulation, predict first: which solution has the least H<sub>3</sub>O<sup>+</sup>? Then click the “Next step” button to fill in the grids. Click a grid, or “Move the lens”, to look somewhere else in it. The “Bases” tab does the same with K<sub>b</sub>. Then try “Practice”.</p>
+        </article>
+
+        <article class="guide-beat" id="p21-compete" data-nav="Proton competition" data-badge="Proton competition">
+          <h2>Proton Competition: Which Side Is Favoured?</h2>
+          <p>When we mix two weak acids or bases, there are two acids that could hold the proton: one on each side of the equation. K<sub>a</sub> tells us which side is favoured.</p>
+          <p><strong>Writing the equation:</strong> the species higher on the table (the bigger K<sub>a</sub>) acts as the acid. It gives one proton to the other species, which acts as the base. Only one proton moves.</p>
+          <p><strong>Two amphiprotic ions:</strong> when either reactant could be the acid (mixes 3 and 4), we look up BOTH K<sub>a</sub> values first. The one with the higher K<sub>a</sub> donates the proton, and the other one is the base.</p>
+          <p><strong>The rule:</strong> the stronger acid pushes the reaction away from it, as it is more likely to lose the H<sup>+</sup>. Therefore the side with the WEAKER acid is favoured.</p>
+          <p><strong>The equation:</strong> K<sub>eq</sub> = K<sub>a</sub>(reactant acid) ÷ K<sub>a</sub>(product acid)<br>
+          If K<sub>eq</sub> &gt; 1, products are favoured. If K<sub>eq</sub> &lt; 1, reactants are favoured.</p>
+          <p>For example: HNO<sub>2</sub> + NH<sub>3</sub> ⇌ NO<sub>2</sub><sup>−</sup> + NH<sub>4</sub><sup>+</sup>. HNO<sub>2</sub> (K<sub>a</sub> 4.6 × 10<sup>−4</sup>) is a much stronger acid than NH<sub>4</sub><sup>+</sup> (5.6 × 10<sup>−10</sup>), so it pushes the reaction to the products. K<sub>eq</sub> = 8.2 × 10<sup>5</sup>.</p>
+          <p>In the simulation, all four mixes are on the stage together. Write each one down and predict which side is favoured. Then click the “Next step” button to work through them one at a time: find the acid, write the products, compare the two acids, see which side is favoured, and check it with K<sub>eq</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p21-cards" data-nav="Reactants or products?" data-badge="Reactants or products?">
+          <h2>Reactants or Products?</h2>
+          <p>Now it is your turn to predict. For each equilibrium, find the two acids, compare their K<sub>a</sub> values, and decide which side is favoured.</p>
+          <p><strong>Recall:</strong> the stronger acid pushes the reaction away from it. The side with the weaker acid is favoured.</p>
+          <p>In the simulation, choose reactants or products for each equilibrium. A card turns green for a correct answer.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p21-lab" data-nav="The weak acid ranking lab" data-badge="The weak acid ranking lab">
+          <h2>The Weak Acid Ranking Lab</h2>
+          <p>Our next lab is the weak acid ranking lab. We will make our own observations, compare the strengths of weak acids, and use the Data Booklet to predict the products of their reactions.</p>
+          <p><strong>The picture:</strong> three weak acids, HA1, HA2 and HA3, at the same concentration, each with a few drops of the SAME indicator. Yet each flask is a different colour.</p>
+          <p><strong>Recall:</strong> an indicator is a weak acid too, and its two forms have different colours: HIn + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + In<sup>−</sup>. More H<sub>3</sub>O<sup>+</sup> pushes it back toward HIn.</p>
+          <p>Think about it: what does each flask's colour tell us about how much H<sub>3</sub>O<sup>+</sup> that acid made? That is a big hint for the lab.</p>
+          <p><strong>Notice:</strong> the colours and the acids in the picture are made up. The lab is where we find out how the real ones rank.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 31 to 34 and 38 to 46.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 2.2 ================= -->
+    <section class="guide-part part-start" id="part-22" aria-labelledby="p22-title">
+    <article class="guide-beat brief-beat" id="p22-brief" data-nav="Part 2.2: Before we begin" data-badge="Part 2.2: Before we begin">
+      <h2 id="p22-title">Part 2.2: pH of Weak Acids</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can use the concepts of equilibrium to calculate concentrations of conjugate acids and bases at equilibrium given an initial concentration.</li>
+            <li>I can calculate the pH given an equilibrium concentration of a solution.</li>
+            <li>I can calculate the initial concentration of a weak acid given the pH of that acid.</li>
+            <li>I can understand the difference in strengths of acids and bases with regards to the mathematics and the theory.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> We will implement multiple strategies to solve problems that deal with pH.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p22-compare" data-nav="Strong vs weak" data-badge="Strong vs weak at the same concentration">
+          <h2>Strong vs Weak at the Same Concentration</h2>
+          <p>In Part 1.2, we found the pH of a strong acid straight from its concentration. A weak acid at the same concentration has a much higher pH, because only a small part of it ionizes.</p>
+          <p><strong>Strong acid:</strong> 100% ionized, so [H<sub>3</sub>O<sup>+</sup>] is the acid's concentration.<br>
+          <strong>Weak acid:</strong> [H<sub>3</sub>O<sup>+</sup>] is much smaller than the acid's concentration. To find it, we need K<sub>a</sub> and an ICE table.</p>
+          <p>In the simulation, predict which solution has the higher pH. Then see how many of the 1000 formula units ionized in each.</p>
+        </article>
+
+        <article class="guide-beat" id="p22-ice" data-nav="Finding the pH" data-badge="Finding the pH of a weak acid">
+          <h2>Finding the pH of a Weak Acid</h2>
+          <p>One way we use K<sub>a</sub> is to find the pH of a weak acid. We follow the same ICE table steps from the equilibrium unit.</p>
+          <p><strong>I:</strong> the acid's starting concentration. No H<sub>3</sub>O<sup>+</sup> or conjugate base yet.<br>
+          <strong>C:</strong> x of the acid ionizes, so the acid goes down by x, and H<sub>3</sub>O<sup>+</sup> and the conjugate base each go up by x.<br>
+          <strong>E:</strong> I + C.</p>
+          <p>Hebden calls the rows “ST”, “A” and “EQ” instead of I, C and E. They mean the same thing.</p>
+          <p><strong>The assumption:</strong> a weak acid ionizes so little that x barely changes its concentration. We write it down every time, for example “Assume 0.200 − x ≈ 0.200”. Without it, we would need the quadratic formula, which we don't use in this course.</p>
+          <p><strong>Significant figures:</strong> the K<sub>a</sub> values in the table have 2 significant figures, so our answers do too.</p>
+          <p>In the simulation, click the “Next step” button to fill in the ICE table one row at a time, then solve for x and the pH. The grid fills in once we know x. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p22-five" data-nav="The 5% rule" data-badge="The 5% rule">
+          <h2>Why Can We Drop the x?</h2>
+          <p>The assumption is only fair if x is small compared to the starting concentration. Therefore we check it at the end of every problem.</p>
+          <p><strong>% dissociation:</strong> [H<sub>3</sub>O<sup>+</sup>] at equilibrium ÷ [HA] at the start × 100%</p>
+          <p><strong>The 5% rule:</strong> if the % dissociation is 5% or less, the assumption holds. If it is more than 5%, the assumption does not hold, and the answer is not reliable.</p>
+          <p><strong>Notice:</strong> the same acid can pass or fail. At 0.200 M, HF is 4.2% dissociated. At 0.010 M, it is 19% dissociated: the more dilute the solution, the bigger the fraction that ionizes.</p>
+          <p>In the simulation, click the “Next step” button to compare x with the starting concentration, then check it against 5%. The second tab is a more dilute HF. Then try “Check yourself”.</p>
+        </article>
+
+        <article class="guide-beat" id="p22-ka" data-nav="Finding Ka" data-badge="Finding Ka from the pH">
+          <h2>Finding K<sub>a</sub> From the pH</h2>
+          <p>If we measure the pH of an acid with a known concentration, we can find its K<sub>a</sub>. This is how we find K<sub>a</sub> for an acid that is not in the table.</p>
+          <p><strong>The plan:</strong> turn the pH into [H<sub>3</sub>O<sup>+</sup>] first. That is x, so we can fill in the whole ICE table with numbers.</p>
+          <p><strong>No assumption needed:</strong> we already know x, so we subtract it from the starting concentration.</p>
+          <p><strong>Notice:</strong> a pH with 2 decimal places gives [H<sub>3</sub>O<sup>+</sup>] to 2 significant figures. We keep one extra digit until the end.</p>
+          <p>In the simulation, click the “Next step” button to work through the example. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p22-conc" data-nav="Finding the starting concentration" data-badge="Finding the starting concentration">
+          <h2>Finding the Starting Concentration</h2>
+          <p>We can also work backwards: from the pH we want and the K<sub>a</sub>, we find how much acid we need.</p>
+          <p><strong>The plan:</strong> turn the pH into [H<sub>3</sub>O<sup>+</sup>]. This time the unknown is the starting concentration, so x goes in the I row. Then we assume, solve for x, and use unit analysis to find the mass.</p>
+          <p><strong>Salts can be acids:</strong> NH<sub>4</sub>Cl dissolves into NH<sub>4</sub><sup>+</sup> and Cl<sup>−</sup>. NH<sub>4</sub><sup>+</sup> is on the table as an acid, and Cl<sup>−</sup> is a spectator ion. We will see more salts like this in Part 3.2.</p>
+          <p>In the simulation, click the “Next step” button to find the mass of CH<sub>3</sub>COOH. Then try “Your turn” with NH<sub>4</sub>Cl.</p>
+        </article>
+
+        <article class="guide-beat" id="p22-poly" data-nav="First proton only" data-badge="First proton only">
+          <h2>First Proton Only</h2>
+          <p>A polyprotic acid can lose more than one proton, but each one is harder to remove than the last.</p>
+          <p><strong>First proton only:</strong> the second ionization makes so little H<sub>3</sub>O<sup>+</sup> compared to the first that we leave it out. For H<sub>3</sub>PO<sub>4</sub>, each K<sub>a</sub> is about 100 000 times smaller than the one before.</p>
+          <p><strong>“H<sub>2</sub>CO<sub>3</sub>” and “H<sub>2</sub>SO<sub>3</sub>”:</strong> these two acids in the table have never been found as molecules. When CO<sub>2</sub> or SO<sub>2</sub> dissolves, it reacts with water to make H<sub>3</sub>O<sup>+</sup>. We still write “H<sub>2</sub>CO<sub>3</sub>” and “H<sub>2</sub>SO<sub>3</sub>” as if they did exist, and use their K<sub>a</sub> values from the table.</p>
+          <p>In the simulation, click the “Next step” button to watch H<sub>3</sub>PO<sub>4</sub> lose its protons one at a time. The “H<sub>2</sub>CO<sub>3</sub>” tab shows CO<sub>2</sub> and SO<sub>2</sub> in water.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p22-which" data-nav="Which problem is it?" data-badge="Which problem is it?">
+          <h2>Which Problem Is It?</h2>
+          <p>Every weak acid problem connects three things: [HA] at the start, K<sub>a</sub>, and [H<sub>3</sub>O<sup>+</sup>] (or the pH). The problem gives us two of them, and we find the third.</p>
+          <p><strong>Find [H<sub>3</sub>O<sup>+</sup>] or pH:</strong> given [HA] and K<sub>a</sub>.<br>
+          <strong>Find K<sub>a</sub>:</strong> given [HA] and the pH.<br>
+          <strong>Find [HA]:</strong> given the pH and K<sub>a</sub>.</p>
+          <p>The easiest way to tell them apart is to look at what we are asked to find.</p>
+          <p>In the simulation, decide which type each problem is.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 74 to 83.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 2.3 ================= -->
+    <section class="guide-part part-start" id="part-23" aria-labelledby="p23-title">
+    <article class="guide-beat brief-beat" id="p23-brief" data-nav="Part 2.3: Before we begin" data-badge="Part 2.3: Before we begin">
+      <h2 id="p23-title">Part 2.3: pH of Weak Bases</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can use the concepts of equilibrium to calculate concentrations at equilibrium given the initial concentration of a weak base.</li>
+            <li>I can find K<sub>b</sub> for a weak base from the K<sub>a</sub> of its conjugate acid.</li>
+            <li>I can calculate the pH of a weak base solution.</li>
+            <li>I can calculate the initial concentration of a weak base given the pH.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> We will implement multiple strategies to solve problems that deal with pH.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p23-compare" data-nav="Strong vs weak bases" data-badge="Strong vs weak bases">
+          <h2>Strong vs Weak Bases at the Same Concentration</h2>
+          <p>Weak bases work the same way as weak acids, but they make OH<sup>−</sup> instead of H<sub>3</sub>O<sup>+</sup>.</p>
+          <p><strong>Strong base:</strong> [OH<sup>−</sup>] comes straight from the concentration.<br>
+          <strong>Weak base:</strong> only a small part reacts with water, so [OH<sup>−</sup>] is much smaller. To find it, we use K<sub>b</sub> and an ICE table.</p>
+          <p><strong>Recall:</strong> from [OH<sup>−</sup>], we find the pOH first, then pH = 14.00 − pOH.</p>
+          <p>In the simulation, predict which solution has the lower pH. Then see how many of the 1000 formula units reacted in each.</p>
+        </article>
+
+        <article class="guide-beat" id="p23-kakb" data-nav="Ka × Kb = Kw" data-badge="Ka × Kb = Kw">
+          <h2>K<sub>a</sub> × K<sub>b</sub> = K<sub>w</sub></h2>
+          <p>To find the pH of a weak base, we need its K<sub>b</sub>. The Data Booklet lists K<sub>a</sub> values, but not K<sub>b</sub> values. One way we use K<sub>w</sub> is to find K<sub>b</sub> from the table.</p>
+          <p><strong>For a conjugate pair:</strong> K<sub>a</sub>(conjugate acid) × K<sub>b</sub>(conjugate base) = K<sub>w</sub><br>
+          Therefore K<sub>b</sub> = K<sub>w</sub> ÷ K<sub>a</sub>.</p>
+          <p><strong>Why it works:</strong> when we multiply the two expressions, the acid and the base cancel, which leaves [H<sub>3</sub>O<sup>+</sup>][OH<sup>−</sup>]. That is K<sub>w</sub>.</p>
+          <p><strong>Reading the table:</strong> the left side lists each species as an acid, and the right side lists it as a base. To find K<sub>b</sub> for a base, find it on the right side. The K<sub>a</sub> on that row belongs to its conjugate acid.</p>
+          <p><strong>Notice:</strong> an amphiprotic ion such as HC<sub>2</sub>O<sub>4</sub><sup>−</sup> shows up on both sides, with a different K each time.<br>
+          The STRONGER the acid, the WEAKER its conjugate base.</p>
+          <p>In the simulation, click the “Next step” button to multiply K<sub>a</sub> by K<sub>b</sub> for NH<sub>4</sub><sup>+</sup> and NH<sub>3</sub>. In “Reading the table”, follow HC<sub>2</sub>O<sub>4</sub><sup>−</sup> to both sides of the table. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p23-kb" data-nav="Finding Kb" data-badge="Finding Kb">
+          <h2>Finding K<sub>b</sub></h2>
+          <p>K<sub>b</sub> values are not in the table, so the first step of every weak base problem is finding K<sub>b</sub>.</p>
+          <p><strong>The steps:</strong> find the base on the right side of the table, then divide K<sub>w</sub> by the K<sub>a</sub> on that row, the K<sub>a</sub> of its conjugate acid.</p>
+          <p><strong>Salts as bases:</strong> many weak bases come from a salt. NaCN dissolves into Na<sup>+</sup> and CN<sup>−</sup>. Na<sup>+</sup> is a spectator ion, and CN<sup>−</sup> is a weak base.</p>
+          <p>In the simulation, click the “Next step” button to find K<sub>b</sub> for CN<sup>−</sup>. “Salts as bases” shows NaCN in water. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p23-ph" data-nav="Finding the pH" data-badge="Finding the pH of a weak base">
+          <h2>Finding the pH of a Weak Base</h2>
+          <p>The ICE table steps are the same as for a weak acid, with two changes.</p>
+          <p><strong>K<sub>b</sub>:</strong> we find it from the table first, as K<sub>w</sub> ÷ K<sub>a</sub>.<br>
+          <strong>OH<sup>−</sup>:</strong> x is [OH<sup>−</sup>], not [H<sub>3</sub>O<sup>+</sup>]. Therefore we find the pOH, then the pH.</p>
+          <p><strong>The assumption:</strong> we still state it (“Assume 0.40 − x ≈ 0.40”) and check the 5% rule. For 0.40 M NH<sub>3</sub>, the % dissociation is 0.67%.</p>
+          <p>In the simulation, click the “Next step” button to find the pH of 0.40 M NH<sub>3</sub>. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p23-kbfind" data-nav="Finding Kb from the pH" data-badge="Finding Kb from the pH">
+          <h2>Finding K<sub>b</sub> From the pH</h2>
+          <p>Just like K<sub>a</sub>, we can find K<sub>b</sub> from a measured pH. Then K<sub>a</sub> × K<sub>b</sub> = K<sub>w</sub> gives us the K<sub>a</sub> of its conjugate acid too.</p>
+          <p><strong>The plan:</strong> pH to pOH, then pOH to [OH<sup>−</sup>]. That is x, so we fill in the ICE table with numbers.</p>
+          <p><strong>Watch for:</strong> a weak acid problem that gives us the pOH is still an acid problem. We change the pOH to a pH, then find [H<sub>3</sub>O<sup>+</sup>].</p>
+          <p>In the simulation, click the “Next step” button to work through the example. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p23-conc" data-nav="How much base?" data-badge="How much base do we need?">
+          <h2>How Much Base Do We Need?</h2>
+          <p>As with weak acids, we can work backwards from the pH we want to the mass of salt we need.</p>
+          <p><strong>The plan:</strong> pH to pOH to [OH<sup>−</sup>]. Find K<sub>b</sub>. Put x in the I row, assume, solve for x, then use unit analysis to find the mass.</p>
+          <p><strong>Mole ratio:</strong> NaCH<sub>3</sub>COO gives one CH<sub>3</sub>COO<sup>−</sup> for each formula unit. The 1 : 1 ratio still goes in the unit analysis.</p>
+          <p>In the simulation, click the “Next step” button to find the mass of NaCH<sub>3</sub>COO. Then try “Your turn”.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 35 to 37 and 84 to 91. Questions 92 and 93 combine K<sub>sp</sub> and pH; we will come back to them in Part 3.2.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="assets/ab-chem.js?v=2"></script>
+  <script src="assets/ab-draw.js?v=20261128g"></script>
+  <script src="assets/ab-draw-2.js?v=4"></script>
+  <script src="assets/ab-ui.js?v=5"></script>
+  <script src="../solubility/assets/sol-ui.js?v=1"></script>
+  <script src="../equilibrium/assets/ice-ui.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="assets/ab-guide-2.js?v=7"></script>
+  <script src="assets/ab-guide.js?v=26"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

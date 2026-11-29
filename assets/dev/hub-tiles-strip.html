@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow">
+  <title>Hub tile filmstrip | dev</title>
+  <!-- Still frames across one loop of each assets/hub-tiles.js tile, for checking motion in a screenshot:
+       .claude/scripts/run-page.sh "assets/dev/hub-tiles-strip.html?tile=eqm&n=12" --shot strip.png 1400x900
+       ?tile= one tile (default: all), ?n= frames per tile (default 10) -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body{margin:16px;background:#ffffff;font:12px 'IBM Plex Sans',sans-serif;color:#1d2433;}
+    h2{font-size:14px;margin:14px 0 6px;}
+    .row{display:flex;flex-wrap:wrap;gap:8px;}
+    figure{margin:0;width:250px;}
+    figure svg{display:block;width:250px;height:141px;border:1px solid #d8dde6;border-radius:8px;}
+    figcaption{text-align:center;color:#5a6478;}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div id="out"></div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const LOOPS = { eqm: 12, proton: 10, hbond: 9 };
+    const names = q.get('tile') ? [q.get('tile')] : Object.keys(LOOPS);
+    const n = +(q.get('n') || 10);
+    const out = document.getElementById('out');
+    names.forEach(name => {
+      const h = document.createElement('h2'); h.textContent = name; out.appendChild(h);
+      const row = document.createElement('div'); row.className = 'row'; out.appendChild(row);
+      for (let i = 0; i < n; i++) {
+        const t = (LOOPS[name] * i / n).toFixed(2);
+        row.insertAdjacentHTML('beforeend',
+          '<figure><svg data-tile="' + name + '" data-freeze="' + t + '"></svg><figcaption>t = ' + t + ' s</figcaption></figure>');
+      }
+    });
+  </script>
+  <script src="../hub-tiles.js"></script>
+</body>
+</html>

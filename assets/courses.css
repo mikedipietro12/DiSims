@@ -2,7 +2,8 @@
    Built on the IMF "Toy Box" suite.css so they match the unit hubs: same tiles, same looping pictures.
    Pictures copied from a unit hub keep that hub's class names; each note says where the original lives.
    Like the Solubility hub, these always run (user preference, 2026-11-10: no reduced-motion still frames),
-   so each animation is !important to win over suite.css's prefers-reduced-motion rule. */
+   so each animation is !important to win over suite.css's prefers-reduced-motion rule.
+   The tiles with data-tile="…" (equilibrium reaction, proton exchange, hydrogen bonds) are drawn by assets/hub-tiles.js. */
 
 :root{
   --sol-cat:#f06a84;
@@ -30,11 +31,7 @@
   .course-hub .path{grid-template-columns:1fr;}
 }
 
-/* ---------- copied from solubility/assets/sol.css: AgCl(s) ⇌ Ag⁺ + Cl⁻ ---------- */
-.anim-eq .eq-fwd{animation:eq-fwd 7s ease-in-out infinite !important;}
-.anim-eq .eq-rev{animation:eq-rev 7s ease-in-out infinite !important;}
-@keyframes eq-fwd{0%,4%{opacity:0.22}12%,38%{opacity:1}48%,100%{opacity:0.22}}
-@keyframes eq-rev{0%,50%{opacity:0.22}60%,86%{opacity:1}96%,100%{opacity:0.22}}
+/* ---------- copied from solubility/assets/sol.css: AgCl dissolving (the course page drops the equation) ---------- */
 .anim-eq .eq-m{animation:eq-m 7s ease-in-out infinite !important;}
 @keyframes eq-m{0%,6%{transform:translate(0,0)}36%,56%{transform:translate(var(--x),var(--y))}88%,100%{transform:translate(0,0)}}
 .anim-eq .eq-m.cat circle{animation:eq-cat 7s ease-in-out infinite !important;}
@@ -174,3 +171,19 @@
 @keyframes th-col{0%,10%{transform:scaleY(0.3)}60%,85%{transform:scaleY(1)}100%{transform:scaleY(0.3)}}
 @keyframes th-heat{0%,10%{opacity:0;transform:translateY(4px)}30%,80%{opacity:1;transform:translateY(0)}95%,100%{opacity:0}}
 @keyframes th-sol{0%,10%{fill:#fbe6d4}60%,85%{fill:#f6c39c}100%{fill:#fbe6d4}}
+
+/* ---------- Acid-Base Equilibrium: a strong acid all ionized beside a weak acid that barely is (particles drift) ---------- */
+.anim-ka .ab2-d1{animation:ab2-d1 5s ease-in-out infinite alternate !important;}
+.anim-ka .ab2-d2{animation:ab2-d2 6s ease-in-out infinite alternate !important;}
+.anim-ka .ab2-d3{animation:ab2-d3 7s ease-in-out infinite alternate !important;}
+@keyframes ab2-d1{from{transform:translate(0,0)}to{transform:translate(4px,-3px)}}
+@keyframes ab2-d2{from{transform:translate(0,0)}to{transform:translate(-4px,3px)}}
+@keyframes ab2-d3{from{transform:translate(0,0)}to{transform:translate(3px,4px)}}
+
+/* ---------- Weak Acid Titrations: the curve draws slowly, then the half-volume point and the equivalence line ---------- */
+.anim-wa .wa-curve{stroke-dasharray:100;animation:wa-curve 10s ease-in-out infinite !important;}
+.anim-wa .wa-half{animation:wa-half 10s ease-in-out infinite !important;}
+.anim-wa .wa-eq{animation:wa-eq 10s ease-in-out infinite !important;}
+@keyframes wa-curve{0%{stroke-dashoffset:100;opacity:1}55%,90%{stroke-dashoffset:0;opacity:1}97%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes wa-half{0%,58%{opacity:0}66%,90%{opacity:1}97%,100%{opacity:0}}
+@keyframes wa-eq{0%,64%{opacity:0}72%,90%{opacity:1}97%,100%{opacity:0}}

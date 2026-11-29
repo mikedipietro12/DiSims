@@ -261,3 +261,28 @@ labelled-line pattern (4):
 > ion precipitate, then filter the solid out. That ion is now gone, so it can't form a solid in a later test.
 > **The order:** KI tests for Pb²⁺ · Na₂SO₄ tests for Sr²⁺ · NaOH tests for Mg²⁺ (each with the solid and its colour)
 Then the filter / filtrate steps as one line, and the closing “Click the “Next step” button…” line (pattern 6).
+
+### 2026-11-28 · Acids and Bases Guide 2, Part 2.1 “Proton Competition” (`p21-compete`)
+
+The teacher's own way of teaching it, given before the build:
+> the strong acid pushes the reaction away from it, as its more likely to lose the H
+
+Used as the rule in the section text (and in the card reasons in `p21-cards`):
+> **The rule:** the stronger acid pushes the reaction away from it, as it is more likely to lose the H⁺. Therefore the side
+> with the WEAKER acid is favoured.
+
+Light fixes: "strong" → "stronger" (both acids in the mix are weak; it is the stronger of the two), "its" → "it is",
+H → H⁺. The teacher asked to keep Hebden's Keq = Ka(reactant acid) ÷ Ka(product acid) too, so it follows the rule as the
+second way to see it. Pattern: a **physical picture first, the formula after** (like CᵢVᵢ named as moles before the
+dilution equation, 2026-11-18). "Pushes" is a physical verb, so it stays within the no-personification rule.
+
+### 2026-11-28 · Acids and Bases Guide 2, “Reactants or Products?” (`p21-cards`)
+
+Before:
+> Now it is our turn to predict.
+
+After (teacher):
+> Now it is your turn to predict.
+
+An exception to rule 1 ("we"), like "Your turn" on the practice tabs: when students do the work on their own (predict,
+write it down), the teacher says "your". Explaining stays "we".

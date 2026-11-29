@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weak Acid Titrations Guide: Titration Curves, pKa and the Buffer Region | AP Chemistry</title>
+  <meta name="description" content="A guided lesson on weak acid titrations: build titration curves for strong and weak acids and a weak base, see why the equivalence point is not always pH 7, find pKa at the half-volume point, name the buffer region, and identify an unknown acid from its curve.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/titration-curves.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Weak Acid Titrations Guide: Titration Curves, pKa and the Buffer Region | AP Chemistry">
+  <meta property="og:description" content="A guided lesson on weak acid titrations: build titration curves for strong and weak acids and a weak base, see why the equivalence point is not always pH 7, find pKa at the half-volume point, name the buffer region, and identify an unknown acid from its curve.">
+  <meta property="og:url" content="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/titration-curves.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Weak Acid Titrations Guide: Titration Curves, pKa and the Buffer Region | AP Chemistry", "url": "https://atomicsimulations.ca/ap-chemistry-12/acids-bases/titration-curves.html", "description": "A guided lesson on weak acid titrations: build titration curves for strong and weak acids and a weak base, see why the equivalence point is not always pH 7, find pKa at the half-volume point, name the buffer region, and identify an unknown acid from its curve.", "inLanguage": "en", "educationalLevel": "Grade 12", "learningResourceType": "Simulation", "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=7">
+  <link rel="stylesheet" href="assets/ab.css?v=32">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Unit 4 - Acids and Bases</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Guide 3 · Titrations</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Weak Acid Titrations</h1>
+      <p>In Guide 1, we titrated a strong acid with a strong base and used the volume at the equivalence point to find a concentration. In this guide, we will follow the pH the whole way through a titration. The shape of that curve tells us whether an acid is weak or strong, where its buffer region is, and its K<sub>a</sub>, which tells us which acid it is.</p>
+      <p class="guide-hero-note">Practice questions are from Hebden, <i>Chemistry 12</i>, Unit IV. Nothing is saved.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p24-brief"><span class="pp-title">Part 2.4: Weak Acid Titrations</span><span class="pp-teaser">Titration curves, the equivalence point, pH = pKa at half volume, the buffer region, and finding an unknown acid.</span></a>
+    </nav>
+
+    <!-- Before we begin runs the full page width, then the sections with the stage beside them.
+         Stage sections: assets/ab-guide-3.js; pictures: assets/ab-draw-3.js -->
+    <section class="guide-part" id="part-24" aria-labelledby="p24-title">
+    <article class="guide-beat brief-beat" id="p24-brief" data-nav="Part 2.4: Before we begin" data-badge="Part 2.4: Before we begin">
+      <h2 id="p24-title">Part 2.4: Weak Acid Titrations</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can use titration data to:
+              <ul>
+                <li>Calculate the equivalence point of a weak acid or base</li>
+                <li>Find the identity of a weak acid or base (calculate pK<sub>a</sub>)</li>
+                <li>Find the buffer region of a weak acid or base</li>
+                <li>Identify if an acid is weak or strong</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Planning and conducting:</strong> We will collaboratively plan, select, and use appropriate investigation methods to collect reliable data.</li>
+            <li><strong>Planning and conducting:</strong> We will use appropriate SI units and digital technologies to collect data.</li>
+            <li><strong>Processing and analyzing data and information:</strong> We will use our knowledge of acids and bases to draw conclusions that are consistent with evidence.</li>
+            <li><strong>Evaluating:</strong> You will evaluate your methods and experimental conditions to identify sources of error, uncertainty, confounding variables, or possible alternative explanations and perhaps explore ways to improve the quality of your data.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p24-strong" data-nav="Building a titration curve" data-badge="Building a titration curve">
+          <h2>Building a Titration Curve</h2>
+          <p>In Part 1.3, we only watched for the colour change at the end of a titration. If we measure the pH after each bit of base we add and graph it, we get a titration curve. These curves will be our main tool for this lesson.</p>
+          <p><strong>Titration curve:</strong> a graph of the pH in the flask against the volume of titrant added.</p>
+          <p><strong>The start:</strong> 25.00 mL of 0.100 M HCl, so the pH is 1.00.<br>
+          <strong>Before the equivalence point:</strong> each OH<sup>−</sup> we add reacts with an H<sub>3</sub>O<sup>+</sup>, but there is so much H<sub>3</sub>O<sup>+</sup> that the pH barely moves. After 24.00 mL, it is still only 2.69.<br>
+          <strong>The equivalence point:</strong> moles of NaOH = moles of HCl. The pH jumps from 4.00 to 10.00 in just two drops (24.95 mL to 25.05 mL), passing through pH 7.00 at 25.00 mL.<br>
+          <strong>After the equivalence point:</strong> the extra OH<sup>−</sup> has no H<sub>3</sub>O<sup>+</sup> left to react with, so the pH levels out near the pH of the NaOH.</p>
+          <p><strong>Why pH 7?</strong> At the equivalence point, the flask holds only NaCl and water. Na<sup>+</sup> and Cl<sup>−</sup> are spectator ions, so the solution is neutral.</p>
+          <p>In the simulation, predict first: where will the pH change the fastest? Then click the “Next step” button to add the NaOH. The particle view shows what is in the flask at each point. Drag along the curve, or use the slider, to go to any volume.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-weak" data-nav="A weak acid curve" data-badge="A weak acid curve">
+          <h2>A Weak Acid Curve</h2>
+          <p>Now we will titrate a weak acid, CH<sub>3</sub>COOH, at the same concentration and volume as the HCl. The HCl curve stays faint behind it, so we can compare the two.</p>
+          <p><strong>The same equivalence point:</strong> both flasks hold the same moles of acid, and each acid reacts with OH<sup>−</sup> 1 : 1. A weak acid barely ionizes in water, but it still reacts COMPLETELY with OH<sup>−</sup>. Therefore we need 25.00 mL of NaOH either way.</p>
+          <p><strong>What is different:</strong><br>
+          It starts at a HIGHER pH (2.88, not 1.00), because only a little of the CH<sub>3</sub>COOH ionizes.<br>
+          It rises quickly at first, then flattens out into a long, slow stretch.<br>
+          Its jump at the end is SMALLER.<br>
+          Its equivalence point is ABOVE pH 7 (8.72).</p>
+          <p><strong>The equation:</strong> CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O. As we add NaOH, CH<sub>3</sub>COOH shrinks and CH<sub>3</sub>COO<sup>−</sup> grows. OH<sup>−</sup> stays small until the CH<sub>3</sub>COOH runs out.</p>
+          <p>In the simulation, predict first: which acid needs more NaOH? Then click the “Next step” button to add the NaOH and watch the two curves split apart.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-eqpH" data-nav="Why isn't it pH 7?" data-badge="Why isn't it pH 7?">
+          <h2>Why Isn't the Equivalence Point at pH 7?</h2>
+          <p>At the equivalence point, the acid and the base have reacted completely, but that does not always mean the solution is neutral. It depends on the salt left in the flask.</p>
+          <p><strong>Strong acid + strong base:</strong> both ions of the salt are spectators (Na<sup>+</sup> and Cl<sup>−</sup>), so the pH is 7.00.<br>
+          <strong>Weak acid + strong base:</strong> the salt holds the acid's conjugate base (CH<sub>3</sub>COO<sup>−</sup>). It is a weak base, so the pH is ABOVE 7.<br>
+          <strong>Weak base + strong acid:</strong> the salt holds the base's conjugate acid (NH<sub>4</sub><sup>+</sup>). It is a weak acid, so the pH is BELOW 7.</p>
+          <p><strong>Finding the pH:</strong> at the equivalence point, the problem becomes a weak base (or weak acid) problem, just like Part 2.3. We find the moles of the conjugate base with unit analysis, divide by the TOTAL volume, then use K<sub>b</sub> = K<sub>w</sub> ÷ K<sub>a</sub>.</p>
+          <p>We will look at salts like these more closely in Part 3.2.</p>
+          <p>In the simulation, click the “Next step” button to see the pH of each flask at its equivalence point. “Finding the pH” works out the 8.72 for CH<sub>3</sub>COOH. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-half" data-nav="Half way: pH = pKa" data-badge="Half way: pH = pKa">
+          <h2>Half Way There: pH = pK<sub>a</sub></h2>
+          <p>One way we use a titration curve is to find K<sub>a</sub>. The key is the point half way to the equivalence point.</p>
+          <p><strong>The half-volume point:</strong> V<sub>½</sub> is half the volume needed to reach the equivalence point. For our CH<sub>3</sub>COOH, that is 12.50 mL.</p>
+          <p><strong>What is in the flask:</strong> half of the CH<sub>3</sub>COOH has reacted with OH<sup>−</sup> and turned into CH<sub>3</sub>COO<sup>−</sup>. Therefore [CH<sub>3</sub>COOH] = [CH<sub>3</sub>COO<sup>−</sup>].</p>
+          <p><strong>Why pH = pK<sub>a</sub>:</strong> in the K<sub>a</sub> expression, [CH<sub>3</sub>COO<sup>−</sup>] and [CH<sub>3</sub>COOH] are equal, so they cancel. That leaves K<sub>a</sub> = [H<sub>3</sub>O<sup>+</sup>]. Taking −log of both sides gives pK<sub>a</sub> = pH<sub>½</sub>.</p>
+          <p><strong>pK<sub>a</sub>:</strong> −log K<sub>a</sub>, the same way pH is −log[H<sub>3</sub>O<sup>+</sup>].<br>
+          The LOWER the pK<sub>a</sub>, the STRONGER the acid.</p>
+          <p><strong>Notice:</strong> the curve gives K<sub>a</sub> = 1.8 × 10<sup>−5</sup>, the value for CH<sub>3</sub>COOH in the Data Booklet.</p>
+          <p>Hebden calls the table of moles “ST, A, EQ”. We use Start, Change and End; they mean the same thing.</p>
+          <p>In the simulation, click the “Next step” button to find the moles at 12.50 mL, then cancel the two equal concentrations to find K<sub>a</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-buffer" data-nav="The buffer region" data-badge="The buffer region">
+          <h2>The Buffer Region</h2>
+          <p>The long, flat stretch of a weak acid curve has a name: the buffer region.</p>
+          <p><strong>Buffer region:</strong> the part of the curve where the flask holds a lot of BOTH the weak acid and its conjugate base. For our CH<sub>3</sub>COOH, that is about 2.50 mL to 22.50 mL, with the half-volume point in the middle.</p>
+          <p><strong>Notice:</strong> across those 20 mL, the pH only goes from 3.80 to 5.70. In the next 2.50 mL, it jumps to 8.72.</p>
+          <p>We will see why a buffer resists changes in pH in Part 3.3.</p>
+          <p>In the simulation, click the “Next step” button to walk through the buffer region. Then try “Reading a curve”: match each point on the curve to what is in the flask.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-base" data-nav="A weak base curve" data-badge="A weak base with a strong acid">
+          <h2>A Weak Base With a Strong Acid</h2>
+          <p>We can also titrate a weak base with a strong acid. The curve looks like the weak acid curve flipped upside down: the pH starts high and falls.</p>
+          <p><strong>The equation:</strong> NH<sub>3</sub> + H<sub>3</sub>O<sup>+</sup> → NH<sub>4</sub><sup>+</sup> + H<sub>2</sub>O</p>
+          <p><strong>The half-volume point:</strong> half of the NH<sub>3</sub> has turned into NH<sub>4</sub><sup>+</sup>, so [NH<sub>3</sub>] = [NH<sub>4</sub><sup>+</sup>]. This time K<sub>b</sub> is the one that simplifies: K<sub>b</sub> = [OH<sup>−</sup>], so pK<sub>b</sub> = pOH<sub>½</sub>.</p>
+          <p><strong>Watch for:</strong> the curve gives us the pH, but we need the pOH. Therefore the first step is ALWAYS pOH = 14.00 − pH.</p>
+          <p><strong>The equivalence point:</strong> the flask holds NH<sub>4</sub><sup>+</sup>, a weak acid, so the pH is BELOW 7 (5.28).</p>
+          <p>In the simulation, predict first: where will the equivalence point be? Then click the “Next step” button to add the HCl and find K<sub>b</sub> for NH<sub>3</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-identity" data-nav="Which acid is it?" data-badge="Which acid is it?">
+          <h2>Which Acid Is It?</h2>
+          <p>If we titrate an unknown weak acid and record the pH as we go, the curve gives us its K<sub>a</sub>. Then we can find it in the Data Booklet to see which acid it is.</p>
+          <p><strong>Three readings from the curve:</strong><br>
+          the volume at the equivalence point, V<sub>B</sub><br>
+          the pH at half that volume, pH<sub>½</sub><br>
+          the initial pH, before any base is added</p>
+          <p><strong>K<sub>a</sub>:</strong> pK<sub>a</sub> = pH<sub>½</sub>, so K<sub>a</sub> = 10<sup>−pH½</sup>. We find the closest K<sub>a</sub> in the Data Booklet (page 6).<br>
+          <strong>[HA] from the volumes:</strong> unit analysis, as in Part 1.3.<br>
+          <strong>[HA] from the initial pH:</strong> [HA] at equilibrium = [H<sub>3</sub>O<sup>+</sup>]<sup>2</sup> ÷ K<sub>a</sub>. Then we add back the H<sub>3</sub>O<sup>+</sup> that ionized to get the starting [HA].</p>
+          <p><strong>Notice:</strong> the two ways of finding [HA] should agree. If they don't, something went wrong in the lab.</p>
+          <p>In the simulation, click the “Next step” button to work through the example. Then try “Your turn” with an unknown acid and an unknown base.</p>
+        </article>
+
+        <article class="guide-beat" id="p24-which" data-nav="Weak or strong?" data-badge="Weak or strong?">
+          <h2>Weak or Strong?</h2>
+          <p>Now it is your turn to read some curves. Each card has its own small titration curve.</p>
+          <p><strong>Recall:</strong><br>
+          <strong>Strong acid:</strong> starts low, stays flat, then one big jump. The equivalence point is at pH 7.<br>
+          <strong>Weak acid:</strong> starts higher, rises quickly, then a flat buffer region and a smaller jump. The equivalence point is above pH 7.<br>
+          <strong>Weak base:</strong> the pH starts high and falls. The equivalence point is below pH 7.</p>
+          <p>In the simulation, answer each card. A card turns green for a correct answer.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p24-sim" data-nav="Into the simulator" data-badge="Into the simulator">
+          <h2>Into the Simulator</h2>
+          <p>We can now read a titration curve like a chemist does. The Weak Acid Titration Simulator runs full titrations and builds the curve live, with the particles in the flask at each point.</p>
+          <p><strong>Try these in the simulator:</strong><br>
+          Change the acid, and watch the half-volume pH follow its pK<sub>a</sub>.<br>
+          Change the acid's concentration, and watch the equivalence point move while pH<sub>½</sub> stays the same.<br>
+          Find the buffer region on each curve.</p>
+          <p><strong>Notice:</strong> the simulator uses K<sub>a</sub> values that are a little different from the Data Booklet's. For our calculations, we always use the Data Booklet.</p>
+          <p>In the simulation here, pick an acid or base and drag along its curve. HCN is so weak that its jump almost disappears.</p>
+          <p><a class="btn" href="titration.html">Open the Weak Acid Titration Simulator</a></p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 124 and 126 to 130. Question 125, choosing an indicator, comes with Part 3.1.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="assets/ab-chem.js?v=3"></script>
+  <script src="assets/ab-draw.js?v=20261128g"></script>
+  <script src="assets/ab-draw-2.js?v=4"></script>
+  <script src="assets/ab-draw-3.js?v=1"></script>
+  <script src="assets/ab-ui.js?v=5"></script>
+  <script src="../solubility/assets/sol-ui.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="assets/ab-guide-3.js?v=1"></script>
+  <script src="assets/ab-guide.js?v=26"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

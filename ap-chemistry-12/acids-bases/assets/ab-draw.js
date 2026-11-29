@@ -100,9 +100,9 @@
     } else { ball(g, x, y, R, col, false); ring(g, x, y, R, water ? 'rgba(29,36,51,0.25)' : P.ink, water ? 1 : 1.7); }
     if (!water) {
       const onDark = sp.role === 'acid' || sp.role === 'base';
-      if (!sp.hs.length || sp.role === 'mol' || sp.role === 'h2o') { // Cl⁻, F⁻, Na⁺, HF, new H₂O: formula inside the big atom
+      if ((!sp.hs.length || sp.role === 'mol' || sp.role === 'h2o') && !sp.under) { // Cl⁻, F⁻, Na⁺, HF, new H₂O: formula inside the big atom
         text(g, sp.label, x, y + 0.5, (P.dark && sp.role === 'mol') ? '#ffffff' : C.ink, Math.round(s * (sp.label.length > 4 ? 0.52 : 0.6)), 700, 'center', 'middle');
-      } else { // H₃O⁺, OH⁻: charge on the oxygen, formula underneath
+      } else { // H₃O⁺, OH⁻ (and a long formula, sp.under): charge on the sphere, formula underneath
         text(g, sp.charge, x, y + 0.5, onDark ? '#ffffff' : C.ink, Math.round(s * 0.9), 700, 'center', 'middle');
         text(g, sp.label, x, y + s * 1.55, P.dark ? shade(col, 0.45) : P.ink, Math.round(s * 0.62), 700, 'center', 'top');
       }

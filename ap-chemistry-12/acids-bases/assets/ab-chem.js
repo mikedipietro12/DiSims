@@ -40,5 +40,33 @@
     return { m, e };
   }
 
-  global.AbChem = { KW, KA, STRONG_ACIDS, MASS, weakH, weakOH, ionizedFraction, kb, keq, pH, fromP, molarMass, sci };
+  // A titration curve, exact at every volume (Guide 3, Hebden IV.18). The charge balance is solved for [H₃O⁺]:
+  //   acid in the flask, NaOH added:  [H₃O⁺] + [Na⁺] = [A⁻] + [OH⁻]
+  //   base in the flask, HCl added:   [H₃O⁺] + [BH⁺] = [Cl⁻] + [OH⁻]
+  // spec: { analyte: 'acid' | 'base', Ka (the weak acid's Ka, or for a base the Ka of its conjugate acid; null when
+  // strong), c (mol/L) and V (mL) in the flask, ct (mol/L) of the titrant }. Volumes in mL.
+  function titration(spec) {
+    const { analyte, Ka, c, V, ct } = spec, veq = c * V / ct;
+    function phAt(v) {
+      const Vt = V + v, A = c * V / Vt, T = ct * v / Vt;   // the analyte and the titrant ion, both diluted
+      const f = p => {
+        const h = Math.pow(10, -p), oh = KW / h;
+        if (analyte === 'acid') return h + T - (Ka == null ? A : A * Ka / (Ka + h)) - oh;
+        return h + (Ka == null ? A : A * h / (h + Ka)) - T - oh;
+      };
+      let lo = -2, hi = 16;                                   // f falls as the pH rises
+      for (let i = 0; i < 64; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+      return (lo + hi) / 2;
+    }
+    // points for drawing: even steps, with extra ones around the equivalence point where the pH jumps
+    function curve(vMax, n) {
+      const out = [];
+      for (let i = 0; i <= n; i++) out.push(vMax * i / n);
+      for (let d = -0.6; d <= 0.6; d += 0.01) if (veq + d > 0 && veq + d < vMax) out.push(veq + d);
+      return out.sort((a, b) => a - b).map(v => [v, phAt(v)]);
+    }
+    return { spec, veq, phAt, curve };
+  }
+
+  global.AbChem = { KW, KA, STRONG_ACIDS, MASS, weakH, weakOH, ionizedFraction, kb, keq, pH, fromP, molarMass, sci, titration };
 })(window);

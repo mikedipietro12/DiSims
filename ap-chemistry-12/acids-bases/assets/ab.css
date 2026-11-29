@@ -354,3 +354,79 @@ body.learn-mode .ab-stage .ice-grid.is-mix .ab-mixrig .ab-canvas{width:100%;heig
 body.learn-mode .ab-stage .ice-grid.is-mix .ab-mixrig{width:min(100%, calc(30vh * 760 / 230));margin:0 auto;}
 body.learn-mode .ab-stage .ice-left .ab-mixcol.ab-calc{font-size:clamp(0.95rem,1.25vw,1.3rem);max-height:none;overflow:visible;}
 body.learn-mode .ab-stage .ice-grid.is-mix .ab-calc-q{font-size:clamp(1.05rem,1.5vw,1.5rem);}
+
+/* ---------- Guide 2 (acid-base-equilibrium.html) ---------- */
+/* an ICE table beside its 1000-square picture, the working under both */
+.ab-icerow{display:grid;grid-template-columns:minmax(0,0.42fr) minmax(0,1fr);gap:0.8rem;align-items:center;}
+.ab-icerow.no-pic{grid-template-columns:minmax(0,1fr);}
+.ab-ice{min-width:0;}
+.ab-ice .ice{font-size:1.1rem;}
+.ab-ice .ice th,.ab-ice .ice td{padding:0.35rem 0.5rem;}
+:root[data-theme="dark"] .ice td.is-new{background:#3a3214;}
+body.learn-mode .ab-stage .ab-icerow .ab-canvas-wrap{flex:none;}
+body.learn-mode .ab-stage .ab-icerow .ab-canvas{width:100%;height:auto;max-height:34vh;}
+body.learn-mode .ab-ice .ice{font-size:clamp(1.1rem,1.7vw,1.7rem);}
+body.learn-mode .ab-stage .ice-grid.is-calc .ab-ice .ice{font-size:clamp(1.15rem,1.8vw,1.8rem);}
+body.learn-mode .ab-stage .ice-left .ab-icerow + .ab-calc{max-height:none;flex:1 1 auto;}
+body.learn-mode .ab-stage .ice-grid.is-calc .ab-icerow ~ .ab-calc{font-size:clamp(1.15rem,1.8vw,1.85rem);}
+/* a slice of the Data Booklet's table, page 6: the acid side or the base side lit */
+.ab-ka{font-size:1.1rem;font-weight:700;}
+.ab-ka th{font-size:0.85rem;}
+.ab-ka td{padding:0.45rem 0.6rem;white-space:nowrap;}
+.ab-ka .ka-arr{color:var(--dim);font-weight:500;}
+.ab-ka tr.ka-gap td{text-align:center;color:var(--dim);padding:0.1rem;border-bottom:1.5px solid var(--line);}
+.ab-ka td.is-lit{border-radius:6px;transition:background 0.25s,box-shadow 0.25s;}
+.ab-ka td.is-lit-a{background:rgba(214,40,40,0.12);box-shadow:inset 0 0 0 2.5px var(--ab-acid);}
+.ab-ka td.is-lit-b{background:rgba(91,95,214,0.14);box-shadow:inset 0 0 0 2.5px var(--ab-base);}
+:root[data-theme="dark"] .ab-ka td.is-lit-a{background:rgba(214,40,40,0.25);box-shadow:inset 0 0 0 2.5px #ff7a7a;}
+:root[data-theme="dark"] .ab-ka td.is-lit-b{background:rgba(91,95,214,0.3);box-shadow:inset 0 0 0 2.5px #9da1ff;}
+body.learn-mode .ab-ka{font-size:clamp(1.1rem,1.7vw,1.7rem);}
+/* answer buttons that hold a fraction (Ka and Kb expressions) */
+.ab-opt .ua-frac{font-size:0.95em;}
+@media (max-width:860px){ .ab-icerow{grid-template-columns:minmax(0,1fr);} .ab-icerow .ab-canvas-wrap{max-width:22rem;margin:0 auto;width:100%;} }
+/* presentation view, ICE problems: the question and the table stay put, the working scrolls under them, newest last */
+body.learn-mode .ab-stage .ice-grid.is-ice .ice-left{overflow:hidden;justify-content:flex-start;}
+body.learn-mode .ab-stage .ice-grid.is-ice .ice-left > .ab-calc{flex:1 1 0;min-height:4rem;max-height:none;overflow:auto;font-size:clamp(1.05rem,1.55vw,1.6rem);gap:0.45rem;}
+body.learn-mode .ab-stage .ice-grid.is-ice .ab-calc-q{flex:none;}
+body.learn-mode .ab-stage .ice-grid.is-ice .ab-icerow{flex:none;}
+/* Part 2.1, Ka and Kb: two solutions side by side, each with its own mini ICE table */
+.ab-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem;}
+.ab-pair-col{display:flex;flex-direction:column;gap:0.45rem;min-width:0;}
+.ab-pair-title{font-weight:700;text-align:center;font-size:1.05rem;}
+.ab-ice-mini .ice{font-size:0.95rem;}
+.ab-ice-mini .ice th,.ab-ice-mini .ice td{padding:0.3rem 0.3rem;}
+.ab-ice-mini .ice .ice-key{padding-left:0.2rem;}
+body.learn-mode .ab-stage .ab-pair .ab-canvas-wrap{flex:none;display:block;}
+body.learn-mode .ab-stage .ab-pair .ab-canvas{width:auto;max-width:100%;height:auto;max-height:24vh;margin:0 auto;}
+body.learn-mode .ab-stage .ice-grid.is-pair .ice-left{justify-content:flex-start;overflow:auto;}
+body.learn-mode .ab-pair-title{font-size:clamp(1.05rem,1.5vw,1.5rem);}
+body.learn-mode .ab-ice-mini .ice{font-size:clamp(0.95rem,1.25vw,1.3rem);}
+@media (max-width:600px){ .ab-pair{grid-template-columns:minmax(0,1fr);} }
+.ab-tab-row .ab-lens-btn{margin-left:auto;}
+
+/* ---------- Guide 3: titration curves (titration-curves.html) ---------- */
+/* the volume slider under a curve: drag, or arrow keys (0.10 mL; Shift 1.00 mL) */
+.ab-vol{display:flex;align-items:center;gap:0.7rem;padding:0 0.4rem;flex:none;}
+.ab-vol label{font-weight:700;white-space:nowrap;}
+.ab-vol input{flex:1;min-width:0;accent-color:var(--accent);height:2rem;}
+/* the mol table at the half-volume point (Hebden's ST, A, EQ) */
+.ab-rxn th:first-child{text-align:left;}
+.ab-rxn td{white-space:nowrap;}
+/* a small curve in a card is wider than the other card pictures */
+.ab-card-pic:has(.ab-mini-curve){width:clamp(104px,9.5vw,136px);}
+body.learn-mode .ab-card-pic:has(.ab-mini-curve){width:clamp(120px,12vw,190px);}
+.ab-mini-curve{color:var(--ink);}
+/* curve and cards (or working) side by side in presentation view */
+body.learn-mode .ab-stage .ice-grid.is-side{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(16rem,1fr);grid-template-rows:auto minmax(0,1fr);gap:0.7rem 1.1rem;}
+body.learn-mode .ab-stage .ice-grid.is-side.no-top{grid-template-rows:minmax(0,1fr);}
+body.learn-mode .ab-stage .ice-grid.is-side .ice-top{grid-column:1 / -1;}
+body.learn-mode .ab-stage .ice-grid.is-side .ice-left{grid-column:1;min-height:0;}
+body.learn-mode .ab-stage .ice-grid.is-side .ice-right{grid-column:2;min-height:0;overflow:auto;align-self:stretch;}
+body.learn-mode .ab-stage .ice-grid.is-side .ab-calc{font-size:clamp(1rem,1.35vw,1.4rem);max-height:none;}
+body.learn-mode .ab-stage .ice-grid.is-side .ab-calc-q{flex:none;font-size:clamp(1rem,1.3vw,1.3rem);}
+@media (max-width:900px){   /* tablet portrait: back to one column, the curve at full width and the rest under it */
+  body.learn-mode .ab-stage .ice-grid.is-side{display:flex;flex-direction:column;overflow:auto;}
+  body.learn-mode .ab-stage .ice-grid.is-side .ice-left,body.learn-mode .ab-stage .ice-grid.is-side .ice-right{flex:none;overflow:visible;}
+  body.learn-mode .ab-stage .ice-grid.is-side .ab-canvas-wrap{flex:none;display:block;}
+  body.learn-mode .ab-stage .ice-grid.is-side .ab-canvas{width:100%;height:auto;max-height:none;}
+}

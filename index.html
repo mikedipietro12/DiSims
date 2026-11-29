@@ -16,25 +16,14 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/", "description": "Free interactive chemistry simulations for AP Chemistry 12 and Chemistry 11 Honours: atomic structure, chemical bonding, intermolecular forces, kinetics, equilibrium, solubility and titration.", "inLanguage": "en", "author": {"@type": "Person", "name": "M DiPietro"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/suite.css?v=19">
-  <link rel="stylesheet" href="./assets/courses.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="./assets/courses.css?v=6">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 </head>
 <body>
-  <!-- shared fills for the tile animations -->
-  <svg class="hub-anim-defs" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="crW" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa3b5"/></radialGradient>
-      <radialGradient id="crWarm" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f6b27e"/><stop offset="1" stop-color="#d0631c"/></radialGradient>
-      <radialGradient id="crCool" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#6fd0cc"/><stop offset="1" stop-color="#0f7775"/></radialGradient>
-      <radialGradient id="crP" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9aa9"/><stop offset="1" stop-color="#d23a52"/></radialGradient>
-      <radialGradient id="crN" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#f1f3f7"/><stop offset="1" stop-color="#9aa3b5"/></radialGradient>
-    </defs>
-  </svg>
-
   <div class="hub course-hub">
     <header class="hub-header">
       <h1>Atomic Simulations</h1>
@@ -46,19 +35,8 @@
         <a href="./ap-chemistry-12/">
           <span class="mod-title">AP Chemistry 12</span>
           <span class="mod-anim" aria-hidden="true">
-            <!-- drops fall from the burette, and the flask turns pink at the endpoint -->
-            <svg class="hub-anim anim-titr" viewBox="56 0 128 120" focusable="false">
-              <rect x="114" y="2" width="12" height="50" rx="2" fill="#ffffff" stroke="#1d2433" stroke-width="1.8"/>
-              <rect x="115.6" y="12" width="8.8" height="39" fill="var(--sol-water)"/>
-              <path d="M115,8 h4 M115,18 h4 M115,28 h4 M115,38 h4" stroke="rgba(29,36,51,0.5)" stroke-width="1"/>
-              <rect x="108" y="53" width="24" height="5" rx="2" fill="#1d2433"/>
-              <path d="M117,58 H123 L121,66 H119 Z" fill="#ffffff" stroke="#1d2433" stroke-width="1.6" stroke-linejoin="round"/>
-              <circle class="ti-drop" cx="120" cy="68" r="2.6" fill="var(--sol-water-line)"/>
-              <path class="ti-sol" d="M98.87,96 L85,112 Q83,117 90,117 H150 Q157,117 155,112 L141.13,96 Z" fill="#eaf3fb"/>
-              <ellipse class="ti-flash" cx="120" cy="96" rx="9" ry="2" fill="none" stroke="#e48ab1" stroke-width="1.4"/>
-              <path d="M111,72 V82 L85,112 Q83,117 90,117 H150 Q157,117 155,112 L129,82 V72" fill="none" stroke="#1d2433" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M108,72 H132" stroke="#1d2433" stroke-width="2.4" stroke-linecap="round"/>
-            </svg>
+            <!-- an artistic reversible reaction: two molecules meet, morph into one, change colour, then reverse (assets/hub-tiles.js) -->
+            <svg class="hub-anim" data-tile="eqm" data-arrows="off" viewBox="24 10 176 112" focusable="false"></svg>
           </span>
           <span class="mod-go" aria-hidden="true">Open →</span>
         </a>
@@ -67,31 +45,8 @@
         <a href="./chemistry-11h/">
           <span class="mod-title">Chemistry 11H</span>
           <span class="mod-anim" aria-hidden="true">
-            <!-- a nucleus of protons and neutrons, with electrons moving in two shells -->
-            <svg class="hub-anim anim-atom" viewBox="40 6 160 112" focusable="false">
-              <circle cx="120" cy="62" r="28" fill="none" stroke="rgba(29,36,51,0.22)" stroke-width="1.4"/>
-              <circle cx="120" cy="62" r="50" fill="none" stroke="rgba(29,36,51,0.22)" stroke-width="1.4"/>
-              <g class="at-nuc">
-                <circle cx="120" cy="62" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="129" cy="62" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="124.5" cy="69.8" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="115.5" cy="69.8" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="111" cy="62" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="115.5" cy="54.2" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="124.5" cy="54.2" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="124.5" cy="64.6" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="115.5" cy="64.6" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="120" cy="56.8" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="129" cy="58" r="5.4" fill="url(#crP)" stroke="rgba(29,36,51,0.35)"/>
-                <circle cx="111" cy="58" r="5.4" fill="url(#crN)" stroke="rgba(29,36,51,0.35)"/>
-              </g>
-              <g class="at-s1" fill="#1d2433">
-                <circle cx="148" cy="62" r="3.6"/><circle cx="92" cy="62" r="3.6"/>
-              </g>
-              <g class="at-s2" fill="#1d2433">
-                <circle cx="120" cy="12" r="3.6"/><circle cx="170" cy="62" r="3.6"/><circle cx="120" cy="112" r="3.6"/><circle cx="70" cy="62" r="3.6"/>
-              </g>
-            </svg>
+            <!-- water molecules: hydrogen bonds form and break as they move (assets/hub-tiles.js) -->
+            <svg class="hub-anim" data-tile="hbond" viewBox="12 18 196 104" focusable="false"></svg>
           </span>
           <span class="mod-go" aria-hidden="true">Open →</span>
         </a>
@@ -119,5 +74,6 @@
       </li>
     </ol>
   </div>
+  <script src="assets/hub-tiles.js?v=2"></script>
 </body>
 </html>
