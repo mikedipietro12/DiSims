@@ -55,6 +55,11 @@
     ok('b13 in Present: table fits inside the stage, drawing keeps its 200 px minimum', tally.bottom <= stage.bottom + 1 && svgR.height >= 199, Math.round(tally.bottom) + ' vs ' + Math.round(stage.bottom) + ', svg ' + Math.round(svgR.height));
     shell.goTo(document.getElementById('b15-ions'));
     ok('b15: count, table and formal charge all start off; FC switch offered', ['count', 'table', 'fc'].every(function (n) { var b = hostQ('[data-switch="' + n + '"]'); return b && !b.hidden && b.getAttribute('aria-pressed') === 'false'; }) && hostQ('.de-tally-list').hidden && hostQ('.de-tally-sum').hidden);
+    hostQ('.de-gear').click();
+    var menuR = hostQ('.de-settings').getBoundingClientRect(), panelR = document.querySelector('.guide-stage-panel').getBoundingClientRect();
+    ok('b15: the Settings menu opens from the gear and fits inside the stage', !hostQ('.de-settings').hidden && menuR.height > 100 && menuR.bottom <= panelR.bottom + 1 && menuR.left >= panelR.left - 1,
+      Math.round(menuR.top) + '–' + Math.round(menuR.bottom) + ' in ' + Math.round(panelR.top) + '–' + Math.round(panelR.bottom));
+    hostQ('.de-gear').click();
     hostQ('[data-switch="count"]').click();
     shell.goTo(document.getElementById('b11-practice-single'));
     ok('before formal charge (b11): no formal charge switch', hostQ('[data-switch="fc"]').hidden && !hostQ('[data-switch="count"]').hidden);

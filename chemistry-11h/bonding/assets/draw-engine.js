@@ -22,7 +22,9 @@
  *                    complete ('Formal charge'; only where fcMode is 'compact', i.e. after the formal charge beat)
  *     counters       the red / black corner counts (default on; Guide beats after multiple-bond practice pass
  *                    false); countersSwitch: true adds an 'Electron counters' switch for it (Draw Lab)
- *   switchHost: element to hold the switches (default: above the count line); onToggle(name, on) hears them
+ *     hint           the how-to line in the box ('Instructions'): on for a student's first couple of drawings,
+ *                    then off; the choice is remembered on the device. opts.hint forces it
+ *   The switches sit in a Settings menu behind a gear at the end of the tool row; onToggle(name, on) hears them
  *   d.load(structure) · d.loadMany([...]) · d.get() · d.state() · d.restore(raw) · d.clear() · d.undo()
  *   DrawEngine.renderStatic(svgEl, structure, { fcMode })
  *
@@ -331,7 +333,7 @@
   /** A bare number with a white halo, so it reads even where a bond line runs past. */
   function cornerCount(g, x, y, text, fill, kind, k) {
     var t = el('text', { class: 'de-count de-count-' + kind, x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-      'font-family': 'Space Mono, monospace', 'font-weight': 700, 'font-size': 14 * k, fill: fill,
+      'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 14 * k, fill: fill,
       stroke: '#ffffff', 'stroke-width': 3.5 * k, 'stroke-linejoin': 'round', 'paint-order': 'stroke' }, g);
     t.textContent = text;
   }
@@ -349,7 +351,7 @@
     var w = (text.length * 7.4 + 10) * k;
     el('rect', { x: x - w / 2, y: y - 8 * k, width: w, height: 16 * k, rx: 8 * k, fill: '#ffffff', stroke: INK, 'stroke-width': 1.5 * k }, g);
     var t = el('text', { x: x, y: y + 0.5 * k, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-      'font-family': 'Space Mono, monospace', 'font-weight': 700, 'font-size': 10.5 * k, fill: INK }, g);
+      'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 10.5 * k, fill: INK }, g);
     t.textContent = text;
   }
 
@@ -421,13 +423,13 @@
         el('circle', { cx: X(a), cy: Y(a), r: (G.trim - 1) * k, fill: '#ffffff' }, ag);
       }
       var t = el('text', { x: X(a), y: Y(a), 'text-anchor': 'middle', 'dominant-baseline': 'central',
-        'font-family': 'Space Grotesk, Helvetica, sans-serif', 'font-weight': 700,
+        'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700,
         'font-size': (a.el.length > 1 ? G.font * 0.86 : G.font) * k, fill: INK }, ag);
       t.textContent = a.el;
       if (marks.subs && marks.subs[i]) {   // O₁, O₂…: matches the tally rows
         // tucked under the letter's lower right: inside the bond trim, above the lower electron pair
         var sub = el('text', { x: X(a) + (a.el.length > 1 ? 15 : 11) * k, y: Y(a) + 14 * k, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          'font-family': 'Space Grotesk, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 12 * k, fill: ACCENT }, ag);
+          'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 12 * k, fill: ACCENT }, ag);
         sub.textContent = String(marks.subs[i]);
       }
       if (interactive) {
@@ -490,7 +492,7 @@
       frs.slice().sort(function (p, q) { return s.atoms[p.members[0]].x - s.atoms[q.members[0]].x; }).forEach(function (f, n) {
         var xs = f.members.map(function (i) { return X(s.atoms[i]); }), ys = f.members.map(function (i) { return Y(s.atoms[i]); });
         var lt = el('text', { x: (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, y: Math.max.apply(null, ys) + 62 * k,
-          'text-anchor': 'middle', 'font-family': 'Space Mono, monospace', 'font-weight': 700, 'font-size': 15 * k, fill: '#5b6474' }, gm);
+          'text-anchor': 'middle', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 15 * k, fill: '#5b6474' }, gm);
         lt.textContent = 'ABCDEFGH'[n];
       });
     }
@@ -508,7 +510,7 @@
       el('path', Object.assign({ d: 'M' + (x0 + lip) + ',' + y0 + ' H' + x0 + ' V' + y1 + ' H' + (x0 + lip) }, bp), gm);
       el('path', Object.assign({ d: 'M' + (x1 - lip) + ',' + y0 + ' H' + x1 + ' V' + y1 + ' H' + (x1 - lip) }, bp), gm);
       var ionic = f.members.length === 1 && ionCharge[f.members[0]];
-      var ct = el('text', { x: x1 + 6 * k, y: y0 + 4 * k, 'font-family': 'Space Mono, monospace', 'font-weight': 700, 'font-size': 18 * k,
+      var ct = el('text', { x: x1 + 6 * k, y: y0 + 4 * k, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 18 * k,
         fill: ionic ? (f.charge > 0 ? '#e8264f' : '#b98a00') : INK }, gm);
       ct.textContent = chargeLabel(f.charge);
     });
@@ -605,7 +607,7 @@
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     var fontsReady = document.fonts && document.fonts.load
-      ? Promise.all([document.fonts.load('700 48px "Space Grotesk"'), document.fonts.load('700 24px "Space Mono"')]).catch(function () {})
+      ? Promise.all([document.fonts.load('700 48px "Space Grotesk"'), document.fonts.load('700 24px "IBM Plex Sans"')]).catch(function () {})
       : Promise.resolve();
     var model = structure.atoms.length && structure.atoms[0].slots ? toModel(structure) : structure;
     return fontsReady.then(function () {
@@ -613,7 +615,7 @@
       ctx.fillStyle = INK; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
       ctx.font = '700 52px "Space Grotesk", Helvetica, sans-serif';
       ctx.fillText(opts.title || 'My Lewis structure', 64, 96);
-      ctx.font = '700 22px "Space Mono", monospace';
+      ctx.font = '700 22px "IBM Plex Sans", Helvetica, sans-serif';
       ctx.fillStyle = '#5b6474';
       ctx.fillText((opts.subtitle ? opts.subtitle + '  ·  ' : '') + L.tally(model).availableText + '  ·  ' + new Date().toISOString().slice(0, 10), 64, 132);
       ctx.strokeStyle = 'rgba(29,36,51,0.15)'; ctx.lineWidth = 2;
@@ -640,6 +642,18 @@
   // ---------------------------------------------------------------------------
   var ARROW_MS = 1100;   // a sent electron's arrow shows during the flight, then fades from the tray
   var HINT = 'Click an atom to add an electron. Drag an electron onto another atom\u2019s electron to share them. Drag an atom to move it. Click a bond to break one pair.';
+  // The how-to line in the box shows for a student's first couple of drawings, then steps aside to free up room
+  // (user 2026-11-28). A drawing counts once the student edits it. Settings \u2192 Instructions brings it back, and
+  // that choice is remembered on this device.
+  var HINT_TRIES = 2, TRIES_KEY = 'bonding-draw-tries', HINT_KEY = 'bonding-draw-hint';
+  function readStore(k) { try { return global.localStorage.getItem(k); } catch (e) { return null; } }
+  function writeStore(k, v) { try { global.localStorage.setItem(k, v); } catch (e) { /* storage blocked: not remembered */ } }
+  function hintStart() {
+    var pref = readStore(HINT_KEY);
+    if (pref === 'on' || pref === 'off') return pref === 'on';
+    return (parseInt(readStore(TRIES_KEY), 10) || 0) < HINT_TRIES;
+  }
+  var GEAR_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6a7.9 7.9 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.8a8 8 0 0 1 0 2.2l2 1.8-1.7 2.9-2.5-.9a7.9 7.9 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.9 7.9 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.8a8 8 0 0 1 0-2.2l-2-1.8 1.7-2.9 2.5.9a7.9 7.9 0 0 1 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>';
 
   var tableSeq = 0;
   function create(mount, opts) {
@@ -654,6 +668,7 @@
       table: !!opts.table,
       showCount: !!opts.count,
       fcOn: !!opts.fc,
+      hintOn: opts.hint != null ? !!opts.hint : hintStart(),
       references: opts.references || (opts.reference ? [opts.reference] : null),
       reveal: false,
       history: [],
@@ -745,10 +760,35 @@
     tallyList.id = 'de-table-' + tableSeq;
     var fcList = h('div', 'de-tally-list de-fc-list');   // the formal charge table(s)
     fcList.id = 'de-fc-' + tableSeq;
-    var switches = h('div', 'de-switches');
+    // The switches live in a small Settings menu behind a gear at the end of the tool row (user 2026-11-28)
+    var setWrap = h('div', 'de-set');
+    var gearBtn = h('button', 'btn de-tool de-gear');
+    gearBtn.type = 'button';
+    gearBtn.innerHTML = GEAR_SVG;
+    gearBtn.setAttribute('aria-label', 'Settings');
+    gearBtn.title = 'Settings';
+    gearBtn.setAttribute('aria-expanded', 'false');
+    var switches = h('div', 'de-switches de-settings');
+    switches.id = 'de-settings-' + tableSeq;
     switches.setAttribute('role', 'group');
-    switches.setAttribute('aria-label', 'Show or hide');
-    var SWITCH_STATE = { counters: 'counters', count: 'showCount', table: 'table', fc: 'fcOn' };
+    switches.setAttribute('aria-label', 'Settings: show or hide');
+    switches.hidden = true;
+    gearBtn.setAttribute('aria-controls', switches.id);
+    setWrap.appendChild(gearBtn);
+    setWrap.appendChild(switches);
+    toolRow.appendChild(setWrap);
+    function openSettings(on, refocus) {
+      switches.hidden = !on;
+      gearBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      switches.classList.remove('is-left');
+      if (on && switches.getBoundingClientRect().left < 8) switches.classList.add('is-left');   // gear wrapped to the left edge
+      if (!on && refocus) gearBtn.focus();
+    }
+    gearBtn.addEventListener('click', function () { openSettings(switches.hidden); });
+    switches.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); openSettings(false, true); } });
+    function onDocDown(e) { if (!switches.hidden && !setWrap.contains(e.target)) openSettings(false); }
+    document.addEventListener('pointerdown', onDocDown);
+    var SWITCH_STATE = { counters: 'counters', count: 'showCount', table: 'table', fc: 'fcOn', hint: 'hintOn' };
     var switchBtns = {};
     function makeSwitch(name, label, controls) {
       var b = h('button', 'learn-toggle de-switch');
@@ -765,6 +805,7 @@
     makeSwitch('count', 'Total electron count', tallySum.id);
     makeSwitch('table', 'Atom table', tallyList.id);
     makeSwitch('fc', 'Formal charge', fcList.id);
+    makeSwitch('hint', 'Instructions', hintEl.id = 'de-hint-' + tableSeq);
     function fcAllowed() { return state.fcMode !== 'off' && state.fcMode !== 'teach'; }   // the switch only after the formal charge beat
     function fcShown() { return state.fcOn && fcAllowed(); }
     function setSwitch(name, on, fromUser) {
@@ -773,11 +814,11 @@
       tallySum.hidden = !state.showCount;
       tallyList.hidden = !state.table;
       fcList.hidden = !fcShown();
-      if (Math.abs(svg.getBoundingClientRect().height - before) > 1) refit();   // the drawing refits only if its box changed
+      if (name === 'hint' || Math.abs(svg.getBoundingClientRect().height - before) > 1) refit();   // the drawing refits only if its free space changed
       render();
-      if (fromUser && opts.onToggle) opts.onToggle(name, !!on);
+      if (fromUser && name === 'hint') writeStore(HINT_KEY, on ? 'on' : 'off');
+      else if (fromUser && opts.onToggle) opts.onToggle(name, !!on);
     }
-    if (opts.switchHost) opts.switchHost.appendChild(switches); else tallyEl.appendChild(switches);
     tallyEl.appendChild(tallySum);
     tallyEl.appendChild(tallyList);
     tallyEl.appendChild(fcList);
@@ -788,7 +829,10 @@
     mount.appendChild(root);
 
     // --- State helpers ------------------------------------------------------------------
-    function snapshot() { state.history.push(clone(state.s)); if (state.history.length > 100) state.history.shift(); }
+    var tried = false;   // this drawing has been counted toward the how-to line's first couple of tries
+    function snapshot() {
+      if (!tried) { tried = true; writeStore(TRIES_KEY, String((parseInt(readStore(TRIES_KEY), 10) || 0) + 1)); }
+      state.history.push(clone(state.s)); if (state.history.length > 100) state.history.shift(); }
     function undo() {
       if (!state.history.length) return;
       state.s = state.history.pop();
@@ -1126,10 +1170,13 @@
       eraseBtn.setAttribute('aria-pressed', state.erase ? 'true' : 'false');
       root.classList.toggle('is-erasing', state.erase);
       undoBtn.disabled = !state.history.length;
-      hintEl.textContent = !state.s.atoms.length ? 'Drag an atom from the tray into the box.'
-        : state.erase ? 'Erase: click an atom, a bond or an electron to remove it.'
+      // Erase and the keyboard share step always say what to do next; the how-to line only while Instructions is on
+      hintEl.textContent = state.erase ? 'Erase: click an atom, a bond or an electron to remove it.'
         : state.source != null ? 'Now press B on another atom to share an electron. Esc cancels.'
+        : !state.hintOn ? ''
+        : !state.s.atoms.length ? 'Drag an atom from the tray into the box.'
         : HINT;
+      hintEl.hidden = !hintEl.textContent;
       msgEl.textContent = state.message;
       renderTally(t, model, subs);
       renderReveal();
@@ -1681,6 +1728,8 @@
       setCount: function (on) { setSwitch('count', on); },
       setTable: function (on) { setSwitch('table', on); },
       setFc: function (on) { setSwitch('fc', on); },
+      setHint: function (on) { setSwitch('hint', on); },
+      openSettings: function (on) { openSettings(on !== false); },
       matched: function () { return (state.matched || []).slice(); },
       setReference: function (ids) { state.references = ids ? [].concat(ids) : null; revealEl.dataset.key = ''; render(); },
       showReference: function (on) { state.reveal = !!on; render(); },
@@ -1695,8 +1744,8 @@
       destroy: function () {
         if (ro) ro.disconnect();
         global.removeEventListener('resize', onWinResize);
+        document.removeEventListener('pointerdown', onDocDown);
         mount.removeChild(root);
-        if (switches.parentNode) switches.parentNode.removeChild(switches);   // a switchHost outside the engine
       },
     };
   }

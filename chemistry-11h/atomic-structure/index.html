@@ -16,234 +16,29 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Atomic Structure Simulations | Chemistry 11 Unit 1b", "url": "https://atomicsimulations.ca/chemistry-11h/atomic-structure/", "description": "Atomic structure simulation suite for Chemistry 11: isotopes, Coulomb's law, ionization energy, the shell model, PES, electron configurations and electronegativity.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#e6e1cf;
-  --paper-2:#d8d2bc;
-  --paper-3:#c9c2a8;
-  --void:#050505;
-  --void-2:#0c0c0c;
-  --panel:#efe9d4;
-  --panel-edge:#1a1810;
-  --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
-  --signal:#1a6aa3;
-  --ink:#16140e;
-  --ink-soft:#33301f;
-  --dim:#55513f;
-  --faint:#6f6b59;
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
-  --plate:#050505;
-  --plate-ink:#e8e6d9;
-
-  --font-display:'Archivo Black',Helvetica,sans-serif;
-  --font-body:Barlow,Helvetica,Univers,'Helvetica Neue',sans-serif;
-  --font-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-
-  /* micro-label scale — mono, uppercase, tracked */
-  --label-xs:0.72rem;
-  --label-sm:0.78rem;
-  --label-md:0.85rem;
-  --track-wide:0.13em;
-  --track-tight:0.08em;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{font-size:16px;-webkit-text-size-adjust:100%;}
-body{
-  background-color:var(--paper);
-  color:var(--ink);
-  font-family:var(--font-body);
-  font-size:1.0625rem;
-  min-height:100vh;
-  overflow-x:hidden;
-  line-height:1.6;
-  -webkit-font-smoothing:antialiased;
-  -moz-osx-font-smoothing:grayscale;
-  text-rendering:optimizeLegibility;
-}
-/* every mono micro-label shares one recipe */
-.mono-label,
-.back-link,.unit-tag,.progress,.mod-num,.mod-go,.colophon{
-  font-family:var(--font-mono);
-  font-variant-numeric:tabular-nums;
-  font-feature-settings:"zero" 1;
-}
-body::before{
-  content:'';
-  position:fixed;inset:0;
-  z-index:9999;
-  pointer-events:none;
-  opacity:0.14;
-  mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:256px 256px;
-}
-
-.hub{max-width:920px;margin:0 auto;padding:1.35rem 1.35rem 3.5rem;position:relative;z-index:1;}
-
-.top-nav{
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-  border-bottom:1px solid var(--ink);padding-bottom:0.7rem;margin-bottom:2.1rem;
-}
-.back-link{
-  font-size:var(--label-xs);font-weight:500;letter-spacing:var(--track-tight);
-  text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color 0.2s;
-}
-.back-link:hover{color:var(--olive-deep);}
-.back-link:focus-visible{outline:2px solid var(--olive-deep);outline-offset:3px;}
-.progress{
-  font-size:var(--label-xs);font-weight:600;letter-spacing:var(--track-wide);
-  text-transform:uppercase;color:var(--ink);
-}
-.progress .count{color:var(--olive-deep);}
-
-/* ── header ───────────────────────────────────────── */
-.hub-header{margin-bottom:2.2rem;}
-.unit-tag{
-  display:flex;align-items:baseline;gap:0.7rem;flex-wrap:wrap;
-  font-size:var(--label-xs);font-weight:600;letter-spacing:0.16em;
-  text-transform:uppercase;color:var(--olive-deep);margin-bottom:0.7rem;
-}
-/* anchor bar ties the eyebrow to the headline below it */
-.unit-tag::before{
-  content:'';
-  width:1.6rem;height:0.28rem;
-  background:var(--olive-deep);
-  flex:none;
-  transform:translateY(-0.12em);
-}
-.hub-header h1{
-  font-family:var(--font-display);
-  font-size:clamp(2.15rem,5.4vw,3.15rem);
-  font-weight:400;
-  letter-spacing:-0.025em;
-  line-height:0.98;
-  color:var(--ink);
-  margin-bottom:0.7rem;
-}
-.hub-header .subtitle{
-  font-size:1.15rem;
-  line-height:1.5;
-  color:var(--ink-soft);
-  max-width:52ch;
-  text-wrap:pretty;
-}
-
-/* ── the ordered path ─────────────────────────────── */
-.path{
-  list-style:none;
-  position:relative;
-  border-top:1px solid var(--ink);
-  border-bottom:1px solid var(--ink);
-}
-/* vertical connector rule down the gutter */
-.path::before{
-  content:'';
-  position:absolute;
-  left:6px;top:0;bottom:0;
-  width:1px;
-  background:var(--ink);
-  opacity:0.45;
-}
-.path li{position:relative;}
-.path li + li{border-top:1px solid var(--ink);}
-
-/* node marker on the path — square, printed, never glowing */
-.path li::before{
-  content:'';
-  position:absolute;
-  left:0;top:50%;
-  transform:translateY(-50%);
-  width:13px;height:13px;
-  background:var(--paper);
-  border:1px solid var(--ink);
-  z-index:1;
-  transition:background 0.25s;
-}
-.path li.visited::before{background:var(--olive-deep);}
-
-.path li a{
-  display:block;
-  text-decoration:none;
-  color:inherit;
-  padding:1.15rem 1.1rem 1.2rem 2.35rem;
-  transition:background 0.15s;
-}
-.path li a:hover{background:rgba(126,140,69,0.16);}
-.path li a:focus-visible{outline:2px solid var(--olive-deep);outline-offset:-2px;}
-
-.mod-head{display:flex;align-items:baseline;justify-content:flex-end;gap:0.8rem;}
-.mod-num{
-  display:block;
-  font-size:var(--label-xs);font-weight:600;letter-spacing:var(--track-wide);
-  text-transform:uppercase;color:var(--dim);margin-bottom:0.3rem;
-}
-.path li.visited .mod-num{color:var(--olive-deep);}
-.mod-go{
-  font-size:var(--label-xs);font-weight:600;color:var(--faint);
-  opacity:0;transition:opacity 0.15s,color 0.15s;flex:none;
-}
-.path li a:hover .mod-go,
-.path li a:focus-visible .mod-go{opacity:1;color:var(--olive-deep);}
-.mod-title{
-  display:block;
-  font-family:var(--font-display);
-  font-size:1.25rem;
-  font-weight:400;
-  letter-spacing:-0.02em;
-  line-height:1.15;
-  color:var(--ink);
-  margin-bottom:0.3rem;
-}
-.mod-teaser{
-  display:block;
-  font-size:1rem;
-  line-height:1.5;
-  color:var(--ink-soft);
-  max-width:60ch;
-  text-wrap:pretty;
-}
-
-.colophon{
-  margin-top:1.5rem;
-  font-size:var(--label-xs);font-weight:500;letter-spacing:var(--track-tight);
-  text-transform:uppercase;color:var(--faint);
-}
-
-@media(max-width:560px){
-  .hub{padding:1.1rem 1rem 3rem;}
-  .path li a{padding:1rem 0.35rem 1.05rem 2.1rem;}
-  .mod-go{display:none;}
-}
-@media(prefers-reduced-motion:reduce){
-  *{transition:none !important;animation:none !important;}
-}
-@media print{
-  body::before{display:none;}
-  body{background:#fff;color:#000;}
-  .path li a,.hub-header h1,.mod-title,.mod-teaser{color:#000;}
-  .back-link,.mod-go{display:none;}
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261128a">
+<script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 </head>
-<body>
+<body class="atomic-hub">
+<!-- Shared shading for the card pictures. Particle colours are the unit's own (proton, neutron, electron). -->
+<svg class="hub-anim-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="asP" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d98d64"/><stop offset="0.55" stop-color="#a85a32"/><stop offset="1" stop-color="#6e3519"/></radialGradient>
+    <radialGradient id="asN" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b3c27a"/><stop offset="0.55" stop-color="#7e8c45"/><stop offset="1" stop-color="#525d29"/></radialGradient>
+    <radialGradient id="asE" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ecd8a4"/><stop offset="0.55" stop-color="#c4a35a"/><stop offset="1" stop-color="#8f7433"/></radialGradient>
+    <radialGradient id="asCloud" cx="38%" cy="32%" r="78%"><stop offset="0" stop-color="#fbf4e2"/><stop offset="0.6" stop-color="#e8d39f"/><stop offset="1" stop-color="#c4a35a"/></radialGradient>
+  </defs>
+</svg>
+
 <div class="hub">
   <div class="top-nav">
     <a href="../" class="back-link">← Chemistry 11H</a>
-    <div class="progress" id="progress">Visited <span class="count" id="progressCount">0</span> / 9</div>
+    <div class="mod-meta progress" id="progress">Visited <span class="count" id="progressCount">0</span> / <span id="progressTotal">10</span></div>
   </div>
 
   <header class="hub-header">
@@ -254,96 +49,251 @@ body::before{
   <ol class="path" id="modulePath">
     <li data-module="01">
       <a href="01-nucleus-isotopes.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Nucleus &amp; Isotopes</span>
         <span class="mod-teaser">The core building blocks.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- carbon-12 takes one more neutron and becomes carbon-13 -->
+          <svg class="hub-anim anim-nuc" viewBox="0 0 240 140" focusable="false">
+            <g class="ha-rim" transform="translate(120 58) scale(1.35) translate(-120 -58)">
+              <circle cx="110" cy="49" r="8" fill="url(#asP)"/>
+              <circle cx="130" cy="49" r="8" fill="url(#asN)"/>
+              <circle cx="103" cy="64" r="8" fill="url(#asP)"/>
+              <circle cx="137" cy="64" r="8" fill="url(#asP)"/>
+              <circle cx="120" cy="75" r="8" fill="url(#asN)"/>
+              <circle cx="120" cy="58" r="8" fill="url(#asP)"/>
+              <circle cx="135" cy="58" r="8" fill="url(#asN)"/>
+              <circle cx="105" cy="58" r="8" fill="url(#asN)"/>
+              <circle cx="127.5" cy="71" r="8" fill="url(#asP)"/>
+              <circle cx="112.5" cy="71" r="8" fill="url(#asN)"/>
+              <circle cx="127.5" cy="45" r="8" fill="url(#asN)"/>
+              <circle cx="112.5" cy="45" r="8" fill="url(#asP)"/>
+              <circle class="nu-in" cx="141" cy="47" r="8" fill="url(#asN)"/>
+            </g>
+            <text class="ha-name nu-12" x="120" y="112">carbon-12</text>
+            <text class="ha-name nu-13" x="120" y="112">carbon-13</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="02">
       <a href="02-coulomb-ionization.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Coulomb &amp; Ionization</span>
         <span class="mod-teaser">Energy of attraction.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- the electron moves closer to the nucleus and the energy needed to remove it grows -->
+          <svg class="hub-anim anim-coul" viewBox="0 0 240 140" focusable="false">
+            <circle class="ha-rim" cx="72" cy="56" r="20" fill="url(#asP)"/>
+            <text class="ha-on-p" x="72" y="57">+</text>
+            <g class="co-e">
+              <circle class="ha-rim" cx="176" cy="56" r="10" fill="url(#asE)"/>
+              <text class="ha-on-e" x="176" y="57">−</text>
+            </g>
+            <text class="ha-small" x="40" y="96">energy to remove</text>
+            <rect class="ha-track" x="40" y="104" width="160" height="10" rx="5"/>
+            <rect class="co-bar ha-ember" x="40" y="104" width="160" height="10" rx="5"/>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="03">
       <a href="03-shell-core-charge.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Shell Model &amp; Core Charge</span>
         <span class="mod-teaser">Using IE to find patterns.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- lithium: the nucleus and inner shell shade in as the core, then its charge appears -->
+          <svg class="hub-anim anim-core" viewBox="0 0 240 140" focusable="false">
+            <circle class="ha-shell" cx="100" cy="64" r="48"/>
+            <circle class="ha-shell" cx="100" cy="64" r="25"/>
+            <circle class="cr-core" cx="100" cy="64" r="32"/>
+            <circle class="ha-rim" cx="100" cy="64" r="11" fill="url(#asP)"/>
+            <text class="ha-on-p ha-tiny" x="100" y="65">+3</text>
+            <circle class="ha-rim" cx="100" cy="39" r="4.5" fill="url(#asE)"/>
+            <circle class="ha-rim" cx="100" cy="89" r="4.5" fill="url(#asE)"/>
+            <circle class="ha-rim" cx="148" cy="64" r="5" fill="url(#asE)"/>
+            <text class="cr-label" x="190" y="40">core +1</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="04">
       <a href="04-atomic-size.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Atomic Size</span>
         <span class="mod-teaser">Relative size.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- across period 2 the atoms get smaller; one step down the column, sodium is bigger again -->
+          <svg class="hub-anim anim-size" viewBox="0 0 240 140" focusable="false">
+            <g class="sz sz-1"><circle class="ha-rim" cx="52" cy="44" r="21" fill="url(#asCloud)"/><text class="ha-on-cloud" x="52" y="45">Li</text></g>
+            <g class="sz sz-2"><circle class="ha-rim" cx="104" cy="44" r="14" fill="url(#asCloud)"/><text class="ha-on-cloud" x="104" y="45">B</text></g>
+            <g class="sz sz-3"><circle class="ha-rim" cx="145" cy="44" r="12" fill="url(#asCloud)"/><text class="ha-on-cloud" x="145" y="45">N</text></g>
+            <g class="sz sz-4"><circle class="ha-rim" cx="182" cy="44" r="10.5" fill="url(#asCloud)"/><text class="ha-on-cloud" x="182" y="45">F</text></g>
+            <g class="sz sz-5"><circle class="ha-rim" cx="52" cy="102" r="26" fill="url(#asCloud)"/><text class="ha-on-cloud" x="52" y="103">Na</text></g>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="05">
       <a href="05-light-energy.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Light &amp; Energy</span>
         <span class="mod-teaser">Electrons…Particles &amp; Waves?</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- red, green, then violet light: the wavelength shortens and the photon energy rises -->
+          <svg class="hub-anim anim-light" viewBox="0 0 240 140" focusable="false">
+            <path class="lt-w lt-1" d="M24,70 q19,-44 38,0 t38,0 t38,0 t38,0" stroke="#d8453b"/>
+            <path class="lt-w lt-2" d="M24,70 q12.5,-44 25,0 t25,0 t25,0 t25,0 t25,0 t25,0" stroke="#2f9e57"/>
+            <path class="lt-w lt-3" d="M24,70 q7.5,-44 15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0 t15,0" stroke="#7448d6"/>
+            <rect class="ha-track" x="200" y="28" width="14" height="84" rx="7"/>
+            <rect class="lt-bar ha-ember" x="200" y="28" width="14" height="84" rx="7"/>
+            <text class="ha-small ha-mid" x="207" y="128">E</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="06">
       <a href="06-photoelectron-spectroscopy.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Photoelectron Spectroscopy</span>
         <span class="mod-teaser">The tools that draw the atom's fingerprint.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- neon's spectrum: the 1s, 2s and 2p peaks rise in turn, heights 2 : 2 : 6 -->
+          <svg class="hub-anim anim-pes" viewBox="0 0 240 140" focusable="false">
+            <text class="ha-name ha-start" x="28" y="30">Ne</text>
+            <path class="pe-pk pe-1" d="M37,112 C47,112 47,86 52,86 C57,86 57,112 67,112 Z"/>
+            <path class="pe-pk pe-2" d="M135,112 C145,112 145,86 150,86 C155,86 155,112 165,112 Z"/>
+            <path class="pe-pk pe-3" d="M176,112 C186,112 186,34 190,34 C194,34 194,112 204,112 Z"/>
+            <line class="ha-axis" x1="24" y1="112" x2="216" y2="112"/>
+            <text class="ha-small ha-mid pe-l1" x="52" y="127">1s</text>
+            <text class="ha-small ha-mid pe-l2" x="150" y="127">2s</text>
+            <text class="ha-small ha-mid pe-l3" x="190" y="127">2p</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="07">
       <a href="07-electron-configurations.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Electron Configurations</span>
         <span class="mod-teaser">PES peaks → written configurations.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- sodium's configuration writes itself, one subshell at a time -->
+          <svg class="hub-anim anim-config" viewBox="0 0 240 140" focusable="false">
+            <text class="ha-name" x="120" y="42">sodium</text>
+            <text class="cf-t cf-1" x="48" y="86">1s<tspan class="cf-sup" dy="-10">2</tspan></text>
+            <text class="cf-t cf-2" x="96" y="86">2s<tspan class="cf-sup" dy="-10">2</tspan></text>
+            <text class="cf-t cf-3" x="144" y="86">2p<tspan class="cf-sup" dy="-10">6</tspan></text>
+            <text class="cf-t cf-4 cf-val" x="192" y="86">3s<tspan class="cf-sup" dy="-10">1</tspan></text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="08">
       <a href="08-electron-diagrams-spin.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Electron Configuration Diagrams, Quantum Numbers, and Spin</span>
         <span class="mod-teaser">Orbital boxes · Aufbau · Hund · Pauli.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- oxygen's orbital boxes fill: 1s, 2s, one up arrow in each 2p box, then the pair -->
+          <svg class="hub-anim anim-box" viewBox="0 0 240 140" focusable="false">
+            <g class="ob-box">
+              <rect x="22" y="44" width="28" height="28"/>
+              <rect x="64" y="44" width="28" height="28"/>
+              <rect x="110" y="44" width="28" height="28"/>
+              <rect x="138" y="44" width="28" height="28"/>
+              <rect x="166" y="44" width="28" height="28"/>
+            </g>
+            <g class="ob-ar">
+              <path class="ob-1" d="M31,68 V49 M27,55 L31,49 L35,55"/>
+              <path class="ob-2" d="M41,49 V68 M37,62 L41,68 L45,62"/>
+              <path class="ob-3" d="M73,68 V49 M69,55 L73,49 L77,55"/>
+              <path class="ob-4" d="M83,49 V68 M79,62 L83,68 L87,62"/>
+              <path class="ob-5" d="M119,68 V49 M115,55 L119,49 L123,55"/>
+              <path class="ob-6" d="M147,68 V49 M143,55 L147,49 L151,55"/>
+              <path class="ob-7" d="M175,68 V49 M171,55 L175,49 L179,55"/>
+              <path class="ob-8" d="M129,49 V68 M125,62 L129,68 L133,62"/>
+            </g>
+            <text class="ha-small ha-mid" x="36" y="90">1s</text>
+            <text class="ha-small ha-mid" x="78" y="90">2s</text>
+            <text class="ha-small ha-mid" x="152" y="90">2p</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="09">
       <a href="09-electron-affinity-electronegativity.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Electron Affinity &amp; Electronegativity</span>
         <span class="mod-teaser">Atomic behaviors.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- periods 2 and 3 shade in column by column; the shading is electronegativity, darkest at F -->
+          <svg class="hub-anim anim-en" viewBox="0 0 240 140" focusable="false">
+            <g class="en-cells">
+              <g class="en-c en-c1"><rect x="27" y="34" width="24" height="22" style="--en:0.09"/><rect x="27" y="59" width="24" height="22" style="--en:0.06"/></g>
+              <g class="en-c en-c2"><rect x="54" y="34" width="24" height="22" style="--en:0.27"/><rect x="54" y="59" width="24" height="22" style="--en:0.18"/></g>
+              <g class="en-c en-c3"><rect x="81" y="34" width="24" height="22" style="--en:0.39"/><rect x="81" y="59" width="24" height="22" style="--en:0.27"/></g>
+              <g class="en-c en-c4"><rect x="108" y="34" width="24" height="22" style="--en:0.58"/><rect x="108" y="59" width="24" height="22" style="--en:0.36"/></g>
+              <g class="en-c en-c5"><rect x="135" y="34" width="24" height="22" style="--en:0.70"/><rect x="135" y="59" width="24" height="22" style="--en:0.45"/></g>
+              <g class="en-c en-c6"><rect x="162" y="34" width="24" height="22" style="--en:0.82"/><rect x="162" y="59" width="24" height="22" style="--en:0.58"/></g>
+              <g class="en-c en-c7"><rect x="189" y="34" width="24" height="22" style="--en:1"/><rect x="189" y="59" width="24" height="22" style="--en:0.76"/></g>
+            </g>
+            <g class="en-frame">
+              <rect x="27" y="34" width="24" height="22"/><rect x="54" y="34" width="24" height="22"/><rect x="81" y="34" width="24" height="22"/><rect x="108" y="34" width="24" height="22"/><rect x="135" y="34" width="24" height="22"/><rect x="162" y="34" width="24" height="22"/><rect x="189" y="34" width="24" height="22"/>
+              <rect x="27" y="59" width="24" height="22"/><rect x="54" y="59" width="24" height="22"/><rect x="81" y="59" width="24" height="22"/><rect x="108" y="59" width="24" height="22"/><rect x="135" y="59" width="24" height="22"/><rect x="162" y="59" width="24" height="22"/><rect x="189" y="59" width="24" height="22"/>
+            </g>
+            <g class="en-sym">
+              <text x="39" y="46">Li</text><text x="66" y="46">Be</text><text x="93" y="46">B</text><text x="120" y="46">C</text><text x="147" y="46">N</text><text x="174" y="46">O</text><text class="en-hi" x="201" y="46">F</text>
+              <text x="39" y="71">Na</text><text x="66" y="71">Mg</text><text x="93" y="71">Al</text><text x="120" y="71">Si</text><text x="147" y="71">P</text><text x="174" y="71">S</text><text x="201" y="71">Cl</text>
+            </g>
+            <path class="en-arrow" d="M27,98 H210"/>
+            <path class="en-head" d="M204,93 L211,98 L204,103"/>
+            <text class="ha-small ha-mid" x="120" y="118">electronegativity</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
     <li data-module="10">
       <a href="10-summary.html">
-        <div class="mod-head">
-          <span class="mod-go" aria-hidden="true">Open →</span>
-        </div>
         <span class="mod-title">Summary</span>
+        <span class="mod-teaser">What we measured, and the atom it built.</span>
+        <span class="mod-anim" aria-hidden="true">
+          <!-- the unit in three pictures: nucleus, then shells, then a spectrum -->
+          <svg class="hub-anim anim-sum" viewBox="0 0 240 140" focusable="false">
+            <g class="sm-1">
+              <circle class="ha-rim" cx="34" cy="58" r="7" fill="url(#asP)"/>
+              <circle class="ha-rim" cx="46" cy="58" r="7" fill="url(#asN)"/>
+              <circle class="ha-rim" cx="40" cy="48" r="7" fill="url(#asN)"/>
+              <circle class="ha-rim" cx="40" cy="66" r="7" fill="url(#asP)"/>
+            </g>
+            <path class="sm-a sm-a1" d="M66,58 H86 M86,58 l-5,-4 M86,58 l-5,4"/>
+            <g class="sm-2">
+              <circle class="ha-shell" cx="120" cy="58" r="24"/>
+              <circle class="ha-shell" cx="120" cy="58" r="13"/>
+              <circle class="ha-rim" cx="120" cy="58" r="6" fill="url(#asP)"/>
+              <circle class="ha-rim" cx="144" cy="58" r="3.5" fill="url(#asE)"/>
+              <circle class="ha-rim" cx="107" cy="58" r="3" fill="url(#asE)"/>
+              <circle class="ha-rim" cx="133" cy="58" r="3" fill="url(#asE)"/>
+            </g>
+            <path class="sm-a sm-a2" d="M154,58 H174 M174,58 l-5,-4 M174,58 l-5,4"/>
+            <g class="sm-3">
+              <path class="pe-pk" d="M180,82 C185,82 185,70 188,70 C191,70 191,82 196,82 Z"/>
+              <path class="pe-pk" d="M200,82 C205,82 205,70 208,70 C211,70 211,82 216,82 Z"/>
+              <path class="pe-pk" d="M214,82 C219,82 219,40 222,40 C225,40 225,82 230,82 Z"/>
+              <line class="ha-axis" x1="178" y1="82" x2="232" y2="82"/>
+            </g>
+            <text class="ha-small ha-mid sm-1" x="40" y="104">nucleus</text>
+            <text class="ha-small ha-mid sm-2" x="120" y="104">shells</text>
+            <text class="ha-small ha-mid sm-3" x="205" y="104">PES</text>
+          </svg>
+        </span>
+        <span class="mod-foot"><span class="mod-go" aria-hidden="true">Open →</span><span class="mod-seen">✓ Visited</span></span>
       </a>
     </li>
   </ol>
 
-  <p class="colophon">Worked in order — 06 · 07 · 08 build on each other. Revisit any of them freely.</p>
+  <p class="colophon">Worked in order. 06 · 07 · 08 build on each other. Revisit any of them freely.</p>
 </div>
 
 <script>
@@ -354,6 +304,7 @@ body::before{
 
   const items = document.querySelectorAll('#modulePath li');
   const countEl = document.getElementById('progressCount');
+  document.getElementById('progressTotal').textContent = items.length;
 
   function paint(){
     let n = 0;
@@ -373,5 +324,6 @@ body::before{
   paint();
 })();
 </script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

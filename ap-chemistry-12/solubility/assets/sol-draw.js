@@ -69,11 +69,11 @@
     if (opts.label !== false && r >= 7) {
       const sym = ionInfo.sym;
       g.fillStyle = light(base) ? INK : '#ffffff';
-      g.font = `700 ${Math.round(r * (sym.length > 2 ? 0.62 : 0.82))}px "Space Grotesk", sans-serif`;
+      g.font = `700 ${Math.round(r * (sym.length > 2 ? 0.62 : 0.82))}px "IBM Plex Sans", Helvetica, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(sym, x, y + r * 0.06);
       if (opts.charge !== false && r >= 10 && t < 0.5) {
-        g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "Space Mono", monospace`;
+        g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "IBM Plex Sans", Helvetica, sans-serif`;
         g.lineWidth = 3; g.strokeStyle = '#ffffff';
         const qx = x + r * 0.78, qy = y - r * 0.72;
         g.strokeText(ionInfo.q, qx, qy); g.fillStyle = INK; g.fillText(ionInfo.q, qx, qy);
@@ -91,10 +91,10 @@
     grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.6, c.neutral); grad.addColorStop(1, shade(c.neutral, -0.15));
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
     g.lineWidth = Math.max(1, r * 0.1); g.strokeStyle = c.neutralLine; g.stroke();
-    g.fillStyle = INK; g.font = `700 ${Math.round(r * (label.length > 3 ? 0.55 : 0.7))}px "Space Grotesk", sans-serif`;
+    g.fillStyle = INK; g.font = `700 ${Math.round(r * (label.length > 3 ? 0.55 : 0.7))}px "IBM Plex Sans", Helvetica, sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x, y + r * 0.05);
     if (charge) {
-      g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "Space Mono", monospace`;
+      g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "IBM Plex Sans", Helvetica, sans-serif`;
       g.lineWidth = 3; g.strokeStyle = '#ffffff';
       g.strokeText(charge, x + r * 0.78, y - r * 0.72); g.fillText(charge, x + r * 0.78, y - r * 0.72);
     }
@@ -206,7 +206,7 @@
       g.strokeStyle = 'rgba(29,36,51,0.55)'; g.lineWidth = gr.major ? 1.8 : 1.2; g.stroke();
       if (gr.label) {
         const ang = a1, lx = G.cx + G.rx * Math.cos(ang) + 2, ly = y + G.ry * Math.sin(ang) - 9; // just above the tick, not on it
-        g.font = '700 11px "Space Mono", monospace'; g.fillStyle = 'rgba(29,36,51,0.7)';
+        g.font = '700 11px "IBM Plex Sans", Helvetica, sans-serif'; g.fillStyle = 'rgba(29,36,51,0.7)';
         g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(gr.label, lx, ly);
       }
     });

@@ -142,7 +142,8 @@ GitHub Pages static:
 
 | Path | Contents |
 |------|----------|
-| `assets/suite.css` | §7 tokens, grain, nav, buttons, Stuck?/help, briefing, debrief, `.student-q`, base `.viewport` |
+| `assets/suite.css` | the original tokens, nav, buttons, Stuck?/help, briefing, debrief, `.student-q`, base `.viewport` (modules 07–10 link it) |
+| `assets/atomic.css` | the newer suite styling laid over a module's own CSS, plus dark mode and the hub's card animations (§7). Loads last |
 | `assets/suite-chrome.js` | `SuiteChrome.fillIntentionList`, `fillCompetencyList`, `renderBriefing`, `renderDebrief`, `revealDebrief` (exclusive stage + revisit wiring), `enterDebriefStage`, `leaveDebriefStage`, `wireStuckHelp`, `prefersReduced` |
 | `assets/pubchem-data.js` | `SuitePubChem.PUBCHEM` — atomic radius / Pauling EN / EA (eV + MJ/mol) for Z = 1–54 when Moog is silent (§8.0) |
 
@@ -816,136 +817,76 @@ halftone. Whether the plate is SVG+HTML or Canvas, everything below serves that.
 
 ---
 
-## 7. Visual system (locked design tokens)
+## 7. Visual system (newer suite styling, 2026-11-28)
 
-Canonical token block (spec copy). Prefer `assets/suite.css` at runtime for
-new work. If inlining in a legacy module, keep the block byte-identical to this
-— but **do not re-emit it** when editing other code. Direction: **a printed
-science textbook** — warm cream paper, olive and rust spot inks, clean technical
-plates with soft shaded volume, and heavy typeset headlines. The student is
-reading a beautifully printed lab manual whose figures happen to move.
+The unit moved off its printed-textbook look (cream paper, Archivo Black / Barlow / IBM Plex Mono, square
+plates, paper grain) onto the styling the newer suites share (Bonding, IMF, Solubility, Acids and Bases).
+**The structure and flow of every module stay as they are**: acts, tiers, reveals, gates, briefing and
+debrief all keep working the same way. Only the look changes (user, 2026-11-28).
 
-`docs/visual-reference.jpg` is the moodboard this look comes from: a screenprinted
-event poster (olive ground, sphere models, scanned figure cards over a thin
-node-and-edge network), a record sleeve (flat spot colour, wireframe geometry,
-one airbrushed radial orb), and two black tees whose scientific line-art is
-built from hairline rule and solid/spot fills. Take the spot-ink restraint and
-hairline discipline from the moodboard — **do not** copy its halftone/stipple
-dot texture onto module figures. Read it before making visual decisions.
+**How it is applied.** `assets/atomic.css` loads *after* a module's inline `<style>` and overrides it. It
+remaps the old tokens (`--paper`, `--ink`, `--signal` and friends), restyles the shared chrome, and adds dark
+mode. A restyled module's `<head>` carries, in this order:
 
-Colour carries physical meaning: **olive = measured data**, **rust = energy and
-ionization**, **blue = structure being revealed**, **mustard yellow = the electron**
-(and only the electron). Never use highlighter neon green for electrons or
-particle markers — that colour is retired.
-
-```css
-:root{
-  /* base — printed paper, never a screen */
-  --paper:#e6e1cf;
-  --paper-2:#d8d2bc;
-  --paper-3:#c9c2a8;
-  --void:#050505;
-  --void-2:#0c0c0c;
-  --panel:#efe9d4;
-  --panel-edge:#1a1810;
-  --grid:#cfc8ae;
-
-  /* meaning-bearing spot inks */
-  --phosphor:#5c6b28;      /* measured data / spectra / live readouts */
-  --ember:#a85a32;         /* energy, ionization, emission */
-  --signal:#1a6aa3;        /* structure being revealed (subshells, anomalies) */
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;       /* the electron — mustard yellow, never neon green */
-  --neon:#c4a35a;          /* alias of --mustard / --electron (legacy token name) */
-
-  /* particles */
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
-
-  /* inverted plate — the black-tee panel */
-  --plate:#050505;
-  --plate-ink:#e8e6d9;
-
-  /* text */
-  --ink:#16140e;
-  --ink-soft:#33301f;
-  --dim:#55513f;
-  --faint:#6f6b59;
-  --success:#4f5a28;
-  --error:#a85a32;
-
-  /* type */
-  --font-display:'Archivo Black',Helvetica,sans-serif;
-  --font-body:Barlow,Helvetica,Univers,'Helvetica Neue',sans-serif;
-  --font-mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-
-  --label-xs:0.72rem;
-  --label-sm:0.78rem;
-  --label-md:0.85rem;
-  --track-wide:0.13em;
-  --track-tight:0.08em;
-}
+```html
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style> … the module's own CSS, unchanged … </style>
+<link rel="stylesheet" href="assets/atomic.css?v=…">
+<script src="../../assets/theme.js?v=1"></script>
 ```
 
-- **Type — three roles, no overlap.** `Archivo Black` for headlines only, set
-  large with tight negative tracking (`-0.02em`) and sub-1.0 line-height, so a
-  task title lands like poster lettering. `Barlow` for all prose. `IBM Plex Mono`
-  for every micro-label — kickers, HUD, readouts, buttons, axis ticks — always
-  uppercase, letterspaced (`--track-wide`), and with tabular figures on so
-  numbers don't jitter as they update. **Exception:** chemical element symbols
-  keep proper capitalization (§1 principle 7) — never force them through
-  `text-transform: uppercase`. One shared `.mono-label` recipe carries
-  the tabular-numeral settings; add new label classes to that selector list
-  rather than restating the properties.
-- **Texture:** fixed full-page SVG fractal-noise grain at ~14 % opacity,
-  `mix-blend-mode:multiply`, `pointer-events:none`. This is the press grain that
-  makes the paper read as printed. No scanlines — that was the old screen look.
-- **No rounded corners, anywhere.** `border-radius:0` is the house rule.
-- **Do not box everything by default.** Most chrome — readouts, controls,
-  equations, kickers, helper copy — sits open on the paper with type and spacing
-  alone. A hairline rule, filled panel, or enclosed container is earned: use it
-  when grouping a real interaction, framing the physics plate, or marking a
-  deliberate aside (help, debrief). Prefer a rule above/below or plain
-  whitespace over a four-sided box. If removing the border does not hurt
-  understanding, leave the box off.
-- **Text spans the box.** When prose sits inside a boxed or ruled container
-  (reveal steps, panels, asides), the copy runs the full width of that box —
-  no `max-width:…ch` or narrow measure that leaves empty space on the right.
-  Line length is controlled by the container, not by a second width clamp on
-  the paragraph.
-- **Student questions are blue and bold.** Any prompt the student is meant to
-  answer (on paper or in notes) — not framing, not instructions, not Stuck?
-  nudges — uses the shared `.student-q` recipe: `color: var(--signal)` and
-  `font-weight: 700`. Apply the class (or the same properties) wherever a
-  reflective / write-this-down question appears.
-- **Frame:** a `3px solid var(--ink)` rule around the physics viewport — a plate
-  border in a printed book. No glow, no shadow, no stepped frame.
-- **Inverted plate:** the help panel and similar asides invert to `--plate` /
-  `--plate-ink`, the black-tee panel from the moodboard. Use it for a small
-  number of deliberate moments, not as a general surface.
-- **Anchor bars:** section kickers carry a short heavy rule before the text
-  (`::before`, ~1.6rem × 0.28rem, in `--olive-deep`) tying the eyebrow to the
-  headline under it.
-- **Restraint:** spend boldness on the illustrated plate and the headline. Keep
-  everything else hairline and quiet. If a module feels busy, remove one thing.
+Rules in `atomic.css` are written `.module-wrap :is(…)` so they outrank the inline rules they replace. When
+restyling a module, add its own label classes to the label list there, never `#ids` inside `:is()` (an id
+makes the whole rule outrank `.btn.submit`). Check every act in both themes with
+`dev/shot.html?page=<module>&part=<demo part>&theme=light|dark` (and `&w=390` for phone width) through
+`.claude/scripts/run-page.sh`.
 
-> `01-nucleus-isotopes.html` is the reference for plate/illustration decisions
-> (§6) and for how a shipped module *feels*. Open it when inventing a figure —
-> not as a file to clone. Shared chrome lives in `assets/` (§2.2).
+**Kept from the original suite (user, 2026-11-28): the particle colours and the data inks.**
+
+| Token | Colour | Meaning |
+|---|---|---|
+| `--proton` / `--ember` | `#a85a32` | protons; energy and ionization (IE values) |
+| `--neutron` / `--olive` | `#7e8c45` | neutrons |
+| `--electron` / `--mustard` | `#c4a35a` | the electron, and only the electron. Never neon green |
+| `--phosphor` | `#5c6b28` | measured data, spectra (PES peaks) |
+
+In dark mode the particle *fills* keep these colours; `--ember` and `--olive-deep` used as *text* get
+lighter (`#e3926a`, `#b5c47a`) so they read on black.
+
+**Taken from the newer suites:**
+
+- **Type:** Space Grotesk for headings and prose (headings 700, tight tracking), Space Mono for small meta,
+  readouts and numbers. Labels are sentence case with no letter-spacing: no uppercase micro-labels.
+- **Surfaces:** a light field (`#eef1f6`) with white trays: 2px ink border, 22px radius. Stages (the
+  `.viewport` plate and the acts drawn "open on the paper") sit in a tray. No paper grain, no dotted
+  backgrounds.
+- **Buttons:** keycaps (2px ink border, 12px radius, 3px ink drop). Primary (`.btn.submit`) is an ink fill.
+- **Chrome accent:** the shared blue `#4152d9` (`--accent`, and `--signal` now points at it). Student questions
+  (`.student-q`, reveal and compare prompts) are this blue and bold, the same rule as before with the new blue.
+- **Before you begin / What this was for:** tray cards like the Guides' briefing. Learning intentions have an
+  accent rule, competencies an ink rule. The briefing spans the page with the two lists side by side.
+- **Dark mode:** `../../assets/theme.js` adds the sun / moon keycap to `.top-nav`; the dark tokens are at the
+  end of `atomic.css`.
+- **No eyebrow labels over headings** (repo `AGENTS.md`). The old anchor-bar kickers (`::before` rule) are
+  turned off.
+- **No Bohr model, still.** Shells may be drawn; electrons don't orbit in new pictures.
+
+**Hub (`index.html`):** uses `../../assets/suite.css` cards plus the hub section of `atomic.css`. Each module
+card has a small looping SVG picture in the particle colours. Every animated item has its own keyframes, so a
+loop stays in step, and each picture's default (no-animation) state is its finished frame, so reduced motion
+shows a sensible still. `dev/shot.html?page=index.html&t=<seconds>` freezes the loops for screenshots. The
+Visited counter is kept and now counts every card, Summary included.
 
 ### 7.1 Suite status
 
-Every shipped page (`index.html`, modules 01–10) uses the §7 token block and the
-paper / Archivo Black / Barlow / IBM Plex Mono stack. Illustrated plates —
-SVG+HTML or Canvas — are clean ink and soft shade: no stipple, no glow, no CRT
-look, no alternate theme. Electrons and electron markers use mustard
-(`--electron` / `--mustard`, `#c4a35a`), never highlighter green. New or rebuilt
-figures default to SVG + HTML (§2, §6); existing Canvas hot-redraw viewports may
-stay until touched. Match the visual system (§6–7) via `assets/suite.css` or an
-existing `:root` — do not re-paste tokens or rewrite a module “to match 01”
-when chrome already complies.
+| Page | Styling |
+|---|---|
+| `index.html` (hub) | new: suite cards, one animation per module, dark mode |
+| `03-shell-core-charge.html` | new (pilot, 2026-11-28) |
+| 01, 02, 04–10 | original printed-textbook look; restyle one at a time with the steps above |
+
+Modules 01, 02, 05 and 06 draw on Canvas; their colours are written in the drawing code, so the token remap
+won't reach them. Give each canvas its own colour pass (and a dark-mode check) when that module is restyled.
 
 ---
 
@@ -1248,11 +1189,12 @@ dimensionless scale.
 /08-electron-diagrams-spin.html · /09-… · /10-summary.html
   (legacy /08-electron-spin.html is redirected by the root 404.html)
 /assets/
-  suite.css                 §7 tokens + shared chrome CSS (§2.2)
+  suite.css                 original tokens + shared chrome CSS (§2.2)
+  atomic.css                newer suite styling over the modules, dark mode, hub animations (§7)
   suite-chrome.js           briefing / debrief / Stuck? helpers (§2.2)
 /docs/                      reference material — not deployed, not linked
   learning-intentions-and-success-criteria.pdf   source for §5 and §11
-  visual-reference.jpg                           the moodboard behind §7
+  visual-reference.jpg                           the moodboard behind the original look (retired 2026-11-28)
 /README.md
 ```
 
@@ -1287,7 +1229,7 @@ do not clone the whole file. For tokens and chrome on new work, use `assets/`.
 - [ ] Nothing gated behind a correct answer, no score, no auto-graded prose.
 - [ ] Plate graphics use SVG + HTML by default; Canvas only for continuous
       live redraws; soft shade / no stipple either way; chrome typeset (CSS).
-- [ ] Design tokens match §7 (via `assets/suite.css` or an existing `:root`).
+- [ ] The page links `assets/atomic.css` after its own styles, plus `theme.js`, and is checked in both themes (§7).
       Do not re-paste tokens on unrelated edits.
 - [ ] Electrons / electron markers use mustard `#c4a35a` (`--electron`), never
       highlighter green.

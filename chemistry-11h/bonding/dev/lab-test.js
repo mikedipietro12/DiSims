@@ -39,10 +39,10 @@
     ok('closing 3D: button off again until the counts are complete', btn3d().disabled);
 
     // --- Electron counters switch ---
-    function swOf(n) { return document.querySelector('#labSwitches [data-switch="' + n + '"]'); }
-    ok('controls row holds four switches; only electron counters starts on',
+    function swOf(n) { return eng().root.querySelector('.de-settings [data-switch="' + n + '"]'); }
+    ok('the Settings menu holds four switches plus Instructions; only electron counters starts on',
       ['counters', 'count', 'table', 'fc'].map(function (n) { return swOf(n) && swOf(n).getAttribute('aria-pressed'); }).join(' ') === 'true false false false' &&
-      document.querySelectorAll('#labSwitches .de-switch').length === 4);
+      eng().root.querySelectorAll('.de-settings .de-switch').length === 5 && !!swOf('hint'));
     function cornerNums() { return eng().svg.querySelectorAll('.de-count-octet, .de-count-valence').length; }
     var oneE = { atoms: [{ el: 'C', x: 0, y: 0, slots: [0, 0, 0, 0, 0, 0, 1, 0] }], bonds: [], transfers: [] };
     Lab.pick('hcn'); eng().restore(oneE);

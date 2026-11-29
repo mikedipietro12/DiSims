@@ -31,9 +31,9 @@
 
   var store = {};          // molecule id → engine state, so switching back keeps the work
   var engine = null, cur = null, tt = null, vt = null, open = false, lastOk = null, lastMatched = '';
-  // The engine's switches sit in the controls row, remembered on this device: electron counters (on to start),
+  // The engine's switches (in its Settings menu), remembered on this device: electron counters (on to start),
   // total e⁻ count, atom table and formal charge (off to start)
-  var switchHost = $('labSwitches'), KEY = 'bonding-lab-';
+  var KEY = 'bonding-lab-';
   var shown = { counters: true, count: false, table: false, fc: false };
   try {
     Object.keys(shown).forEach(function (n) { var v = global.localStorage.getItem(KEY + n); if (v) shown[n] = v === 'on'; });
@@ -78,7 +78,6 @@
       matchBox: true,
       counters: shown.counters, countersSwitch: true,
       count: shown.count, table: shown.table, fc: shown.fc,
-      switchHost: switchHost,
       onToggle: function (name, on) {
         shown[name] = on;
         try { global.localStorage.setItem(KEY + name, on ? 'on' : 'off'); } catch (e) { /* not remembered */ }

@@ -406,7 +406,7 @@
         // the dropper's drops take 0.35–1.1 s; DROP_LAND sits where the first ones meet the water
         Pic.standardDropper(g, tx, ty, G.surfY, dropT);
         const a = Math.min(1, dropT / 0.25) * (1 - Math.max(0, Math.min(1, (dropT - 1.3) / 0.3)));
-        if (a > 0) { g.save(); g.globalAlpha = a; g.fillStyle = INK; g.font = '700 20px Space Grotesk, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+        if (a > 0) { g.save(); g.globalAlpha = a; g.fillStyle = INK; g.font = '700 20px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
           g.fillText(dropLabel, tx + 22, ty - 70); g.restore(); }
       }
       };
@@ -426,7 +426,7 @@
             g.save(); g.globalAlpha = p.alpha; g.fillStyle = 'rgba(255,255,255,0.45)'; g.strokeStyle = '#5f97c2'; g.lineWidth = 2;
             g.beginPath(); g.arc(p.x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
             g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.ellipse(p.x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.14, -0.6, 0, Math.PI * 2); g.fill();
-            g.fillStyle = INK; g.font = '700 ' + Math.round(r * 0.72) + 'px Space Grotesk, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillStyle = INK; g.font = '700 ' + Math.round(r * 0.72) + 'px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
             g.fillText('CO₂', p.x, y + 1); g.restore(); return;
           }
           if (hi(p)) { g.save(); g.globalAlpha = p.alpha; g.strokeStyle = ACCENT; g.lineWidth = 3.5; g.beginPath(); g.arc(p.x, y, R * sc2 + 5, 0, Math.PI * 2); g.stroke(); g.restore(); }
@@ -504,7 +504,7 @@
       Draw.lensFront(g, win);
       // legend inside the window (e.g. "[Pb²⁺] = x   [I⁻] = 2x")
       if (sc.legend && sc.legend.length) {
-        g.font = '700 22px Space Grotesk, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '700 22px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         // one line when it fits across the top of the window, otherwise one entry per line
         const one = sc.legend.join('     '), wide = g.measureText(one).width > 300;
         const lines = wide ? sc.legend : [one], tw = Math.max(...lines.map(t => g.measureText(t).width)) + 28, th = 30 * lines.length + 8;
@@ -515,7 +515,7 @@
       }
       g.restore();
       if (o.caption !== false && sc.caption) {
-        g.fillStyle = DIM; g.font = Math.max(11, Math.round(13 * Math.max(0.85, k))) + 'px Space Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        g.fillStyle = DIM; g.font = Math.max(11, Math.round(13 * Math.max(0.85, k))) + 'px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
         g.fillText(cam.k > 1.15 ? 'zoomed in further: where the acid acts' : 'zoomed in, not to scale', W.x, W.y + W.r + 20 * Math.max(0.85, k));
       }
     };

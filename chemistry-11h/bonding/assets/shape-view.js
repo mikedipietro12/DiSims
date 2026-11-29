@@ -168,7 +168,7 @@
         var r = a.r * S * 0.8 * (1 + P[i][2] * 0.06);
         el('circle', { cx: X(P[i]), cy: Y(P[i]), r: r, fill: 'url(#' + id + a.el + ')', stroke: INK, 'stroke-width': 2 }, g);
         var tx = el('text', { x: X(P[i]), y: Y(P[i]) + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          'font-family': 'Space Grotesk, sans-serif', 'font-weight': 700, 'font-size': Math.max(11, Math.min(22, r * 0.95)),
+          'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': Math.max(11, Math.min(22, r * 0.95)),
           fill: a.el === 'C' ? '#ffffff' : INK }, g);
         tx.textContent = a.el;
       } });
@@ -206,7 +206,7 @@
         var label = (Math.round(best.ang * 2) / 2).toString().replace(/\.0$/, '') + '°';
         var tw = label.length * 8.6 + 12;
         el('rect', { x: lx - tw / 2, y: ly - 11, width: tw, height: 22, rx: 11, fill: '#ffffff', stroke: ACCENT, 'stroke-width': 1.6 }, over);
-        var lt = el('text', { x: lx, y: ly + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Space Mono, monospace', 'font-weight': 700, 'font-size': 13, fill: ACCENT }, over);
+        var lt = el('text', { x: lx, y: ly + 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, 'font-size': 13, fill: ACCENT }, over);
         lt.textContent = label;
       }
     }
@@ -289,7 +289,7 @@
           vecs.forEach(function (v) { down = Math.max(down, v.d[1], v.par * axis[1] + v.perp[1]); });
           if (sumT >= 1) down = down + (0.3 * S - down) * focus;   // finished: only the ring (or nothing) is left in the panel
           if (cap) {
-            var ct = el('text', { x: O[0], y: Math.min(h - 12, O[1] + down + 26), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Space Mono, monospace', 'font-size': 14, 'font-weight': 700, fill: '#5b6474' }, over);
+            var ct = el('text', { x: O[0], y: Math.min(h - 12, O[1] + down + 26), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-size': 14, 'font-weight': 700, fill: '#5b6474' }, over);
             ct.textContent = cap;
           }
         }
@@ -354,7 +354,7 @@
               arrow(over, tx0, ty0, tx0 + axis[0] * ns * nL, ty0 + axis[1] * ns * nL, 5, netE, upE > 0.5, ACCENT);
             } else {
               el('circle', { cx: O[0], cy: O[1], r: 0.3 * S * (0.6 + 0.4 * netE), fill: 'none', stroke: ACCENT, 'stroke-width': 2.4, 'stroke-dasharray': '6 5', opacity: netE }, over);
-              if (big) { var zl = el('text', { x: O[0] + 0.42 * S, y: O[1], 'dominant-baseline': 'central', 'font-family': 'Space Mono, monospace', 'font-size': 14, 'font-weight': 700, fill: ACCENT, opacity: netE }, over);
+              if (big) { var zl = el('text', { x: O[0] + 0.42 * S, y: O[1], 'dominant-baseline': 'central', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-size': 14, 'font-weight': 700, fill: ACCENT, opacity: netE }, over);
                 zl.textContent = 'net = 0'; }
             }
           }
@@ -370,7 +370,7 @@
           var d2 = V.sub(p, P[m.root]), dl = Math.hypot(d2[0], d2[1]);
           var dir = i === m.root ? [0, 1] : dl > 0.15 ? [d2[0] / dl, d2[1] / dl] : [0.7, 0.7];
           var lx = X(p) + (i === m.root ? -a.r * S - 14 : dir[0] * (a.r * S + 16)), ly = Y(p) + (i === m.root ? -a.r * S - 6 : -dir[1] * (a.r * S + 16));
-          var tx = el('text', { x: lx, y: ly, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Space Grotesk, sans-serif',
+          var tx = el('text', { x: lx, y: ly, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif',
             'font-weight': 700, 'font-size': 16, fill: q[k] > 0 ? POS : NEG, opacity: fade }, over);
           tx.textContent = q[k] > 0 ? 'δ+' : 'δ−';
         });

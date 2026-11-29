@@ -42,6 +42,41 @@ function selfTest(d) {
   tile('N').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
   ok('keyboard Enter on a tile places it at a free spot', m().atoms.length === 2);
 
+  // --- Settings menu and the how-to line (user 2026-11-28) -----------------------------
+  var gear = d.root.querySelector('.de-tools .de-gear'), menu = d.root.querySelector('.de-settings');
+  ok('a gear ends the tool row; the switches sit in its menu, closed to start',
+    gear && menu && menu.hidden && gear.getAttribute('aria-expanded') === 'false' && menu.querySelectorAll('[data-switch]').length >= 4 && !d.root.querySelector('.de-tally .de-switch'));
+  gear.click();
+  ok('clicking the gear opens the menu', !menu.hidden && gear.getAttribute('aria-expanded') === 'true');
+  document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  ok('a click outside closes it', menu.hidden && gear.getAttribute('aria-expanded') === 'false');
+  gear.click();
+  menu.querySelector('[data-switch]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  ok('Esc closes it', menu.hidden);
+  var hintP = d.root.querySelector('.de-hint'), hintSw = menu.querySelector('[data-switch="hint"]');
+  ok('a first drawing shows the how-to line in the box', !hintP.hidden && /Click an atom/.test(hintP.textContent), hintP.textContent);
+  hintSw.click();
+  ok('Instructions off: the line goes', hintP.hidden && hintSw.getAttribute('aria-pressed') === 'false');
+  hintSw.click();
+  ok('Instructions on: it comes back', !hintP.hidden && hintSw.getAttribute('aria-pressed') === 'true');
+  (function () {
+    var LS = window.localStorage;
+    function fresh() { var host = document.createElement('div'); document.body.appendChild(host); return DrawEngine.create(host, {}); }
+    function hintOf(e) { var p = e.root.querySelector('.de-hint'); return !p.hidden && p.textContent.length > 0; }
+    function done(e) { var host = e.root.parentNode; e.destroy(); host.remove(); }
+    LS.removeItem('bonding-draw-hint'); LS.setItem('bonding-draw-tries', '0');
+    var e1 = fresh(), shown1 = hintOf(e1); e1.place('C', 0, 0); e1.place('H', 1.5, 0); done(e1);
+    var e2 = fresh(), shown2 = hintOf(e2); done(e2);   // opened but never edited: not a try
+    var e3 = fresh(), shown3 = hintOf(e3); e3.place('O', 0, 0); done(e3);
+    var e4 = fresh(), shown4 = hintOf(e4);
+    ok('the how-to line shows for the first two drawings worked on, then steps aside', shown1 && shown2 && shown3 && !shown4 && LS.getItem('bonding-draw-tries') === '2',
+      [shown1, shown2, shown3, shown4, LS.getItem('bonding-draw-tries')].join());
+    e4.root.querySelector('[data-switch="hint"]').click(); done(e4);
+    var e5 = fresh();
+    ok('turning Instructions back on is remembered for the next drawing', hintOf(e5)); done(e5);
+    LS.removeItem('bonding-draw-hint'); LS.removeItem('bonding-draw-tries');
+  })();
+
   // --- CO2: atoms, then electrons by clicking, then share by dragging electron onto electron ---
   function share(i, j) { drag(dotsOf(i)[0], dotsOf(j)[0]); }
   function eraseClick(p) { d.root.querySelector('.de-tools .btn').click(); click(p); d.root.querySelector('.de-tools .btn').click(); }

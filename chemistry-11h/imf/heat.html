@@ -16,8 +16,8 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Heating, Boiling & Intermolecular Forces | Chemistry 11", "url": "https://atomicsimulations.ca/chemistry-11h/imf/heat.html", "description": "Heat or cool a sealed sample and watch temperature, pressure and molecular motion, then compare how substances with different intermolecular forces behave.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=18">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -94,7 +94,7 @@
   </div>
   <script src="assets/molecules.js?v=5"></script>
   <script src="assets/pairs.js?v=6"></script>
-  <script src="assets/imf-engine.js?v=70"></script>
+  <script src="assets/imf-engine.js?v=20261128f"></script>
   <script src="assets/heat-engine.js?v=16"></script>
   <script src="../../assets/suite-chrome.js?v=1"></script>
   <script>
@@ -125,7 +125,7 @@
     var tx = 60 + Math.cos(a) * 54, ty = 62 - Math.sin(a) * 54 + 3;
     ticks.insertAdjacentHTML('beforeend',
       '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#1d2433" stroke-width="1.5"/>' +
-      '<text x="' + tx + '" y="' + ty + '" font-size="8" font-family="Space Mono, monospace" text-anchor="middle" fill="#5b6474">' + i + '</text>');
+      '<text x="' + tx + '" y="' + ty + '" font-size="8" font-family="IBM Plex Sans, Helvetica, sans-serif" text-anchor="middle" fill="#5b6474">' + i + '</text>');
   }
 
   /* ---------- heating curve ---------- */
@@ -147,7 +147,7 @@
     cctx.clearRect(0, 0, w, h);
     var L = 52, R = 10, Tp = 8, B = 22;
     function yOf(T) { return Tp + (1 - (T - ImfHeat.T_MIN) / (ImfHeat.T_MAX - ImfHeat.T_MIN)) * (h - Tp - B); }
-    cctx.font = '10px "Space Mono", monospace';
+    cctx.font = '10px "IBM Plex Sans", Helvetica, sans-serif';
     cctx.textAlign = 'right';
     cctx.textBaseline = 'middle';
     [-200, -100, 0, 100, 200].forEach(function (c) {
@@ -245,5 +245,6 @@
   window.addEventListener('resize', drawCurve);
 })();
   </script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

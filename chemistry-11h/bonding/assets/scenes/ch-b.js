@@ -38,7 +38,7 @@
   GuideShell.registerScene('count', function (mount, beat) {
     var ids = (beat.dataset.mols || 'ch4 h2o co2 nh4 co3').split(/\s+/);
     var F = frame(mount, 'scene-count', '0 0 680 440');
-    var INK = '#1d2433', BLUE = '#4152d9', MONO = 'Space Mono, monospace';
+    var INK = '#1d2433', BLUE = '#4152d9', MONO = 'IBM Plex Sans, Helvetica, sans-serif';
     var anim = null, cur = ids[0];
     var c = K.chips(ids.map(function (id) { return { id: id, label: formula(id) }; }), show, { label: 'Molecule' });
     var again = h('button', 'btn scene-chip-step', 'Play again');
@@ -465,9 +465,9 @@
         var bp = { fill: 'none', stroke: '#1d2433', 'stroke-width': 2.4 * V.k, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
         K.s('path', Object.assign({ d: 'M' + (x0 + lip) + ',' + y0 + ' H' + x0 + ' V' + y1 + ' H' + (x0 + lip) }, bp), g);
         K.s('path', Object.assign({ d: 'M' + (x1 - lip) + ',' + y0 + ' H' + x1 + ' V' + y1 + ' H' + (x1 - lip) }, bp), g);
-        K.text(g, x1 + 14 * V.k, y0 + 4 * V.k, (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−'), { 'font-size': 18 * V.k, 'font-family': 'Space Mono, monospace' });
+        K.text(g, x1 + 14 * V.k, y0 + 4 * V.k, (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−'), { 'font-size': 18 * V.k, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
       }
-      K.text(g, W / 2, H - 18, 'resonance hybrid: bond order ' + (forms.length === 2 ? '1½' : '1⅓') + ' in every delocalised bond', { 'font-size': 15, 'font-family': 'Space Mono, monospace', fill: BLUE });
+      K.text(g, W / 2, H - 18, 'resonance hybrid: bond order ' + (forms.length === 2 ? '1½' : '1⅓') + ' in every delocalised bond', { 'font-size': 15, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: BLUE });
     }
 
     load(ids[0]);
@@ -790,7 +790,7 @@
       anim = dipoleRun(sw, m, 640, 360, function () {
         var d = Gm.dipole(m);
         K.clear(label);
-        K.text(label, 320, 420, d.size > 0.05 ? 'net dipole → polar' : 'the pulls cancel → nonpolar', { 'font-size': 18, 'font-family': 'Space Mono, monospace', fill: '#4152d9' });
+        K.text(label, 320, 420, d.size > 0.05 ? 'net dipole → polar' : 'the pulls cancel → nonpolar', { 'font-size': 18, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#4152d9' });
         F.foot.textContent = polarText(m, id) + ' Drag the molecule to turn it: the net dipole turns with it.';
       }, true, view);
     }
@@ -827,12 +827,12 @@
       K.clear(F.svg);
       var a = model(p.from), b = model(p.to);
       var left = nested(F.svg, 0, 30, 320, 320), right = nested(F.svg, 400, 30, 320, 320);
-      K.text(F.svg, 160, 18, formula(p.from) + ' · ' + (Gm.dipole(a).size > 0.05 ? 'polar' : 'nonpolar'), { 'font-size': 16, 'font-family': 'Space Mono, monospace' });
+      K.text(F.svg, 160, 18, formula(p.from) + ' · ' + (Gm.dipole(a).size > 0.05 ? 'polar' : 'nonpolar'), { 'font-size': 16, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
       if (show.last !== id) { view0(lv); view0(rv); show.last = id; }
       drawL = function () { SV.render(left, a, { width: 320, height: 320, dipoles: 1, sum: 1, net: true, sumBelow: true, angle: false, maxScale: 90, rot: lv, focus: 1 }); };
       drawL();
       s('path', { d: 'M335 190 L385 190 M373 178 L387 190 L373 202', stroke: '#4152d9', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, F.svg);
-      K.text(F.svg, 560, 18, formula(p.to) + (st.open ? ' · ' + (Gm.dipole(b).size > 0.05 ? 'polar' : 'nonpolar') : ''), { 'font-size': 16, 'font-family': 'Space Mono, monospace' });
+      K.text(F.svg, 560, 18, formula(p.to) + (st.open ? ' · ' + (Gm.dipole(b).size > 0.05 ? 'polar' : 'nonpolar') : ''), { 'font-size': 16, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
       if (st.open) {
         anim = dipoleRun(right, b, 320, 320, null, false, rv);
         drawR = function () { if (anim) anim.redraw(); };

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Unit 1 screenshot harness</title>
+  <!-- Dev only: opens one module in a full-window frame and jumps to one part through the demo skip bar,
+       for headless screenshots of acts past the briefing.
+       dev/shot.html?page=03-shell-core-charge.html&part=li&theme=dark
+       part = a demo-skip part id (briefing, li, period, compare, group, debrief, ...). The skip bar is hidden.
+       dev/shot.html?page=index.html&t=6 freezes the hub's card animations 6 s into their loops. -->
+  <style>
+    html,body{margin:0;height:100%;overflow:hidden;background:#fff;}
+    iframe{border:0;width:100%;height:100%;display:block;}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <iframe id="f" title="Module"></iframe>
+  <script>
+    var q = new URLSearchParams(location.search);
+    var page = q.get('page') || '03-shell-core-charge.html';
+    var part = q.get('part');
+    var theme = q.get('theme');
+    var t = q.get('t');   // hub: freeze every card animation this many seconds into its loop
+    var src = '../' + page + '?demo=1' + (theme ? '&theme=' + theme : '');
+    var f = document.getElementById('f');
+    // w=390: a phone-width frame (headless Chrome won't open a window that narrow)
+    if (q.get('w')) f.style.width = q.get('w') + 'px';
+    f.addEventListener('load', function () {
+      var d = f.contentDocument;
+      var css = d.createElement('style');
+      css.textContent = '#demoSkip{display:none !important;} body.demo-skip-on{padding-bottom:0 !important;}' +
+        (t !== null ? '.hub-anim *{animation-play-state:paused !important;animation-delay:-' + t + 's !important;}' : '');
+      d.head.appendChild(css);
+      setTimeout(function () {
+        if (!part) return;
+        var btn = d.querySelector('[data-demo-part="' + part + '"]');
+        if (btn) btn.click();
+      }, 400);
+    });
+    f.src = src;
+  </script>
+</body>
+</html>

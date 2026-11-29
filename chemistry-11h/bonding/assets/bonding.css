@@ -93,6 +93,22 @@
 .de-tally{font-family:var(--font-mono);font-size:0.82rem;line-height:1.5;display:flex;flex-direction:column;gap:0.5rem;}
 .de-switches{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;}
 .de-switch{min-height:44px;}
+/* Settings: a gear at the end of the tool row opens the switches in a small menu (user 2026-11-28) */
+.de-set{position:relative;display:flex;}
+.de .de-gear{padding:0.45rem;display:inline-flex;align-items:center;justify-content:center;}
+.de-gear[aria-expanded="true"]{background:var(--accent-soft);}
+.de-settings{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:40;
+  flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+  min-width:14rem;max-width:calc(100vw - 32px);padding:0.5rem;gap:0.15rem;
+  background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);
+  box-shadow:0 10px 30px rgba(29,36,51,0.18);
+}
+.de-settings.is-left{right:auto;left:0;}
+.de-settings[hidden]{display:none;}
+.de-settings .de-switch{border-color:transparent;background:transparent;white-space:nowrap;}
+.de-settings .de-switch:hover{background:var(--accent-soft);}
+.de-hint[hidden]{display:none;}
 .de-switch[hidden],.de-tally-sum[hidden]{display:none;}
 .de-tally-sum{font-weight:700;margin:0;min-width:0;}
 .de-sum-line{display:block;}
@@ -580,11 +596,6 @@ body.present .ptable-toggle{font-size:1rem;min-height:42px;}
 
 .salt-swatch{display:inline-block;width:0.8em;height:0.8em;border-radius:3px;margin-right:0.1rem;align-self:center;}
 
-/* --- Formula text (chem-text.js): sub/superscripts drawn in the page font, sized and placed like real ones --- */
-.chem-sub,.chem-sup{font-size:0.7em;line-height:0;position:relative;}
-.chem-sub{vertical-align:baseline;top:0.28em;}
-.chem-sup{vertical-align:baseline;top:-0.5em;}
-
 /* --- Dropdowns: one drawn chevron, inset from the edge (the native arrow sat against the border) --- */
 #chapterJump,.scene-select{
   -webkit-appearance:none;appearance:none;
@@ -613,7 +624,6 @@ body.present .ptable-toggle{font-size:1rem;min-height:42px;}
 .lab-pick-label{font-family:var(--font-display);font-weight:700;}
 .lab-pick{max-width:100%;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}   /* options can't hold the chem-text spans; system fonts have real ₀–₉ */
 .lab-btn{min-height:44px;padding:0.45rem 0.9rem;}
-.lab-switches{margin:0.6rem 0 1rem;}
 .lab-btn:disabled{opacity:0.4;cursor:default;transform:none;}
 .lab-spacer{flex:1 1 auto;}
 .lab-3d-note{margin:0.35rem 0 0.6rem;min-height:1.3em;font-family:var(--font-mono);font-size:0.8rem;color:var(--dim);text-align:right;}
@@ -636,6 +646,7 @@ body.present .ptable-toggle{font-size:1rem;min-height:42px;}
 .lab-big .de{--de-scale:1.35;}
 .lab-big .de .btn,.lab-big .lab-btn,.lab-big .lab-pick{min-height:52px;font-size:1.05rem;}
 .lab-big .de-switch{min-height:52px;font-size:0.9rem;}
+.lab-big .de-gear svg{width:26px;height:26px;}
 .lab-big .de-svg,.lab-big .lab-3d-view{height:clamp(360px,66vh,820px);}
 .lab-big .de-tally{font-size:0.95rem;}
 .lab-big .scene-readout{font-size:1.1rem;}

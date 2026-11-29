@@ -1,0 +1,506 @@
+/* Unit 1 Atomic Structure - the newer suite styling, laid over the original modules (2026-11-28).
+   Each module keeps its own inline <style> (layout, acts, animations). This file loads after it and swaps
+   the look: Space Grotesk / Space Mono, white trays with ink borders, keycap buttons, sentence-case labels,
+   the shared accent blue for chrome, and dark mode (../../assets/theme.js).
+
+   Kept from the original suite on purpose (user, 2026-11-28): the particle colours and the data inks.
+     proton / ember  #a85a32   neutron / olive  #7e8c45   electron / mustard  #c4a35a
+   Only the paper, ink, line and signal tokens change. Everything else is component overrides.
+
+   Selectors are wrapped as `.module-wrap :is(...)` so they outrank the inline rules they replace
+   (an inline `.atom-card .ie-kicker` and this file's `.module-wrap :is(.ie-kicker, ...)` tie, and this
+   file loads later). Add a module's own label classes to the lists below when that module is restyled. */
+
+:root{
+  /* surfaces: the Toy Box field and tray replace the printed paper */
+  --paper:#eef1f6;          /* still used as light text on dark fills (nucleus labels, button hovers) */
+  --paper-2:#e6eaf1;
+  --paper-3:#d5dbe5;        /* hairlines inside a tray */
+  --panel:#ffffff;
+  --panel-edge:#1d2433;
+  --grid:#d5dbe5;
+  --field:#eef1f6;
+  --field-2:#e6eaf1;
+  --tray:#ffffff;
+
+  /* ink */
+  --ink:#1d2433;
+  --ink-soft:#3d4658;
+  --dim:#5b6474;
+  --faint:#596274;
+  --line:rgba(29,36,51,0.12);
+  --line-strong:#1d2433;
+  --key-drop:0 3px 0 #1d2433;
+  --radius:12px;
+  --radius-lg:22px;
+
+  /* chrome accent (the shared suite blue); signal carries student questions and competencies */
+  --accent:#4152d9;
+  --accent-soft:#e7eaff;
+  --signal:#4152d9;
+
+  /* dark plates (help panel, tooltips) */
+  --plate:#1d2433;
+  --plate-ink:#ffffff;
+  --void:#1d2433;
+  --void-2:#2c3547;
+
+  --font-display:'Space Grotesk',Helvetica,sans-serif;
+  --font-body:'Space Grotesk',Helvetica,sans-serif;
+  --font-mono:'Space Mono',ui-monospace,monospace;
+  --on-ink:#ffffff;
+}
+
+/* -------- page -------- */
+body{
+  background:radial-gradient(1200px 520px at 50% -10%, #ffffff, var(--field) 60%, var(--field-2));
+  background-attachment:fixed;
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.55;
+}
+body::before{display:none !important;}   /* the paper grain */
+
+.module-wrap :is(h1, .task-title, .briefing h1){
+  font-family:var(--font-display);
+  font-weight:700;
+  letter-spacing:-0.03em;
+  line-height:1.04;
+}
+.module-wrap :is(.briefing h2, .debrief h2){
+  font-family:var(--font-display);
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+
+/* -------- labels: sentence case, no wide tracking. Mono stays for small meta and numbers -------- */
+.module-wrap :is(.back-link, .mod-meta, .task-kicker, .mod-tag, .briefing-kicker, .debrief-kicker,
+  .debrief-tag, .debrief-revisit, .cc-name, .atom-kicker, .atom-sym, .eq-note, .stepper-label, .shield-tag,
+  .ie-kicker, .ie-unit, .core-badge, .shell-tag, .group-kicker, .group-finale-label, .shield-word,
+  .period-intro em, .progress, .ie-strip caption){
+  text-transform:none;
+  letter-spacing:0;
+}
+.module-wrap :is(.task-kicker, .mod-tag, .briefing-kicker, .group-kicker)::before{display:none;}
+.module-wrap .group-kicker::before{display:none;}
+
+/* -------- top nav -------- */
+.module-wrap .top-nav{
+  border-bottom:1px solid var(--line);
+  padding-bottom:0.85rem;
+  margin-bottom:1.25rem;
+}
+.module-wrap .back-link{
+  font-family:var(--font-body);
+  font-size:0.92rem;
+  font-weight:700;
+  color:var(--ink-soft);
+}
+.module-wrap .back-link:hover{color:var(--accent);}
+.module-wrap .mod-meta{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  font-weight:700;
+  color:var(--dim);
+}
+.top-nav-end{display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;}
+.module-wrap .top-nav{gap:0.9rem;}
+
+/* -------- keycap buttons -------- */
+/* #stuckBtn is listed on its own, never inside :is(), so the id doesn't outrank .btn.submit below */
+.module-wrap .btn,
+.module-wrap #stuckBtn{
+  font-family:var(--font-body);
+  font-size:0.92rem;
+  font-weight:700;
+  text-transform:none;
+  letter-spacing:0;
+  color:var(--ink);
+  background:var(--tray);
+  border:2px solid var(--line-strong);
+  border-radius:var(--radius);
+  box-shadow:var(--key-drop);
+  padding:0.58rem 1rem;
+  transition:transform 0.08s, box-shadow 0.08s, background 0.12s;
+}
+.module-wrap .btn:hover,
+.module-wrap #stuckBtn:hover{background:var(--accent-soft);color:var(--ink);}
+.module-wrap .btn:active,
+.module-wrap #stuckBtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.module-wrap :is(.btn.submit, .btn.primary){background:var(--ink);border-color:var(--ink);color:var(--on-ink);}
+.module-wrap :is(.btn.submit, .btn.primary):hover{background:var(--ink-soft);border-color:var(--ink-soft);color:var(--on-ink);}
+.module-wrap .btn:disabled{opacity:0.4;box-shadow:none;transform:none;}
+.module-wrap #stuckBtn:focus-visible,
+.module-wrap :is(.btn, .stepper button, .debrief-revisit, .nuc-hit):focus-visible{
+  outline:3px solid var(--accent);
+  outline-offset:3px;
+}
+
+.module-wrap .stepper button{
+  font-family:var(--font-mono);
+  font-weight:700;
+  color:var(--ink);
+  background:var(--tray);
+  border:2px solid var(--line-strong);
+  border-radius:10px;
+  box-shadow:var(--key-drop);
+  transition:transform 0.08s, box-shadow 0.08s, background 0.12s;
+}
+.module-wrap .stepper button:hover{background:var(--accent-soft);color:var(--ink);}
+.module-wrap .stepper button:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.module-wrap .stepper button:disabled{opacity:0.35;box-shadow:none;transform:none;}
+.module-wrap .stepper-label{font-family:var(--font-mono);font-weight:700;color:var(--dim);}
+
+/* -------- help panel and tooltips: an ink plate with round corners -------- */
+.module-wrap .help-panel{
+  background:var(--plate);
+  color:var(--plate-ink);
+  border-radius:var(--radius);
+}
+.module-wrap .help-panel.open{border-color:var(--plate);}
+.module-wrap .nuc-tip{
+  background:var(--plate);
+  color:var(--plate-ink);
+  border:none;
+  border-radius:10px;
+  font-family:var(--font-mono);
+  box-shadow:0 6px 18px rgba(29,36,51,0.18);
+}
+.module-wrap .nuc-tip .tip-cc{color:#ffd27a;}
+
+/* -------- Before we begin / What this was for: tray cards like the newer Guides -------- */
+.module-wrap .briefing,
+.module-wrap .debrief{
+  background:var(--tray);
+  border:2px solid var(--line-strong);
+  border-radius:var(--radius-lg);
+  box-shadow:0 4px 0 var(--ink);
+  padding:1.5rem 1.6rem 1.6rem;
+}
+.module-wrap .briefing{margin:0.25rem 0 1rem;}
+.module-wrap .debrief{margin:1.25rem 0;border-top:2px solid var(--line-strong);}
+.module-wrap .briefing h1{font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:0.45rem;}
+.module-wrap .briefing-lead,
+.module-wrap .debrief-lead{color:var(--ink-soft);font-size:1.05rem;}
+.module-wrap .briefing-actions{border-top:1px solid var(--line);}
+.module-wrap :is(.briefing-block, .debrief-block){border-left:4px solid var(--accent);}
+.module-wrap :is(.briefing-block.cc, .debrief-block.cc){border-left-color:var(--ink);}
+.module-wrap :is(.debrief-block.todo){border-left-color:var(--ember);}
+.module-wrap .debrief-kicker{
+  font-family:var(--font-display);
+  font-size:1rem;
+  font-weight:700;
+  color:var(--ink);
+  margin-bottom:0.4rem;
+}
+.module-wrap :is(.briefing-block.cc .debrief-kicker, .debrief-block.cc .debrief-kicker, .debrief-block.todo .debrief-kicker){color:var(--ink);}
+.module-wrap :is(.briefing li, .debrief li){color:var(--ink-soft);}
+.module-wrap :is(.briefing-li li, .debrief-li li, .briefing-cc li, .debrief-cc li){padding-left:1.25rem;}
+.module-wrap :is(.briefing-li li, .briefing-cc li, .debrief-cc li)::before{
+  content:'';
+  top:0.68em;
+  width:0.42rem;height:0.42rem;
+  border-radius:50%;
+  background:var(--accent);
+}
+.module-wrap :is(.briefing-cc li, .debrief-cc li)::before{background:var(--ink);}
+.module-wrap .debrief-li li::before{color:var(--accent);}
+.module-wrap :is(.briefing-li li.elsewhere, .debrief-li li.elsewhere)::before{
+  content:'\270E';
+  top:0;
+  width:auto;height:auto;
+  border-radius:0;
+  background:none;
+  color:var(--ember);
+}
+.module-wrap .cc-name{
+  font-family:var(--font-mono);
+  font-size:0.78rem;
+  font-weight:700;
+  color:var(--dim);
+}
+.module-wrap .debrief-tag{font-family:var(--font-mono);font-size:0.76rem;font-weight:700;color:var(--ember);}
+.module-wrap .debrief-revisit{
+  font-family:var(--font-body);
+  font-size:0.9rem;
+  font-weight:700;
+  color:var(--accent);
+}
+.module-wrap .debrief-revisit:hover{color:var(--ink);}
+.module-wrap .debrief-todo input[type="checkbox"]{
+  border:2px solid var(--line-strong);
+  border-radius:5px;
+  background:var(--tray);
+  width:1.15rem;height:1.15rem;
+}
+.module-wrap .debrief-todo input[type="checkbox"]:checked{
+  background-color:var(--accent);
+  border-color:var(--accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 L4.5 9 L10 3' fill='none' stroke='%23ffffff' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+.module-wrap .debrief-todo label{color:var(--ink-soft);}
+
+/* -------- stages: the instrument plate becomes a tray -------- */
+.module-wrap .viewport{
+  background:var(--tray);
+  border:2px solid var(--line-strong);
+  border-radius:var(--radius-lg);
+}
+.module-wrap .viewport::before{
+  font-family:var(--font-body);
+  font-size:0.85rem;
+  font-weight:700;
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--ink);
+  padding:0.85rem 1.1rem 0.5rem;
+  border-bottom:none;
+}
+/* acts drawn "open on the paper" get the same tray, so every picture sits on one surface */
+.module-wrap :is(.period-rail, .compare-rail, .group-board:not(:empty)){
+  background:var(--tray);
+  border:2px solid var(--line-strong);
+  border-radius:var(--radius-lg);
+  padding:1rem 0.75rem;
+  margin:0 0 0.25rem;
+}
+.module-wrap :is(.li-controls, .ie-readout, .period-eq, .page-nav, .compare-actions, .group-actions){border-top-color:var(--line);}
+
+/* questions to answer on paper: the accent blue, bold */
+.module-wrap :is(.student-q, .reveal-prompt, .compare-prompt, .group-pair-note){color:var(--accent);}
+.module-wrap :is(.shield-tag, .core-badge, .shield-word, .period-intro em){color:var(--accent);font-weight:700;}
+.module-wrap :is(.group-kicker, .group-finale-label){font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--ink);}
+
+/* numbers and small data labels in Space Mono */
+.module-wrap :is(.atom-kicker){font-family:var(--font-body);font-size:0.9rem;font-weight:700;color:var(--dim);}
+.module-wrap :is(.atom-sym){font-weight:700;}
+.module-wrap :is(.ie-kicker, .ie-unit, .shell-tag, .eq-note){font-weight:700;}
+.module-wrap .ie-strip :is(th, td){border-bottom-color:var(--line);}
+.module-wrap .ie-strip .ie-p1-vals td,
+.module-wrap .ie-strip .ie-els th{border-bottom-color:var(--line-strong);}
+.module-wrap .ie-strip caption{font-weight:700;}
+
+/* =====================================================================================
+   Dark mode. ../../assets/theme.js sets <html data-theme="dark">; the shared dark tokens in
+   ../../assets/suite.css are repeated here because the modules don't load that file.
+   Particle fills keep their colours; the ember and olive used as TEXT get lighter so they read on black.
+   ===================================================================================== */
+.if-dark{display:none;}
+:root[data-theme="dark"] .if-light{display:none;}
+:root[data-theme="dark"] .if-dark{display:inline;}
+.theme-toggle{display:inline-grid;place-items:center;min-width:40px;min-height:40px;padding:0.35rem;
+  font:inherit;color:var(--ink);background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius);
+  box-shadow:var(--key-drop);cursor:pointer;}
+.theme-toggle:hover{background:var(--accent-soft);}
+.theme-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.module-wrap .btn.theme-toggle{padding:0.35rem;margin:0;}
+.theme-toggle .theme-moon{display:none;}
+.theme-toggle[aria-pressed="true"] .theme-sun{display:none;}
+.theme-toggle[aria-pressed="true"] .theme-moon{display:inline;}
+
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --field:#0b0d12;
+  --field-2:#0b0d12;
+  --tray:#161a22;
+  --panel:#161a22;
+  --ink:#ffffff;
+  --ink-soft:#dde1e9;
+  --dim:#aeb5c4;
+  --faint:#aeb5c4;
+  --accent:#8f9bff;
+  --accent-soft:#262c52;
+  --signal:#8f9bff;
+  --line:rgba(255,255,255,0.16);
+  --line-strong:#c9cfdb;
+  --paper-3:rgba(255,255,255,0.16);
+  --grid:rgba(255,255,255,0.16);
+  --key-drop:0 3px 0 #4a5264;
+  --on-ink:#0b0d12;
+  --plate:#262c3a;
+  --plate-ink:#ffffff;
+  /* data inks as text: lighter on black. Particle fills (--proton, --neutron, --electron) stay. */
+  --ember:#e3926a;
+  --olive-deep:#b5c47a;
+}
+:root[data-theme="dark"] body{background:var(--field);}
+:root[data-theme="dark"] .module-wrap :is(.briefing, .debrief){box-shadow:0 4px 0 #4a5264;}
+:root[data-theme="dark"] .module-wrap #stuckBtn:active,
+:root[data-theme="dark"] .module-wrap :is(.btn, .stepper button):active{box-shadow:0 0 0 #4a5264;}
+:root[data-theme="dark"] .module-wrap .theme-toggle[aria-pressed="true"]{background:var(--tray);color:var(--ink);}
+
+@media print{
+  body{background:#fff !important;}
+  .module-wrap :is(.briefing, .debrief, .viewport, .period-rail, .compare-rail, .group-board){box-shadow:none;}
+  .theme-toggle{display:none !important;}
+}
+@media (prefers-reduced-motion: reduce){
+  .module-wrap #stuckBtn,
+  .module-wrap :is(.btn, .stepper button){transition:none;}
+}
+
+/* =====================================================================================
+   Hub (index.html): the shared suite.css cards, with one looping picture per module.
+   Pictures use the unit's particle colours. Ink, lines and accent come from tokens, so they follow dark mode.
+   Every item has its own keyframes (no delays), so a loop stays in step. With reduced motion,
+   suite.css stops the animations and each picture rests on its finished frame (the defaults below).
+   ===================================================================================== */
+.atomic-hub .path .mod-title{font-size:1.6rem;}
+.atomic-hub .path a{position:relative;}
+.atomic-hub .mod-foot{margin-top:auto;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;}
+.atomic-hub .path .mod-foot .mod-go{margin-top:0;}
+.atomic-hub .mod-seen{display:none;font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--accent);
+  background:var(--accent-soft);padding:0.3rem 0.65rem;border-radius:999px;}
+.atomic-hub .path li.visited .mod-seen{display:inline-block;}
+.atomic-hub .progress .count{color:var(--accent);}
+@media (max-width:860px){.atomic-hub .path .mod-foot{margin-top:1rem;}}
+
+.hub-anim .ha-rim{stroke:rgba(29,36,51,0.35);stroke-width:1;}
+.hub-anim .ha-shell{fill:none;stroke:var(--ink);stroke-opacity:0.4;stroke-width:1.3;}
+.hub-anim .ha-axis{stroke:var(--ink);stroke-width:1.6;}
+.hub-anim .ha-track{fill:var(--line);}
+.hub-anim .ha-ember{fill:#a85a32;}
+.hub-anim text{font-family:var(--font-mono);font-weight:700;text-anchor:middle;dominant-baseline:central;}
+.hub-anim .ha-name{font-family:var(--font-display);font-size:15px;fill:var(--ink);}
+.hub-anim .ha-small{font-size:10px;fill:var(--dim);text-anchor:start;}
+.hub-anim .ha-small.ha-mid{text-anchor:middle;}
+.hub-anim .ha-start{text-anchor:start;}
+.hub-anim .ha-on-p{font-size:17px;fill:#ffffff;}
+.hub-anim .ha-on-p.ha-tiny{font-size:8.5px;}
+.hub-anim .ha-on-e{font-size:13px;fill:#1d2433;}
+.hub-anim .ha-on-cloud{font-size:10px;fill:#1d2433;}
+:root[data-theme="dark"] .hub-anim .ha-rim{stroke:rgba(255,255,255,0.35);}
+
+/* 01 nucleus: a neutron joins, carbon-12 becomes carbon-13 (8 s) */
+.anim-nuc .nu-in{animation:nu-in 8s ease-in-out infinite;}
+.anim-nuc .nu-12{opacity:0;animation:nu-12 8s infinite;}
+.anim-nuc .nu-13{animation:nu-13 8s infinite;}
+@keyframes nu-in{0%,28%{transform:translateX(70px);opacity:0}32%{opacity:1}46%,88%{transform:translateX(0);opacity:1}96%,100%{transform:translateX(0);opacity:0}}
+@keyframes nu-12{0%,40%{opacity:1}46%,92%{opacity:0}98%,100%{opacity:1}}
+@keyframes nu-13{0%,42%{opacity:0}48%,90%{opacity:1}96%,100%{opacity:0}}
+
+/* 02 Coulomb: closer electron, more energy to remove it (6 s) */
+.anim-coul .co-e{transform:translateX(-62px);animation:co-e 6s ease-in-out infinite;}
+.anim-coul .co-bar{transform-box:fill-box;transform-origin:0 50%;animation:co-bar 6s ease-in-out infinite;}
+@keyframes co-e{0%,12%{transform:translateX(0)}45%,68%{transform:translateX(-62px)}95%,100%{transform:translateX(0)}}
+@keyframes co-bar{0%,12%{transform:scaleX(0.3)}45%,68%{transform:scaleX(1)}95%,100%{transform:scaleX(0.3)}}
+
+/* 03 core charge: the core shades in, then its charge (7 s) */
+.anim-core .cr-core{fill:var(--accent);fill-opacity:0.16;stroke:var(--accent);stroke-width:1.6;
+  transform-box:fill-box;transform-origin:center;animation:cr-core 7s ease-in-out infinite;}
+.anim-core .cr-label{font-family:var(--font-display);font-size:15px;fill:var(--accent);animation:cr-label 7s infinite;}
+@keyframes cr-core{0%,18%{opacity:0;transform:scale(0.7)}34%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes cr-label{0%,38%{opacity:0}46%,88%{opacity:1}96%,100%{opacity:0}}
+
+/* 05 light: red, green, violet; shorter wavelength, more energy (9 s) */
+.anim-light .lt-w{fill:none;stroke-width:3;stroke-linecap:round;}
+.anim-light .lt-1{opacity:0;animation:lt-1 9s infinite;}
+.anim-light .lt-2{opacity:0;animation:lt-2 9s infinite;}
+.anim-light .lt-3{animation:lt-3 9s infinite;}
+.anim-light .lt-bar{transform-box:fill-box;transform-origin:50% 100%;animation:lt-bar 9s ease-in-out infinite;}
+@keyframes lt-1{0%,28%{opacity:1}33%,95%{opacity:0}100%{opacity:1}}
+@keyframes lt-2{0%,30%{opacity:0}35%,61%{opacity:1}66%,100%{opacity:0}}
+@keyframes lt-3{0%,63%{opacity:0}68%,95%{opacity:1}100%{opacity:0}}
+@keyframes lt-bar{0%,28%{transform:scaleY(0.3)}35%,61%{transform:scaleY(0.6)}68%,95%{transform:scaleY(1)}100%{transform:scaleY(0.3)}}
+
+/* 06 PES and 10 summary peaks: the module's phosphor green */
+.hub-anim .pe-pk{fill:rgba(92,107,40,0.22);stroke:#5c6b28;stroke-width:1.8;stroke-linejoin:round;}
+:root[data-theme="dark"] .hub-anim .pe-pk{fill:rgba(181,196,122,0.22);stroke:#b5c47a;}
+.anim-pes .pe-pk{transform-box:fill-box;transform-origin:50% 100%;}
+/* 07 configuration text */
+.anim-config .cf-t{font-size:22px;fill:var(--ink);}
+.anim-config .cf-sup{font-size:12px;}
+.anim-config .cf-val{fill:var(--accent);}
+/* 08 orbital boxes */
+.anim-box .ob-box rect{fill:var(--tray);stroke:var(--ink);stroke-width:1.6;}
+.anim-box .ob-ar path{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+/* 09 electronegativity table */
+.anim-en .en-cells rect{fill:var(--accent);fill-opacity:var(--en);}
+.anim-en .en-frame rect{fill:none;stroke:var(--line-strong);stroke-opacity:0.5;stroke-width:1;}
+.anim-en .en-sym text{font-size:9px;fill:var(--ink);}
+.anim-en .en-sym .en-hi{fill:#ffffff;}
+:root[data-theme="dark"] .anim-en .en-sym .en-hi{fill:#0b0d12;}
+.anim-en :is(.en-arrow, .en-head){fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.anim-en .en-arrow{stroke-dasharray:184;stroke-dashoffset:0;animation:en-arrow 8s ease-in-out infinite;}
+.anim-en .en-head{animation:en-head 8s infinite;}
+@keyframes en-arrow{0%,52%{stroke-dashoffset:184}66%,90%{stroke-dashoffset:0}97%,100%{stroke-dashoffset:184}}
+@keyframes en-head{0%,64%{opacity:0}68%,90%{opacity:1}97%,100%{opacity:0}}
+/* 10 summary arrows */
+.anim-sum .sm-a{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;}
+
+/* 04 size: Li, B, N, F pop in smaller and smaller, then Na below Li (8 s) */
+.anim-size .sz-1{transform-box:fill-box;transform-origin:center;animation:sz-1 8s ease-out infinite;}
+@keyframes sz-1{0%,4%{opacity:0;transform:scale(0.3)}9%,86%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(1)}}
+.anim-size .sz-2{transform-box:fill-box;transform-origin:center;animation:sz-2 8s ease-out infinite;}
+@keyframes sz-2{0%,13%{opacity:0;transform:scale(0.3)}18%,86%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(1)}}
+.anim-size .sz-3{transform-box:fill-box;transform-origin:center;animation:sz-3 8s ease-out infinite;}
+@keyframes sz-3{0%,22%{opacity:0;transform:scale(0.3)}27%,86%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(1)}}
+.anim-size .sz-4{transform-box:fill-box;transform-origin:center;animation:sz-4 8s ease-out infinite;}
+@keyframes sz-4{0%,31%{opacity:0;transform:scale(0.3)}36%,86%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(1)}}
+.anim-size .sz-5{transform-box:fill-box;transform-origin:center;animation:sz-5 8s ease-out infinite;}
+@keyframes sz-5{0%,40%{opacity:0;transform:scale(0.3)}45%,86%{opacity:1;transform:scale(1)}93%,100%{opacity:0;transform:scale(1)}}
+/* 06 PES: peaks rise 1s, 2s, 2p (8 s) */
+.anim-pes .pe-1{animation:pe-1 8s ease-out infinite;}
+@keyframes pe-1{0%,8%{transform:scaleY(0)}16%,88%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+.anim-pes .pe-l1{animation:pe-l1 8s infinite;}
+@keyframes pe-l1{0%,12%{opacity:0}18%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-pes .pe-2{animation:pe-2 8s ease-out infinite;}
+@keyframes pe-2{0%,22%{transform:scaleY(0)}30%,88%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+.anim-pes .pe-l2{animation:pe-l2 8s infinite;}
+@keyframes pe-l2{0%,26%{opacity:0}32%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-pes .pe-3{animation:pe-3 8s ease-out infinite;}
+@keyframes pe-3{0%,36%{transform:scaleY(0)}44%,88%{transform:scaleY(1)}95%,100%{transform:scaleY(0)}}
+.anim-pes .pe-l3{animation:pe-l3 8s infinite;}
+@keyframes pe-l3{0%,40%{opacity:0}46%,88%{opacity:1}95%,100%{opacity:0}}
+/* 07 configuration: 1s2 2s2 2p6 3s1 in turn (8 s) */
+.anim-config .cf-1{animation:cf-1 8s infinite;}
+@keyframes cf-1{0%,6%{opacity:0}11%,86%{opacity:1}93%,100%{opacity:0}}
+.anim-config .cf-2{animation:cf-2 8s infinite;}
+@keyframes cf-2{0%,20%{opacity:0}25%,86%{opacity:1}93%,100%{opacity:0}}
+.anim-config .cf-3{animation:cf-3 8s infinite;}
+@keyframes cf-3{0%,34%{opacity:0}39%,86%{opacity:1}93%,100%{opacity:0}}
+.anim-config .cf-4{animation:cf-4 8s infinite;}
+@keyframes cf-4{0%,48%{opacity:0}53%,86%{opacity:1}93%,100%{opacity:0}}
+/* 08 orbital boxes: Aufbau, then Hund (one up in each 2p box), then the 2p pair (10 s) */
+.anim-box .ob-1{animation:ob-1 10s infinite;}
+@keyframes ob-1{0%,4%{opacity:0}9%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-2{animation:ob-2 10s infinite;}
+@keyframes ob-2{0%,12%{opacity:0}17%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-3{animation:ob-3 10s infinite;}
+@keyframes ob-3{0%,20%{opacity:0}25%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-4{animation:ob-4 10s infinite;}
+@keyframes ob-4{0%,28%{opacity:0}33%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-5{animation:ob-5 10s infinite;}
+@keyframes ob-5{0%,36%{opacity:0}41%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-6{animation:ob-6 10s infinite;}
+@keyframes ob-6{0%,44%{opacity:0}49%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-7{animation:ob-7 10s infinite;}
+@keyframes ob-7{0%,52%{opacity:0}57%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-box .ob-8{animation:ob-8 10s infinite;}
+@keyframes ob-8{0%,60%{opacity:0}65%,88%{opacity:1}95%,100%{opacity:0}}
+/* 09 electronegativity: columns shade in left to right (8 s) */
+.anim-en .en-c-1{animation:en-1 8s infinite;}
+@keyframes en-1{0%,4%{opacity:0}9%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-2{animation:en-2 8s infinite;}
+@keyframes en-2{0%,10%{opacity:0}15%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-3{animation:en-3 8s infinite;}
+@keyframes en-3{0%,16%{opacity:0}21%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-4{animation:en-4 8s infinite;}
+@keyframes en-4{0%,22%{opacity:0}27%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-5{animation:en-5 8s infinite;}
+@keyframes en-5{0%,28%{opacity:0}33%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-6{animation:en-6 8s infinite;}
+@keyframes en-6{0%,34%{opacity:0}39%,90%{opacity:1}97%,100%{opacity:0}}
+.anim-en .en-c-7{animation:en-7 8s infinite;}
+@keyframes en-7{0%,40%{opacity:0}45%,90%{opacity:1}97%,100%{opacity:0}}
+/* 10 summary: nucleus, arrow, shells, arrow, spectrum (9 s) */
+.anim-sum .sm-1{animation:smk-1 9s infinite;}
+@keyframes smk-1{0%,4%{opacity:0}11%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-sum .sm-a1{animation:smk-2 9s infinite;}
+@keyframes smk-2{0%,18%{opacity:0}25%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-sum .sm-2{animation:smk-3 9s infinite;}
+@keyframes smk-3{0%,26%{opacity:0}33%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-sum .sm-a2{animation:smk-4 9s infinite;}
+@keyframes smk-4{0%,40%{opacity:0}47%,88%{opacity:1}95%,100%{opacity:0}}
+.anim-sum .sm-3{animation:smk-5 9s infinite;}
+@keyframes smk-5{0%,48%{opacity:0}55%,88%{opacity:1}95%,100%{opacity:0}}

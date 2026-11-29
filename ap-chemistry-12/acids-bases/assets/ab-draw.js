@@ -13,7 +13,7 @@
   const C = { acid:'#d62828', base:'#5b5fd6', anion:'#ffd257', cation:'#f06a84', ink:'#1d2433', mol:'#c9ced8' };
   const DPOS = '#e8264f', DNEG = '#ffc21a';              // δ+ / δ− (suite.css): the charge haze
   const ATOM = { O:'#e5533d', H:'#f4f6f8', Cl:'#3fbf5f', F:'#a6db6e', N:'#3f6fe0', Na:'#a98bd6', S:'#e3c03a' };
-  const FONT = "'Space Grotesk', Helvetica, sans-serif";
+  const FONT = "'IBM Plex Sans', Helvetica, sans-serif";
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
   function pal() {

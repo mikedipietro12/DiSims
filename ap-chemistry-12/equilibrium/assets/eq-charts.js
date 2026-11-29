@@ -14,7 +14,7 @@
   var R = global.EqReactions;
   var INK = '#1d2433', DIM = '#5b6474';
   var EMBER = '#e07a2e', TIDE = '#14918f';
-  var MONO = '"Space Mono", monospace';
+  var MONO = '"IBM Plex Sans", Helvetica, sans-serif';
   var WINDOW = 30; // seconds of history shown
 
   function fit(canvas) {

@@ -51,7 +51,7 @@
     svg.setAttribute('viewBox', '0 0 340 340');
     var e = K.ease(t == null ? 1 : t);
     s('path', { d: 'M28 300 L28 30 M20 42 L28 28 L36 42', stroke: '#5b6474', 'stroke-width': 2, fill: 'none' }, svg);
-    K.text(svg, 16, 170, 'energy', { 'font-size': 12, 'font-family': 'Space Mono, monospace', fill: '#5b6474', transform: 'rotate(-90 16 170)' });
+    K.text(svg, 16, 170, 'energy', { 'font-size': 12, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474', transform: 'rotate(-90 16 170)' });
     K.text(svg, 190, 330, '(1s² is not shown: it stays put)', { 'font-size': 12, fill: '#5b6474', 'font-weight': 400 });
     var B = 40;
     function box(x, y, lab, up, down, op, hl) {
@@ -103,7 +103,7 @@
     svg.setAttribute('viewBox', '0 0 340 340');
     var B = 44, gap = 18, x0 = 170 - (cells.length * B + (cells.length - 1) * gap) / 2, y = 132;
     K.text(svg, 170, 22, title, { 'font-size': 15, fill: '#4152d9' });
-    K.text(svg, 170, 62, sub, { 'font-size': 13, 'font-family': 'Space Mono, monospace', fill: '#5b6474' });
+    K.text(svg, 170, 62, sub, { 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474' });
     function arrow(x, yy, up, colour, op) {
       var y1 = yy + B - 7, y2 = yy + 7;
       if (!up) { var tmp = y1; y1 = y2; y2 = tmp; }
@@ -117,13 +117,13 @@
       arrow(x + (f > 0 ? B * 0.33 : B / 2), y, true, '#4152d9', 1);
       if (f > 0) {
         arrow(x + B * 0.67, y, false, '#1d2433', f);
-        K.text(svg, x + B / 2, y - 14, c.tag, { 'font-size': 12, 'font-family': 'Space Mono, monospace', fill: '#1d2433', opacity: f });
+        K.text(svg, x + B / 2, y - 14, c.tag, { 'font-size': 12, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', opacity: f });
       }
     });
     arrow(70, 236, true, '#4152d9', 1);
-    s('text', { x: 92, y: 258, 'font-size': 13, 'font-family': 'Space Mono, monospace', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'this carbon’s electron';
+    s('text', { x: 92, y: 258, 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'this carbon’s electron';
     arrow(70, 280, false, '#1d2433', 1);
-    s('text', { x: 92, y: 302, 'font-size': 13, 'font-family': 'Space Mono, monospace', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'the partner atom’s electron';
+    s('text', { x: 92, y: 302, 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'the partner atom’s electron';
   }
   /** One ethane carbon's four sp³ boxes: its own electron in each (blue ↑); the partner's electron (↓) arrives as each σ bond forms. */
   function shareBoxes(svg, cc, ch, title) {
@@ -797,13 +797,13 @@
         var bt = s('g', { class: 'lab-pill', tabindex: 0, role: 'button', 'aria-label': 'Label ' + a.el + ': ' + (pick || 'not chosen') }, g);
         var w = 46;
         s('rect', { x: x - w / 2, y: y - 14, width: w, height: 28, rx: 14, fill: pick ? '#e7eaff' : '#ffffff', stroke: '#4152d9', 'stroke-width': 2, 'stroke-dasharray': pick ? 'none' : '4 3' }, bt);
-        K.text(bt, x, y + 1, pick || '?', { 'font-size': 15, 'font-family': 'Space Mono, monospace', fill: '#4152d9' });
+        K.text(bt, x, y + 1, pick || '?', { 'font-size': 15, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#4152d9' });
         function cycle() { mm.picks[i] = CYCLE[(CYCLE.indexOf(pick) + 1) % CYCLE.length]; show(id); }
         bt.addEventListener('click', cycle);
         bt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
         if (mm.open) {
           var d = L.domains(st, i);
-          K.text(g, x, y + 30, d.hybridization + ' · ' + d.steric + ' domains', { 'font-size': 12, 'font-family': 'Space Mono, monospace', fill: '#1d2433' });
+          K.text(g, x, y + 30, d.hybridization + ' · ' + d.steric + ' domains', { 'font-size': 12, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433' });
         }
       });
       foot.textContent = mm.open ? 'Each answer shows the hybridization and its domain count. Compare them with your labels.'

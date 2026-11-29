@@ -1,8 +1,8 @@
 /* IMF suite - "Toy Box" identity (taste profile 2026-10-16).
    Bright studio tray, matte model-kit molecules, chunky keycap controls.
    Deliberately NOT Unit 1b paper/riso or Rate Laws graph-paper.
-   Space Grotesk + Space Mono. Red = δ+, yellow = δ− is reserved for charge meaning;
-   chrome never uses those two colours. */
+   Space Grotesk for titles and controls, IBM Plex Sans for everything students read (teacher, 2026-11-28).
+   Red = δ+, yellow = δ− is reserved for charge meaning; chrome never uses those two colours. */
 
 :root{
   --tray:#ffffff;
@@ -22,10 +22,26 @@
   --radius:12px;
   --radius-lg:22px;
 
+  /* Fonts (teacher, 2026-11-28): Space Grotesk stays on titles, buttons, tabs and section pills. Explanations,
+     equations, formulas, hints and readouts are IBM Plex Sans: easier to read, and its capital I has serifs, so
+     Cl never reads as CI (Inter fails that test). --font-mono is the old name for labels and readouts; it is no
+     longer a monospace font. Labels drawn in SVG / canvas name IBM Plex Sans directly. */
   --font-display:'Space Grotesk',Helvetica,sans-serif;
-  --font-body:'Space Grotesk',Helvetica,sans-serif;
-  --font-mono:'Space Mono',ui-monospace,monospace;
+  --font-body:'IBM Plex Sans',Helvetica,sans-serif;
+  --font-mono:'IBM Plex Sans',Helvetica,sans-serif;
 }
+
+/* Titles and controls keep Space Grotesk, whatever font a suite's own rules give them */
+:root :is(h1,h2,h3,h4,.btn,button,select,.guide-toc a,.part-nav a,.jump-item,.room-switch a,.back-link,
+  .force-badge,.chip-title,.scene-chip,.paper-tile){font-family:var(--font-display);}
+/* Equations, worked steps and tables: lining figures in even widths, a little heavier than the text */
+:root :is(.beat-eqn,.beat-formula,.le-eq,.strength-order,.ws-lines,.ice,.ro-compare td,.qk-head,.qk-q b,
+  .de-fc-eq,.temp-table td){font-variant-numeric:tabular-nums;font-weight:600;}
+/* Formula text: the fonts have no subscript digits or charge signs, so assets/chem-text.js redraws
+   Unicode ones (H₂O, Pb²⁺) as these spans in the page's own font */
+.chem-sub,.chem-sup{font-size:0.7em;line-height:0;position:relative;vertical-align:baseline;}
+.chem-sub{top:0.28em;}
+.chem-sup{top:-0.5em;}
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html{font-size:16px;-webkit-text-size-adjust:100%;}

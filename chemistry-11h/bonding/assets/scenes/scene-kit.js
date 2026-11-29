@@ -23,7 +23,7 @@
   function svg(cls) { var n = s('svg', { class: cls || 'sk-svg', role: 'img' }); return n; }
   function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
   function text(parent, x, y, str, attrs) {
-    var a = { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Space Grotesk, sans-serif', 'font-weight': 700, fill: INK };
+    var a = { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'font-weight': 700, fill: INK };
     for (var k in attrs || {}) a[k] = attrs[k];
     var t = s('text', a, parent);
     t.textContent = str;

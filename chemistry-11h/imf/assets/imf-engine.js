@@ -87,8 +87,8 @@
     paintBg: toyTray,         // optional function(ctx, cssW, cssH) replacing the gradient
     text: '#1d2433',
     halo: 'rgba(255,255,255,0.96)',
-    font: '"Space Grotesk", Helvetica, sans-serif',
-    formulaFont: '700 12px "Space Mono", ui-monospace, monospace',
+    font: '"IBM Plex Sans", Helvetica, sans-serif',
+    formulaFont: '700 12px "IBM Plex Sans", Helvetica, sans-serif',
     pos: POS,
     neg: NEG,
     posRgb: POS_RGB,
@@ -1641,7 +1641,7 @@
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = fade.shared;
-      ctx.font = '700 12px "Space Mono", ui-monospace, monospace';
+      ctx.font = '700 12px "IBM Plex Sans", Helvetica, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = T.text;
@@ -1783,7 +1783,7 @@
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = fade.en;
-      ctx.font = '700 12px "Space Mono", ui-monospace, monospace';
+      ctx.font = '700 12px "IBM Plex Sans", Helvetica, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -1838,7 +1838,7 @@
           ctx.lineTo(ax1 - 8 * sx, midY + 4);
           ctx.closePath();
           ctx.fill();
-          ctx.font = '700 11px "Space Mono", ui-monospace, monospace';
+          ctx.font = '700 11px "IBM Plex Sans", Helvetica, sans-serif';
           ctx.fillStyle = T.text;
           ctx.fillText('pulls e⁻', (ax0 + ax1) / 2, midY + 14);
         }

@@ -48,6 +48,15 @@ with more specific build rules; those add to this file, they don't replace it.
 
 ## Visual
 
+- **Fonts for the suites** (user, 2026-11-28). Space Grotesk only on titles, buttons, tabs and section pills
+  (`--font-display`); everything students read (explanations, equations, formulas, hints, readouts) is IBM Plex Sans
+  (`--font-body`, and `--font-mono`, which is no longer monospace). Set in `assets/suite.css`. Don't switch the
+  reading font to Inter: its l and I are identical, so Cl reads as CI. Every page using `suite.css` also loads
+  `assets/chem-text.js`, which redraws Unicode sub/superscripts (H₂O, Pb²⁺) in the page font. Labels drawn inside
+  a sim (SVG / canvas: atom symbols, beaker marks, axis numbers, readouts) are IBM Plex Sans too, named directly
+  in the drawing code; no Space Mono anywhere. It is proportional, so measure label widths
+  (`getComputedTextLength`, `measureText`) instead of counting letters. `assets/dev/font-options.html` (opened with
+  `assets/dev/open-font-options.command`) compares the options that were tried.
 - **No dotted or dot-grid backgrounds** on stages, trays, canvases or pages (user preference, 2026-11-10).
   Plain surfaces only.
 - **Learning intentions and curricular competencies span the full page** (user, 2026-11-27). Any Before we begin /

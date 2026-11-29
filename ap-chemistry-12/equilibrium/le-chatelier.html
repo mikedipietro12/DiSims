@@ -16,8 +16,8 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Le Châtelier's Principle Equilibrium Simulation | AP Chemistry", "url": "https://atomicsimulations.ca/ap-chemistry-12/equilibrium/le-chatelier.html", "description": "Le Châtelier's principle simulation. Heat, squeeze or add gas to a sealed vessel at equilibrium and watch Q settle back toward K for four reaction systems.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 12", "about": "Chemistry"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=11">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
   <style>
 /* Equilibrium page: borrows the IMF "Toy Box" suite (sealed vessel + gauges) and adds
    its own range fields, chart legend and K card. Species colours match chart lines. */
@@ -2777,7 +2777,7 @@
       ctxS.save();
       ctxS.globalAlpha = capA * 0.75;
       ctxS.fillStyle = INK;
-      ctxS.font = '600 13px "Space Grotesk", Helvetica, sans-serif';
+      ctxS.font = '600 13px "IBM Plex Sans", Helvetica, sans-serif';
       ctxS.textAlign = 'left';
       ctxS.textBaseline = 'top';
       ctxS.fillText('Water molecules hidden from here on: they are still there.', x0 + 18, y0 + 16);
@@ -2914,7 +2914,7 @@
         if (gold < 0.6) {
           ctxS.globalAlpha = baseA * (1 - gold / 0.6);
           ctxS.fillStyle = INK;
-          ctxS.font = '700 8px "Space Mono", monospace';
+          ctxS.font = '700 8px "IBM Plex Sans", Helvetica, sans-serif';
           ctxS.textAlign = 'center';
           ctxS.textBaseline = 'middle';
           ctxS.fillText(s.kind === 'pb' ? '2+' : '−', 0, 0.5);
@@ -2968,7 +2968,7 @@
         ctxS.lineWidth = major ? 1.8 : 1.2;
         ctxS.stroke();
         if (major) {
-          ctxS.font = '700 12px "Space Mono", monospace';
+          ctxS.font = '700 12px "IBM Plex Sans", Helvetica, sans-serif';
           ctxS.fillStyle = 'rgba(29,36,51,0.65)';
           ctxS.textAlign = 'left';
           ctxS.textBaseline = 'middle';
@@ -3111,7 +3111,7 @@
     const yAt = (c) => Tp + gh * (1 - c / axis.top);
     const xAt = (t) => L + ((t - t0) / tw) * gw;
 
-    ctx.font = (big ? '12px' : '10px') + ' "Space Mono", monospace';
+    ctx.font = (big ? '12px' : '10px') + ' "IBM Plex Sans", Helvetica, sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let i = 0; i <= 4; i++) {
@@ -3166,7 +3166,7 @@
       ctx.setLineDash([]);
       if (!big) continue;
       const text = m.n > 1 ? `${m.label} ×${m.n}` : m.label;
-      ctx.font = '700 11px "Space Mono", monospace';
+      ctx.font = '700 11px "IBM Plex Sans", Helvetica, sans-serif';
       const tw2 = ctx.measureText(text).width + 12;
       const lx = Math.min(Math.max(x - tw2 / 2, L), L + gw - tw2);
       let row = 0;
@@ -3229,7 +3229,7 @@
           ctx.stroke();
         }
         const rows = [`t = ${p.t.toFixed(1)} s`].concat(chartSp.map((sp) => `${PLAIN[sp]}  ${(p.c[sp] || 0).toPrecision(3)} M`));
-        ctx.font = '700 12px "Space Mono", monospace';
+        ctx.font = '700 12px "IBM Plex Sans", Helvetica, sans-serif';
         const bw = Math.max(...rows.map((r) => ctx.measureText(r).width)) + 20;
         const bh = rows.length * 18 + 10;
         const bx = x + 14 + bw > L + gw ? x - 14 - bw : x + 14;
@@ -4213,7 +4213,7 @@
       const tx = 60 + Math.cos(a) * 54, ty = 62 - Math.sin(a) * 54 + 3;
       ticks.insertAdjacentHTML('beforeend',
         `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="1.5"/>` +
-        `<text x="${tx}" y="${ty}" font-size="8" font-family="Space Mono, monospace" text-anchor="middle" fill="${DIM}">${i * pMax / 4}</text>`);
+        `<text x="${tx}" y="${ty}" font-size="8" font-family="IBM Plex Sans, Helvetica, sans-serif" text-anchor="middle" fill="${DIM}">${i * pMax / 4}</text>`);
     }
   }
   buildDialTicks();
@@ -4233,5 +4233,6 @@
   requestAnimationFrame(frame);
 })();
 </script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

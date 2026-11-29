@@ -24,7 +24,7 @@
 
   var INK = '#1d2433', DIM = '#5b6474', FAINT = 'rgba(29,36,51,0.18)';
   var EMBER = '#e07a2e', TIDE = '#14918f', WATER = '#8fc6ec';
-  var MONO = '"Space Mono", monospace', BODY = '"Space Grotesk", Helvetica, sans-serif';
+  var MONO = '"IBM Plex Sans", Helvetica, sans-serif', BODY = '"IBM Plex Sans", Helvetica, sans-serif';
 
   function fit(canvas) {
     var dpr = Math.min(global.devicePixelRatio || 1, 2);

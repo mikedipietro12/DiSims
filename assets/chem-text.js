@@ -1,6 +1,7 @@
 /**
- * Chemical Bonding - formula text. Space Grotesk has no subscript digits (₀–₉) or charge signs (⁺ ⁻ ⁴…),
- * so the browser borrows them from another font, tiny and too low. This finds those characters in page text
+ * Formula text, for every page that uses assets/suite.css. The suite fonts (Space Grotesk, IBM Plex Sans as
+ * Google serves it) have no subscript digits (₀–₉) or charge signs (⁺ ⁻ ⁴…), so the browser borrows them from
+ * another font, tiny and too low. Styles: .chem-sub / .chem-sup in assets/suite.css. This finds those characters in page text
  * (not SVG, not inside <option>) and draws them as real sub/superscripts in the page's own font.
  * Runs once on load and again whenever text changes (scenes rewrite their labels and readouts).
  */

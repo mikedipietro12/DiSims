@@ -62,10 +62,9 @@
   function label(g, text, x, y, o) {
     o = o || {};
     if (o.alpha === 0) return;
-    // Space Mono has no superscript or subscript digits, so chemical formulas always use Space Grotesk
-    const mono = o.mono && !/[⁰-₟¹²³]/.test(text);
+    // o.mono is left over from when small labels used Space Mono; every label is IBM Plex Sans now (teacher, 2026-11-28)
     g.save(); g.globalAlpha = o.alpha == null ? 1 : o.alpha;
-    g.fillStyle = o.color || INK; g.font = (o.weight || '700') + ' ' + (o.size || 18) + 'px ' + (mono ? 'Space Mono, monospace' : 'Space Grotesk, sans-serif');
+    g.fillStyle = o.color || INK; g.font = (o.weight || '700') + ' ' + (o.size || 18) + 'px IBM Plex Sans, Helvetica, sans-serif';
     g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y); g.restore();
   }
   function arrow(g, x1, y, x2, text) {
@@ -111,7 +110,7 @@
     const pan = g.createLinearGradient(0, y - 18, 0, y + 6); pan.addColorStop(0, '#e6eaf1'); pan.addColorStop(1, '#b9c2d0');
     g.fillStyle = pan; g.beginPath(); g.ellipse(cx, y - 6, w * 0.38, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); // pan
     g.fillStyle = '#20293a'; g.beginPath(); g.roundRect(cx - 62, y + 20, 124, 36, 6); g.fill();   // display
-    g.fillStyle = '#8ff0c4'; g.font = '700 21px Space Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#8ff0c4'; g.font = '700 21px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(reading, cx, y + 39);
     const k = heap == null ? 1 : heap;
     if (pileColour && k > 0.02) { // a small heap of crystals on the pan
@@ -332,7 +331,7 @@
   function formula(g, text, x, y, o) {
     o = o || {}; if (o.alpha === 0) return;
     const sz = o.size || 20, runs = text.split(/(_\w)/).filter(Boolean).map(r => (r[0] === '_' ? [r[1], true] : [r, false]));
-    const font = sub => (o.weight || '700') + ' ' + (sub ? Math.round(sz * 0.64) : sz) + 'px Space Grotesk, sans-serif';
+    const font = sub => (o.weight || '700') + ' ' + (sub ? Math.round(sz * 0.64) : sz) + 'px IBM Plex Sans, Helvetica, sans-serif';
     g.save(); g.globalAlpha = o.alpha == null ? 1 : o.alpha; g.fillStyle = o.color || INK; g.textBaseline = 'middle'; g.textAlign = 'left';
     let w = 0; runs.forEach(([r, sub]) => { g.font = font(sub); w += g.measureText(r).width; });
     let px = o.align === 'left' ? x : x - w / 2;
@@ -539,7 +538,7 @@
     g.save();
     g.strokeStyle = INK; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(x0, y0 - h - 10); g.lineTo(x0, y0); g.lineTo(x0 + w + 10, y0); g.stroke();
-    g.font = '400 14px Space Mono, monospace'; g.fillStyle = DIM; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.font = '400 14px IBM Plex Sans, Helvetica, sans-serif'; g.fillStyle = DIM; g.textAlign = 'center'; g.textBaseline = 'top';
     for (let c = 0; c <= 2.5; c += 0.5) { g.beginPath(); g.moveTo(X(c), y0); g.lineTo(X(c), y0 + 7); g.stroke(); g.fillText(c.toFixed(1), X(c), y0 + 11); }
     g.textAlign = 'right'; g.textBaseline = 'middle';
     for (let k = 0; k <= 125; k += 25) { g.beginPath(); g.moveTo(x0 - 7, Y(k)); g.lineTo(x0, Y(k)); g.stroke(); g.fillText(String(k), x0 - 11, Y(k)); }
@@ -569,7 +568,7 @@
     g.save(); g.fillStyle = '#e6eaf1'; g.strokeStyle = INK; g.lineWidth = 2.5;
     g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill(); g.stroke();
     g.fillStyle = '#20293a'; g.beginPath(); g.roundRect(mx + 14, my + 12, mw - 28, 40, 6); g.fill();
-    g.fillStyle = '#8ff0c4'; g.font = '700 23px Space Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#8ff0c4'; g.font = '700 23px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText((t < 0.4 ? 0 : target * phase(t, st0 + 0.6, st0 + 1.3)).toFixed(1), mx + mw / 2, my + 33); g.restore();
     label(g, 'µS/cm', mx + mw / 2, my + 68, { size: 13, mono: true, weight: '400', color: DIM });
     // what is going in, and its molarity, under the beaker as it is dropped in (the sample's is what we want to find)
@@ -646,7 +645,7 @@
     g.save(); g.fillStyle = '#e6eaf1'; g.strokeStyle = INK; g.lineWidth = 2.5;
     g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill(); g.stroke();
     g.fillStyle = '#20293a'; g.beginPath(); g.roundRect(mx + 12, my + 10, mw - 24, 40, 6); g.fill();
-    g.fillStyle = '#8ff0c4'; g.font = '700 23px Space Mono, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#8ff0c4'; g.font = '700 23px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(now.pH.toFixed(3), mx + mw / 2, my + 31); g.restore();
     label(g, 'pH meter', mx + mw / 2, my + 65, { size: 13, mono: true, weight: '400', color: DIM });
     // the spatula tips a scoop in, the grains fall to the floor
@@ -706,7 +705,7 @@
     const X = s2 => x0 + w * s2 / tMax, Y = v => y0 - h * (v - lo) / (hi - lo);
     g.save(); g.strokeStyle = INK; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(x0, y0 - h - 10); g.lineTo(x0, y0); g.lineTo(x0 + w + 10, y0); g.stroke();
-    g.font = '400 14px Space Mono, monospace'; g.fillStyle = DIM; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.font = '400 14px IBM Plex Sans, Helvetica, sans-serif'; g.fillStyle = DIM; g.textAlign = 'right'; g.textBaseline = 'middle';
     for (let v = 7; v <= 11; v++) { g.beginPath(); g.moveTo(x0 - 7, Y(v)); g.lineTo(x0, Y(v)); g.stroke(); g.fillText(String(v), x0 - 11, Y(v)); }
     g.restore();
     label(g, 'Time', x0 + w / 2, y0 + 26, { size: 16, weight: '700' });
@@ -1402,7 +1401,7 @@
       g.quadraticCurveTo(32, -46, 32, -26); g.lineTo(32, 42); g.quadraticCurveTo(32, 52, 22, 52); g.lineTo(-22, 52); g.quadraticCurveTo(-32, 52, -32, 42); g.closePath();
       g.fillStyle = glass; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke();
       g.fillStyle = '#ffffff'; g.fillRect(-32, -18, 64, 46); g.strokeRect(-32, -18, 64, 46);
-      g.fillStyle = '#1d3d78'; g.font = '700 9px Space Grotesk, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#1d3d78'; g.font = '700 9px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('MILK OF', 0, -2); g.fillText('MAGNESIA', 0, 10);
       g.fillStyle = '#eef1f5'; g.beginPath(); g.roundRect(-12, -92, 24, 17, 3); g.fill(); g.stroke();
       g.restore();
@@ -1554,7 +1553,7 @@
     if (aBand > 0) { g.globalAlpha = aBand; g.fillStyle = o.agbr; g.fillRect(gx - 20, yCl, 40, yBr - yCl); g.globalAlpha = 1; }
     if (lev < gy0) { g.fillStyle = ACCENT; g.fillRect(gx - 20, lev - 2, 40, 4); }
     g.beginPath(); g.roundRect ? g.roundRect(gx - 22, gy1 - 6, 44, gy0 - gy1 + 12, 10) : g.rect(gx - 22, gy1 - 6, 44, gy0 - gy1 + 12); g.stroke();
-    g.fillStyle = DIM; g.font = '400 17px Space Grotesk, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillStyle = DIM; g.font = '400 17px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
     const sup = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
     for (let e = lo; e <= hi; e++) {
       const y = yOf(Math.pow(10, e));
@@ -1593,7 +1592,7 @@
       label(g, 'Solid? ' + st.yes, x + 18, by + 58, { size: 15, mono: true, weight: '400', align: 'left' });
       if (st.next) label(g, 'Then ' + st.next + '. Take the filtrate on.', x + 18, by + 84, { size: 15, mono: true, weight: '400', align: 'left', color: DIM });
       if (done) {
-        g.save(); g.fillStyle = INK; g.font = '700 15px Space Grotesk, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+        g.save(); g.fillStyle = INK; g.font = '700 15px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
         g.fillText(done, x + w - 16, by + 26); g.restore();
       }
       if (i < SCHEME.length - 1) {

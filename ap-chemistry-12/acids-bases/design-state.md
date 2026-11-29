@@ -1,6 +1,6 @@
 # Design State: Acids and Bases (AP Chem 12, Unit 4)
 
-_Last updated: 2026-11-27 (Guide 1 built: Parts 1.1, 1.2 and 1.3; 1.2 and 1.3 waiting for the teacher's review)_
+_Last updated: 2026-11-28 (Guide 1 live; Guide 2 detail pass drafted, waiting for review)_
 
 ## Brief
 - **Problem:** acids and bases as proton transfers in water, [H₃O⁺] and [OH⁻] tied by Kw, strength as an equilibrium,
@@ -23,6 +23,7 @@ _Last updated: 2026-11-27 (Guide 1 built: Parts 1.1, 1.2 and 1.3; 1.2 and 1.3 wa
    Taste doc drafted: `docs/designpowers/taste/2026-11-27-acids-bases-taste.md`, **waiting for approval**
 3. ~~Taste~~ approved. Plan: `docs/designpowers/plans/2026-11-27-guide-1-plan.md`
 4. **Build Guide 1 (`review.html`).** Parts 1.1, 1.2 and 1.3 built 2026-11-27. 1.2 and 1.3 waiting for the teacher's review. Self-test: `dev/run.html?page=review.html&test=review-test.js&selftest`
+5. **Guide 2 detail pass** (2026-11-28): `docs/designpowers/plans/2026-11-28-guide-2-plan.md`, **waiting for the teacher's review**. Page `equilibrium.html`; Parts 2.1, 2.2, 2.3
 
 ## Design Principles
 1. One proton, one picture

@@ -453,7 +453,7 @@
       const pad = 6, x0 = pad, y0 = pad, w = W - pad * 2, h = H - pad * 2, rad = Math.min(26, h * 0.18);
       g.fillStyle = '#f3f6fb'; g.strokeStyle = '#1d2433'; g.lineWidth = 2.5;
       g.beginPath(); g.roundRect(x0, y0, w, h, rad); g.fill(); g.stroke();
-      g.font = '700 13px "Space Mono", monospace'; g.fillStyle = '#5b6474'; g.textAlign = 'right'; g.textBaseline = 'top';
+      g.font = '700 13px "IBM Plex Sans", Helvetica, sans-serif'; g.fillStyle = '#5b6474'; g.textAlign = 'right'; g.textBaseline = 'top';
       if (spec.pressure) { // particles mid-reaction still count until the new ones appear, so the reading never dips
         const nP = alive().length + (active && !active.made ? active.picked.length : 0);
         g.fillText('Total pressure: ' + (nP * spec.pressure).toFixed(2) + ' atm', x0 + w - 12, y0 + 9);

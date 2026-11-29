@@ -49,22 +49,29 @@
       K.clear(F.svg);
       var cfg = K.configuration(el), E = Kit.ELEMENTS[el];
       // Configuration across the top, valence subshells boxed in blue
-      var size = 30, cw = size * 0.62, parts = [];
+      var size = 30, gap = size * 0.5, parts = [];
       cfg.forEach(function (o) { parts.push({ str: o.sub + K.sup(o.n), sub: o.sub, n: String(o.n), valence: o.valence }); });
-      function pw(p) { return p.sub.length * cw + p.n.length * cw * 0.62; }
-      var total = parts.reduce(function (n, p) { return n + pw(p); }, 0) + (parts.length - 1) * cw;
-      var x = 320 - total / 2, y = 70, vx0 = null, vx1 = null;
-      var cap = K.text(F.svg, 320, 26, E.name.replace(/^./, function (c) { return c.toUpperCase(); }) + ' · ' + E.Z + ' electrons', { 'font-size': 15, fill: '#5b6474', 'font-family': 'Space Mono, monospace' });
-      parts.forEach(function (p) {
-        var w = pw(p);
-        if (p.valence) { vx0 = vx0 == null ? x : vx0; vx1 = x + w; }
-        var tx = K.text(F.svg, x, y, p.sub, { 'font-size': size, 'font-family': 'Space Mono, monospace', fill: p.valence ? '#4152d9' : '#5b6474', 'text-anchor': 'start' });
+      var y = 70, vx0 = null, vx1 = null;
+      var cap = K.text(F.svg, 320, 26, E.name.replace(/^./, function (c) { return c.toUpperCase(); }) + ' · ' + E.Z + ' electrons', { 'font-size': 15, fill: '#5b6474', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
+      // Each subshell is drawn, measured, then placed: the font is proportional, so widths can't be counted from letters
+      var texts = parts.map(function (p) {
+        var tx = K.text(F.svg, 0, y, p.sub, { 'font-size': size, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: p.valence ? '#4152d9' : '#5b6474', 'text-anchor': 'start' });
         var sp = s('tspan', { dy: -12, 'font-size': size * 0.6 }, tx);
         sp.textContent = p.n;
-        x += w + cw;
+        return tx;
+      });
+      var widths = texts.map(function (tx, i) {
+        var w = tx.getComputedTextLength ? tx.getComputedTextLength() : 0;
+        return w > 0 ? w : (parts[i].sub.length + parts[i].n.length * 0.6) * size * 0.58;   // not laid out yet: an estimate
+      });
+      var x = 320 - (widths.reduce(function (n, w) { return n + w; }, 0) + (parts.length - 1) * gap) / 2;
+      parts.forEach(function (p, i) {
+        texts[i].setAttribute('x', x);
+        if (p.valence) { vx0 = vx0 == null ? x : vx0; vx1 = x + widths[i]; }
+        x += widths[i] + gap;
       });
       var box = s('rect', { x: vx0 - 8, y: y - 24, width: vx1 - vx0 + 16, height: 48, rx: 12, fill: 'none', stroke: '#4152d9', 'stroke-width': 2.5, opacity: 0 }, F.svg);
-      var lab = K.text(F.svg, (vx0 + vx1) / 2, y + 42, 'valence', { 'font-size': 14, fill: '#4152d9', 'font-family': 'Space Mono, monospace', opacity: 0 });
+      var lab = K.text(F.svg, (vx0 + vx1) / 2, y + 42, 'valence', { 'font-size': 14, fill: '#4152d9', 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', opacity: 0 });
       // Dot symbol
       var g = s('g', {}, F.svg);
       var dots = K.dotSymbol(g, 320, 252, el, E.valence, 2.5);   // fills the middle band: dots stay clear of the 'valence' label and the count
@@ -73,7 +80,7 @@
       var targets = dots.map(function (d) { return [+d.getAttribute('cx'), +d.getAttribute('cy')]; });
       var sx = (vx0 + vx1) / 2, sy = y;
       dots.forEach(function (d) { d.setAttribute('cx', sx); d.setAttribute('cy', sy); d.setAttribute('opacity', 0); });
-      var count = K.text(F.svg, 320, 365, '', { 'font-size': 17, 'font-family': 'Space Mono, monospace' });
+      var count = K.text(F.svg, 320, 365, '', { 'font-size': 17, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
       F.foot.textContent = el + ': ' + parts.map(function (p) { return p.str; }).join(' ') + ' → ' + E.valence + ' valence electron' + (E.valence > 1 ? 's' : '') + '. The dot symbol keeps only these.';
       var steps = [
         { ms: 380, run: function (t) { box.setAttribute('opacity', t); lab.setAttribute('opacity', t); } },
@@ -206,7 +213,7 @@
             if (t < ORBIT) s('circle', { cx: x, cy: 190, r: R, fill: 'none', stroke: '#5b6474', 'stroke-width': 1.2, 'stroke-dasharray': '3 6', opacity: 0.5 }, F.svg);
             s('circle', { cx: ex, cy: ey, r: 4.5, fill: K.INK }, F.svg);
           });
-          if (t >= 1) K.text(F.svg, 320, 330, 'one shared pair, held by both nuclei', { 'font-size': 18, 'font-family': 'Space Mono, monospace', fill: '#4152d9' });
+          if (t >= 1) K.text(F.svg, 320, 330, 'one shared pair, held by both nuclei', { 'font-size': 18, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#4152d9' });
         });
         F.foot.textContent = 'Each H brings one electron. Between the nuclei, the pair attracts both: a covalent bond. ΔEN = 0, so the cloud is even.';
       };
@@ -223,8 +230,8 @@
       [['Cl₂', 'ΔEN 0.00', 'nonpolar covalent', 120], ['HCl', 'ΔEN ' + (K.en('Cl') - K.en('H')).toFixed(2), 'polar covalent', 360],
         ['H₂O', 'ΔEN ' + (K.en('O') - K.en('H')).toFixed(2) + ' per O–H', 'polar covalent', 600]].forEach(function (c) {
         K.text(g, c[3], 300, c[0], { 'font-size': 26 });
-        K.text(g, c[3], 332, c[1], { 'font-size': 14, 'font-family': 'Space Mono, monospace', fill: '#5b6474' });
-        K.text(g, c[3], 356, c[2], { 'font-size': 14, 'font-family': 'Space Mono, monospace', fill: '#4152d9' });
+        K.text(g, c[3], 332, c[1], { 'font-size': 14, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474' });
+        K.text(g, c[3], 356, c[2], { 'font-size': 14, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#4152d9' });
       });
       F.foot.textContent = 'Cl₂ shares evenly. In HCl and H₂O the shared pairs sit closer to the more electronegative atom, giving δ+ and δ− ends.';
       return {};
@@ -266,7 +273,7 @@
       K.clear(F.svg);
       drawPair(F.svg, match ? A : 'A', match ? B : 'B', signed, 320, 180, 1.2);
       var kind = K.bondType(dv);
-      K.text(F.svg, 320, 352, 'ΔEN ' + dv.toFixed(2) + '  ·  ' + kind, { 'font-size': 20, 'font-family': 'Space Mono, monospace', fill: '#4152d9' });
+      K.text(F.svg, 320, 352, 'ΔEN ' + dv.toFixed(2) + '  ·  ' + kind, { 'font-size': 20, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#4152d9' });
       range.setAttribute('aria-valuetext', dv.toFixed(2) + ', ' + kind);
       F.foot.textContent = match
         ? 'ΔEN = |' + K.en(B).toFixed(2) + ' − ' + K.en(A).toFixed(2) + '| = ' + dv.toFixed(2) + ' → ' + kind + '. ' +
@@ -382,13 +389,13 @@
     s('rect', { x: X0, y: 262, width: X1 - X0, height: 44, rx: 12, fill: 'url(#cont-bands)', stroke: K.INK, 'stroke-width': 2 }, axis);
     // each label centred in its band ('nonpolar' has only 0–0.4, so it is set a little smaller to clear the divider)
     [['nonpolar', 0.2, 11], ['polar covalent', 1.1, 15], ['ionic', 2.6, 15]].forEach(function (b) {
-      K.text(axis, X(b[1]), 284, b[0], { 'font-size': b[2], 'font-family': 'Space Mono, monospace', 'text-anchor': 'middle' });
+      K.text(axis, X(b[1]), 284, b[0], { 'font-size': b[2], 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', 'text-anchor': 'middle' });
     });
     [0, 1, 2, 3].forEach(function (v) {
       s('line', { x1: X(v), y1: 306, x2: X(v), y2: 314, stroke: K.INK, 'stroke-width': 2 }, axis);
-      K.text(axis, X(v), 326, String(v), { 'font-size': 13, 'font-family': 'Space Mono, monospace', fill: '#5b6474' });
+      K.text(axis, X(v), 326, String(v), { 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474' });
     });
-    K.text(axis, X1 + 4, 326, 'ΔEN', { 'font-size': 13, 'font-family': 'Space Mono, monospace', fill: '#5b6474', 'text-anchor': 'start' });
+    K.text(axis, X1 + 4, 326, 'ΔEN', { 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474', 'text-anchor': 'start' });
     [0.4, 1.8].forEach(function (v) { s('line', { x1: X(v), y1: 256, x2: X(v), y2: 312, stroke: K.INK, 'stroke-width': 1.5, 'stroke-dasharray': '3 4', opacity: 0.5 }, axis); });
     var marks = BONDS.map(function (b, i) {
       var g = s('g', { class: 'cont-mark', tabindex: 0, role: 'button', 'aria-label': b.a + '–' + b.b + ', ΔEN ' + b.d.toFixed(2) }, axis);
@@ -397,7 +404,7 @@
       s('circle', { cx: X(b.d), cy: 240, r: 6, fill: '#ffffff', stroke: K.INK, 'stroke-width': 2 }, g);
       var ty = row ? 352 : 376;
       s('line', { x1: X(b.d), y1: 306, x2: X(b.d), y2: ty - 12, stroke: K.INK, 'stroke-width': 1, opacity: 0.25 }, g);
-      var t = K.text(g, X(b.d), ty, b.a + '–' + b.b, { 'font-size': 14, 'font-family': 'Space Mono, monospace' });
+      var t = K.text(g, X(b.d), ty, b.a + '–' + b.b, { 'font-size': 14, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif' });
       s('rect', { x: X(b.d) - 26, y: 226, width: 52, height: 166, fill: 'transparent' }, g);
       g.addEventListener('click', function () { pick(i); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } });

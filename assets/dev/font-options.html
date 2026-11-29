@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Font Options | Dev</title>
+<style>
+/* Dev chrome in the system font, so it never gets mixed up with the options being compared */
+body{margin:0;background:#c9d0db;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}
+.dev-bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 1rem;padding:0.6rem 1rem;
+  background:#1d2433;color:#fff;font-size:0.9rem;}
+.dev-bar b{font-weight:700;margin-right:0.4rem;}
+.dev-bar .grp{display:flex;gap:0.25rem;align-items:center;flex-wrap:wrap;}
+.dev-bar button,.dev-bar select{font:inherit;font-size:0.85rem;border:1px solid #5b6474;background:#2a3346;color:#fff;border-radius:6px;padding:0.3rem 0.65rem;cursor:pointer;}
+.dev-bar button[aria-pressed="true"]{background:#fff;color:#1d2433;border-color:#fff;font-weight:700;}
+.dev-bar label{display:flex;align-items:center;gap:0.3rem;font-size:0.85rem;}
+.dev-note{flex-basis:100%;color:#c9d1e0;font-size:0.85rem;line-height:1.4;margin:0;}
+[hidden]{display:none !important;}
+
+/* Side by side: one live copy of the Guide per option */
+.cols{display:flex;gap:6px;padding:6px;overflow-x:auto;}
+.col{flex:1 1 0;min-width:340px;display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;}
+.col-head{padding:0.45rem 0.7rem;background:#2a3346;color:#fff;font-size:0.82rem;line-height:1.3;height:62px;box-sizing:border-box;overflow:hidden;}
+.col-head strong{display:block;font-size:0.92rem;}
+.col-head span{color:#c9d1e0;}
+.col iframe{border:0;width:100%;height:calc(100vh - var(--bar-h,56px) - 62px);background:#fff;}
+
+/* In a guide */
+.frame-wrap{display:flex;justify-content:center;height:calc(100vh - var(--bar-h,56px));}
+.frame-wrap iframe{border:0;background:#fff;height:100%;width:100%;}
+.file-msg{max-width:36rem;margin:4rem auto;padding:1.5rem 1.8rem;background:#fff;border-radius:12px;line-height:1.5;color:#1d2433;}
+.file-msg h1{font-size:1.4rem;margin:0 0 0.8rem;}
+</style>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head><body>
+<div class="dev-bar" id="bar">
+  <b>Font options</b>
+  <div class="grp" role="group" aria-label="View">
+    <button data-view="side">Side by side</button>
+    <button data-view="guide">One guide</button>
+  </div>
+  <div class="grp">
+    <select id="page" aria-label="Guide">
+      <option value="ap-chemistry-12/solubility/guide.html">Solubility guide (12)</option>
+      <option value="ap-chemistry-12/equilibrium/guide.html">Equilibrium guide (12)</option>
+      <option value="ap-chemistry-12/acids-bases/review.html">Acids and bases review (12)</option>
+      <option value="chemistry-11h/bonding/guide.html">Bonding guide (11H)</option>
+      <option value="chemistry-11h/imf/guide.html">IMF guide (11H)</option>
+    </select>
+    <select id="width" aria-label="Width" data-only="guide">
+      <option value="">Full width</option>
+      <option value="1180">Tablet landscape (1180)</option>
+      <option value="820">Tablet portrait (820)</option>
+      <option value="390">Phone (390)</option>
+    </select>
+    <span class="grp" role="group" aria-label="Options" id="optBtns"></span>
+    <label data-only="side"><input type="checkbox" id="sync" checked> Scroll together</label>
+  </div>
+  <p class="dev-note" id="note"></p>
+</div>
+
+<div class="cols" id="side"></div>
+<div class="frame-wrap" id="guideView" hidden><iframe id="f" title="Guide preview"></iframe></div>
+
+<script>
+// Dev-only: compare font options on the real Guide pages. Space Grotesk stays on titles and controls in every option.
+// Every view loads the actual Guide; "Now" is the page with nothing added. The other options add one stylesheet
+// (and assets/chem-text.js, for Unicode sub/superscripts) to the page once it has loaded.
+// Option A went live on 2026-11-28, so Now and A now match; the side-by-side view shows Now, B and C by default.
+//   assets/dev/font-options.html?page=<guide path>&show=now,a,b,c&beat=<section id>   side by side, scrolled together
+//   assets/dev/font-options.html?view=guide&page=<guide path>&opt=b&w=820              one Guide, switch with keys 0–3
+const OPTIONS = {
+  now: { key: '0', name: 'Now (A)', fonts: 'Space Grotesk titles · IBM Plex Sans text, equations, labels',
+    note: 'The page exactly as it is on the site, with nothing added. Option A went live on 2026-11-28.' },
+  a: { key: '1', name: 'A · Clean sans', fonts: 'Space Grotesk titles · IBM Plex Sans text, equations, labels',
+    text: "'IBM Plex Sans'", math: "'IBM Plex Sans'", label: "'IBM Plex Sans'", size: '1.05rem', mathWeight: 600,
+    note: 'IBM Plex Sans for everything you read; Space Grotesk only on titles, buttons and tabs. Closest to the current look and the calmest page. Plex draws a capital I with serifs, so Cl never reads as CI.' },
+  b: { key: '2', name: 'B · Textbook serif', fonts: 'Space Grotesk titles and labels · Source Serif 4 text and equations',
+    text: "'Source Serif 4'", math: "'Source Serif 4'", label: "'Space Grotesk'", size: '1.12rem', mathWeight: 600,
+    note: 'Paragraphs and equations in a book serif, like a printed textbook. Space Grotesk stays on titles, buttons, tabs and the small hints and readouts, so it shows up the most of the three.' },
+  c: { key: '3', name: 'C · Hyperlegible', fonts: 'Space Grotesk titles · Atkinson Hyperlegible Next text · Mono equations, labels',
+    text: "'Atkinson Hyperlegible Next'", math: "'Atkinson Hyperlegible Mono'", label: "'Atkinson Hyperlegible Mono'", size: '1.06rem', mathWeight: 600,
+    note: 'Fonts made by the Braille Institute so look-alike characters are easy to tell apart (l, I, 1 and O, 0: Cl, CO, Co). Keeps the lab-readout feel of a mono font for equations and labels.' }
+};
+const GF = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400'
+  + '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400'
+  + '&family=Atkinson+Hyperlegible+Next:wght@400..700&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap';
+
+// What each option adds to a Guide
+const DISPLAY = 'h1,h2,h3,h4,.btn,button,select,.guide-toc a,.part-nav a,.jump-item,.room-switch a,.back-link,.force-badge,.chip-title,.scene-chip,.paper-tile';
+const MATH = '.beat-eqn,.beat-formula,.le-eq,.strength-order,.ws-lines,.ice,.ro-compare td,.qk-head,.qk-q b,.de-fc-eq,.temp-table td';
+const optionCSS = o => `:root{--font-body:${o.text},Helvetica,sans-serif;--font-mono:${o.label},ui-monospace,monospace;--font-math:${o.math},Helvetica,sans-serif;}
+body{font-family:var(--font-body);font-size:${o.size};}
+:root :is(${DISPLAY}){font-family:var(--font-display);}
+:root :is(${MATH}){font-family:var(--font-math) !important;font-variant-numeric:tabular-nums;font-weight:${o.mathWeight};}
+.chem-sub,.chem-sup{font-size:0.7em;line-height:0;position:relative;vertical-align:baseline;}
+.chem-sub{top:0.28em;} .chem-sup{top:-0.5em;}`;
+function inject(frame, key) {
+  const d = frame.contentDocument, o = OPTIONS[key];
+  if (!d || !d.head || !o.text) return;
+  if (!d.getElementById('fontOptLink')) {
+    const link = d.createElement('link'); link.id = 'fontOptLink'; link.rel = 'stylesheet'; link.href = GF; d.head.appendChild(link);
+  }
+  let st = d.getElementById('fontOptStyle');
+  if (!st) { st = d.createElement('style'); st.id = 'fontOptStyle'; d.head.appendChild(st); }
+  st.textContent = optionCSS(o);
+  if (!d.querySelector('script[src*="chem-text"]')) {
+    const s = d.createElement('script'); s.src = ROOT + 'assets/chem-text.js'; d.body.appendChild(s);
+  }
+  setTimeout(() => frame.contentWindow.dispatchEvent(new Event('resize')), 300);
+}
+
+// Paths from the repo root, found from this page's own address (assets/dev/), so any server folder works
+const ROOT = new URL('../../', location.href).href;
+const q = new URLSearchParams(location.search);
+const state = { view: q.get('view') || 'side', page: q.get('page') || 'ap-chemistry-12/solubility/guide.html',
+  opt: q.get('opt') || 'a', show: (q.get('show') || 'now,b,c').split(',').filter(k => OPTIONS[k]), w: q.get('w') || '', beat: q.get('beat') || '' };
+const $ = id => document.getElementById(id);
+$('optBtns').innerHTML = Object.entries(OPTIONS).map(([k, o]) => `<button data-opt="${k}" title="key ${o.key}">${o.name}</button>`).join('');
+
+// ---- Side by side ----
+// The section nearest the top of a frame, and how far past its top the frame is scrolled
+const SECTIONS = '.guide-beat[id], .guide-part[id], .chapter[id], section[id], article[id]';
+function anchorOf(w) {
+  let best = null;
+  for (const el of w.document.querySelectorAll(SECTIONS)) {
+    const t = el.getBoundingClientRect().top;
+    if (t <= 80) best = { id: el.id, t }; else if (best) break;
+  }
+  return best;
+}
+function scrollToAnchor(w, a) {
+  const el = a && w.document.getElementById(a.id);
+  if (el) w.scrollTo(0, w.scrollY + el.getBoundingClientRect().top - a.t);
+}
+let sideKey = '';
+function buildSide() {
+  const key = state.page + '|' + state.show.join(',');
+  if (key === sideKey) return;
+  sideKey = key;
+  const side = $('side');
+  side.innerHTML = state.show.map(k => `<div class="col"><div class="col-head"><strong>${OPTIONS[k].name}</strong><span>${OPTIONS[k].fonts}</span></div>
+    <iframe data-k="${k}" title="${OPTIONS[k].name}"></iframe></div>`).join('');
+  const frames = [...side.querySelectorAll('iframe')];
+  let loaded = 0;
+  frames.forEach(fr => {
+    fr.onload = () => {
+      inject(fr, fr.dataset.k);
+      const w = fr.contentWindow;
+      w.addEventListener('scroll', () => {
+        if (!$('sync').checked || Date.now() < (fr.quiet || 0)) return;
+        const a = anchorOf(w);
+        frames.forEach(o => {
+          if (o === fr || !o.contentWindow) return;
+          o.quiet = Date.now() + 250;
+          if (a) scrollToAnchor(o.contentWindow, a); else o.contentWindow.scrollTo(0, w.scrollY);
+        });
+        if (a && a.id !== state.beat) { state.beat = a.id; saveURL(); }
+      }, { passive: true });
+      if (++loaded === frames.length && state.beat) setTimeout(() => frames.forEach(o => {
+        o.quiet = Date.now() + 400; scrollToAnchor(o.contentWindow, { id: state.beat, t: 0 });
+      }), 900);
+    };
+    fr.src = ROOT + state.page;
+  });
+}
+
+// ---- One guide ----
+const f = $('f');
+let loadedPage = null, dirty = false;
+function loadGuide(keepScroll) {
+  const a = keepScroll && f.contentWindow ? anchorOf(f.contentWindow) : null;
+  loadedPage = state.page; dirty = false;
+  f.onload = () => {
+    if (state.opt !== 'now') { inject(f, state.opt); dirty = true; }
+    if (a) setTimeout(() => scrollToAnchor(f.contentWindow, a), 600);
+  };
+  f.src = ROOT + state.page;
+}
+function buildGuide() {
+  f.style.width = state.w ? state.w + 'px' : '100%';
+  if (loadedPage !== state.page) loadGuide(false);
+  else if (state.opt === 'now' && dirty) loadGuide(true);   // Now = the untouched page, so reload it
+  else if (state.opt !== 'now') { inject(f, state.opt); dirty = true; }
+}
+
+function saveURL() {
+  const p = new URLSearchParams({ view: state.view, page: state.page });
+  if (state.view === 'guide') { p.set('opt', state.opt); if (state.w) p.set('w', state.w); }
+  else { p.set('show', state.show.join(',')); if (state.beat) p.set('beat', state.beat); }
+  history.replaceState(null, '', '?' + p);
+}
+function render() {
+  const side = state.view === 'side';
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  document.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-pressed', side ? state.show.includes(b.dataset.opt) : b.dataset.opt === state.opt));
+  document.querySelectorAll('[data-only]').forEach(el => el.hidden = el.dataset.only !== state.view);
+  $('side').hidden = !side; $('guideView').hidden = side;
+  $('note').textContent = side
+    ? 'Each column is the real guide with one option applied; Now has nothing added. Narrow columns use the guide’s tablet and phone layout. Scroll any column and the others follow. Click an option to hide or show its column.'
+    : OPTIONS[state.opt].note;
+  $('page').value = state.page; $('width').value = state.w;
+  document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px');
+  if (side) buildSide(); else buildGuide();
+  saveURL();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-view],[data-opt]'); if (!b) return;
+  if (b.dataset.view) state.view = b.dataset.view;
+  else if (state.view === 'guide') state.opt = b.dataset.opt;
+  else {
+    const k = b.dataset.opt, on = state.show.includes(k);
+    if (on && state.show.length === 1) return;
+    state.show = Object.keys(OPTIONS).filter(x => x === k ? !on : state.show.includes(x));
+  }
+  render();
+});
+$('page').onchange = () => { state.page = $('page').value; state.beat = ''; render(); };
+$('width').onchange = () => { state.w = $('width').value; render(); };
+document.addEventListener('keydown', e => {
+  if (state.view !== 'guide' || e.target.closest('select')) return;
+  const k = Object.keys(OPTIONS).find(k => OPTIONS[k].key === e.key);
+  if (k) { state.opt = k; render(); }
+});
+addEventListener('resize', () => document.documentElement.style.setProperty('--bar-h', $('bar').offsetHeight + 'px'));
+// Opened straight from the folder, the browser blocks this page from changing fonts inside the guides
+if (location.protocol === 'file:') {
+  document.body.innerHTML = `<div class="file-msg"><h1>Open this page through the launcher</h1>
+    <p>This comparison has to change fonts inside the real guides, and the browser only allows that through a local server.</p>
+    <p>In Finder, double-click <b>assets/dev/open-font-options.command</b> (in the DiSimulations folder). It starts the server and opens this page.
+    Close the Terminal window it opens when you're done.</p></div>`;
+} else render();
+</script>
+</body></html>
