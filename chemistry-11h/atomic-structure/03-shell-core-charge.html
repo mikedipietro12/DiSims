@@ -27,8 +27,8 @@
   --panel:#efe9d4;
   --panel-edge:#1a1810;
   --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
+  --phosphor:#3d4658;
+  --ember:#7a3fc4;
   --signal:#1a6aa3;
   --ink:#16140e;
   --ink-soft:#33301f;
@@ -37,12 +37,12 @@
   --proton:#e8264f;
   --neutron:#9aa3b3;
   --electron:#ffc21a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
+  --success:#3d4658;
+  --error:#7a3fc4;
+  --neon:#4152d9;
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;
   --plate:#050505;
   --plate-ink:#e8e6d9;
 
@@ -682,7 +682,7 @@ h1,.task-title{
 }
 .ie-strip th.is-focus,
 .ie-strip td.is-focus{
-  background:rgba(168,90,50,0.08);
+  background:rgba(122,63,196,0.08);
 }
 .reveal-advance{
   margin-top:0.35rem;
@@ -1424,7 +1424,7 @@ h1,.task-title{
   .atom-svg .shell-orbit-inner{animation:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1715,7 +1715,7 @@ function stippleHash(i, seed) {
 
 /**
  * Yellow stipple = negative charge.
- * Drawn as discrete mustard dots (printed stipple, not a soft wash).
+ * Drawn as discrete yellow dots (printed stipple, not a soft wash).
  * @param {number} [edgeFade=0] — if >0, dots near the rim fade out (0–1 radius fraction kept full)
  */
 function addNegStipple(parent, ox, oy, radius, count, seed, edgeFade) {
@@ -1751,7 +1751,7 @@ function addNegCoreDisk(defs, parent, cx, cy, radius, uid, strength) {
   grad.setAttribute('cx', '50%');
   grad.setAttribute('cy', '50%');
   grad.setAttribute('r', '50%');
-  /* Soft mustard veil — outer e⁻ can't "see" the nucleus through the core. */
+  /* Soft yellow veil — outer e⁻ can't "see" the nucleus through the core. */
   const stops = [
     [0,   `rgba(240,170,0,${0.82 * strength})`],
     [0.28,`rgba(255,194,26,${0.64 * strength})`],
@@ -2011,10 +2011,10 @@ function addAttractionOval(defs, parent, cx, cy, rOuter, uid, opacity) {
   grad.setAttribute('cy', '45%');
   grad.setAttribute('r', '70%');
   [
-    [0,   `rgba(168,90,50,${0.58 * op})`],
-    [0.45,`rgba(168,90,50,${0.34 * op})`],
-    [0.78,`rgba(168,90,50,${0.14 * op})`],
-    [1,   'rgba(168,90,50,0)']
+    [0,   `rgba(122,63,196,${0.58 * op})`],
+    [0.45,`rgba(122,63,196,${0.34 * op})`],
+    [0.78,`rgba(122,63,196,${0.14 * op})`],
+    [1,   'rgba(122,63,196,0)']
   ].forEach(([o, c]) => {
     const s = document.createElementNS(SVG_NS, 'stop');
     s.setAttribute('offset', `${o * 100}%`);

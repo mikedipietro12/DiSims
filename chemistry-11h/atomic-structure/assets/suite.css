@@ -15,13 +15,13 @@
   --grid:#cfc8ae;
 
   /* meaning-bearing spot inks */
-  --phosphor:#5c6b28;   /* measured data / spectra / live readouts */
-  --ember:#a85a32;      /* energy, ionization, emission */
+  --phosphor:#3d4658;   /* measured data / spectra / live readouts */
+  --ember:#7a3fc4;      /* violet: energy, ionization, emission (legacy token name) */
   --signal:#1a6aa3;     /* structure being revealed (subshells, anomalies) */
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;    /* the electron — mustard yellow, never neon green */
-  --neon:#c4a35a;       /* alias of --mustard / --electron (legacy token name) */
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;    /* teal data ink (s-block, spin up); the name is legacy, it is not the electron */
+  --neon:#4152d9;       /* chrome borders: the accent blue (legacy token name) */
 
   /* particles */
   --proton:#e8264f;
@@ -37,8 +37,8 @@
   --ink-soft:#33301f;
   --dim:#55513f;
   --faint:#6f6b59;
-  --success:#4f5a28;
-  --error:#a85a32;
+  --success:#3d4658;
+  --error:#7a3fc4;
 
   /* type */
   --font-display:'Archivo Black',Helvetica,sans-serif;

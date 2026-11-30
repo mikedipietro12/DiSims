@@ -1241,7 +1241,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   .en-simple{transition:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1836,7 +1836,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     parent.appendChild(disk);
   }
 
-  /** Suite default shell diagram — soft shade, static mustard markers, no stipple. */
+  /** Suite default shell diagram — soft shade, static yellow markers, no stipple. */
   function buildAtomSVG(opts) {
     const z = opts.z != null ? opts.z : 17;
     const size = opts.size || 220;
@@ -2947,7 +2947,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
         cell.className = 'cases-ea-cell' + (blank ? ' is-blank' : '');
         if (!blank) {
           const t = Math.min(1, ea / 0.35);
-          cell.style.background = 'rgba(168,90,50,' + (0.08 + t * 0.42).toFixed(2) + ')';
+          cell.style.background = 'rgba(122,63,196,' + (0.08 + t * 0.42).toFixed(2) + ')';
         }
         const sEl = document.createElement('div');
         sEl.className = 'cases-ea-sym';
@@ -3111,8 +3111,8 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
       g.setAttribute('cy', '30%');
       g.setAttribute('r', '68%');
       const stops = hot
-        ? [['0%', '#f0c9a8'], ['45%', '#c47a4a'], ['100%', '#6a3420']]
-        : [['0%', '#ddd6b8'], ['45%', '#b7ae8e'], ['100%', '#6f6b59']];
+        ? [['0%', '#b9c1ff'], ['45%', '#4152d9'], ['100%', '#1f2a7a']]
+        : [['0%', '#e4e8ef'], ['45%', '#9aa3b3'], ['100%', '#4a5264']];
       stops.forEach(function (pair) {
         const s = document.createElementNS(SVG_NS, 'stop');
         s.setAttribute('offset', pair[0]);
@@ -3156,7 +3156,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     marker.setAttribute('orient', 'auto');
     const tip = document.createElementNS(SVG_NS, 'path');
     tip.setAttribute('d', 'M0,0 L6,3 L0,6 Z');
-    tip.setAttribute('fill', '#a85a32');
+    tip.setAttribute('fill', '#7a3fc4');
     marker.appendChild(tip);
     defs.appendChild(marker);
     svg.appendChild(defs);

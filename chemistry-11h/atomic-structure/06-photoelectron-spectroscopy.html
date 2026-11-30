@@ -27,8 +27,8 @@
   --panel:#efe9d4;
   --panel-edge:#1a1810;
   --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
+  --phosphor:#3d4658;
+  --ember:#7a3fc4;
   --signal:#1a6aa3;
   --ink:#16140e;
   --ink-soft:#33301f;
@@ -37,12 +37,12 @@
   --proton:#e8264f;
   --neutron:#9aa3b3;
   --electron:#ffc21a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
+  --success:#3d4658;
+  --error:#7a3fc4;
+  --neon:#4152d9;
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;
   --plate:#050505;
   --plate-ink:#e8e6d9;
   /* Module 06 — photon packet (not suite-wide) */
@@ -642,7 +642,7 @@ h1,.task-title{
   opacity:0.55;
 }
 .det-peak-fill{
-  fill:rgba(92,107,40,0.2);
+  fill:rgba(61,70,88,0.2);
 }
 .det-peak-stroke{
   fill:none;
@@ -1173,7 +1173,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--olive-deep);outline-of
   #stuckBtn,.module-footer,.controls,.energy-rail,input[type="range"]{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1718,7 +1718,7 @@ function mountAtom({ symbol, shells, caption }){
       ? [24, 48]
       : shells.map((_, i) => 18 + (i / (nShells - 1)) * 30);
 
-  // Soft mustard core wash when inner shell(s) hold electrons
+  // Soft yellow core wash when inner shell(s) hold electrons
   const innerTotal = shells.slice(0, -1).reduce((a, b) => a + b, 0);
   if(innerTotal > 0){
     const rWash = (radii[Math.max(0, nShells - 2)] || 24) + 10;
@@ -2068,8 +2068,8 @@ function gaussian(x, cx, sigma){
 function specInk(){
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   return dark
-    ? { axis: '#ffffff', dim: '#aeb5c4', faint: '#aeb5c4', peak: '#b5c47a', peakFill: 'rgba(181,196,122,0.16)' }
-    : { axis: '#1d2433', dim: '#5b6474', faint: '#596274', peak: '#5c6b28', peakFill: 'rgba(92,107,40,0.14)' };
+    ? { axis: '#ffffff', dim: '#aeb5c4', faint: '#aeb5c4', peak: '#dde1e9', peakFill: 'rgba(221,225,233,0.16)' }
+    : { axis: '#1d2433', dim: '#5b6474', faint: '#596274', peak: '#3d4658', peakFill: 'rgba(61,70,88,0.14)' };
 }
 window.addEventListener('themechange', () => { if (typeof drawSpectrum === 'function') { try { drawSpectrum(); } catch (e) { /* not sized yet */ } } });
 function drawSpectrum(){

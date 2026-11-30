@@ -27,8 +27,8 @@
   --panel:#efe9d4;
   --panel-edge:#1a1810;
   --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
+  --phosphor:#3d4658;
+  --ember:#7a3fc4;
   --signal:#1a6aa3;
   --ink:#16140e;
   --ink-soft:#33301f;
@@ -37,12 +37,12 @@
   --proton:#e8264f;
   --neutron:#9aa3b3;
   --electron:#ffc21a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
+  --success:#3d4658;
+  --error:#7a3fc4;
+  --neon:#4152d9;
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;
   --plate:#050505;
   --plate-ink:#e8e6d9;
 
@@ -823,7 +823,7 @@ body.is-e-dragging .atom-svg .e-grabbable{cursor:grabbing;}
 .task-kicker::before,.mod-tag::before{display:none;}
 .task-kicker .step{letter-spacing:normal;}
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1045,7 +1045,7 @@ function addNegCoreDisk(defs, parent, cx, cy, radius, uid, strength) {
   grad.setAttribute('cx', '50%');
   grad.setAttribute('cy', '50%');
   grad.setAttribute('r', '50%');
-  /* Soft mustard veil — outer e⁻ can't "see" the nucleus through the core. */
+  /* Soft yellow veil — outer e⁻ can't "see" the nucleus through the core. */
   [
     [0,   `rgba(240,170,0,${0.82 * strength})`],
     [0.28,`rgba(255,194,26,${0.64 * strength})`],
@@ -1088,10 +1088,10 @@ function addAttractionOval(defs, parent, cx, cy, rOuter, uid, opacity) {
   grad.setAttribute('cy', '45%');
   grad.setAttribute('r', '70%');
   [
-    [0,   `rgba(168,90,50,${0.58 * op})`],
-    [0.45,`rgba(168,90,50,${0.34 * op})`],
-    [0.78,`rgba(168,90,50,${0.14 * op})`],
-    [1,   'rgba(168,90,50,0)']
+    [0,   `rgba(122,63,196,${0.58 * op})`],
+    [0.45,`rgba(122,63,196,${0.34 * op})`],
+    [0.78,`rgba(122,63,196,${0.14 * op})`],
+    [1,   'rgba(122,63,196,0)']
   ].forEach(([o, c]) => {
     const s = document.createElementNS(SVG_NS, 'stop');
     s.setAttribute('offset', `${o * 100}%`);
@@ -1400,8 +1400,8 @@ function buildRadiusDisk(opts) {
   grad.setAttribute('cy', '38%');
   grad.setAttribute('r', '68%');
   const palette = fill === 'ember'
-    ? [['0%', 'rgba(232,180,138,0.95)'], ['45%', 'rgba(168,90,50,0.85)'], ['100%', 'rgba(90,44,22,0.15)']]
-    : [['0%', 'rgba(126,140,69,0.95)'], ['50%', 'rgba(92,107,40,0.75)'], ['100%', 'rgba(79,90,40,0.12)']];
+    ? [['0%', 'rgba(205,178,240,0.95)'], ['45%', 'rgba(122,63,196,0.85)'], ['100%', 'rgba(58,24,104,0.15)']]
+    : [['0%', 'rgba(228,232,239,0.95)'], ['50%', 'rgba(154,163,179,0.8)'], ['100%', 'rgba(91,100,116,0.15)']];
   palette.forEach(([o, c]) => {
     const s = document.createElementNS(SVG_NS, 'stop');
     s.setAttribute('offset', o);

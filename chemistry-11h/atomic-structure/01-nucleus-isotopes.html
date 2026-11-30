@@ -27,8 +27,8 @@
   --panel:#efe9d4;
   --panel-edge:#1a1810;
   --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
+  --phosphor:#3d4658;
+  --ember:#7a3fc4;
   --signal:#1a6aa3;
   --ink:#16140e;
   --ink-soft:#33301f;
@@ -37,12 +37,12 @@
   --proton:#e8264f;
   --neutron:#9aa3b3;
   --electron:#ffc21a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
+  --success:#3d4658;
+  --error:#7a3fc4;
+  --neon:#4152d9;
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;
   --plate:#050505;
   --plate-ink:#e8e6d9;
 
@@ -197,7 +197,7 @@ body::before{
   transition:background 0.15s;
 }
 .particle-btn:last-child{border-right:none;}
-.particle-btn:hover{background:rgba(126,140,69,0.16);}
+.particle-btn:hover{background:rgba(91,100,116,0.16);}
 .particle-btn:focus-visible{outline:2px solid var(--olive-deep);outline-offset:-2px;}
 .particle-btn .orb{
   width:18px;height:18px;border-radius:50%;flex-shrink:0;
@@ -243,7 +243,7 @@ body::before{
 .t2-field{display:flex;flex-direction:column;gap:0.3rem;}
 .t2-field label{font-size:var(--label-xs);font-weight:600;color:var(--dim);letter-spacing:0.13em;text-transform:uppercase;}
 .t2-field input{background:transparent;border:none;border-bottom:1px solid var(--ink);color:var(--ink);font-family:var(--font-mono);font-size:1.35rem;font-weight:500;padding:0.45rem 0.2rem;border-radius:0;width:104px;text-align:center;}
-.t2-field input:focus{outline:none;border-bottom-width:2px;background:rgba(126,140,69,0.1);}
+.t2-field input:focus{outline:none;border-bottom-width:2px;background:rgba(91,100,116,0.1);}
 
 .t3-sliders{margin:0.5rem 0;}
 .t3-row{display:flex;align-items:center;gap:0.75rem;margin:0.55rem 0;flex-wrap:wrap;}
@@ -259,7 +259,7 @@ body::before{
 .t3-slider.t3-thumb-coral::-webkit-slider-thumb{background:var(--ember);box-shadow:none;}
 .t3-slider.t3-thumb-coral::-moz-range-thumb{background:var(--ember);box-shadow:none;}
 .t3-pct{font-size:var(--label-md);color:var(--olive-deep);min-width:58px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
-.t3-pct.t3-thumb-yellow{color:#8a6e22;}
+.t3-pct.t3-thumb-yellow{color:#0f7472;}
 .t3-pct.t3-thumb-signal{color:var(--signal);}
 .t3-pct.t3-thumb-coral{color:var(--ember);}
 .t3-sim-controls{display:none;padding:0.45rem 1rem 0.55rem;border-top:2px solid var(--ink);background:transparent;color:var(--ink);position:relative;z-index:1;}
@@ -270,7 +270,7 @@ body::before{
 .t3-sim-controls .t3-mass,
 .t3-sim-controls .t3-note{color:var(--ink);}
 .t3-sim-controls .t3-pct{color:var(--olive-deep);}
-.t3-sim-controls .t3-pct.t3-thumb-yellow{color:#8a6e22;}
+.t3-sim-controls .t3-pct.t3-thumb-yellow{color:#0f7472;}
 .t3-sim-controls .t3-pct.t3-thumb-signal{color:var(--signal);}
 .t3-sim-controls .t3-pct.t3-thumb-coral{color:var(--ember);}
 .t3-cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;border:2px solid var(--ink);}
@@ -313,7 +313,7 @@ body::before{
   padding-bottom:0.02em;
 }
 .t3-num.t3-tip:hover,.t3-num.t3-tip:focus-visible{
-  background:rgba(126,140,69,0.16);
+  background:rgba(91,100,116,0.16);
   border-radius:0;
 }
 .t3-num.t3-tip:focus-visible{outline:2px solid var(--olive-deep);outline-offset:3px;}
@@ -378,7 +378,7 @@ body::before{
 .sandbox-stage .feedback:not(:empty){min-height:1.5em;margin:0.5rem 0 0;}
 .mini-pt{display:grid;grid-template-columns:repeat(18,1fr);gap:2px;margin-bottom:1rem;}
 .pt-cell{background:rgba(255,255,250,0.35);border:1px solid var(--ink);border-radius:0;padding:4px 2px;text-align:center;cursor:pointer;transition:background 0.15s;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.pt-cell:hover{border-color:var(--ink);background:rgba(126,140,69,0.2);}
+.pt-cell:hover{border-color:var(--ink);background:rgba(91,100,116,0.2);}
 .pt-cell.selected{border-color:var(--ink);background:var(--olive);color:var(--paper);}
 .pt-cell.selected .z,.pt-cell.selected .sym{color:var(--paper);}
 .pt-cell .z{font-size:0.58rem;font-weight:500;color:var(--faint);line-height:1;}
@@ -426,7 +426,7 @@ body::before{
 }
 .ms-tube{fill:rgba(255,255,250,0.55);stroke:var(--ink);stroke-width:2;}
 .ms-plate{fill:var(--ember);stroke:var(--ink);stroke-width:1.2;opacity:0.85;}
-.ms-magnet{fill:#c4a07a;stroke:var(--ink);stroke-width:1.4;}
+.ms-magnet{fill:#c9cfdb;stroke:var(--ink);stroke-width:1.4;}
 .ms-field{fill:var(--signal);opacity:0.14;}
 .ms-cloud{fill:var(--phosphor);opacity:0.28;}
 .ms-recorder{fill:var(--panel);stroke:var(--ink);stroke-width:1.3;}
@@ -478,7 +478,7 @@ body::before{
   font-size:var(--label-xs);letter-spacing:0.1em;text-transform:uppercase;
   font-weight:600;padding:0.55rem 0.75rem;cursor:pointer;min-width:5.5rem;
 }
-.ms-sample-btn:hover{background:rgba(126,140,69,0.16);}
+.ms-sample-btn:hover{background:rgba(91,100,116,0.16);}
 .ms-sample-btn:focus-visible{outline:2px solid var(--olive-deep);outline-offset:2px;}
 .ms-sample-btn.active{background:var(--ink);color:var(--paper);}
 .ms-sample-btn.done{border-color:var(--olive-deep);}
@@ -703,7 +703,7 @@ body::before{
 .help-panel{opacity:0;max-height:0;overflow:hidden;transition:opacity 0.3s,max-height 0.3s;border:1px solid transparent;background:var(--plate);border-radius:0;padding:0 1.2rem;margin-top:0.75rem;color:var(--plate-ink);font-size:1.05rem;line-height:1.6;max-width:62ch;text-wrap:pretty;}
 .help-panel.open{opacity:1;max-height:320px;padding:1rem 1.2rem;border-color:var(--neon);}
 
-.complete-banner{text-align:center;padding:1.6rem 0.5rem;margin:1rem 0;border:1px solid var(--olive-deep);border-radius:0;background:rgba(126,140,69,0.12);}
+.complete-banner{text-align:center;padding:1.6rem 0.5rem;margin:1rem 0;border:1px solid var(--olive-deep);border-radius:0;background:rgba(91,100,116,0.12);}
 .complete-banner h2{font-family:var(--font-display);font-size:clamp(1.65rem,4vw,2.25rem);font-weight:400;letter-spacing:-0.025em;line-height:1.05;color:var(--olive-deep);margin-bottom:0.5rem;}
 .complete-banner p{font-size:1.05rem;line-height:1.5;color:var(--dim);max-width:52ch;margin:0 auto;text-wrap:pretty;}
 .summary-page{margin:0.5rem 0 1.25rem;}
@@ -851,7 +851,7 @@ body::before{
 .task-kicker::before,.mod-tag::before{display:none;}
 .task-kicker .step{letter-spacing:normal;}
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1301,7 +1301,7 @@ function syncCanvasTheme() {
   INK_LINE = dark ? 'rgba(255,255,255,0.72)' : 'rgba(29,36,51,0.78)';
   INK_MID = dark ? 'rgba(255,255,255,0.55)' : 'rgba(29,36,51,0.52)';
   INK_SOFT = dark ? 'rgba(255,255,255,0.62)' : 'rgba(29,36,51,0.62)';
-  OLIVE_DEEP = dark ? '#b5c47a' : '#4f5a28';
+  OLIVE_DEEP = dark ? '#dde1e9' : '#3d4658';
   STAGE_RGB = dark ? [22, 26, 34] : [255, 255, 255];
 }
 syncCanvasTheme();
@@ -1544,9 +1544,9 @@ const STATE = {
   msSolved: {}
 };
 
-const ISO_COLORS = ['#7e8c45', '#c4a35a', '#1a6aa3', '#a85a32'];
+const ISO_COLORS = ['#5b6474', '#14918f', '#1a6aa3', '#7a3fc4'];
 const T3_THUMB = ['', 't3-thumb-yellow', 't3-thumb-signal', 't3-thumb-coral'];
-const TOKEN_YELLOW = '#c4a35a';
+const TOKEN_YELLOW = '#14918f';
 const TUTORIAL_BAG = { lightMass: 10, heavyMass: 12, n: 10 };
 // Isotope sample size — large enough that a student can count and read a
 // ratio (Cl at nature’s mix lands 36 : 12). Kept even so allocateTokens
@@ -2754,7 +2754,7 @@ function renderMsSpectrum(printed) {
   const cols = [];
   const A0 = Math.min(...sample.isos.map(i => i.A)) - 1;
   const A1 = Math.max(...sample.isos.map(i => i.A)) + 1;
-  // Match the instrument path key: light → mustard, mid → signal, heavy → ember.
+  // Match the instrument path key: light → teal, mid → blue, heavy → violet.
   const MS_BAR_COLORS = ['var(--mustard)', 'var(--signal)', 'var(--ember)'];
   const presentAs = [...sample.isos].map(i => i.A).sort((a, b) => a - b);
   const barColorFor = (A) => {
@@ -2912,7 +2912,7 @@ function finishMassSpec() {
 
 const HELP_TEXTS = {
   1: 'Click Proton, Neutron, or Electron to add particles. Protons determine the element. Neutrons fill the <strong>mass number</strong>. Electrons fill shells 2-8-8, and a neutral atom has the same number of electrons as protons. Click a particle in the atom to remove it.',
-  2: 'Count the rust-colored protons to find Z (<strong>atomic number</strong>). Add rust + olive for A (<strong>mass number</strong>). Look up Z on the periodic table for the element symbol.',
+  2: 'Count the red protons to find Z (<strong>atomic number</strong>). Add red + grey for A (<strong>mass number</strong>). Look up Z on the periodic table for the element symbol.',
   3: 'Multiply each <strong>isotope</strong>’s mass by its <strong>percent abundance</strong> (as a decimal). Add them up to get the <strong>weighted average</strong>. The average always sits closer to whichever isotope is more common. Real abundances are fixed by nature!',
   4: 'Follow the four steps above the tube. In the magnet, the lightest ions bend the most. Peak height on the printed spectrum tracks how common each mass is.'
 };
@@ -3191,7 +3191,7 @@ function setTutorialStep() {
     buildBagSlider();
     hint.textContent = STATE.tutorialTriedLopsided
       ? 'The average followed the majority. Continue when you are ready.'
-      : 'Move the yellow slider until most tokens are one mass. Watch the numbers in the equation jump as the mix changes.';
+      : 'Move the teal slider until most tokens are one mass. Watch the numbers in the equation jump as the mix changes.';
     setPrompt(null, 'The Average Follows the Majority',
       'Change the mix. When most tokens are one mass, the average slides toward that mass. That is a <strong>weighted average</strong>: common values count more.');
   } else if (step === 3) {

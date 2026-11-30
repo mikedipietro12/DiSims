@@ -849,21 +849,28 @@ capitals (captions, canvas text) does: write it in sentence case.
   have `briefing` and `debrief`. 02's `part2` renders blank headless (it did before the restyle too).
 
 **Particle colours match the later units (user, 2026-11-29).** Bonding and IMF use red `#e8264f` for δ+ and
-yellow `#ffc21a` for δ−, so a proton is that red and an electron that yellow. The data inks stay from the original
-suite (2026-11-28). The particle tokens are set in `assets/atomic.css` (it loads after each module's inline tokens).
+yellow `#ffc21a` for δ−, so a proton is that red and an electron that yellow. The brown, mustard and olive data
+inks clashed with them, so they became violet, teal and slate the same day (the token names are the old ones). Red and yellow
+mean charge only. The tokens are set in `assets/atomic.css` (it loads after each module's inline tokens).
 
 | Token | Colour | Meaning |
 |---|---|---|
 | `--proton` | `#e8264f` | protons (sphere shading `#ff9aae` → `#e8264f` → `#8c0f2c`) |
 | `--neutron` | `#9aa3b3` | neutrons, neutral grey (shading `#e4e8ef` → `#9aa3b3` → `#4a5264`); text `--neutron-ink` |
 | `--electron` | `#ffc21a` | the electron, and only the electron (shading `#fff0b8` → `#ffc21a`, outline `#9a6c00`). Electron clouds and core washes are this yellow too. As text or a thin line use `--electron-ink` (`#9a6c00`; `#ffc21a` in dark mode). Never neon green |
-| `--ember` | `#a85a32` | energy and ionization (IE values, attraction washes, energy bars). Not a particle |
-| `--olive` / `--olive-deep` | `#7e8c45` / `#4f5a28` | data ink |
-| `--mustard` | `#c4a35a` | data ink: s-block, spin up, mass-spec paths. No longer the electron |
-| `--phosphor` | `#5c6b28` | measured data, spectra (PES peaks) |
+| `--ember` | `#7a3fc4` violet | energy and ionization (IE values, attraction washes, energy bars), d-block. Not a particle. Dark text `#b48cff` |
+| `--olive` / `--olive-deep` | `#5b6474` / `#3d4658` slate | data ink: distance d, repulsion, isotope bars; `--olive-deep` as text. Dark text `#dde1e9` |
+| `--mustard` | `#14918f` teal | data ink: s-block, spin up, mass-spec light path. Not the electron. Dark `#3cc7c4` |
+| `--neon` | accent blue | chrome borders (help panel) |
+| `--phosphor` | `#3d4658` slate | measured data, spectra (PES peaks, IE bars). Dark `#dde1e9` |
+
+Module 02's adjustable charges are coloured by sign (`signHex`): + `#e8264f`, − `#ffc21a`, 0 `#9aa3b3`, with the
+q values in the equation to match. Labels on a yellow or grey sphere are ink, on a red one white. Module 05's light
+spectrum (IR band, visible gradient) keeps its physical colours. Neutral atoms drawn as disks (04's size chart)
+are grey; in 09's electronegativity pair the atom that pulls the electrons more is the accent blue, the other grey.
 
 In dark mode the particle *fills* keep these colours; `--ember`, `--olive-deep` and `--phosphor` used as
-*text and lines* get lighter (`#e3926a`, `#b5c47a`, `#b5c47a`) so they read on black. `--paper` turns dark
+*text and lines* get lighter (`#b48cff`, `#dde1e9`, `#dde1e9`) so they read on black. `--paper` turns dark
 (`#161a22`): it is both a surface colour and the text colour on ink fills, and ink turns white. Labels printed on
 a nucleus or particle (`.nuc-label` and friends) are pinned white in both themes.
 

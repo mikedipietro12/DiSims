@@ -27,8 +27,8 @@
   --panel:#efe9d4;
   --panel-edge:#1a1810;
   --grid:#cfc8ae;
-  --phosphor:#5c6b28;
-  --ember:#a85a32;
+  --phosphor:#3d4658;
+  --ember:#7a3fc4;
   --signal:#1a6aa3;
   --ink:#16140e;
   --ink-soft:#33301f;
@@ -37,12 +37,12 @@
   --proton:#e8264f;
   --neutron:#9aa3b3;
   --electron:#ffc21a;
-  --success:#4f5a28;
-  --error:#a85a32;
-  --neon:#c4a35a;
-  --olive:#7e8c45;
-  --olive-deep:#4f5a28;
-  --mustard:#c4a35a;
+  --success:#3d4658;
+  --error:#7a3fc4;
+  --neon:#4152d9;
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --mustard:#14918f;
   --plate:#050505;
   --plate-ink:#e8e6d9;
 
@@ -219,8 +219,7 @@ h1,.task-title{
   text-align:center;
   font-variant-numeric:tabular-nums;
 }
-.p-ctrl.left .q-val{color:var(--signal);}
-.p-ctrl.right .q-val{color:var(--mustard);}
+/* q colours follow the sign (set in updateHud): + red, − yellow, 0 dim */
 
 /* distance slider */
 .d-control{
@@ -382,6 +381,7 @@ h1,.task-title{
   text-anchor:middle;
   dominant-baseline:central;
 }
+.practice-line .charge-label.on-e,.practice-he-fig .charge-label.on-e{fill:#1d2433;}
 .practice-he{
   margin-top:1.35rem;
   padding-top:1.15rem;
@@ -901,7 +901,7 @@ h1,.task-title{
   .practice-answers[hidden]{display:block;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129c">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1063,7 +1063,7 @@ h1,.task-title{
         <circle cx="216" cy="44" r="20" fill="url(#practiceGradPlus)"/>
         <text class="charge-label" x="216" y="44">+1</text>
         <circle cx="300" cy="44" r="20" fill="url(#practiceGradMinus)"/>
-        <text class="charge-label" x="300" y="45">−1</text>
+        <text class="charge-label on-e" x="300" y="45">−1</text>
       </svg>
 
       <div class="practice-he" id="practiceHe">
@@ -1086,11 +1086,11 @@ h1,.task-title{
           <text class="dist-label" x="145" y="68">d</text>
           <text class="dist-label" x="110" y="108">2d</text>
           <circle cx="40" cy="78" r="16" fill="url(#heGradElectron)"/>
-          <text class="charge-label" x="40" y="79">−1</text>
+          <text class="charge-label on-e" x="40" y="79">−1</text>
           <circle cx="110" cy="78" r="20" fill="url(#heGradNucleus)"/>
           <text class="charge-label" x="110" y="79">+2</text>
           <circle cx="180" cy="78" r="16" fill="url(#heGradElectron)"/>
-          <text class="charge-label" x="180" y="79">−1</text>
+          <text class="charge-label on-e" x="180" y="79">−1</text>
           <text class="fig-caption" x="110" y="138">He</text>
         </svg>
         <ol class="practice-qs" type="a">
@@ -1154,8 +1154,8 @@ function syncCanvasTheme() {
   INK_LINE = dark ? 'rgba(255,255,255,0.72)' : 'rgba(29,36,51,0.78)';
   INK_MID = dark ? 'rgba(255,255,255,0.55)' : 'rgba(29,36,51,0.52)';
   INK_55 = dark ? 'rgba(255,255,255,0.6)' : 'rgba(29,36,51,0.55)';
-  OLIVE_TEXT = dark ? '#b5c47a' : '#4f5a28';
-  EMBER_TEXT = dark ? '#e3926a' : '#a85a32';
+  OLIVE_TEXT = dark ? '#dde1e9' : '#3d4658';
+  EMBER_TEXT = dark ? '#b48cff' : '#7a3fc4';
   DIM_TEXT = dark ? '#aeb5c4' : '#5b6474';
 }
 syncCanvasTheme();
@@ -1164,10 +1164,8 @@ window.addEventListener('themechange', () => {
   if (typeof drawPlate === 'function') drawPlate();
   if (typeof ION !== 'undefined' && ION.animId == null && typeof drawIon === 'function') { try { drawIon(); } catch (e) { /* stage not started */ } }
 });
-const CHARGE_HEX = { left: '#1a6aa3', right: '#c4a35a' };
-const EMBER = '#a85a32';
-const OLIVE = '#7e8c45';
-const MUSTARD = '#c4a35a';
+const EMBER = '#7a3fc4';
+const OLIVE = '#5b6474';
 
 function hexToRgb(hex) {
   const h = String(hex).replace('#', '');
@@ -1222,7 +1220,7 @@ function drawSphere(x, y, r, hex, q, alpha = 1) {
   ctx.font = `600 ${Math.max(11, drawR * 0.62)}px 'Space Mono',monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(232,230,217,0.95)';
+  ctx.fillStyle = q > 0 ? 'rgba(255,255,255,0.96)' : '#1d2433';
   ctx.fillText(chargeLabel(q), x, y + 1);
   ctx.restore();
 }
@@ -1244,8 +1242,17 @@ function fillPlate() {
   ctx.clearRect(0, 0, W, H);
 }
 
+// Charges are coloured by sign, as in the later units: + proton red, − electron yellow, 0 neutral grey
+function signHex(q) {
+  return q > 0 ? '#e8264f' : q < 0 ? '#ffc21a' : '#9aa3b3';
+}
 function particleHex(which) {
-  return which === 1 ? CHARGE_HEX.left : CHARGE_HEX.right;
+  return signHex(which === 1 ? STATE.q1 : STATE.q2);
+}
+function qColor(q) {
+  if (q > 0) return 'var(--proton)';
+  if (q < 0) return 'var(--electron-ink)';
+  return INTRO.done ? 'var(--faint)' : 'var(--ink-soft)';
 }
 
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1767,8 +1774,8 @@ function syncIntroEquation() {
 }
 
 function updateHud() {
-  if (q1Val) q1Val.textContent = chargeLabel(STATE.q1);
-  if (q2Val) q2Val.textContent = chargeLabel(STATE.q2);
+  if (q1Val) { q1Val.textContent = chargeLabel(STATE.q1); q1Val.style.color = qColor(STATE.q1); }
+  if (q2Val) { q2Val.textContent = chargeLabel(STATE.q2); q2Val.style.color = qColor(STATE.q2); }
   if (dSlider && Number(dSlider.value) !== STATE.d) dSlider.value = STATE.d;
 
   syncIntroEquation();
@@ -1776,11 +1783,11 @@ function updateHud() {
   const v = potential();
   if (eqQ1) {
     eqQ1.style.fontSize = qScale(STATE.q1) + 'em';
-    eqQ1.style.color = (!INTRO.done || STATE.q1 !== 0) ? 'var(--signal)' : 'var(--faint)';
+    eqQ1.style.color = qColor(STATE.q1);
   }
   if (eqQ2) {
     eqQ2.style.fontSize = qScale(STATE.q2) + 'em';
-    eqQ2.style.color = (!INTRO.done || STATE.q2 !== 0) ? 'var(--mustard)' : 'var(--faint)';
+    eqQ2.style.color = qColor(STATE.q2);
   }
   if (eqD) eqD.style.fontSize = dScale(STATE.d) + 'em';
   if (eqV) {
@@ -2535,7 +2542,7 @@ function drawInnerElectrons() {
     if (alpha > 0.4) {
       ictx.save();
       ictx.globalAlpha = alpha;
-      ictx.fillStyle = 'rgba(12,18,8,0.7)';
+      ictx.fillStyle = 'rgba(29,36,51,0.7)';
       ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
       ictx.textAlign = 'center';
       ictx.textBaseline = 'middle';
@@ -2562,7 +2569,7 @@ function drawSharedShellElectrons() {
     if (alpha > 0.4) {
       ictx.save();
       ictx.globalAlpha = alpha;
-      ictx.fillStyle = 'rgba(12,18,8,0.7)';
+      ictx.fillStyle = 'rgba(29,36,51,0.7)';
       ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
       ictx.textAlign = 'center';
       ictx.textBaseline = 'middle';
@@ -2692,7 +2699,7 @@ function drawIonElectron() {
   if (alpha > 0.4) {
     ictx.save();
     ictx.globalAlpha = alpha;
-    ictx.fillStyle = 'rgba(12,18,8,0.75)';
+    ictx.fillStyle = 'rgba(29,36,51,0.75)';
     ictx.font = `600 ${Math.max(11, eR * 0.95)}px 'Space Mono',monospace`;
     ictx.textAlign = 'center';
     ictx.textBaseline = 'middle';
@@ -2745,7 +2752,7 @@ function drawFinaleElectron(x, y, eR, alpha) {
   if (alpha > 0.4) {
     ictx.save();
     ictx.globalAlpha = alpha;
-    ictx.fillStyle = 'rgba(12,18,8,0.75)';
+    ictx.fillStyle = 'rgba(29,36,51,0.75)';
     ictx.font = `600 ${Math.max(9, eR * 0.9)}px 'Space Mono',monospace`;
     ictx.textAlign = 'center';
     ictx.textBaseline = 'middle';

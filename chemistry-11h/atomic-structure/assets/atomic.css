@@ -5,8 +5,10 @@
 
    Particle colours match the later units' charge colours (user, 2026-11-29): proton #e8264f (the δ+ red),
    electron #ffc21a (the δ− yellow), neutron #9aa3b3 (neutral grey). --electron-ink / --neutron-ink are the
-   readable versions for text and thin lines. The data inks stay from the original suite:
-     ember #a85a32 (energy, IE)   olive #7e8c45   mustard #c4a35a (s-block, spin up)   phosphor #5c6b28 (spectra)
+   readable versions for text and thin lines. The data inks beside them were changed the same day so they
+   don't clash (the token names are the old ones): --ember #7a3fc4 violet (energy, IE), --mustard #14918f teal
+   (s-block, spin up, mass-spec light path), --neon is the accent blue, and --olive / --olive-deep /
+   --phosphor are slate #5b6474 / #3d4658 (distance d, repulsion, measured data, PES peaks).
    Everything else is component overrides.
 
    Selectors are wrapped as `.module-wrap :is(...)` so they outrank the inline rules they replace
@@ -57,6 +59,15 @@
   --neutron:#9aa3b3;
   --electron:#ffc21a;
   --electron-ink:#9a6c00;   /* electron as text or a thin line on white */
+  /* data inks that sit beside the particles (2026-11-29): energy violet, s-block / spin-up teal */
+  --ember:#7a3fc4;
+  --error:#7a3fc4;
+  --mustard:#14918f;
+  --neon:var(--accent);
+  --olive:#5b6474;
+  --olive-deep:#3d4658;
+  --phosphor:#3d4658;
+  --success:#3d4658;
   --neutron-ink:#5b6474;
 }
 
@@ -346,7 +357,7 @@ body::before{display:none !important;}   /* the paper grain */
 /* =====================================================================================
    Dark mode. ../../assets/theme.js sets <html data-theme="dark">; the shared dark tokens in
    ../../assets/suite.css are repeated here because the modules don't load that file.
-   Particle fills keep their colours; the ember and olive used as TEXT get lighter so they read on black.
+   Particle fills keep their colours; the violet and slate data inks used as TEXT get lighter so they read on black.
    ===================================================================================== */
 .if-dark{display:none;}
 :root[data-theme="dark"] .if-light{display:none;}
@@ -386,13 +397,14 @@ body::before{display:none !important;}   /* the paper grain */
   --plate-ink:#ffffff;
   /* data inks as text: lighter on black. Particle fills (--proton, --neutron, --electron) stay. */
   --electron-ink:#ffc21a;
+  --mustard:#3cc7c4;
   --neutron-ink:#aeb5c4;
-  --ember:#e3926a;
-  --olive-deep:#b5c47a;
-  --phosphor:#b5c47a;        /* measured data and PES peaks, as lines and text */
+  --ember:#b48cff;
+  --olive-deep:#dde1e9;
+  --phosphor:#dde1e9;        /* measured data and PES peaks, as lines and text */
 }
-:root[data-theme="dark"] .module-wrap stop[stop-color="#5c6b28"]{stop-color:#b5c47a;}
-:root[data-theme="dark"] .module-wrap .ie-ex-chart .bar{fill:rgba(181,196,122,0.55);}
+:root[data-theme="dark"] .module-wrap stop[stop-color="#3d4658"]{stop-color:#dde1e9;}
+:root[data-theme="dark"] .module-wrap .ie-ex-chart .bar:not(.is-dip){fill:rgba(221,225,233,0.55);}
 :root[data-theme="dark"] body{background:var(--field);}
 /* labels printed on a nucleus or particle stay white in both themes (--paper turns dark above) */
 .module-wrap :is(.nuc-label, .e-count-label, .hypo-shell-sym, .sym-lab, svg .atom-sym){fill:#ffffff;}
@@ -431,7 +443,7 @@ body::before{display:none !important;}   /* the paper grain */
 .hub-anim .ha-shell{fill:none;stroke:var(--ink);stroke-opacity:0.4;stroke-width:1.3;}
 .hub-anim .ha-axis{stroke:var(--ink);stroke-width:1.6;}
 .hub-anim .ha-track{fill:var(--line);}
-.hub-anim .ha-ember{fill:#a85a32;}
+.hub-anim .ha-ember{fill:#7a3fc4;}
 .hub-anim text{font-family:var(--font-mono);font-weight:700;text-anchor:middle;dominant-baseline:central;}
 .hub-anim .ha-name{font-family:var(--font-display);font-size:15px;fill:var(--ink);}
 .hub-anim .ha-small{font-size:10px;fill:var(--dim);text-anchor:start;}
@@ -475,9 +487,9 @@ body::before{display:none !important;}   /* the paper grain */
 @keyframes lt-3{0%,63%{opacity:0}68%,95%{opacity:1}100%{opacity:0}}
 @keyframes lt-bar{0%,28%{transform:scaleY(0.3)}35%,61%{transform:scaleY(0.6)}68%,95%{transform:scaleY(1)}100%{transform:scaleY(0.3)}}
 
-/* 06 PES and 10 summary peaks: the module's phosphor green */
-.hub-anim .pe-pk{fill:rgba(92,107,40,0.22);stroke:#5c6b28;stroke-width:1.8;stroke-linejoin:round;}
-:root[data-theme="dark"] .hub-anim .pe-pk{fill:rgba(181,196,122,0.22);stroke:#b5c47a;}
+/* 06 PES and 10 summary peaks: the slate data ink */
+.hub-anim .pe-pk{fill:rgba(61,70,88,0.22);stroke:#3d4658;stroke-width:1.8;stroke-linejoin:round;}
+:root[data-theme="dark"] .hub-anim .pe-pk{fill:rgba(221,225,233,0.22);stroke:#dde1e9;}
 .anim-pes .pe-pk{transform-box:fill-box;transform-origin:50% 100%;}
 /* 07 configuration text */
 .anim-config .cf-t{font-size:22px;fill:var(--ink);}
