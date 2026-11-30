@@ -173,7 +173,7 @@ IV.21: Q144 to Q147 (not placed).
   - **Booklet wins where the two disagree:** the reference gives H₂CO₃ pKa 3.6 (true carbonic acid), but the booklet
     and Hebden treat it as CO₂ + H₂O with Ka 4.3 × 10⁻⁷; H₃PO₄ pKa 2.2 vs the booklet's 7.5 × 10⁻³. Use booklet values.
   - The reference's Pauling's-rule p and q labels are inconsistent; not used anyway.
-- [ ] Confirm the two hydrolysis LIs move from 3.3 to 3.2.
+- [x] The two hydrolysis LIs move from 3.3 to 3.2 (now 4.3 to 4.2; teacher, 2026-11-29).
 
 ### 5. Constraints
 - [x] Section 1 first (decided above). By when? _Open._

@@ -164,11 +164,11 @@
     return c;
   }
   // a proton transfer with the model switch (Lewis / ball and stick / space-filling)
-  function transferScene(key, h) {
+  function transferScene(key, h, o) {
     const a = anim(); cur.anim = a;
     const sw = el('div', 'ab-switch-row'); top.appendChild(sw);
     UI.modelSwitch(sw, model, m => { model = m; });
-    canvas(h || 330, (g, W, H, t, dt) => { stepAnim(a, dt); A.transfer(g, W, H, T[key], A.ease(A.clamp(a.f, 0, 1)), model, t, { tags: cur.tags }); },
+    canvas(h || 330, (g, W, H, t, dt) => { stepAnim(a, dt); A.transfer(g, W, H, T[key], A.ease(A.clamp(a.f, 0, 1)), model, t, { tags: cur.tags, cloud: o && o.cloud }); },
       () => tap(a), 'Proton transfer: ' + T[key].eq.map(e => e[0]).join(''));
     return a;
   }
@@ -809,7 +809,8 @@
   if (typeof window.AbGuideMore === 'function') Object.assign(SECTIONS, window.AbGuideMore({
     A, CH, UI, U, el, top, left, right, grid, footL, footR,
     cur: () => cur, model: m => { if (m) model = m; return model; },
-    anim, stepAnim, tap, steps, work, canvas, transferScene, T, sub, sciHTML, W
+    anim, stepAnim, tap, steps, work, canvas, transferScene, T, sub, sciHTML, W,
+    presenting: () => document.body.classList.contains('learn-mode')
   }));
 
   // ---------- one section on the stage ----------
@@ -947,6 +948,12 @@
     learnToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
     try { localStorage.setItem(LEARN_KEY, on ? '1' : '0'); } catch (e) { /* private window */ }
     if (active) { pinUntil = Date.now() + 300; if (active.classList.contains('brief-beat')) applyBeat(active, true); scrollToBeat(active, false); }
+    // a section drawn differently in presentation view (Guide 3's wide curves) loads again, at the same step
+    if (cur && cur.sec && cur.sec.relayout) {
+      const n = cur.steps ? cur.steps.index : 0;
+      load(cur.id, cur.tab);
+      if (cur.steps) { for (let i = 0; i < n; i++) cur.steps.next(); if (cur.anim) cur.anim.f = cur.anim.target; }
+    }
   }
   learnToggle.addEventListener('click', () => setLearn(!learnOn()));
   $('learnPrev').addEventListener('click', back);

@@ -187,3 +187,13 @@
 @keyframes wa-curve{0%{stroke-dashoffset:100;opacity:1}55%,90%{stroke-dashoffset:0;opacity:1}97%,100%{stroke-dashoffset:0;opacity:0}}
 @keyframes wa-half{0%,58%{opacity:0}66%,90%{opacity:1}97%,100%{opacity:0}}
 @keyframes wa-eq{0%,64%{opacity:0}72%,90%{opacity:1}97%,100%{opacity:0}}
+
+/* ---------- Indicators and Buffers: drops go into bromthymol blue, which turns yellow, green, blue, and back ---------- */
+.anim-ind .ind-liq{animation:ind-liq 10s ease-in-out infinite !important;}
+.anim-ind .ind-drop{animation:ind-drop 1.25s ease-in infinite !important;}
+.anim-ind .ind-a{animation:ind-a 10s ease-in-out infinite !important;}
+.anim-ind .ind-b{animation:ind-b 10s ease-in-out infinite !important;}
+@keyframes ind-liq{0%,10%{fill:#f2c418}35%,45%{fill:#57a248}65%,80%{fill:#1f86d6}100%{fill:#f2c418}}
+@keyframes ind-drop{0%{transform:translateY(0);opacity:1}70%{transform:translateY(24px);opacity:1}71%,100%{transform:translateY(24px);opacity:0}}
+@keyframes ind-a{0%,10%{opacity:1}65%,80%{opacity:0.25}100%{opacity:1}}
+@keyframes ind-b{0%,10%{opacity:0.25}65%,80%{opacity:1}100%{opacity:0.25}}

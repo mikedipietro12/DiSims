@@ -72,6 +72,7 @@ body:not(.learn-mode) .ab-stage .ice-grid{flex:0 1 auto;}
 
 /* prediction cards: check themselves, then one line on why */
 .ab-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:0.6rem;}
+.ab-cards[hidden],.ab-ask[hidden]{display:none;}
 .ab-cards.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
 .ab-card{border:2px solid var(--line-strong);border-radius:12px;padding:0.65rem 0.75rem;background:var(--tray);}
 .ab-card-q{margin:0 0 0.45rem;font-weight:700;line-height:1.35;}
@@ -214,6 +215,42 @@ body.learn-mode .ab-stage .ice-grid.no-left .ice-right{max-width:none;}
 .ab-ans{white-space:nowrap;}
 /* the question a worked problem is solving, above its working (with any given data) */
 .ab-calc-q{font-weight:700;line-height:1.45;color:var(--ink);padding:0.1rem 0.5rem 0.5rem;border-bottom:2px solid var(--line);}
+/* a question to think about on the stage, with nothing to click (Guide 3, Building a titration curve) */
+.ab-ask{margin:0.6rem 0 0;padding:0.2rem 0.5rem;font-weight:700;font-size:1.1rem;line-height:1.45;color:var(--ink);}
+body.learn-mode .ab-stage .ab-ask{font-size:clamp(1.2rem,1.8vw,1.9rem);}
+/* a worked problem in two parts (Guide 3, the pH at the equivalence point): Step 2 replaces Step 1, the concentration
+   travelling from one into the next one's ICE table */
+.ab-part{display:flex;flex-direction:column;gap:0.7rem;min-height:0;transition:opacity 0.5s ease;}
+.ab-part[hidden]{display:none;}
+.ab-part.is-out{opacity:0;}
+.ab-part.is-in{animation:ab-part-in 0.5s ease;}
+@keyframes ab-part-in{from{opacity:0;}to{opacity:1;}}
+.ab-part-title{font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--ink);padding:0 0.5rem;}
+.ab-part .ab-ice .ice td.ice-cell{white-space:nowrap;}
+.ab-fly-src{display:inline-block;padding:0 0.25rem;border-radius:6px;background:var(--accent-soft);}
+.ab-fly{position:fixed;z-index:50;font-weight:700;color:var(--ink);background:var(--accent-soft);border:2px solid var(--accent);border-radius:8px;padding:0.1rem 0.45rem;pointer-events:none;
+  transition:left 1.1s cubic-bezier(.5,0,.3,1),top 1.1s cubic-bezier(.5,0,.3,1),font-size 1.1s ease,transform 1.1s ease;white-space:nowrap;}
+.ab-part-body{display:flex;flex-direction:column;gap:0.7rem;min-height:0;}
+body.learn-mode .ab-stage .ab-part{flex:1 1 0;}
+body.learn-mode .ab-stage .ab-part-title{font-size:clamp(1.2rem,1.7vw,1.8rem);}
+body.learn-mode .ab-stage .ab-part-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.4rem;flex:1 1 0;align-items:start;}
+body.learn-mode .ab-stage .ice-left .ab-part-body > .ab-calc{max-height:100%;min-height:0;overflow:auto;font-size:clamp(1.1rem,1.65vw,1.85rem);gap:0.5rem;padding-right:0.4rem;}
+body.learn-mode .ab-stage .ice-grid.is-parts .ab-calc-q{flex:none;font-size:clamp(1.1rem,1.55vw,1.7rem);}
+body.learn-mode .ab-stage .ab-part .ab-ice .ice{font-size:clamp(1.05rem,1.5vw,1.7rem);}
+body.learn-mode .ab-stage .ab-part .ab-ice .ice th,body.learn-mode .ab-stage .ab-part .ab-ice .ice td{padding:0.35rem 0.3rem;}
+@media (max-width:900px){ body.learn-mode .ab-stage .ab-part-body{display:flex;} body.learn-mode .ab-stage .ice-left .ab-part-body > .ab-calc{flex:1 1 0;} }
+/* which particle a term is about: CH₃COOH grey, CH₃COO⁻ yellow, as their particles (Guide 3, Half way) */
+.ab-sp-ha,.ab-sp-a{border-radius:6px;padding:0 0.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone;}
+.ab-sp-ha{background:rgba(150,160,178,0.32);box-shadow:inset 0 -2px 0 rgba(110,120,140,0.7);}
+.ab-sp-a{background:rgba(255,210,87,0.5);box-shadow:inset 0 -2px 0 rgba(200,150,20,0.8);}
+:root[data-theme="dark"] .ab-sp-ha{background:rgba(201,206,216,0.2);box-shadow:inset 0 -2px 0 rgba(201,206,216,0.55);}
+:root[data-theme="dark"] .ab-sp-a{background:rgba(255,210,87,0.25);box-shadow:inset 0 -2px 0 rgba(255,210,87,0.75);}
+.ab-live .ice{table-layout:fixed;width:100%;}
+.ab-live .ice td.ice-cell{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.ab-live .ice th.ice-unit{width:3.2em;}.ab-live .ice th.ice-op,.ab-live .ice td.ice-op{width:1.4em;}
+body.learn-mode .ab-stage .ab-live .ice{font-size:clamp(0.95rem,1.25vw,1.35rem);}
+body.learn-mode .ab-stage .ab-live .ice th,body.learn-mode .ab-stage .ab-live .ice td{padding:0.35rem 0.2rem;}
+.ab-live.is-equal .ice tr.ice-row-E td.ice-cell .ab-sp-ha,.ab-live.is-equal .ice tr.ice-row-E td.ice-cell .ab-sp-a{outline:2px solid var(--accent);outline-offset:2px;}
 .ab-calc-q .ab-mini{margin-top:0.5rem;font-weight:700;}
 .ab-sf{color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
 .ab-mini{width:auto;font-size:0.95rem;}
@@ -430,3 +467,18 @@ body.learn-mode .ab-stage .ice-grid.is-side .ab-calc-q{flex:none;font-size:clamp
   body.learn-mode .ab-stage .ice-grid.is-side .ab-canvas-wrap{flex:none;display:block;}
   body.learn-mode .ab-stage .ice-grid.is-side .ab-canvas{width:100%;height:auto;max-height:none;}
 }
+
+/* ---------- Guide 4 (indicators-buffers.html) ---------- */
+/* Part 4.2 Your turn to predict: a shelf of salts, then the prediction card for the one picked */
+.ab-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.5rem;margin:0 0 0.8rem;}
+.ab-salt{font-family:var(--font-body);font-weight:700;font-size:0.95rem;padding:0.5rem 0.4rem;text-transform:none;letter-spacing:0;}
+.ab-salt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);}
+.ab-shelf-card:empty{display:none;}
+@media (max-width:700px){ .ab-shelf{grid-template-columns:repeat(2,minmax(0,1fr));} }
+body.learn-mode .ab-stage .ab-salt{font-size:clamp(0.95rem,1.2vw,1.3rem);}
+/* Part 4.3 Making a buffer: type any pH, the closest acid on the table lights up */
+.ab-ph-in{display:flex;align-items:center;gap:0.6rem;margin:0.9rem 0 0.3rem;}
+.ab-ph-in label{font-weight:700;}
+.ab-ph-in input{width:7rem;font:600 1rem var(--font-body);padding:0.35rem 0.5rem;border:1.5px solid var(--line-strong);border-radius:8px;background:var(--surface,transparent);color:var(--ink);}
+.ab-ph-out{margin:0.2rem 0 0;font-size:1rem;line-height:1.5;color:var(--ink);}
+.ab-ph-slider output{min-width:2.6em;font-weight:700;font-variant-numeric:tabular-nums;}

@@ -1,6 +1,6 @@
 # Design State: Acids and Bases (AP Chem 12, Unit 4)
 
-_Last updated: 2026-11-28 (Guides 1, 2 and 3 live; Guide 4 next)_
+_Last updated: 2026-11-29 (Guides 1, 2 and 3 live; Guide 4 built, not linked)_
 
 ## Brief
 - **Problem:** acids and bases as proton transfers in water, [H₃O⁺] and [OH⁻] tied by Kw, strength as an equilibrium,
@@ -11,7 +11,7 @@ _Last updated: 2026-11-28 (Guides 1, 2 and 3 live; Guide 4 next)_
 - **Source plan:** the teacher's "Acids and Bases Plan" PDF
 
 ## Structure
-- Four Guides (Guide 1: 1.1 to 1.3 · Guide 2: 2.1 to 2.3 · Guide 3: 2.4 · Guide 4: 3.1 to 3.4), each lesson a Part
+- Four Guides (Guide 1: 1.1 to 1.3 · Guide 2: 2.1 to 2.3 · Guide 3: 3.1 to 3.5 · Guide 4: 4.1 to 4.4), each lesson a Part
   opening with "Before we begin", + the existing Weak Acid Titration Simulator (unchanged)
 - Classic titration = a demo on the Part 1.3 stage, not a room
 - **First build: Guide 1**
@@ -25,6 +25,8 @@ _Last updated: 2026-11-28 (Guides 1, 2 and 3 live; Guide 4 next)_
 4. **Build Guide 1 (`review.html`).** Parts 1.1, 1.2 and 1.3 built 2026-11-27. 1.2 and 1.3 waiting for the teacher's review. Self-test: `dev/run.html?page=review.html&test=review-test.js&selftest`
 5. **Build Guide 2 (`acid-base-equilibrium.html`).** Detail pass: `docs/designpowers/plans/2026-11-28-guide-2-plan.md`. Parts 2.1, 2.2 and 2.3 built 2026-11-28. **Live 2026-11-28** (hub card, sitemap). Self-test: `dev/run.html?page=acid-base-equilibrium.html&test=equilibrium-test.js&selftest`
 6. **Guide 3 (`titration-curves.html`), detail pass** 2026-11-28: `docs/designpowers/plans/2026-11-28-guide-3-plan.md`. Part 2.4 in 10 sections, numbers worked out (exact curves, booklet Ka). Indicators stay in 3.1; the equivalence pH is worked out; no lab section (teacher, 2026-11-28). Built 2026-11-28. **Live 2026-11-28** (hub card, sitemap). Self-test: `dev/run.html?page=titration-curves.html&test=curves-test.js&selftest`
+
+7. **Guide 4 (`indicators-buffers.html`)**, detail pass and build 2026-11-29: `docs/designpowers/plans/2026-11-29-guide-4-plan.md`. Parts 4.1 to 4.4, 25 sections. noindex, not linked, not in the sitemap until the teacher says. Self-test: `dev/run.html?page=indicators-buffers.html&test=guide4-test.js&selftest`
 
 ## Design Principles
 1. One proton, one picture
@@ -108,3 +110,5 @@ _Last updated: 2026-11-28 (Guides 1, 2 and 3 live; Guide 4 next)_
 | 2026-11-28 | user | **Proton competition: amphiprotic pairs show both Ka first** (mixes 3 and 4), then the higher one is the acid and donates. **No lens on the small grids beside ICE tables** | "Both H2PO4 and HC2O4 Ka should come up first, before deciding which one is the acid" · "you don't need the magnifying glass, just stick to the grid" |
 | 2026-11-28 | user + build | **Guide 3 built** (`titration-curves.html`, Part 2.4, noindex, unlinked). Detail pass: `docs/designpowers/plans/2026-11-28-guide-3-plan.md`. Indicator choice stays in 3.1 (Q125 cited there); the equivalence pH is worked out with 2.3's weak-base method; no lab section. New `AbChem.titration` (exact curve from the charge balance, booklet Ka), `assets/ab-draw-3.js` (`tcurve`: the curve builds as titrant goes in, regions named and lit, equivalence and half-volume markers, buffer band, flask as particles, equation terms sized by amount; `miniCurve` for cards), `assets/ab-guide-3.js` (10 sections; a volume slider and a drag on the curve). Our own data: unknown HX = HCOOH, HY = HNO₂, base = CN⁻. Practice in Hebden: Q124, Q126 to Q130 | "move into section 3"; detail pass answers |
 | 2026-11-28 | user | **Guides 2 and 3 go live.** noindex removed, both in `sitemap.xml`, hub cards after Guide 1 (teasers in the teacher's "we"). Guide 2's tile (`courses.css` `.anim-ka`): two windows side by side, HCl all H₃O⁺ and Cl⁻ beside HF mostly molecules with one H₃O⁺ and F⁻, particles drifting. Guide 3's tile (`.anim-wa`): the 0.100 M CH₃COOH curve (exact points) draws slowly, then the half-volume point and the equivalence line appear. Hub meta "3 Guides · 1 Sim"; hub description, Open Graph and JSON-LD list the new topics; courses.css v6 on this hub | "wire up the guide 2 and guide 3 … Guide 2 can be two side by side images … Guide 3 can be a WA titration curve slowly drawing" |
+| 2026-11-29 | user | **Weak Acid Titrations becomes Part 3, in five Parts:** 3.1 Building a Titration Curve, 3.2 A Weak Acid Curve (+ Why isn't it pH 7?), 3.3 pH = pKa (+ the buffer region), 3.4 A Weak Base Curve, 3.5 Practice (which acid, weak or strong, into the simulator). One Part 3 "Before we begin"; ids `p24-*` → `p3-*`. Guide 4 renumbered 4.1 Indicators · 4.2 Hydrolysis · 4.3 Buffers · 4.4 Structures; older plan docs keep the old numbers | Teacher's numbering |
+| 2026-11-29 | user + build | **Guide 4 built, all four Parts** (`indicators-buffers.html`, noindex, unlinked). Detail pass answers: the two salt LIs move to 4.2; Ksp + Ka Hebden-style (saturated SrF₂, pH 7.38, and back to Ksp); all four Parts at once. New `assets/ab-draw-4.js` (indicator colours mixed as dyes, HIn ⇌ In⁻ scene, range bars, phenolphthalein, universal indicator, salt beaker, Al(H₂O)₆³⁺, test tubes, Ka / Kb bars, water vs buffer, capacity, blood, structures in three models), `assets/ab-guide-4.js`, `dev/guide4-test.js`; `AbChem` gains the booklet indicator table, Ksp and `solutionPH` (exact pH from the charge balance); `tcurve` gains `colAt`, `hband` and `endPt`; particles can carry their own colour (`SPECIES.col`). Guides 1 to 3 still pass | "lets make guide 4 now" |

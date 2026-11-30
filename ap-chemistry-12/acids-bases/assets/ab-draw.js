@@ -61,6 +61,52 @@
     g.fillStyle = gr; circ(g, x, y, R * 1.6);
   }
 
+  // ---------- electron cloud (Guide 4, acid strength): a molecule's electrons as a soft cloud behind its atoms ----------
+  // Like the IMF Guide's clouds, but here it shows how tightly the electrons hold the H.
+  // c: { atoms: [{ x, y, r, k }], bonds: [[i, j, w, k]], tints: [{ x, y, r, col, a }], a }
+  //   k (0..1): how far into the cloud an atom or bond reaches. The cloud is nested layers, densest in the middle;
+  //   an H with k 0.3 is only in the outer, thin layers, so it sits nearly bare. A bond is a row of circles w across.
+  //   tints: δ+ / δ− colour inside the cloud (DPOS / DNEG). a: the cloud's overall strength; ta: the tints'.
+  // Each layer is one path, so where circles overlap the cloud is filled once, not twice.
+  const CLOUD_N = 14;
+  function eCloud(g, c, P) {
+    const N = CLOUD_N, rgb = P.dark ? '150,170,235' : '120,134,190';
+    const layer = (li, s) => {
+      g.beginPath();
+      const add = (x, y, r) => { if (r > 0.5) { g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); } };
+      c.atoms.forEach(a => { if (li < a.k * N - 1e-6) add(a.x, a.y, a.r * s); });
+      c.bonds.forEach(([i, j, w, k]) => {
+        if (li >= (k == null ? 1 : k) * N - 1e-6) return;
+        const A = c.atoms[i], B = c.atoms[j], L = Math.hypot(B.x - A.x, B.y - A.y), r = w * s / 2, n = Math.max(2, Math.ceil(L / Math.max(2, r * 0.7)));
+        for (let q = 1; q < n; q++) add(A.x + (B.x - A.x) * q / n, A.y + (B.y - A.y) * q / n, r);
+      });
+    };
+    g.save();
+    for (let li = 0; li < N; li++) {
+      layer(li, 1 - li * 0.042);
+      g.fillStyle = 'rgba(' + rgb + ',' + ((P.dark ? 0.046 : 0.04) * (c.a == null ? 1 : c.a)) + ')'; g.fill();
+    }
+    // δ+ and δ− inside the cloud only
+    layer(0, 1); g.clip();
+    (c.tints || []).forEach(tn => {
+      if (tn.a <= 0.01) return;
+      const gr = g.createRadialGradient(tn.x, tn.y, 0, tn.x, tn.y, tn.r);
+      const ta = tn.a * (c.ta == null ? 1 : c.ta);
+      gr.addColorStop(0, hexA(tn.col, ta)); gr.addColorStop(0.55, hexA(tn.col, ta * 0.55)); gr.addColorStop(1, hexA(tn.col, 0));
+      g.fillStyle = gr; g.fillRect(tn.x - tn.r, tn.y - tn.r, tn.r * 2, tn.r * 2);
+    });
+    g.restore();
+  }
+
+  // the acid strength animation (Guide 4): s (0..1) is how strong an acid, in its row. ab-draw-4.js has the full note.
+  const acidAnim = {
+    amp: s => 4 + 58 * s,                                                                   // how far out the H reaches, at scale 1
+    at: (s, t, ph) => 0.5 - 0.5 * Math.cos(2 * Math.PI * (1.3 - 0.7 * s) * (t || 0) + (ph || 0)),   // 0 at rest, 1 fully out
+    hold: (s, e) => clamp((1 - 0.62 * s) * (1 - 0.5 * s * e), 0, 1),                       // the H's share of the cloud, out by e
+    red: (s, e) => 0.1 + 0.5 * s * (0.65 + 0.35 * e),                                      // the H's red: the stronger, the redder
+    yellow: s => 0.08 + 0.32 * s                                                           // the atom it would leave on
+  };
+
   // ---------- particles (particle windows) ----------
   // role: acid / base / anion / cation / mol (whole acid or base molecule) / water
   const SPECIES = {
@@ -78,15 +124,24 @@
     SO4: { label:'SO₄²⁻', role:'anion', charge:'2−', heavy:'S', hs:[] },
     Wn:  { label:'H₂O',  role:'h2o',    charge:'',  heavy:'O',  hs:[38, 142] }   // water made by neutralization: full strength
   };
-  const HEAVY_R = { O:1.0, Cl:1.28, F:0.98, N:1.05, Na:1.1, Sr:1.2, S:1.3 };
-  function roleColour(role, P) {
+  // Guide 4 adds K, Li, Mg, Ca, Al, Cr, Br, C and P (its salts, buffers and indicators)
+  const HEAVY_R = { O:1.0, Cl:1.28, F:0.98, N:1.05, Na:1.1, Sr:1.2, S:1.3, K:1.22, Li:0.95, Mg:1.05, Ca:1.15, Al:1.12, Cr:1.18, Br:1.34, C:1.0, P:1.2 };
+  // sp.col: a species with its own colour (Guide 4's indicators: the real colour of each form, light / dark)
+  function roleColour(role, P, sp) {
+    if (sp && sp.col) return sp.col[P.dark && sp.col[1] ? 1 : 0];
     return role === 'acid' ? C.acid : role === 'base' ? C.base : role === 'anion' ? C.anion : role === 'cation' ? C.cation
       : role === 'mol' ? P.molFill : role === 'h2o' ? (P.dark ? '#aab4cc' : '#e4ebf3') : P.waterMol;
   }
-  function particle(g, key, x, y, s, rot, alpha, P) {
+  // look (optional): 'dull' for a spectator ion (a faded version of its colour, no glow), 'rich' for the titrant's
+  // reacting ion (deeper colour, a little bigger, a stronger glow). Guide 3's titration flask uses both.
+  const DULL = { anion: ['#ddd3a6', '#7d7350'], cation: ['#dcbcc2', '#7d5a62'] };
+  const RICH = { base: ['#3b32f0', '#7a73ff'], acid: ['#e00b0b', '#ff4040'] };
+  function particle(g, key, x, y, s, rot, alpha, P, look) {
     P = P || pal();
     const sp = SPECIES[key], water = sp.role === 'water', k = water ? 0.62 : 1;
-    const col = roleColour(sp.role, P), R = s * k * HEAVY_R[sp.heavy], hr = s * k * 0.56, hd = s * k * Math.max(0.95, HEAVY_R[sp.heavy] * 0.85);
+    const dull = look === 'dull' && DULL[sp.role], rich = look === 'rich' && RICH[sp.role];
+    if (rich) s *= 1.14;
+    const col = dull ? dull[P.dark ? 1 : 0] : rich ? rich[P.dark ? 1 : 0] : roleColour(sp.role, P, sp), R = s * k * HEAVY_R[sp.heavy], hr = s * k * 0.56, hd = s * k * Math.max(0.95, HEAVY_R[sp.heavy] * 0.85);
     g.save(); g.globalAlpha = alpha * (water ? 0.6 : 1);
     sp.hs.forEach(a => {
       const t = rot + a * Math.PI / 180, hx = x + Math.cos(t) * hd, hy = y + Math.sin(t) * hd;
@@ -94,10 +149,10 @@
       else { ball(g, hx, hy, hr, '#ffffff', false); ring(g, hx, hy, hr, water ? 'rgba(29,36,51,0.25)' : P.ink, water ? 1 : 1.3); }
     });
     if (P.dark) {
-      if (!water) { g.shadowColor = col; g.shadowBlur = sp.role === 'mol' ? 4 : 16; }
+      if (!water) { g.shadowColor = col; g.shadowBlur = dull ? 0 : rich ? 26 : sp.role === 'mol' ? 4 : 16; }
       const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, shade(col, 0.5)); gr.addColorStop(0.7, col); gr.addColorStop(1, shade(col, -0.25));
       g.fillStyle = gr; circ(g, x, y, R); g.shadowBlur = 0;
-    } else { ball(g, x, y, R, col, false); ring(g, x, y, R, water ? 'rgba(29,36,51,0.25)' : P.ink, water ? 1 : 1.7); }
+    } else { ball(g, x, y, R, col, false); ring(g, x, y, R, water ? 'rgba(29,36,51,0.25)' : dull ? 'rgba(29,36,51,0.4)' : P.ink, water ? 1 : rich ? 2.2 : 1.7); }
     if (!water) {
       const onDark = sp.role === 'acid' || sp.role === 'base';
       if ((!sp.hs.length || sp.role === 'mol' || sp.role === 'h2o') && !sp.under) { // Cl⁻, F⁻, Na⁺, HF, new H₂O: formula inside the big atom
@@ -128,6 +183,7 @@
   const BK = { back: 0.66, fade: 0.38, speed: 26, thermo: 1.4, jitter: 26, zJitter: 0.5, zSpeed: 0.28, dz: 0.5, rest: 0.9 };
   const SIMS = new Map(), MIXES = new WeakMap();
   const isWater = k => k === 'H2O';
+  const labelBelow = k => { const sp = SPECIES[k]; return !!sp && !isWater(k) && !((!sp.hs.length || sp.role === 'mol' || sp.role === 'h2o') && !sp.under); };
   function bodyR(kind, s) { const sp = SPECIES[kind]; return s * (isWater(kind) ? 0.62 * 1.25 : (HEAVY_R[sp.heavy] || 1) * (sp.hs.length ? 1.25 : 1.05)); }
   const newBeaker = t => ({ parts: [], lastT: t, id: 1, flashes: [], target: null, react: null, slow: 0 });
   function beaker(key, t) {   // a canvas that starts again (its time restarts) gets a fresh beaker
@@ -160,12 +216,25 @@
     const mean = ps.length ? sum / ps.length : 0, th = mean > 1e-3 ? 1 + (BK.speed / mean - 1) * Math.min(1, BK.thermo * dt) : 1;
     const pullOn = b.react === 'neutralize' || b.react === 'kw';   // opposite charges attract
     ps.forEach(p => {
-      p.vx *= th; p.vy *= th;
+      if (p.seek) {   // a titrant ion on its way to the particle it reacts with
+        const t = ps.find(q => q.id === p.seek && !q.gone);
+        if (!t || !t.pending) { p.seek = 0; p.gone = 0.01; return; }
+        const ex = t.x - p.x, ey = t.y - p.y, d = Math.hypot(ex, ey), v = 120;
+        if (d < (p.r + t.r) * 0.75) {
+          flash(b, p.x, p.y, t.x, t.y, 'hop'); flash(b, t.x, t.y, t.x, t.y, 'burst');
+          setKind(t, t.pending); t.pending = null; p.seek = 0; p.gone = 0.01; return;
+        }
+        p.vx = ex / d * v; p.vy = ey / d * v; p.z += (t.z - p.z) * Math.min(1, dt * 6);
+        p.x += p.vx * dt; p.y += p.vy * dt; p.born = 1;
+        return;
+      }
+      if (p.fall > 0) p.fall -= dt; else { p.vx *= th; p.vy *= th; }   // a dropped-in ion keeps falling for a moment
       p.vx += (Math.random() - 0.5) * BK.jitter * dt; p.vy += (Math.random() - 0.5) * BK.jitter * dt;
       p.vz += (Math.random() - 0.5) * BK.zJitter * dt; p.vz = clamp(p.vz, -BK.zSpeed * 2, BK.zSpeed * 2);
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.vr * dt;
       if (p.x < p.r) { p.x = p.r; p.vx = Math.abs(p.vx) * BK.rest; } else if (p.x > box.w - p.r) { p.x = box.w - p.r; p.vx = -Math.abs(p.vx) * BK.rest; }
-      if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * BK.rest; } else if (p.y > box.h - p.r) { p.y = box.h - p.r; p.vy = -Math.abs(p.vy) * BK.rest; }
+      const rb = labelBelow(p.kind) ? Math.max(p.r, p.s * 2.4) : p.r;   // a formula under the sphere stays inside the window too
+      if (p.y < p.r) { p.y = p.r; p.vy = Math.abs(p.vy) * BK.rest; } else if (p.y > box.h - rb) { p.y = box.h - rb; p.vy = -Math.abs(p.vy) * BK.rest; }
       if (b.round) {   // the wall of a round tank
         const cx = box.w / 2, cy = box.h / 2, rr = Math.min(cx, cy) - p.r, ex = p.x - cx, ey = p.y - cy, d = Math.hypot(ex, ey);
         if (d > rr && d > 1e-6) {
@@ -189,7 +258,7 @@
     // collisions: only near the same depth; push apart, bounce, maybe react
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
       const A = ps[i], B = ps[j];
-      if (A.gone || B.gone || Math.abs(A.z - B.z) > BK.dz) continue;
+      if (A.gone || B.gone || A.seek || B.seek || Math.abs(A.z - B.z) > BK.dz) continue;
       const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), min = (A.r + B.r) * 0.92;
       if (d >= min || d < 1e-6) continue;
       const nx = dx / d, ny = dy / d, push = (min - d) * 0.5;
@@ -222,6 +291,7 @@
         if (n > want + 2 && count(b, other) <= b.target[other]) { const p = ps.find(q => q.kind === k && !q.gone); if (p && Math.random() < dt * 6) p.gone = 0.01; }
       });
     }
+    hydStep(b, dt);
     b.parts = ps.filter(p => !(p.gone > 1));
     b.flashes.forEach(f => { f.age += dt; }); b.flashes = b.flashes.filter(f => f.age < 0.5);
   }
@@ -261,7 +331,7 @@
   function drawBeaker(g, b, box, P) {
     b.parts.slice().sort((p, q) => p.z - q.z).forEach(p => {
       const zN = (p.z + 1) / 2, sc = (BK.back + (1 - BK.back) * zN) * (1 + 0.45 * (p.pop || 0)), a = (1 - BK.fade * (1 - zN)) * p.born * (p.gone ? Math.max(0, 1 - p.gone) : 1);
-      particle(g, p.kind, box.x + p.x, box.y + p.y, p.s * sc, p.rot, a, P);
+      particle(g, p.kind, box.x + p.x, box.y + p.y, p.s * sc, p.rot, a, P, b.look && b.look[p.kind]);
     });
     b.flashes.forEach(f => {
       const k = f.age / 0.5;
@@ -280,28 +350,84 @@
       for (let i = 0; i < nWater; i++) addPart(b, 'H2O', box, s, { instant: true });
     }
     if (!list) return;
+    const D = b.ready && b.drop;   // b.drop: { ion, spect: [kinds], from, to, hyd } — what the titrant brings and what it reacts with
+    const top = () => ({ x: box.w / 2 + (Math.random() - 0.5) * Math.min(80, box.w * 0.2), y: 2, vx: (Math.random() - 0.5) * 24, vy: 80 });
+    // D.hyd: an ion made from water, not added (OH⁻ when A⁻ takes H⁺ from water; H₃O⁺ when BH⁺ gives H⁺ to water).
+    // It appears in place of a water molecule next to the particle that reacts, and goes back to water when it leaves.
+    const hyd = b.drop && b.drop.hyd, revs = [], adds = [];
     list.forEach((k, i) => {
       const p = b.parts.find(q => q.slot === i);
-      if (k && !p) { const n = addPart(b, k, box, s); n.slot = i; n.born = b.ready ? 0 : 1; }
+      if (hyd && k === hyd && !p && b.ready) { adds.push(i); return; }
+      if (hyd && !k && p && p.kind === hyd) { setKind(p, 'H2O'); p.slot = undefined; return; }
+      if (hyd && D && k && p && p.kind === D.to && k === D.from && !p.pending) { revs.push([p, k]); return; }
+      if (k && !p) {
+        const fromTop = D && (k === D.ion || (D.spect || []).indexOf(k) >= 0);   // titrant ions fall in from the top
+        const n = addPart(b, k, box, s, fromTop ? top() : null); n.slot = i; n.born = b.ready ? 0 : 1;
+        if (fromTop) { n.y = n.r; n.fall = 1.6; n.born = 1; }
+      }
       else if (!k && p) b.parts.splice(b.parts.indexOf(p), 1);
-      else if (k && p && p.kind !== k && p.cd <= 0) setKind(p, k);
+      else if (k && p && p.pending && k !== p.pending) p.pending = null;   // went back before the drop arrived
+      else if (k && p && p.kind !== k && !p.pending && p.cd <= 0) {
+        if (D && p.kind === D.from && k === D.to) {
+          // the titrant ion falls in from the top and reacts with this particle when it gets there
+          const q = addPart(b, D.ion, box, s, top()); q.y = q.r; q.born = 1; q.seek = p.id; q.fall = 9;
+          p.pending = k;
+        } else setKind(p, k);
+      }
     });
+    // pair each new water-made ion with a particle that reacts with water: the water beside it changes, the H⁺ hops across
+    adds.forEach(i => {
+      const pr = revs.shift(), at = pr ? pr[0] : null;
+      const w = nearestWater(b, at ? at.x : Math.random() * box.w, at ? at.y : Math.random() * box.h);
+      if (w) { w.slot = i; setKind(w, hyd); } else { const n = addPart(b, hyd, box, s); n.slot = i; }
+      if (pr) { setKind(at, pr[1]); if (w) hydHop(b, w, at); }
+    });
+    revs.forEach(([p, k]) => setKind(p, k));
     b.ready = true;
+  }
+  function nearestWater(b, x, y) {
+    let best = null, bd = 1e9;
+    b.parts.forEach(q => { if (q.kind === 'H2O' && !q.gone && q.slot == null) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q; } } });
+    if (best) { best.z = clamp(best.z, -0.3, 1); }
+    return best;
+  }
+  // the H⁺ crossing between a water (now the ion w) and the particle p: toward p when the ion made is OH⁻
+  function hydHop(b, w, p) {
+    if (SPECIES[w.kind].role === 'base') flash(b, w.x, w.y, p.x, p.y, 'hop'); else flash(b, p.x, p.y, w.x, w.y, 'hop');
+    flash(b, (w.x + p.x) / 2, (w.y + p.y) / 2, 0, 0, 'burst');
+  }
+  // While the flask holds a water-made ion, the reaction with water keeps going both ways (every few seconds):
+  // the ion gives the H⁺ back (or takes it back) and another particle reacts with another water. The counts stay the same.
+  function hydStep(b, dt) {
+    const D = b.drop; if (!D || !D.hyd) return;
+    const ps = b.parts.filter(q => !q.gone && q.slot != null && !q.pending);
+    const ions = ps.filter(q => q.kind === D.hyd), made = ps.filter(q => q.kind === D.from), base = ps.filter(q => q.kind === D.to);
+    if (!ions.length || !made.length || !base.length) { b.hydT = 0; return; }
+    b.hydT = (b.hydT || 0) + dt; if (b.hydT < 3.2) return; b.hydT = 0;
+    const o = ions[Math.floor(Math.random() * ions.length)], p = made[Math.floor(Math.random() * made.length)], q = base[Math.floor(Math.random() * base.length)];
+    const w = nearestWater(b, q.x, q.y); if (!w) return;
+    // back first: the H⁺ returns (to OH⁻ from the acid it made; from H₃O⁺ to the base it made)
+    if (SPECIES[o.kind].role === 'base') flash(b, p.x, p.y, o.x, o.y, 'hop'); else flash(b, o.x, o.y, p.x, p.y, 'hop');
+    const ps2 = p.slot; p.slot = q.slot; q.slot = ps2;      // swap places in the list, so the counts stay the same
+    setKind(p, D.to); setKind(q, D.from);
+    w.slot = o.slot; o.slot = undefined; setKind(o, 'H2O'); setKind(w, D.hyd);
+    hydHop(b, w, q);                                        // forward: another particle reacts with the water beside it
   }
 
   // a window of solution: list = species keys; water drifts behind. Positions are stateless, so time can jump.
-  // opts.key: a beaker with depth and collisions instead (above); opts.react, opts.target as there.
+  // opts.key: a beaker with depth and collisions instead (above); opts.react, opts.target as there. opts.tint: a colour.
   function solutionWindow(g, box, list, t, opts) {
     opts = opts || {};
     const P = pal(), { x, y, w, h } = box, seed = opts.seed || 0, s = opts.size || 13;
     g.save(); rrect(g, x, y, w, h, 12);
     g.fillStyle = P.water; g.fill();
+    if (opts.tint) { g.globalAlpha = P.dark ? 0.26 : 0.2; g.fillStyle = opts.tint; g.fill(); g.globalAlpha = 1; }   // the solution's colour, faint (Guide 4 indicators)
     if (P.dark) { g.strokeStyle = hexA('#6fa8e8', 0.55); g.lineWidth = 1.5; g.shadowColor = '#6fa8e8'; g.shadowBlur = 8; g.stroke(); g.shadowBlur = 0; }
     else { g.strokeStyle = P.waterEdge; g.lineWidth = 2; g.stroke(); }
     g.clip();
     if (opts.key) {
       const b = beaker(opts.key, t), inner = { x: x + 4, y: y + 4, w: w - 8, h: h - 8 }, dt = clamp(t - b.lastT, 0, 0.05);
-      b.lastT = t; b.react = opts.react || null; b.target = opts.target || null;
+      b.lastT = t; b.react = opts.react || null; b.target = opts.target || null; b.drop = opts.drop || null; b.look = opts.look || null;
       syncBeaker(b, inner, list, opts.water != null ? opts.water : Math.round(w * h / 1500), s);
       stepBeaker(b, inner, dt);
       drawBeaker(g, b, inner, P);
@@ -349,6 +475,13 @@
     const fL = opts.fL != null ? opts.fL : f, fR = opts.fR != null ? opts.fR : f;
     const free = opts.fL != null ? Math.min(fR, 1 - fL) : 0;     // the proton between the two (H⁺ label)
     const hp = opts.hp || { x: hStart.x + (hEnd.x - hStart.x) * f, y: hStart.y + (hEnd.y - hStart.y) * f - Math.sin(Math.PI * f) * 18 };
+    // opts.cloud { s } (Guide 4): the donor's H pulses out along its bond (acidAnim), less as it moves across
+    let pe = 0;
+    if (opts.cloud && spec.R && !opts.hp) {
+      const s = opts.cloud.s, ux = hStart.x - Rp.x, uy = hStart.y - Rp.y, d = Math.hypot(ux, uy) || 1;
+      pe = acidAnim.at(s, t) * (1 - f);
+      hp.x += ux / d * acidAnim.amp(s) * 0.8 * pe; hp.y += uy / d * acidAnim.amp(s) * 0.8 * pe;
+    }
     const darkStage = P.dark;
     const inkCol = P.ink;
     const roleOf = r => r === 'acid' ? C.acid : r === 'base' ? C.base : r === 'anion' ? C.anion : r === 'mol' ? P.molFill : C.cation;
@@ -389,8 +522,39 @@
 
     const Lhs = spec.L ? spec.L.hs.map(a => at(Lp, a, bl)) : [];
     const Rhs = spec.R ? spec.R.hs.map(a => at(Rp, a, bl)) : [];
-    // space-filling: the charge haze first, behind the spheres
-    if (model === 'fill') {
+    // opts.cloud { s } (Guide 4, ball and stick / space-filling): each side's electrons as a cloud (eCloud), as in
+    // ab-draw-4.js. The donor's cloud lets go of the moving H as it leaves (the bonding pair stays on the donor, which
+    // turns to a full negative charge); the acceptor's cloud takes the H in as its lone pair bonds to it.
+    const clouds = [];
+    if (opts.cloud && model !== 'lewis') {
+      const s = opts.cloud.s, br = 1 + 0.03 * Math.sin(t * 1.3), cr = q => (R_FILL[q] + 16) * br;
+      const side = (sym, p, hs, yel) => {   // hs: [{ p, k, red }]
+        const atoms = [{ x: p.x, y: p.y, r: cr(sym), k: 1 }], bonds = [], tints = [{ x: p.x, y: p.y, r: cr(sym) * 1.1, col: DNEG, a: yel }];
+        hs.forEach(hh => {
+          if (hh.k <= 0.01) return;
+          const bk = (1 - hh.k) * 0.3, x = hh.p.x + (p.x - hh.p.x) * bk, y = hh.p.y + (p.y - hh.p.y) * bk;
+          atoms.push({ x, y, r: cr('H') * (0.5 + 0.6 * hh.k), k: hh.k });
+          bonds.push([0, atoms.length - 1, 2 * cr('H') * (0.55 + 0.4 * hh.k), hh.k]);
+          tints.push({ x: hh.p.x, y: hh.p.y, r: cr('H') * 1.3, col: DPOS, a: hh.red });
+        });
+        clouds.push({ atoms, bonds, tints });
+      };
+      const sw = 0.22, s3 = 1;   // water as an acid (as in Binary acids), and H₃O⁺, a strong acid
+      if (spec.R) side(spec.R.sym, Rp, Rhs.map(p => ({ p, k: acidAnim.hold(sw, 0), red: acidAnim.red(sw, 0) }))
+        .concat([{ p: hp, k: acidAnim.hold(s, pe) * (1 - fR), red: acidAnim.red(s, pe) * (1 - fR) }]), acidAnim.yellow(s) * (1 - fR) + 0.6 * fR);
+      if (spec.L) side(spec.L.sym, Lp, Lhs.map(p => ({ p, k: acidAnim.hold(sw, 0) * (1 - fL) + acidAnim.hold(s3, 0) * fL, red: acidAnim.red(sw, 0) * (1 - fL) + acidAnim.red(s3, 0) * fL }))
+        .concat([{ p: hp, k: acidAnim.hold(s3, 0) * fL, red: acidAnim.red(s3, 0) * fL }]), acidAnim.yellow(sw) * (1 - fL));
+      clouds.forEach(c => eCloud(g, c, P));
+    }
+    // space-filling: the charge haze first, behind the spheres (the cloud's tints do this when there is one)
+    if (model === 'fill' && clouds.length) {
+      [...Lhs, ...Rhs].forEach(p => atom('H', p, ATOM.H));
+      if (spec.L) atom(spec.L.sym, Lp, heavyCol(spec.L, fL), false, fL);
+      if (spec.R) atom(spec.R.sym, Rp, heavyCol(spec.R, fR), false, fR);
+      atom('H', hp, ATOM.H, false);
+      clouds.forEach(c => eCloud(g, Object.assign({}, c, { a: 0.42, ta: 0.55 }), P));   // a faint veil over the spheres
+      ring(g, hp.x, hp.y, R_FILL.H + 3, C.acid, 3);   // the moving H's ring, over the veil
+    } else if (model === 'fill') {
       const a = darkStage ? 0.55 : 0.45;
       const hz = (m, p, extra, fs) => {
         if (m.charge0) haze(g, p.x + 4, p.y, R_FILL[m.sym] + extra, m.charge0 === '+' ? DPOS : DNEG, a * (1 - fs));
@@ -416,7 +580,7 @@
         Rhs.forEach(p => bond(Rp, p, 1));
         spec.R.lps.forEach(a => pair(Rp, a, 1));
         pair(Rp, spec.R.don, fR);
-        bond(Rp, hStart, 1 - fR);
+        bond(Rp, opts.cloud ? hp : hStart, 1 - fR);   // a pulsing H keeps its bond
       }
       Lhs.forEach(p => atom('H', p, ATOM.H)); Rhs.forEach(p => atom('H', p, ATOM.H));
       if (spec.L) atom(spec.L.sym, Lp, heavyCol(spec.L, fL), false, fL);
@@ -847,6 +1011,6 @@
   const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻' };
   const sup = s => String(s).split('').map(ch => SUP[ch] || ch).join('');
 
-  global.AbDraw = { C, ATOM, DPOS, DNEG, FONT, pal, isDark, clamp, ease, tri, rnd, hexA, shade, mix, circ, ring, rrect, text, ball, haze,
+  global.AbDraw = { C, ATOM, DPOS, DNEG, FONT, pal, isDark, clamp, ease, tri, rnd, hexA, shade, mix, circ, ring, rrect, text, ball, haze, eCloud, acidAnim,
     SPECIES, particle, solutionWindow, tank: { make: newBeaker, add: addPart, step: stepBeaker, draw: drawBeaker, count }, transfer, protonStory, polyprotic, dissolve, kwBalance, phStrip, mixScene, MIX_COLS, sciStr, tokens, logBars, sup };
 })(window);

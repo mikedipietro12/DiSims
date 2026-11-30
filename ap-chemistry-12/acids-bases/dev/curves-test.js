@@ -10,7 +10,7 @@
     const out = [], ok = (n, c, x) => out.push((c ? 'PASS ' : 'FAIL ') + n + (c || x == null ? '' : '  ' + x));
     const G = window.__ab, CH = window.AbChem, KA = CH.KA;
     const ids = G.beats.map(b => b.id);
-    ok('sections in plan order', ids.join(' ') === 'p24-brief p24-strong p24-weak p24-eqpH p24-half p24-buffer p24-base p24-identity p24-which p24-sim', ids.join(' '));
+    ok('sections in plan order', ids.join(' ') === 'p3-brief p3-strong p3-weak p3-eqpH p3-half p3-buffer p3-base p3-identity p3-which p3-sim', ids.join(' '));
     const bad = [];
     G.beats.forEach(b => {
       try {
@@ -56,14 +56,15 @@
       f3(bz.phAt(0)) === '11.117' && f3(bz.phAt(10.65)) === '9.309' && CH.sci(Math.pow(10, -4.691)).m === '2.0' && CH.sci(CH.KW / 2.0e-5).m === '5.0' && f2(bz.veq) === '21.30');
 
     // the slider: arrow keys move 0.10 mL, Shift 1.00 mL, and the readout follows
-    G.apply(document.getElementById('p24-half'), true);
+    G.apply(document.getElementById('p3-half'), true);
     const sl = document.querySelector('#grid .ab-vol input');
     const key = (k, shift) => sl.dispatchEvent(new KeyboardEvent('keydown', { key: k, shiftKey: !!shift, bubbles: true }));
     key('ArrowRight'); key('ArrowRight'); key('ArrowRight', true);
     ok('slider: two arrows and a Shift arrow = 1.20 mL', Math.abs(+sl.value - 1.2) < 1e-9, sl.value);
-    // Next step at the half-volume point lands on 12.50 mL
+    // Next step at the half-volume point goes on to the equivalence point (V), then back to 12.50 mL (V½)
     const c = G.cur(); c.steps.reset(); c.steps.next(); c.anim.f = c.anim.target;
-    ok('Next step moves to 12.50 mL', Math.abs(c.anim.f - 12.5) < 1e-9, c.anim.f);
+    const atV = c.anim.f; c.steps.next(); c.anim.f = c.anim.target;
+    ok('Next step moves to 25.00 mL, then back to 12.50 mL', Math.abs(atV - 25) < 1e-9 && Math.abs(c.anim.f - 12.5) < 1e-9, atV + ' then ' + c.anim.f);
 
     ok('no script errors', errs.length === 0, errs.join(' | '));
     const box = document.createElement('pre'); box.id = 'selftest'; box.textContent = out.join('\n');

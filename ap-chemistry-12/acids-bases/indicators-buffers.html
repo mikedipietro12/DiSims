@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indicators, Hydrolysis and Buffers Guide: Salts, Buffers and Acid Strength | AP Chemistry</title>
+  <meta name="description" content="A guided lesson on indicators, hydrolysis, buffers and acid structure: how an indicator changes colour, choosing one for a titration, predicting the pH of a salt solution, how a buffer resists change, the Henderson-Hasselbalch equation, buffers in the blood, and why one acid is stronger than another.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/indicators-buffers.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Indicators, Hydrolysis and Buffers Guide: Salts, Buffers and Acid Strength | AP Chemistry">
+  <meta property="og:description" content="A guided lesson on indicators, hydrolysis, buffers and acid structure: how an indicator changes colour, choosing one for a titration, predicting the pH of a salt solution, how a buffer resists change, the Henderson-Hasselbalch equation, buffers in the blood, and why one acid is stronger than another.">
+  <meta property="og:url" content="https://atomicsimulations.ca/ap-chemistry-12/acids-bases/indicators-buffers.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Indicators, Hydrolysis and Buffers Guide: Salts, Buffers and Acid Strength | AP Chemistry", "url": "https://atomicsimulations.ca/ap-chemistry-12/acids-bases/indicators-buffers.html", "description": "A guided lesson on indicators, hydrolysis, buffers and acid structure: how an indicator changes colour, choosing one for a titration, predicting the pH of a salt solution, how a buffer resists change, the Henderson-Hasselbalch equation, buffers in the blood, and why one acid is stronger than another.", "inLanguage": "en", "educationalLevel": "Grade 12", "learningResourceType": "Simulation", "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=7">
+  <link rel="stylesheet" href="assets/ab.css?v=45">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Unit 4 - Acids and Bases</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Guide 4 · Indicators and buffers</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Indicators, Hydrolysis, Buffers and Structure</h1>
+      <p>In Guide 3, we followed the pH through a titration and found K<sub>a</sub> from the curve. In this guide, we will use the same ideas four more ways: how an indicator changes colour, why a salt can make a solution acidic or basic, how a buffer holds its pH, and why one acid is stronger than another.</p>
+      <p class="guide-hero-note">Each Part is one lesson. Practice questions for each Part are from Hebden, <i>Chemistry 12</i>, Unit IV. Nothing is saved.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p41-brief"><span class="pp-title">Part 4.1: Indicators</span><span class="pp-teaser">HIn and In⁻, pH = pK<sub>a</sub>, phenolphthalein, choosing an indicator, and universal indicator.</span></a>
+      <a href="#p42-brief"><span class="pp-title">Part 4.2: Hydrolysis</span><span class="pp-teaser">Spectator ions, acidic and basic salts, the pH of a salt solution, and K<sub>sp</sub> with pH.</span></a>
+      <a href="#p43-brief"><span class="pp-title">Part 4.3: Buffers and Biological Systems</span><span class="pp-teaser">How a buffer resists change, Henderson-Hasselbalch, making a buffer, and the blood.</span></a>
+      <a href="#p44-brief"><span class="pp-title">Part 4.4: Acid-Base Structures</span><span class="pp-teaser">Why one acid is stronger than another: bond polarity, bond strength and the number of oxygens.</span></a>
+    </nav>
+
+    <!-- Each Part: Before we begin runs the full page width, then its sections with the stage beside them.
+         The one stage moves into the dock of the Part being read (ab-guide.js). Stage sections: assets/ab-guide-4.js;
+         pictures: assets/ab-draw-4.js. Plan: docs/designpowers/plans/2026-11-29-guide-4-plan.md -->
+    <!-- ================= Part 4.1 ================= -->
+    <section class="guide-part" id="part-41" aria-labelledby="p41-title">
+    <article class="guide-beat brief-beat" id="p41-brief" data-nav="Part 4.1: Before we begin" data-badge="Part 4.1: Before we begin">
+      <h2 id="p41-title">Part 4.1: Indicators</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can understand how indicators are related to Le Châtelier's principle.</li>
+            <li>I can make connections between acid and base titration graphs and colour changes for indicators.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Communicating:</strong> I can use indicators (both real and natural) to indicate the change in pH of a solution.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p41-hin" data-nav="What is an indicator?" data-badge="What is an indicator?">
+          <h2>What Is an Indicator?</h2>
+          <p>We have used phenolphthalein in every titration so far. In this section, we will see why it changes colour, because the same idea works for every indicator.</p>
+          <p><strong>Indicator:</strong> a weak acid (or weak base) whose conjugate acid and conjugate base are different colours. Indicators are big molecules, so we write them as HIn.</p>
+          <p><strong>The equation:</strong> HIn + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + In<sup>−</sup>. For bromthymol blue, HIn is yellow and In<sup>−</sup> is blue.</p>
+          <p><strong>Adding H<sub>3</sub>O<sup>+</sup>:</strong> by Le Châtelier's principle, the equilibrium shifts LEFT. There is more HIn, so the solution turns yellow.<br>
+          <strong>Adding OH<sup>−</sup>:</strong> OH<sup>−</sup> reacts with H<sub>3</sub>O<sup>+</sup>, which removes it. The equilibrium shifts RIGHT. There is more In<sup>−</sup>, so the solution turns blue.</p>
+          <p>Therefore an indicator is in its CONJUGATE ACID form in acidic solutions, and its CONJUGATE BASE form in basic solutions.</p>
+          <p>In the simulation, click the “Next step” button to add acid, then base. Watch the size of each term in the equation, the particles, and the colour of the beaker.</p>
+        </article>
+
+        <article class="guide-beat" id="p41-end" data-nav="The middle of the range: pH = pKa" data-badge="The middle of the range: pH = pKa">
+          <h2>The Middle of the Range: pH = pK<sub>a</sub></h2>
+          <p>Half way through its colour change, an indicator has equal amounts of both forms: [HIn] = [In<sup>−</sup>]. For bromthymol blue, half yellow and half blue looks green. Hebden calls this the transition point.</p>
+          <p><strong>Why pH = pK<sub>a</sub>:</strong> in the K<sub>a</sub> expression, [In<sup>−</sup>] and [HIn] are equal, so they cancel. That leaves K<sub>a</sub> = [H<sub>3</sub>O<sup>+</sup>], so half way through the change, pH = pK<sub>a</sub> of the indicator. This is the same cancel we did at the half-volume point in Part 3.3.</p>
+          <p><strong>Reading the Data Booklet (page 7):</strong> the table gives a RANGE, about 2 pH units, because the colour changes gradually. The pK<sub>a</sub> is the middle of the range.<br>
+          <strong>Below the range:</strong> the acid colour. <strong>Above it:</strong> the base colour.</p>
+          <p>In the simulation, click the “Next step” button to find K<sub>a</sub> for bromthymol blue. Then try “Your turn”, and “What colour is it?”.</p>
+        </article>
+
+        <article class="guide-beat" id="p41-real" data-nav="A real indicator: phenolphthalein" data-badge="A real indicator: phenolphthalein">
+          <h2>A Real Indicator: Phenolphthalein</h2>
+          <p>So far, we have written an indicator as HIn. Here is what a real one does when it loses its H<sup>+</sup>. The picture is simplified, but the change in shape is real.</p>
+          <p><strong>In acid (colourless):</strong> the carbon in the middle has four bonds pointing in different directions, so the three rings point different ways. The molecule does not absorb visible light, so it is colourless.</p>
+          <p><strong>Losing H<sup>+</sup>:</strong> phenolphthalein actually loses two H<sup>+</sup>. We still write it as HIn and In<sup>−</sup>. When the second one goes, the ring on the bottom opens and the middle carbon goes flat, so two of the rings line up with it.</p>
+          <p><strong>In base (pink):</strong> the flat, lined-up part of the molecule absorbs green light. The light that is left looks pink to us.</p>
+          <p><strong>Natural indicators:</strong> red cabbage juice, beets and blueberries all have molecules that change shape and colour in the same way. Red cabbage juice is red in acid and green in base.</p>
+          <p>In the simulation, click the “Next step” button to remove one H<sup>+</sup> at a time, and watch the shape and the flask.</p>
+        </article>
+
+        <article class="guide-beat" id="p41-curve" data-nav="Indicators on a titration curve" data-badge="Indicators on a titration curve">
+          <h2>Indicators on a Titration Curve</h2>
+          <p>One way we use indicators is to find the equivalence point of a titration. For that to work, the indicator has to change colour in the right place on the curve.</p>
+          <p><strong>End point vs equivalence point:</strong> the END POINT is where the indicator changes colour. The EQUIVALENCE POINT is where moles of acid = moles of base. A good indicator changes colour at, or very close to, the equivalence point.</p>
+          <p><strong>The indicator by itself:</strong> an indicator is a weak acid, so if we had enough of it to titrate with NaOH, it would change colour at its own half-volume point, in its own buffer region, where pH = pK<sub>a</sub> of the indicator.<br>
+          <strong>In a titration:</strong> we only add a few drops, so the indicator does not change the pH. It changes colour wherever the pH of the flask reaches the pK<sub>a</sub> of the indicator.</p>
+          <p><strong>Notice:</strong> the buffer region of the curve belongs to the acid we are titrating (its half-volume point is at the pK<sub>a</sub> of CH<sub>3</sub>COOH), not to the indicator. Therefore an indicator only changes colour in that buffer region if its pK<sub>a</sub> is close to the acid's, and then it changes colour far too early.</p>
+          <p><strong>The picture:</strong> first the indicator's own curve, then our CH<sub>3</sub>COOH curve from Guide 3, each drawn in the colour the indicator would be at each point. The shaded band is the indicator's range.</p>
+          <p><strong>Choosing an indicator:</strong><br>
+          <strong>Strong acid + strong base:</strong> the equivalence point is at pH 7, so we want a change near 7.<br>
+          <strong>Weak acid + strong base:</strong> above 7, so we want a change from about pH 8 to 10.<br>
+          <strong>Weak base + strong acid:</strong> below 7, so we want a change from about pH 4 to 6.</p>
+          <p>In the simulation, click the “Next step” button to titrate the indicator by itself, then CH<sub>3</sub>COOH with a few drops of it. The tabs compare three indicators. Then try “Choosing an indicator”.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p41-universal" data-nav="Universal indicator" data-badge="Universal indicator">
+          <h2>Universal Indicator</h2>
+          <p>A pH meter is the most exact way to measure pH, but it is slow to set up. For a quick reading, we can mix several indicators together.</p>
+          <p><strong>Universal indicator:</strong> a mix of indicators that changes colour several times across the pH scale. Paper soaked in it and dried is pH paper.</p>
+          <p><strong>Our mix:</strong> methyl red, bromthymol blue and phenolphthalein. At any pH, the colour we see is all three colours together.</p>
+          <p><strong>Reading a pH range:</strong> each indicator tells us whether the pH is below or above its range. Putting the results together narrows down the pH.</p>
+          <p>In the simulation, drag the slider through the pH scale and watch each indicator and the mix. Then, in “Reading a pH range”, click the “Next step” button to add one result at a time.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 108 to 120, and 125.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 4.2 ================= -->
+    <section class="guide-part part-start" id="part-42" aria-labelledby="p42-title">
+    <article class="guide-beat brief-beat" id="p42-brief" data-nav="Part 4.2: Before we begin" data-badge="Part 4.2: Before we begin">
+      <h2 id="p42-title">Part 4.2: Hydrolysis</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can predict how adding salts to solutions would change the pH of the solution.</li>
+            <li>I can understand how a salt may be acidic or basic.</li>
+            <li>I can estimate the pH of a salt solution after it dissolves.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and predicting:</strong> I can hypothesize the changes in a solution based on adding soluble and insoluble salts.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p42-spect" data-nav="Spectator ions" data-badge="Spectator ions">
+          <h2>Spectator Ions</h2>
+          <p>In Part 2.3, we saw that NaCN makes a basic solution. In this Part, we will predict what ANY salt does to the pH, and then work out how much.</p>
+          <p><strong>Hydrolysis:</strong> a reaction between water and the cation or anion of a salt, which makes the solution acidic or basic.</p>
+          <p><strong>Recall:</strong> salts are 100% ionized in water, so we look at the ions, not the salt.</p>
+          <p><strong>Spectator ions:</strong> the conjugates of strong acids and strong bases. They do not react with water.<br>
+          <strong>Spectator cations:</strong> the ions of Group 1 and Group 2 (Na<sup>+</sup>, K<sup>+</sup>, Li<sup>+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, ...).<br>
+          <strong>Spectator anions:</strong> ClO<sub>4</sub><sup>−</sup>, I<sup>−</sup>, Br<sup>−</sup>, Cl<sup>−</sup> and NO<sub>3</sub><sup>−</sup>, the top five on the right side of the table. HSO<sub>4</sub><sup>−</sup> is NOT one: it is a weak acid.</p>
+          <p><strong>Why:</strong> Cl<sup>−</sup> + H<sub>2</sub>O can't make HCl, because HCl is 100% ionized. Therefore Cl<sup>−</sup> stays as it is.</p>
+          <p><strong>The steps:</strong> 1. Write the ions the salt dissolves into. 2. Cross out the spectators. 3. Find what is left on the table: on the acid side, it makes the solution acidic; on the base side, basic.</p>
+          <p>In the simulation, click the “Next step” button to work through KNO<sub>3</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-one" data-nav="One ion reacts" data-badge="One ion reacts">
+          <h2>One Ion Reacts</h2>
+          <p>Most salts have one spectator ion and one ion that reacts with water. That one ion decides the pH.</p>
+          <p><strong>For example:</strong> NH<sub>4</sub>NO<sub>3</sub> dissolves into NH<sub>4</sub><sup>+</sup> and NO<sub>3</sub><sup>−</sup>. NO<sub>3</sub><sup>−</sup> is a spectator. NH<sub>4</sub><sup>+</sup> is on the acid side of the table, so it makes H<sub>3</sub>O<sup>+</sup> and the solution is ACIDIC.</p>
+          <p><strong>Finding the pH:</strong> once we know which ion reacts, it is a weak acid (or weak base) problem, just like Parts 2.2 and 2.3. We use the concentration of that ion, with the same ICE table and the same assumption.</p>
+          <p><strong>Notice:</strong> a basic salt, like NaCN, was the weak base problem from Part 2.3.</p>
+          <p>In the simulation, click the “Next step” button to find the pH of 0.20 M NH<sub>4</sub>NO<sub>3</sub>. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-mass" data-nav="How much salt did we add?" data-badge="How much salt did we add?">
+          <h2>How Much Salt Did We Add?</h2>
+          <p>We can also work backwards: dissolve a salt, measure the pH, and find how much salt went in.</p>
+          <p><strong>The plan:</strong> pH to [H<sub>3</sub>O<sup>+</sup>]. That is x, so the ICE table gives [NH<sub>4</sub><sup>+</sup>] at equilibrium from K<sub>a</sub>. Add back the x that reacted, then use unit analysis to find the mass.</p>
+          <p><strong>Mole ratio:</strong> each NH<sub>4</sub>NO<sub>3</sub> gives one NH<sub>4</sub><sup>+</sup>, so the ratio is 1 : 1.</p>
+          <p>In the simulation, click the “Next step” button to find the mass of NH<sub>4</sub>NO<sub>3</sub>. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-amph" data-nav="Amphiprotic ions" data-badge="Amphiprotic ions">
+          <h2>Amphiprotic Ions</h2>
+          <p>Some ions are on BOTH sides of the table. HCO<sub>3</sub><sup>−</sup> can act as an acid or as a base. To decide what the solution does, we compare the two.</p>
+          <p><strong>The steps:</strong> find K<sub>a</sub> for the ion on the acid side. Find K<sub>b</sub> from K<sub>w</sub> ÷ K<sub>a</sub> of its conjugate acid, as in Part 2.3. The bigger one decides.</p>
+          <p><strong>If K<sub>a</sub> &gt; K<sub>b</sub>:</strong> it makes more H<sub>3</sub>O<sup>+</sup> than OH<sup>−</sup>, so the solution is ACIDIC.<br>
+          <strong>If K<sub>b</sub> &gt; K<sub>a</sub>:</strong> it makes more OH<sup>−</sup>, so the solution is BASIC.</p>
+          <p>In the simulation, click the “Next step” button to work through NaHCO<sub>3</sub>, which is baking soda. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-both" data-nav="Both ions react" data-badge="Both ions react">
+          <h2>Both Ions React</h2>
+          <p>In some salts, neither ion is a spectator. The cation makes H<sub>3</sub>O<sup>+</sup>, and the anion makes OH<sup>−</sup>.</p>
+          <p><strong>The steps:</strong> compare K<sub>a</sub> of the cation with K<sub>b</sub> of the anion, the same way as an amphiprotic ion. The bigger one decides.</p>
+          <p><strong>For example:</strong> NH<sub>4</sub>CN. NH<sub>4</sub><sup>+</sup> is a weak acid, and CN<sup>−</sup> is a weak base.</p>
+          <p>In the simulation, click the “Next step” button to compare the two. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-metal" data-nav="Metal ions in water" data-badge="Metal ions in water">
+          <h2>Metal Ions in Water</h2>
+          <p>Some metal ions make a solution acidic, even though they have no H of their own.</p>
+          <p><strong>Highly charged metal ions</strong> (Fe<sup>3+</sup>, Cr<sup>3+</sup> and Al<sup>3+</sup>) attract the negative O end of water molecules, so six waters stay bonded to each ion: Al(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup>.</p>
+          <p><strong>Why it is an acid:</strong> the 3+ charge pulls electrons toward the metal, away from each water's O. The O then pulls the electrons in its O–H bonds closer, which weakens them, so an H<sup>+</sup> can leave to a water.</p>
+          <p><strong>On the table:</strong> Fe(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup>, Cr(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup> and Al(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup> are on the acid side. We NEVER split the waters off the metal ion.</p>
+          <p>In the simulation, click the “Next step” button to watch Al(H<sub>2</sub>O)<sub>6</sub><sup>3+</sup> give an H<sup>+</sup> to a water.</p>
+        </article>
+
+        <article class="guide-beat" id="p42-ksp" data-nav="Low-solubility salts" data-badge="Low-solubility salts">
+          <h2>Low-Solubility Salts</h2>
+          <p>Back in the solubility unit, K<sub>sp</sub> told us how much of a salt dissolves. If the salt's anion is a weak base, we can combine K<sub>sp</sub> and K<sub>b</sub> to find the pH.</p>
+          <p><strong>The plan:</strong> K<sub>sp</sub> gives us the concentration of the anion, as in the solubility unit. Then that anion is a weak base problem.</p>
+          <p><strong>Adding acid to a low-solubility salt:</strong> CaCO<sub>3</sub>(s) ⇌ Ca<sup>2+</sup> + CO<sub>3</sub><sup>2−</sup>. H<sub>3</sub>O<sup>+</sup> reacts with CO<sub>3</sub><sup>2−</sup>, which removes it, so by Le Châtelier's principle more CaCO<sub>3</sub> dissolves. AgCl does not change, because Cl<sup>−</sup> is a spectator.</p>
+          <p>In the simulation, click the “Next step” button to find the pH of saturated SrF<sub>2</sub>. Then try “Your turn”, and “In acid” to add HCl to two solids.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p42-predict" data-nav="Your turn to predict" data-badge="Your turn to predict">
+          <h2>Your Turn to Predict</h2>
+          <p>Now it is your turn to predict. Each salt goes into water with a few drops of bromthymol blue, which is green at pH 7.</p>
+          <p><strong>Recall:</strong> cross out the spectators. Look up what is left. For an amphiprotic ion, or two ions that react, compare K<sub>a</sub> and K<sub>b</sub>.</p>
+          <p><strong>Bromthymol blue:</strong> yellow below pH 6.0 (acidic), blue above 7.6 (basic), green in between.</p>
+          <p>In the simulation, pick a salt, predict acidic, basic or neutral, then watch it dissolve. The beaker shows the colour and the exact pH of a 0.10 M solution. Then try “Which colour?”.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 69 to 73, 92 and 93.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 4.3 ================= -->
+    <section class="guide-part part-start" id="part-43" aria-labelledby="p43-title">
+    <article class="guide-beat brief-beat" id="p43-brief" data-nav="Part 4.3: Before we begin" data-badge="Part 4.3: Before we begin">
+      <h2 id="p43-title">Part 4.3: Buffers and Biological Systems</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can understand how to make a buffer.</li>
+            <li>I can use the H-H equation to calculate the pH of a buffer solution.</li>
+            <li>I understand how Le Châtelier's principle applies to buffer solutions.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and analyzing data and information:</strong> We will use our knowledge of Le Châtelier's principle to draw conclusions about how buffers resist changes in pH.</li>
+            <li><strong>Applying and innovating:</strong> We will apply our understanding of buffers to real systems in the body, such as blood and cells.</li>
+            <li><strong>Planning and conducting:</strong> We will plan how to make a buffer with a chosen pH from a weak acid and its conjugate base.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p43-what" data-nav="What is a buffer?" data-badge="What is a buffer?">
+          <h2>What Is a Buffer?</h2>
+          <p>In Part 3.3, we named the flat stretch of a weak acid curve the buffer region. In this Part, we will see why the pH barely moves there, and how we use that.</p>
+          <p><strong>Buffer:</strong> a solution with a lot of BOTH a weak acid and its conjugate base.</p>
+          <p><strong>For example:</strong> 0.40 M CH<sub>3</sub>COOH with 0.40 M NaCH<sub>3</sub>COO. Na<sup>+</sup> is a spectator, so the flask holds CH<sub>3</sub>COOH and CH<sub>3</sub>COO<sup>−</sup>, with very little H<sub>3</sub>O<sup>+</sup>.</p>
+          <p><strong>Equal amounts:</strong> [CH<sub>3</sub>COOH] = [CH<sub>3</sub>COO<sup>−</sup>], so they cancel in the K<sub>a</sub> expression and pH = pK<sub>a</sub> = 4.74, just like the half-volume point.</p>
+          <p><strong>Notice:</strong> CH<sub>3</sub>COOH by itself is NOT a buffer. It has a lot of acid, but almost no CH<sub>3</sub>COO<sup>−</sup>.</p>
+          <p>In the simulation, look at the particles in the buffer. Then try “Is it a buffer?”.</p>
+        </article>
+
+        <article class="guide-beat" id="p43-resist" data-nav="How a buffer resists change" data-badge="How a buffer resists change">
+          <h2>How a Buffer Resists Change</h2>
+          <p>The reason we make buffers is to keep the pH steady when acid or base is added.</p>
+          <p><strong>Adding H<sub>3</sub>O<sup>+</sup>:</strong> CH<sub>3</sub>COO<sup>−</sup> + H<sub>3</sub>O<sup>+</sup> → CH<sub>3</sub>COOH + H<sub>2</sub>O. The conjugate base uses up the added acid.<br>
+          <strong>Adding OH<sup>−</sup>:</strong> CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O. The weak acid uses up the added base.</p>
+          <p><strong>Le Châtelier's principle:</strong> the added ion is used up, and the equilibrium shifts to make up for it. The ratio of acid to base barely changes, therefore the pH barely changes.</p>
+          <p><strong>Notice:</strong> 0.020 mol of HCl moves pure water from pH 7.00 to 1.70. The same HCl moves our buffer from 4.74 to 4.70.</p>
+          <p>In the simulation, click the “Next step” button to add HCl to both beakers. The “Add NaOH” tab does the same with a base.</p>
+        </article>
+
+        <article class="guide-beat" id="p43-limits" data-nav="Dilution and capacity" data-badge="Dilution and capacity">
+          <h2>Dilution and Capacity</h2>
+          <p>A buffer holds its pH, but not forever.</p>
+          <p><strong>Dilution:</strong> adding water lowers [CH<sub>3</sub>COOH] and [CH<sub>3</sub>COO<sup>−</sup>] by the same amount. The ratio stays the same, therefore diluting a buffer does not change its pH.</p>
+          <p><strong>Capacity:</strong> 0.40 mol of CH<sub>3</sub>COO<sup>−</sup> can use up at most 0.40 mol of H<sub>3</sub>O<sup>+</sup>. The pH stays close to 4.74 at first, but once most of the CH<sub>3</sub>COO<sup>−</sup> is used up, it starts to drop quickly.</p>
+          <p><strong>Recall:</strong> this is the buffer region of the titration curve from Part 3.3, read the other way.</p>
+          <p>In the simulation, click the “Next step” button to keep adding HCl and watch the pH and the two bars. The “Dilution” tab dilutes the buffer tenfold.</p>
+        </article>
+
+        <article class="guide-beat" id="p43-hh" data-nav="Henderson-Hasselbalch" data-badge="The Henderson-Hasselbalch equation">
+          <h2>The Henderson-Hasselbalch Equation</h2>
+          <p>When the acid and base are not equal, we need a way to find the pH. One way we use K<sub>a</sub> is to build an equation for any buffer.</p>
+          <p><strong>Deriving it:</strong> we start with K<sub>a</sub>, take −log of both sides, and rearrange. The steps are in the simulation.</p>
+          <p><strong>The equation:</strong> pH = pK<sub>a</sub> + log([A<sup>−</sup>] ÷ [HA]).<br>
+          <strong>Equal amounts:</strong> log 1 = 0, so pH = pK<sub>a</sub> again.<br>
+          <strong>More base than acid:</strong> the log is positive, so the pH is ABOVE pK<sub>a</sub>.<br>
+          <strong>More acid than base:</strong> the pH is BELOW pK<sub>a</sub>.</p>
+          <p><strong>Watch for:</strong> [A<sup>−</sup>], the conjugate base, goes on the TOP of the ratio.</p>
+          <p>In the simulation, click the “Next step” button to derive the equation, then to find the pH of a buffer made from a mass of NaCH<sub>3</sub>COO. Then try “Your turn”.</p>
+        </article>
+
+        <article class="guide-beat" id="p43-make" data-nav="Making a buffer" data-badge="Making a buffer">
+          <h2>Making a Buffer</h2>
+          <p>If we need a buffer at a certain pH, Henderson-Hasselbalch tells us how to make it.</p>
+          <p><strong>Step 1:</strong> choose a weak acid whose pK<sub>a</sub> is close to the pH we want. A buffer works best within about 1 pH unit of its pK<sub>a</sub>.<br>
+          <strong>Step 2:</strong> use Henderson-Hasselbalch to find the ratio [A<sup>−</sup>] ÷ [HA] = 10<sup>(pH − pKa)</sup>.<br>
+          <strong>Step 3:</strong> make it from the weak acid and a soluble salt of its conjugate base (Data Booklet page 4).</p>
+          <p>In the simulation, click the “Next step” button to plan a buffer at pH 5.00. Then type any pH into the box to see which acid on the table we would use.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p43-blood" data-nav="Buffers in the body" data-badge="Buffers in the body">
+          <h2>Buffers in the Body</h2>
+          <p>Our blood is a buffer. Without it, eating a tomato or drinking lemon juice would change the pH of our blood enough to kill us.</p>
+          <p><strong>Haemoglobin:</strong> carries O<sub>2</sub> in the blood: HHb + O<sub>2</sub> + H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + HbO<sub>2</sub><sup>−</sup>. Blood works best at pH 7.35.<br>
+          <strong>Acidosis (pH below 7.20):</strong> too much H<sub>3</sub>O<sup>+</sup> shifts the equilibrium left, so O<sub>2</sub> does not bind to haemoglobin as well.<br>
+          <strong>Alkalosis (pH above 7.50):</strong> too little H<sub>3</sub>O<sup>+</sup> shifts it right, so the O<sub>2</sub> is not released where it is needed.</p>
+          <p><strong>The CO<sub>2</sub> / HCO<sub>3</sub><sup>−</sup> buffer:</strong> the main buffer in the blood. CO<sub>2</sub>(aq) + 2 H<sub>2</sub>O ⇌ H<sub>3</sub>O<sup>+</sup> + HCO<sub>3</sub><sup>−</sup>, linked to the CO<sub>2</sub>(g) we breathe out. With the Data Booklet's K<sub>a</sub>, pK<sub>a</sub> = 6.37, so at pH 7.35, blood holds about 10 HCO<sub>3</sub><sup>−</sup> for each CO<sub>2</sub>.</p>
+          <p><strong>The H<sub>2</sub>PO<sub>4</sub><sup>−</sup> / HPO<sub>4</sub><sup>2−</sup> buffer:</strong> keeps the pH steady inside our cells (pK<sub>a</sub> = 7.21).</p>
+          <p>In the simulation, use the tabs to hold our breath or hyperventilate, and click the “Next step” button to watch each equilibrium shift. Then try “Your turn”.</p>
+          <p class="ab-practice"><b>Practice in Hebden:</b> questions 131 to 143.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 4.4 ================= -->
+    <section class="guide-part part-start" id="part-44" aria-labelledby="p44-title">
+    <article class="guide-beat brief-beat" id="p44-brief" data-nav="Part 4.4: Before we begin" data-badge="Part 4.4: Before we begin">
+      <h2 id="p44-title">Part 4.4: Acid-Base Structures</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>I can hypothesize why one acid would be stronger or weaker than another acid within the same “type” based on the structure of that acid.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and predicting:</strong> We will hypothesize why one acid is stronger than another based on its structure.</li>
+            <li><strong>Processing and analyzing data and information:</strong> We will seek patterns and trends in acid strength using electronegativity, bond strength and other periodic table trends.</li>
+            <li><strong>Communicating:</strong> We will use Lewis structures and 3D models to explain how a proton is donated or accepted.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p44-bond" data-nav="Losing the H⁺" data-badge="Losing the H⁺">
+          <h2>Losing the H<sup>+</sup></h2>
+          <p>So far, we have used the table to tell us which acid is stronger. In this Part, we will look at the structure of each acid to see WHY.</p>
+          <p><strong>Recall:</strong> an acid donates H<sup>+</sup> when its H–A bond breaks, and the bonding pair of electrons stays with A.</p>
+          <p><strong>What makes that easier:</strong><br>
+          <strong>A more polar bond:</strong> if A pulls the shared electrons harder (higher electronegativity), the H is more positive and leaves more easily.<br>
+          <strong>A weaker bond:</strong> a longer bond takes less energy to break.<br>
+          <strong>A more stable conjugate base:</strong> if the negative charge left behind is spread over more atoms, the H<sup>+</sup> is less likely to come back.</p>
+          <p><strong>Watching the strength:</strong> in the ball and stick and space-filling models, the yellow dots are electrons moving around the molecule. They spend more time around the atoms that attract them more strongly. In a weak acid, they still go around the H often. In a strong acid, they hardly ever reach the H, so the H sits further out on its own, and it is redder (red is the colour of H<sup>+</sup>).</p>
+          <p>In the simulation, click the “Next step” button to watch HF give its H<sup>+</sup> to water. Switch between the models to see the electrons stay on F.</p>
+        </article>
+
+        <article class="guide-beat" id="p44-binary" data-nav="Binary acids" data-badge="Binary acids">
+          <h2>Binary Acids</h2>
+          <p>A binary acid is H bonded to one other element. Two trends decide how strong it is.</p>
+          <p><strong>Down a group (HF, HCl, HBr, HI):</strong> the atom gets bigger, so the bond gets longer and weaker. HCl, HBr and HI are strong, but HF is weak (K<sub>a</sub> = 3.5 × 10<sup>−4</sup>), even though F is the most electronegative element.<br>
+          <strong>Across a period (CH<sub>4</sub>, NH<sub>3</sub>, H<sub>2</sub>O, HF):</strong> the atoms are about the same size, but electronegativity goes up. The bond gets more polar, so the acid gets stronger.</p>
+          <p><strong>Notice:</strong> down a group, SIZE matters most. Across a period, ELECTRONEGATIVITY matters most.</p>
+          <p>In the simulation, the molecules are drawn to scale. Use the tabs to go down a group or across a period, and click the “Next step” button to show the trend. In ball and stick or space-filling, watch how often the electrons go around each H, and how far out each H sits.</p>
+        </article>
+
+        <article class="guide-beat" id="p44-central" data-nav="Oxoacids: the central atom" data-badge="Oxoacids: the central atom">
+          <h2>Oxoacids: the Central Atom</h2>
+          <p>An oxoacid has its H bonded to an O, and the O bonded to a central atom. HOCl, HOBr and HOI all have the same shape, so we can compare the central atom.</p>
+          <p><strong>Electronegativity:</strong> Cl (3.0) pulls harder than Br (2.8), which pulls harder than I (2.5).</p>
+          <p><strong>Why it matters:</strong> a more electronegative central atom pulls electrons away from the O. The O then pulls the electrons in the O–H bond closer, so the H is more positive and leaves more easily. Therefore HOCl is the strongest of the three.</p>
+          <p>In the simulation, switch to ball and stick or space-filling and watch the electrons. The more electronegative the central atom, the more time the electrons spend around it and the O, and the less around the H. Therefore the H sits further out on its own, from HOI to HOCl. Click the “Next step” button to go through it one idea at a time.</p>
+        </article>
+
+        <article class="guide-beat" id="p44-oxygens" data-nav="Oxoacids: more oxygens" data-badge="Oxoacids: more oxygens">
+          <h2>Oxoacids: More Oxygens</h2>
+          <p>HClO, HClO<sub>2</sub>, HClO<sub>3</sub> and HClO<sub>4</sub> all have Cl in the middle. The only difference is the number of O atoms.</p>
+          <p><strong>More O atoms:</strong> each extra O pulls more electrons away from the Cl, and from the O–H bond, so the H leaves more easily.<br>
+          <strong>A more stable conjugate base:</strong> once the H<sup>+</sup> leaves, the negative charge spreads over every O. More O atoms means the charge is spread further.</p>
+          <p><strong>Therefore:</strong> HClO &lt; HClO<sub>2</sub> &lt; HClO<sub>3</sub> &lt; HClO<sub>4</sub>. HClO<sub>4</sub> is the strongest acid on the table.</p>
+          <p><strong>In the Data Booklet:</strong> the same pattern shows up for HNO<sub>2</sub> (4.6 × 10<sup>−4</sup>) and HNO<sub>3</sub> (strong), and for H<sub>2</sub>SO<sub>3</sub> (1.5 × 10<sup>−2</sup>) and H<sub>2</sub>SO<sub>4</sub> (strong).</p>
+          <p>In the simulation, switch to ball and stick or space-filling and watch the electrons. Each extra O attracts more of them, so they spend less time around the H, and the H sits further out on its own. Click the “Next step” button to go through it, then to remove the H<sup>+</sup>: its bonding pair stays on the O, and the charge spreads.</p>
+        </article>
+
+        <article class="guide-beat" id="p44-poly" data-nav="One proton at a time" data-badge="One proton at a time">
+          <h2>One Proton at a Time</h2>
+          <p>In Part 1.1, we met polyprotic acids. Each H<sup>+</sup> they lose is harder to remove than the one before.</p>
+          <p><strong>Why:</strong> every H<sup>+</sup> that leaves makes the ion left behind more negative. A more negative ion attracts the next H<sup>+</sup> more strongly, so it does not leave as easily.</p>
+          <p><strong>For example:</strong> H<sub>3</sub>PO<sub>4</sub> (K<sub>a</sub> = 7.5 × 10<sup>−3</sup>), H<sub>2</sub>PO<sub>4</sub><sup>−</sup> (6.2 × 10<sup>−8</sup>), HPO<sub>4</sub><sup>2−</sup> (2.2 × 10<sup>−13</sup>). Each step is about 100 000 times weaker.</p>
+          <p>In the simulation, click the “Next step” button to remove one H<sup>+</sup> at a time. The “Citric acid” tab shows the same pattern.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p44-predict" data-nav="Your turn to predict" data-badge="Your turn to predict">
+          <h2>Your Turn to Predict</h2>
+          <p>Now it is your turn to predict. For each pair, decide which acid is stronger, and which trend tells us.</p>
+          <p><strong>Recall:</strong><br>
+          <strong>Down a group:</strong> a bigger atom, a weaker bond, a stronger acid.<br>
+          <strong>Across a period:</strong> more electronegative, a more polar bond, a stronger acid.<br>
+          <strong>Oxoacids:</strong> a more electronegative central atom, or more O atoms, makes a stronger acid.<br>
+          <strong>Polyprotic acids:</strong> each H<sup>+</sup> is harder to remove than the last.</p>
+          <p>In the simulation, answer each card. A card turns green for a correct answer.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="assets/ab-chem.js?v=4"></script>
+  <script src="assets/ab-draw.js?v=20261129h"></script>
+  <script src="assets/ab-draw-2.js?v=4"></script>
+  <script src="assets/ab-draw-3.js?v=11"></script>
+  <script src="assets/ab-draw-4.js?v=9"></script>
+  <script src="assets/ab-ui.js?v=5"></script>
+  <script src="../solubility/assets/sol-ui.js?v=1"></script>
+  <script src="../equilibrium/assets/ice-ui.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="assets/ab-guide-4.js?v=10"></script>
+  <script src="assets/ab-guide.js?v=28"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>
