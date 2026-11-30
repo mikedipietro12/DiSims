@@ -3,9 +3,11 @@
    the look: Space Grotesk / Space Mono, white trays with ink borders, keycap buttons, sentence-case labels,
    the shared accent blue for chrome, and dark mode (../../assets/theme.js).
 
-   Kept from the original suite on purpose (user, 2026-11-28): the particle colours and the data inks.
-     proton / ember  #a85a32   neutron / olive  #7e8c45   electron / mustard  #c4a35a
-   Only the paper, ink, line and signal tokens change. Everything else is component overrides.
+   Particle colours match the later units' charge colours (user, 2026-11-29): proton #e8264f (the δ+ red),
+   electron #ffc21a (the δ− yellow), neutron #9aa3b3 (neutral grey). --electron-ink / --neutron-ink are the
+   readable versions for text and thin lines. The data inks stay from the original suite:
+     ember #a85a32 (energy, IE)   olive #7e8c45   mustard #c4a35a (s-block, spin up)   phosphor #5c6b28 (spectra)
+   Everything else is component overrides.
 
    Selectors are wrapped as `.module-wrap :is(...)` so they outrank the inline rules they replace
    (an inline `.atom-card .ie-kicker` and this file's `.module-wrap :is(.ie-kicker, ...)` tie, and this
@@ -49,6 +51,13 @@
   --font-body:'Space Grotesk',Helvetica,sans-serif;
   --font-mono:'Space Mono',ui-monospace,monospace;
   --on-ink:#ffffff;
+
+  /* particles: the later units' charge colours (this file loads after each module's inline tokens) */
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
+  --electron-ink:#9a6c00;   /* electron as text or a thin line on white */
+  --neutron-ink:#5b6474;
 }
 
 /* -------- page -------- */
@@ -376,6 +385,8 @@ body::before{display:none !important;}   /* the paper grain */
   --plate:#262c3a;
   --plate-ink:#ffffff;
   /* data inks as text: lighter on black. Particle fills (--proton, --neutron, --electron) stay. */
+  --electron-ink:#ffc21a;
+  --neutron-ink:#aeb5c4;
   --ember:#e3926a;
   --olive-deep:#b5c47a;
   --phosphor:#b5c47a;        /* measured data and PES peaks, as lines and text */

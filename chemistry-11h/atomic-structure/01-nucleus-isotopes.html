@@ -34,9 +34,9 @@
   --ink-soft:#33301f;
   --dim:#55513f;
   --faint:#6f6b59;
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
   --success:#4f5a28;
   --error:#a85a32;
   --neon:#c4a35a;
@@ -184,9 +184,9 @@ body::before{
 }
 .hud .counts span{margin-right:1.15rem;font-variant-numeric:tabular-nums;font-weight:600;}
 .hud .counts .proton-count{color:var(--proton);}
-.hud .counts .neutron-count{color:var(--olive-deep);}
+.hud .counts .neutron-count{color:var(--neutron-ink);}
 .hud .counts .mass-count{color:var(--ink);}
-.hud .counts .electron-count{color:var(--mustard);}
+.hud .counts .electron-count{color:var(--electron-ink);}
 
 .particle-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 1rem;border:1px solid var(--ink);}
 .particle-btn{
@@ -205,9 +205,9 @@ body::before{
   box-shadow:inset -2px -2px 0 rgba(22,20,14,0.28), inset 2px 2px 0 rgba(255,255,240,0.25);
 }
 .particle-btn .sym{color:var(--faint);font-weight:500;font-size:var(--label-sm);letter-spacing:0.04em;}
-.particle-btn.proton .orb{background:radial-gradient(circle at 32% 28%, #e8b48a, #a85a32 58%, #5a2c16);}
-.particle-btn.neutron .orb{background:radial-gradient(circle at 32% 28%, #d4dc90, #7e8c45 58%, #3d4420);}
-.particle-btn.electron .orb{background:radial-gradient(circle at 32% 28%, #e8d9a8, #c4a35a 58%, #6a5530);border-color:#6a5530;}
+.particle-btn.proton .orb{background:radial-gradient(circle at 32% 28%, #ff9aae, #e8264f 58%, #8c0f2c);}
+.particle-btn.neutron .orb{background:radial-gradient(circle at 32% 28%, #e4e8ef, #9aa3b3 58%, #4a5264);}
+.particle-btn.electron .orb{background:radial-gradient(circle at 32% 28%, #fff0b8, #ffc21a 58%, #9a6c00);border-color:#9a6c00;}
 .particle-hint{
   font-size:0.95rem;line-height:1.5;color:var(--dim);
   text-align:center;text-wrap:pretty;
@@ -851,7 +851,7 @@ body::before{
 .task-kicker::before,.mod-tag::before{display:none;}
 .task-kicker .step{letter-spacing:normal;}
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1308,7 +1308,7 @@ syncCanvasTheme();
 // knockout behind canvas labels: the stage colour, so rings and haze don't run through the letters
 function stageKnock(a) { return `rgba(${STAGE_RGB[0]},${STAGE_RGB[1]},${STAGE_RGB[2]},${a})`; }
 window.addEventListener('themechange', () => { syncCanvasTheme(); if (typeof draw === 'function') draw(0); });
-const PARTICLE_HEX = { proton: '#a85a32', neutron: '#7e8c45', electron: '#c4a35a' };
+const PARTICLE_HEX = { proton: '#e8264f', neutron: '#9aa3b3', electron: '#ffc21a' };
 
 function hexToRgb(hex) {
   const h = String(hex).replace('#', '');

@@ -179,7 +179,7 @@
 }
 .spin-arrow{
   width:0.9rem;height:2.3rem;display:block;flex-shrink:0;
-  color:var(--electron);
+  color:var(--electron-ink);
   overflow:visible;
 }
 .spin-arrow.up{color:var(--mustard);}
@@ -206,7 +206,7 @@
 }
 .tray-e{
   width:1.55rem;height:1.55rem;border-radius:0;border:1px solid var(--ink);
-  background:radial-gradient(circle at 32% 28%,#e8d49a 0%,#c4a35a 48%,#8a6e2e 100%);
+  background:radial-gradient(circle at 32% 28%,#fff0b8 0%,#ffc21a 48%,#9a6c00 100%);
   cursor:grab;touch-action:none;
 }
 .tray-e:active{cursor:grabbing;}
@@ -237,7 +237,7 @@
 .ghost-drag{
   position:fixed;pointer-events:none;z-index:40;
   width:1.55rem;height:1.55rem;border:1px solid var(--ink);
-  background:radial-gradient(circle at 32% 28%,#e8d49a 0%,#c4a35a 48%,#8a6e2e 100%);
+  background:radial-gradient(circle at 32% 28%,#fff0b8 0%,#ffc21a 48%,#9a6c00 100%);
   opacity:0.92;transform:translate(-50%,-50%);
 }
 @media(prefers-reduced-motion:reduce){
@@ -442,7 +442,7 @@
   letter-spacing:0.12em;text-transform:uppercase;color:var(--signal);margin:0;
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1305,7 +1305,7 @@
     nucGrad.setAttribute('cx', '32%');
     nucGrad.setAttribute('cy', '28%');
     nucGrad.setAttribute('r', '68%');
-    [['0%','#e8b48a'],['45%','#a85a32'],['100%','#5a2c16']].forEach(([o, c]) => {
+    [['0%','#ff9aae'],['45%','#e8264f'],['100%','#8c0f2c']].forEach(([o, c]) => {
       const s = document.createElementNS(SVG_NS, 'stop');
       s.setAttribute('offset', o);
       s.setAttribute('stop-color', c);
@@ -1319,10 +1319,10 @@
     coreGrad.setAttribute('cy', '50%');
     coreGrad.setAttribute('r', '50%');
     [
-      [0, 'rgba(184,145,48,0.78)'],
-      [0.35, 'rgba(196,163,90,0.55)'],
-      [0.7, 'rgba(196,163,90,0.2)'],
-      [1, 'rgba(196,163,90,0)']
+      [0, 'rgba(240,170,0,0.78)'],
+      [0.35, 'rgba(255,194,26,0.55)'],
+      [0.7, 'rgba(255,194,26,0.2)'],
+      [1, 'rgba(255,194,26,0)']
     ].forEach(([o, c]) => {
       const s = document.createElementNS(SVG_NS, 'stop');
       s.setAttribute('offset', (o * 100) + '%');

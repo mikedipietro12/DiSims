@@ -24,9 +24,9 @@
   --neon:#c4a35a;       /* alias of --mustard / --electron (legacy token name) */
 
   /* particles */
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
 
   /* inverted plate — the black-tee panel */
   --plate:#050505;

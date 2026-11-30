@@ -34,9 +34,9 @@
   --ink-soft:#33301f;
   --dim:#55513f;
   --faint:#6f6b59;
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
   --success:#4f5a28;
   --error:#a85a32;
   --neon:#c4a35a;
@@ -405,12 +405,12 @@ h1,.task-title{
 }
 .atom-svg .e-marker{
   fill:var(--electron);
-  stroke:#6a5530;
+  stroke:#9a6c00;
   stroke-width:1;
 }
 .atom-svg .e-valence{
   fill:var(--electron);
-  stroke:#6a5530;
+  stroke:#9a6c00;
   stroke-width:1;
 }
 .atom-svg .nuc-label,
@@ -467,7 +467,7 @@ h1,.task-title{
 .eq .eq-den{padding-top:0.22rem;}
 .eq .eq-v{color:var(--ember);font-weight:600;}
 .eq .eq-q1{color:var(--proton);font-weight:600;transition:font-size 0.25s ease;}
-.eq .eq-q2{color:var(--electron);font-weight:600;}
+.eq .eq-q2{color:var(--electron-ink);font-weight:600;}
 .eq .eq-d{color:var(--olive-deep);font-weight:600;}
 .eq .eq-k{color:var(--faint);}
 .eq-note{
@@ -960,7 +960,7 @@ h1,.task-title{
 }
 .nuc-tip .tip-eq{color:var(--plate-ink);margin-top:0.2rem;}
 .nuc-tip .tip-cc{color:var(--mustard);font-weight:600;}
-.nuc-tip .tip-z{color:#e8b48a;font-weight:600;}
+.nuc-tip .tip-z{color:#ff9aae;font-weight:600;}
 
 .page-nav{
   margin-top:1.35rem;
@@ -1424,7 +1424,7 @@ h1,.task-title{
   .atom-svg .shell-orbit-inner{animation:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1753,11 +1753,11 @@ function addNegCoreDisk(defs, parent, cx, cy, radius, uid, strength) {
   grad.setAttribute('r', '50%');
   /* Soft mustard veil — outer e⁻ can't "see" the nucleus through the core. */
   const stops = [
-    [0,   `rgba(184,145,48,${0.82 * strength})`],
-    [0.28,`rgba(196,163,90,${0.64 * strength})`],
-    [0.55,`rgba(168,130,42,${0.42 * strength})`],
-    [0.78,`rgba(196,163,90,${0.18 * strength})`],
-    [1,   'rgba(196,163,90,0)']
+    [0,   `rgba(240,170,0,${0.82 * strength})`],
+    [0.28,`rgba(255,194,26,${0.64 * strength})`],
+    [0.55,`rgba(226,160,0,${0.42 * strength})`],
+    [0.78,`rgba(255,194,26,${0.18 * strength})`],
+    [1,   'rgba(255,194,26,0)']
   ];
   stops.forEach(([o, c]) => {
     const s = document.createElementNS(SVG_NS, 'stop');
@@ -1862,9 +1862,9 @@ function buildAtomSVG(opts) {
   grad.setAttribute('cy', '28%');
   grad.setAttribute('r', '68%');
   [
-    ['0%', '#e8b48a'],
-    ['45%', '#a85a32'],
-    ['100%', '#5a2c16']
+    ['0%', '#ff9aae'],
+    ['45%', '#e8264f'],
+    ['100%', '#8c0f2c']
   ].forEach(([o, c]) => {
     const s = document.createElementNS(SVG_NS, 'stop');
     s.setAttribute('offset', o);

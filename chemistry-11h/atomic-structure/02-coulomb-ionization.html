@@ -34,9 +34,9 @@
   --ink-soft:#33301f;
   --dim:#55513f;
   --faint:#6f6b59;
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
   --success:#4f5a28;
   --error:#a85a32;
   --neon:#c4a35a;
@@ -672,7 +672,7 @@ h1,.task-title{
 .ion-eq .eq-den{padding-top:0.25rem;}
 .ion-eq .eq-v{color:var(--ember);font-weight:600;}
 .ion-eq .eq-q1{color:var(--proton);font-weight:600;}
-.ion-eq .eq-q2{color:var(--electron);font-weight:600;text-shadow:0 0 0 transparent;}
+.ion-eq .eq-q2{color:var(--electron-ink);font-weight:600;text-shadow:0 0 0 transparent;}
 .ion-eq .eq-d{color:var(--olive-deep);font-weight:600;}
 .ion-eq .eq-k{color:var(--faint);}
 .ion-eq-wrap.no-eq .ion-eq{display:none;}
@@ -901,7 +901,7 @@ h1,.task-title{
   .practice-answers[hidden]{display:block;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1044,14 +1044,14 @@ h1,.task-title{
       <svg class="practice-line" viewBox="16 0 340 88" role="img" aria-label="Three particles on a line: charge plus 2, then distance d to charge plus 1, then distance one-half d to charge minus 1.">
         <defs>
           <radialGradient id="practiceGradPlus" cx="35%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="#d4a07a"/>
-            <stop offset="45%" stop-color="#a85a32"/>
-            <stop offset="100%" stop-color="#4a2614"/>
+            <stop offset="0%" stop-color="#ff9aae"/>
+            <stop offset="45%" stop-color="#e8264f"/>
+            <stop offset="100%" stop-color="#7a0c26"/>
           </radialGradient>
           <radialGradient id="practiceGradMinus" cx="35%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="#e0c98a"/>
-            <stop offset="45%" stop-color="#c4a35a"/>
-            <stop offset="100%" stop-color="#5a4820"/>
+            <stop offset="0%" stop-color="#fff0b8"/>
+            <stop offset="45%" stop-color="#ffc21a"/>
+            <stop offset="100%" stop-color="#8a6000"/>
           </radialGradient>
         </defs>
         <!-- track: +2 at 48, +1 at 48+168=216 (gap d), −1 at 216+84=300 (gap ½d) -->
@@ -1070,14 +1070,14 @@ h1,.task-title{
         <svg class="practice-he-fig" viewBox="0 0 220 150" role="img" aria-label="Figure 2. Helium atom model: nucleus charge plus 2 at the center, with two electrons of charge minus 1 on opposite sides. Each electron is distance d from the nucleus; the electrons are 2d apart.">
           <defs>
             <radialGradient id="heGradNucleus" cx="35%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#d4a07a"/>
-              <stop offset="45%" stop-color="#a85a32"/>
-              <stop offset="100%" stop-color="#4a2614"/>
+              <stop offset="0%" stop-color="#ff9aae"/>
+              <stop offset="45%" stop-color="#e8264f"/>
+              <stop offset="100%" stop-color="#7a0c26"/>
             </radialGradient>
             <radialGradient id="heGradElectron" cx="35%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#e0c98a"/>
-              <stop offset="45%" stop-color="#c4a35a"/>
-              <stop offset="100%" stop-color="#5a4820"/>
+              <stop offset="0%" stop-color="#fff0b8"/>
+              <stop offset="45%" stop-color="#ffc21a"/>
+              <stop offset="100%" stop-color="#8a6000"/>
             </radialGradient>
           </defs>
           <text class="fig-caption" x="110" y="14">Figure 2</text>
@@ -2408,13 +2408,13 @@ function drawNucleus() {
   const base = Math.min(ION.iW, ION.iH);
   const pR = Math.max(6, base * 0.020);
   if (a.protons === 1) {
-    drawSoftOrb(ION.cx, ION.cy, pR * 1.35, '#a85a32', alpha);
+    drawSoftOrb(ION.cx, ION.cy, pR * 1.35, '#e8264f', alpha);
     return;
   }
   if (a.protons === 2) {
     const spread = pR * 0.85;
-    drawSoftOrb(ION.cx - spread * 0.55, ION.cy, pR, '#a85a32', alpha);
-    drawSoftOrb(ION.cx + spread * 0.55, ION.cy, pR, '#a85a32', alpha);
+    drawSoftOrb(ION.cx - spread * 0.55, ION.cy, pR, '#e8264f', alpha);
+    drawSoftOrb(ION.cx + spread * 0.55, ION.cy, pR, '#e8264f', alpha);
     return;
   }
   // lithium — three soft protons clustered
@@ -2424,7 +2424,7 @@ function drawNucleus() {
     { x: ION.cx + spread * 0.55, y: ION.cy - spread * 0.35 },
     { x: ION.cx, y: ION.cy + spread * 0.55 }
   ];
-  spots.forEach(s => drawSoftOrb(s.x, s.y, pR, '#a85a32', alpha));
+  spots.forEach(s => drawSoftOrb(s.x, s.y, pR, '#e8264f', alpha));
 }
 
 function innerShellGeom() {
@@ -2479,7 +2479,7 @@ function drawInnerShellCloud() {
   rebuildInnerShellDots(g);
 
   // yellowish density — distinct from the ember attract oval
-  const rgb = hexToRgb('#d2b84a');
+  const rgb = hexToRgb('#ffc21a');
   const washA = 0.22;
   const dotA = 0.4;
   const DOT_R = 1.1;
@@ -2531,7 +2531,7 @@ function drawInnerElectrons() {
     const ang = ION.innerAngle + (i * Math.PI * 2) / n;
     const x = ION.cx + Math.cos(ang) * r;
     const y = ION.cy + Math.sin(ang) * r;
-    drawSoftOrb(x, y, eR, '#c4a35a', alpha);
+    drawSoftOrb(x, y, eR, '#ffc21a', alpha);
     if (alpha > 0.4) {
       ictx.save();
       ictx.globalAlpha = alpha;
@@ -2558,7 +2558,7 @@ function drawSharedShellElectrons() {
     const ang = ION.shellAngle + (i * Math.PI * 2) / n;
     const x = ION.cx + Math.cos(ang) * r0;
     const y = ION.cy + Math.sin(ang) * r0;
-    drawSoftOrb(x, y, eR, '#c4a35a', alpha);
+    drawSoftOrb(x, y, eR, '#ffc21a', alpha);
     if (alpha > 0.4) {
       ictx.save();
       ictx.globalAlpha = alpha;
@@ -2688,7 +2688,7 @@ function drawIonElectron() {
   const base = Math.min(ION.iW, ION.iH);
   const eR = Math.max(4.5, base * 0.013);
   const alpha = ION.fadeAtom;
-  drawSoftOrb(ION.ex, ION.ey, eR, '#c4a35a', alpha);
+  drawSoftOrb(ION.ex, ION.ey, eR, '#ffc21a', alpha);
   if (alpha > 0.4) {
     ictx.save();
     ictx.globalAlpha = alpha;
@@ -2704,7 +2704,7 @@ function drawIonElectron() {
 /** Soft yellowish density around a finale-plate nucleus (real Li). */
 function drawFinaleShieldCloud(cx, cy, r, alpha) {
   if (!ictx || alpha <= 0.01 || r <= 0) return;
-  const rgb = hexToRgb('#d2b84a');
+  const rgb = hexToRgb('#ffc21a');
   ictx.save();
   ictx.translate(cx, cy);
   ictx.globalAlpha = alpha;
@@ -2722,13 +2722,13 @@ function drawFinaleShieldCloud(cx, cy, r, alpha) {
 
 function drawFinaleNucleus(cx, cy, protons, alpha, pR) {
   if (protons === 1) {
-    drawSoftOrb(cx, cy, pR * 1.35, '#a85a32', alpha);
+    drawSoftOrb(cx, cy, pR * 1.35, '#e8264f', alpha);
     return;
   }
   if (protons === 2) {
     const spread = pR * 0.85;
-    drawSoftOrb(cx - spread * 0.55, cy, pR, '#a85a32', alpha);
-    drawSoftOrb(cx + spread * 0.55, cy, pR, '#a85a32', alpha);
+    drawSoftOrb(cx - spread * 0.55, cy, pR, '#e8264f', alpha);
+    drawSoftOrb(cx + spread * 0.55, cy, pR, '#e8264f', alpha);
     return;
   }
   const spread = pR * 0.95;
@@ -2737,11 +2737,11 @@ function drawFinaleNucleus(cx, cy, protons, alpha, pR) {
     { x: cx + spread * 0.55, y: cy - spread * 0.35 },
     { x: cx, y: cy + spread * 0.55 }
   ];
-  spots.forEach(s => drawSoftOrb(s.x, s.y, pR, '#a85a32', alpha));
+  spots.forEach(s => drawSoftOrb(s.x, s.y, pR, '#e8264f', alpha));
 }
 
 function drawFinaleElectron(x, y, eR, alpha) {
-  drawSoftOrb(x, y, eR, '#c4a35a', alpha);
+  drawSoftOrb(x, y, eR, '#ffc21a', alpha);
   if (alpha > 0.4) {
     ictx.save();
     ictx.globalAlpha = alpha;

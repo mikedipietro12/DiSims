@@ -34,9 +34,9 @@
   --ink-soft:#33301f;
   --dim:#55513f;
   --faint:#6f6b59;
-  --proton:#a85a32;
-  --neutron:#7e8c45;
-  --electron:#c4a35a;
+  --proton:#e8264f;
+  --neutron:#9aa3b3;
+  --electron:#ffc21a;
   --success:#4f5a28;
   --error:#a85a32;
   --neon:#c4a35a;
@@ -1115,7 +1115,7 @@ input[type="range"]:focus-visible{
   #stuckBtn,.module-footer,.controls,input[type="range"],.eq-bridge{display:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1397,7 +1397,7 @@ const INK = {
   olive: '#7e8c45',
   mustard: '#c4a35a',
   photon: '#6b4a78',
-  proton: '#a85a32',
+  proton: '#e8264f',
   dim: '#5b6474',
   grid: 'rgba(29,36,51,0.1)'
 };
@@ -2198,9 +2198,9 @@ function ionShellRadii(nShells){
 
 function drawElectronMarker(x, y, r){
   const eg = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
-  eg.addColorStop(0, 'rgba(232,226,200,0.95)');
-  eg.addColorStop(0.45, 'rgba(196,163,90,0.9)');
-  eg.addColorStop(1, 'rgba(196,163,90,0.25)');
+  eg.addColorStop(0, 'rgba(255,240,184,0.95)');
+  eg.addColorStop(0.45, 'rgba(255,194,26,0.9)');
+  eg.addColorStop(1, 'rgba(255,194,26,0.25)');
   ctx.fillStyle = eg;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -2247,9 +2247,9 @@ function drawIonScene(){
   if(innerTotal > 0){
     const rCore = (radii[Math.max(0, radii.length - 2)] || 30) + 10;
     const cg = ctx.createRadialGradient(cx, cy, coreR * 0.4, cx, cy, rCore);
-    cg.addColorStop(0, 'rgba(196,163,90,0.28)');
-    cg.addColorStop(0.55, 'rgba(196,163,90,0.12)');
-    cg.addColorStop(1, 'rgba(196,163,90,0)');
+    cg.addColorStop(0, 'rgba(255,194,26,0.28)');
+    cg.addColorStop(0.55, 'rgba(255,194,26,0.12)');
+    cg.addColorStop(1, 'rgba(255,194,26,0)');
     ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.arc(cx, cy, rCore, 0, Math.PI * 2);
@@ -2258,9 +2258,9 @@ function drawIonScene(){
 
   // Soft-shaded nucleus (Module 03 default)
   const g = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, coreR);
-  g.addColorStop(0, '#e8b48a');
-  g.addColorStop(0.45, '#a85a32');
-  g.addColorStop(1, '#5a2c16');
+  g.addColorStop(0, '#ff9aae');
+  g.addColorStop(0.45, '#e8264f');
+  g.addColorStop(1, '#8c0f2c');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.arc(cx, cy, coreR, 0, Math.PI * 2);

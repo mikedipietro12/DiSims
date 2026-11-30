@@ -139,7 +139,7 @@
 .atom-svg .e-marker,
 .atom-svg .e-valence{
   fill:var(--electron);
-  stroke:#6a5530;
+  stroke:#9a6c00;
   stroke-width:1;
 }
 .atom-svg .nuc-label{
@@ -216,8 +216,8 @@
   width:18px;
   height:18px;
   border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, #e8d49a 0%, var(--electron) 55%, #6a5530 100%);
-  border:1px solid #6a5530;
+  background:radial-gradient(circle at 32% 28%, #fff0b8 0%, var(--electron) 55%, #9a6c00 100%);
+  border:1px solid #9a6c00;
   cursor:grab;
   touch-action:none;
   animation:bucket-wiggle 1.1s ease-in-out infinite;
@@ -433,7 +433,7 @@
   height:1.9rem;
   display:block;
   flex-shrink:0;
-  color:var(--electron);
+  color:var(--electron-ink);
   overflow:visible;
 }
 .spin-arrow.up{color:var(--mustard);}
@@ -452,8 +452,9 @@
 }
 .spin-arrow .barb{fill:currentColor;stroke:none;}
 .atom-svg .e-valence.e-extra{
-  fill:var(--ember);
-  stroke:#6a3a20;
+  fill:var(--electron);
+  stroke:var(--ink);
+  stroke-width:1.8;
   cursor:grab;
 }
 .atom-svg .e-grab-hit{
@@ -536,8 +537,8 @@
   height:22px;
   margin:-11px 0 0 -11px;
   border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, #e8d49a 0%, var(--electron) 55%, #6a5530 100%);
-  border:1px solid #6a5530;
+  background:radial-gradient(circle at 32% 28%, #fff0b8 0%, var(--electron) 55%, #9a6c00 100%);
+  border:1px solid #9a6c00;
   pointer-events:none;
   z-index:40;
 }
@@ -1048,10 +1049,10 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   border-radius:50%;
   background:
     radial-gradient(ellipse at 50% 50%,
-      rgba(196,163,90,0.62) 0%,
-      rgba(196,163,90,0.34) 40%,
-      rgba(196,163,90,0.12) 64%,
-      rgba(196,163,90,0) 78%);
+      rgba(255,194,26,0.62) 0%,
+      rgba(255,194,26,0.34) 40%,
+      rgba(255,194,26,0.12) 64%,
+      rgba(255,194,26,0) 78%);
   opacity:0;
   pointer-events:none;
   z-index:1;
@@ -1073,11 +1074,11 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   filter:blur(1.4px);
   background:
     radial-gradient(ellipse at 24% 50%,
-      rgba(196,163,90,0.88) 0%,
-      rgba(168,90,50,0.32) 26%,
-      rgba(196,163,90,0.42) 48%,
-      rgba(196,163,90,0.12) 70%,
-      rgba(196,163,90,0) 84%);
+      rgba(255,194,26,0.88) 0%,
+      rgba(226,160,0,0.32) 26%,
+      rgba(255,194,26,0.42) 48%,
+      rgba(255,194,26,0.12) 70%,
+      rgba(255,194,26,0) 84%);
 }
 .en-pair-host.is-pull.is-pull-b .en-density{
   width:190px;
@@ -1086,11 +1087,11 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   filter:blur(1.4px);
   background:
     radial-gradient(ellipse at 76% 50%,
-      rgba(196,163,90,0.88) 0%,
-      rgba(168,90,50,0.32) 26%,
-      rgba(196,163,90,0.42) 48%,
-      rgba(196,163,90,0.12) 70%,
-      rgba(196,163,90,0) 84%);
+      rgba(255,194,26,0.88) 0%,
+      rgba(226,160,0,0.32) 26%,
+      rgba(255,194,26,0.42) 48%,
+      rgba(255,194,26,0.12) 70%,
+      rgba(255,194,26,0) 84%);
 }
 .en-pair-host.is-pull.is-pull-even .en-density{
   width:140px;
@@ -1119,8 +1120,8 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   height:14px;
   margin-top:-7px;
   border-radius:50%;
-  background:radial-gradient(circle at 32% 28%, #e8d49a 0%, var(--electron) 55%, #6a5530 100%);
-  border:1px solid #6a5530;
+  background:radial-gradient(circle at 32% 28%, #fff0b8 0%, var(--electron) 55%, #9a6c00 100%);
+  border:1px solid #9a6c00;
 }
 .en-shared-e:first-child{left:0;}
 .en-shared-e:last-child{right:0;}
@@ -1240,7 +1241,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
   .en-simple{transition:none;}
 }
 </style>
-<link rel="stylesheet" href="assets/atomic.css?v=20261128b">
+<link rel="stylesheet" href="assets/atomic.css?v=20261129a">
 <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -1814,11 +1815,11 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     grad.setAttribute('cy', '50%');
     grad.setAttribute('r', '50%');
     [
-      [0,   'rgba(184,145,48,' + (0.82 * strength) + ')'],
-      [0.28,'rgba(196,163,90,' + (0.64 * strength) + ')'],
-      [0.55,'rgba(168,130,42,' + (0.42 * strength) + ')'],
-      [0.78,'rgba(196,163,90,' + (0.18 * strength) + ')'],
-      [1,   'rgba(196,163,90,0)']
+      [0,   'rgba(240,170,0,' + (0.82 * strength) + ')'],
+      [0.28,'rgba(255,194,26,' + (0.64 * strength) + ')'],
+      [0.55,'rgba(226,160,0,' + (0.42 * strength) + ')'],
+      [0.78,'rgba(255,194,26,' + (0.18 * strength) + ')'],
+      [1,   'rgba(255,194,26,0)']
     ].forEach(function (pair) {
       const s = document.createElementNS(SVG_NS, 'stop');
       s.setAttribute('offset', (pair[0] * 100) + '%');
@@ -1889,7 +1890,7 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
     grad.setAttribute('cx', '32%');
     grad.setAttribute('cy', '28%');
     grad.setAttribute('r', '68%');
-    [['0%', '#e8b48a'], ['45%', '#a85a32'], ['100%', '#5a2c16']].forEach(function (pair) {
+    [['0%', '#ff9aae'], ['45%', '#e8264f'], ['100%', '#8c0f2c']].forEach(function (pair) {
       const s = document.createElementNS(SVG_NS, 'stop');
       s.setAttribute('offset', pair[0]);
       s.setAttribute('stop-color', pair[1]);
@@ -3132,11 +3133,11 @@ body.is-e-dragging .bucket-e{cursor:grabbing;}
       g.setAttribute('r', String(rx));
       const s0 = strength == null ? 0.72 : strength;
       [
-        [0, 'rgba(168,90,50,' + (s0 * 0.55).toFixed(2) + ')'],
-        [0.22, 'rgba(196,163,90,' + s0.toFixed(2) + ')'],
-        [0.48, 'rgba(196,163,90,' + (s0 * 0.48).toFixed(2) + ')'],
-        [0.78, 'rgba(196,163,90,' + (s0 * 0.12).toFixed(2) + ')'],
-        [1, 'rgba(196,163,90,0)']
+        [0, 'rgba(226,160,0,' + (s0 * 0.55).toFixed(2) + ')'],
+        [0.22, 'rgba(255,194,26,' + s0.toFixed(2) + ')'],
+        [0.48, 'rgba(255,194,26,' + (s0 * 0.48).toFixed(2) + ')'],
+        [0.78, 'rgba(255,194,26,' + (s0 * 0.12).toFixed(2) + ')'],
+        [1, 'rgba(255,194,26,0)']
       ].forEach(function (pair) {
         const s = document.createElementNS(SVG_NS, 'stop');
         s.setAttribute('offset', (pair[0] * 100) + '%');

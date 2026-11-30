@@ -490,7 +490,7 @@ Continued* (CA5), and the **E** competency from *Bohr Diagrams* (see overlap 1).
   electrons) and shows the valence electron sitting outside the core.
 - **Plate vs page:** the IE-vs-Z plot and the shell diagram share one plate —
   concentric shell rings as hairline arcs, electrons as small `--electron`
-  (mustard) markers on them, the core as a soft shaded cloud carrying its
+  (yellow) markers on them, the core as a soft shaded cloud carrying its
   core-charge value.
   **No orbital paths.**
 - **Discovery arc:** big IE drops (He→Li, Ne→Na) don't match "IE just rises with
@@ -808,10 +808,10 @@ halftone. Whether the plate is SVG+HTML or Canvas, everything below serves that.
 - **Default atom diagram.** Whenever a module draws an *atom* (shell structure,
   PES target, configuration story — not a lone particle sphere from Module 01,
   and not Module 04’s soft radius disk), use the Module 03 shell-model figure as
-  the suite default: soft-shaded `--proton` nucleus (`#e8b48a` → `#a85a32` →
-  `#5a2c16`), hairline concentric shell rings, mustard `--electron` markers on
+  the suite default: soft-shaded `--proton` nucleus (`#ff9aae` → `#e8264f` →
+  `#8c0f2c`), hairline concentric shell rings, yellow `--electron` markers on
   the rings (**static** — never orbiting), and when inner-shell electrons are
-  present a soft mustard core wash (gradient only — no stipple flecks). Element
+  present a soft yellow core wash (gradient only — no stipple flecks). Element
   symbol keeps proper capitalization (§1.7). Match `03-shell-core-charge.html` /
   `buildAtomSVG`. Do not invent a new atom look per module.
 
@@ -848,13 +848,18 @@ capitals (captions, canvas text) does: write it in sentence case.
   down ions summary`, 05–06 `act1–act3`, 07 `act1–act6`, 08 `act1–act5`, 09 `act1–act4`, 10 `act1 act2`; all
   have `briefing` and `debrief`. 02's `part2` renders blank headless (it did before the restyle too).
 
-**Kept from the original suite (user, 2026-11-28): the particle colours and the data inks.**
+**Particle colours match the later units (user, 2026-11-29).** Bonding and IMF use red `#e8264f` for δ+ and
+yellow `#ffc21a` for δ−, so a proton is that red and an electron that yellow. The data inks stay from the original
+suite (2026-11-28). The particle tokens are set in `assets/atomic.css` (it loads after each module's inline tokens).
 
 | Token | Colour | Meaning |
 |---|---|---|
-| `--proton` / `--ember` | `#a85a32` | protons; energy and ionization (IE values) |
-| `--neutron` / `--olive` | `#7e8c45` | neutrons |
-| `--electron` / `--mustard` | `#c4a35a` | the electron, and only the electron. Never neon green |
+| `--proton` | `#e8264f` | protons (sphere shading `#ff9aae` → `#e8264f` → `#8c0f2c`) |
+| `--neutron` | `#9aa3b3` | neutrons, neutral grey (shading `#e4e8ef` → `#9aa3b3` → `#4a5264`); text `--neutron-ink` |
+| `--electron` | `#ffc21a` | the electron, and only the electron (shading `#fff0b8` → `#ffc21a`, outline `#9a6c00`). Electron clouds and core washes are this yellow too. As text or a thin line use `--electron-ink` (`#9a6c00`; `#ffc21a` in dark mode). Never neon green |
+| `--ember` | `#a85a32` | energy and ionization (IE values, attraction washes, energy bars). Not a particle |
+| `--olive` / `--olive-deep` | `#7e8c45` / `#4f5a28` | data ink |
+| `--mustard` | `#c4a35a` | data ink: s-block, spin up, mass-spec paths. No longer the electron |
 | `--phosphor` | `#5c6b28` | measured data, spectra (PES peaks) |
 
 In dark mode the particle *fills* keep these colours; `--ember`, `--olive-deep` and `--phosphor` used as
@@ -1239,10 +1244,10 @@ do not clone the whole file. For tokens and chrome on new work, use `assets/`.
       live redraws; soft shade / no stipple either way; chrome typeset (CSS).
 - [ ] The page links `assets/atomic.css` after its own styles, plus `theme.js`, and is checked in both themes (§7).
       Do not re-paste tokens on unrelated edits.
-- [ ] Electrons / electron markers use mustard `#c4a35a` (`--electron`), never
-      highlighter green.
+- [ ] Electrons / electron markers use yellow `#ffc21a` (`--electron`, outline `#9a6c00`), protons red
+      `#e8264f` (`--proton`), neutrons grey `#9aa3b3` (`--neutron`). Never highlighter green.
 - [ ] Atom diagrams use the Module 03 shell-model default (§6) — soft-shaded
-      nucleus, hairline shells, static mustard markers — not a one-off look.
+      nucleus, hairline shells, static yellow markers — not a one-off look.
 - [ ] Paper ground, hairline rules, `border-radius:0`, grain overlay present.
 - [ ] Chrome is not boxed by default — enclosed containers only where they earn
       their keep (§7).
