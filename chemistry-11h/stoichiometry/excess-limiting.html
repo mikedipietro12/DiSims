@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excess and Limiting Guide: Limiting Reactants, Theoretical Yield, Percentage Yield and Purity | Chemistry 11H</title>
+  <meta name="description" content="Guided lessons on excess and limiting reactants: a burger game, finding the limiting reactant, how much excess is left over, three reactants, theoretical and percentage yield, and percentage purity, all worked as unit analysis.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/chemistry-11h/stoichiometry/excess-limiting.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Excess and Limiting Guide: Limiting Reactants, Theoretical Yield, Percentage Yield and Purity | Chemistry 11H">
+  <meta property="og:description" content="Guided lessons on excess and limiting reactants: a burger game, finding the limiting reactant, how much excess is left over, three reactants, theoretical and percentage yield, and percentage purity, all worked as unit analysis.">
+  <meta property="og:url" content="https://atomicsimulations.ca/chemistry-11h/stoichiometry/excess-limiting.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Excess and Limiting Guide: Limiting Reactants, Theoretical Yield, Percentage Yield and Purity | Chemistry 11H", "url": "https://atomicsimulations.ca/chemistry-11h/stoichiometry/excess-limiting.html", "description": "Guided lessons on excess and limiting reactants: a burger game, finding the limiting reactant, how much excess is left over, three reactants, theoretical and percentage yield, and percentage purity, all worked as unit analysis.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=7">
+  <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=45">
+  <link rel="stylesheet" href="assets/st.css?v=9">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide st-guide">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Unit 4 - Stoichiometry and Solutions</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Guide 3 · Excess and Limiting</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Excess and Limiting</h1>
+      <p>A reaction can only keep going until one of its reactants runs out. In this guide, we will find which reactant runs out first, how much product we can make, how much is left over, and why the product we collect in the lab is usually less.</p>
+      <p class="guide-hero-note">Practice questions follow each worked example. Nothing is saved.</p>
+    </header>
+
+    <!-- Before we begin runs the full page width, then the sections with the stage beside them (ab-guide.js). -->
+    <section class="guide-part" id="part-14" aria-labelledby="p14-title">
+    <article class="guide-beat brief-beat" id="p14-brief" data-nav="Part 1.4: Before we begin" data-badge="Part 1.4: Before we begin">
+      <h2 id="p14-title">Part 1.4: Excess and Limiting</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will use concepts of stoichiometry to figure out the “recipe” for chemical reactions.</li>
+            <li>We will learn how we can use stoichiometry to find how much reactants are left over after a reaction occurs.</li>
+            <li>We will define the “theoretical yield” of a reaction.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and predicting:</strong> I can create a hypothesis for a lab based on the theoretical work of stoichiometry and identify why the limiting and excess reagents would be vital to those calculations.</li>
+            <li><strong>Planning and conducting:</strong> I can calculate the theoretical yield of a chemical reaction and compare it to an actual or expected yield, considering significant figures and the reliability of the measurements used.</li>
+            <li><strong>Processing and analyzing data and information:</strong> I can use stoichiometric relationships to calculate the quantities of reactants and products in a reaction and determine which reactant is limiting and which is in excess.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p14-burger" data-nav="The burger game" data-badge="The burger game">
+          <h2>The Burger Game</h2>
+          <p>When we crossed the stoichiometry bridge, the balanced equation worked like a recipe. A real recipe can only be made until one of the ingredients runs out.</p>
+          <p><strong>The recipe:</strong> 1 bun + 2 patties + 1 cheese slice → 1 burger.</p>
+          <p>The ingredient we have the MOST of is not always the one that lasts the longest. It depends on how many of it each burger needs.</p>
+          <p>In the simulation, predict how many burgers we can make and which ingredient runs out first. Then make the burgers yourself, as fast as you can:</p>
+          <p><strong>Build:</strong> click an ingredient to put one on the plate. Start with a bun.<br>
+          <strong>Fix:</strong> click the plate to take the top piece off.<br>
+          <strong>Serve:</strong> click “Serve” when the burger matches the recipe. It turns green when it does.</p>
+          <p>Keep going until one ingredient runs out. The “Next step” button builds the next burger for us.</p>
+          <p>Round 2 adds tomato and lettuce to the recipe. In “Your pile”, choose your own amounts and test them.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-limiting" data-nav="Limiting and excess" data-badge="Limiting and excess">
+          <h2>Limiting and Excess</h2>
+          <p>A reaction works the same way. The balanced equation is the recipe, and it counts particles (and moles), not grams.</p>
+          <p><strong>Limiting reactant:</strong> the reactant that runs out first. It decides how much product we can make.<br>
+          <strong>Excess reactant:</strong> the reactant that is left over when the reaction stops.<br>
+          <strong>Theoretical yield:</strong> the most product we can make from the reactants we have. We calculate it from the limiting reactant.</p>
+          <p>To find the limiting reactant, we ask how much product each reactant could make on its own. The one that makes LESS product is the limiting reactant.</p>
+          <p>In the simulation, 6 H<sub>2</sub> molecules and 5 O<sub>2</sub> molecules react: 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O. Click the “Next step” button to see which one runs out first.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-limit" data-nav="Worked example: which reactant runs out?" data-badge="Worked example: which reactant runs out?">
+          <h2>Worked Example: Which Reactant Runs Out?</h2>
+          <p>In a thermite reaction, aluminum and iron(III) oxide react to make molten iron. It is used to weld railway tracks together.</p>
+          <p><strong>The plan:</strong> each reactant crosses the bridge to grams of iron. The smaller mass of iron is the theoretical yield, and the reactant that makes it is the limiting reactant.</p>
+          <p>Fe<sub>2</sub>O<sub>3</sub> has MORE grams, but it is still the limiting reactant. We compare the PRODUCT each reactant makes, not the grams we start with.</p>
+          <p>In the simulation, click the “Next step” button to send each reactant across the bridge.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p14-turn-limit" data-nav="Your turn: which reactant runs out?" data-badge="Your turn: which reactant runs out?">
+          <h2>Your Turn: Which Reactant Runs Out?</h2>
+          <p>Now it is your turn. For each reactant, find the mass of product it could make on its own. The reactant that makes less is limiting, and its answer is the theoretical yield.</p>
+          <p>Choose an answer or type a number and click “Check”. The box turns green for a correct answer. If you get stuck, “Show the answer” works through it one line at a time.</p>
+          <p class="st-practice-note">Answers are checked with the Data Booklet's atomic masses, to one decimal. A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-excess" data-nav="Worked example: how much is left over?" data-badge="Worked example: how much is left over?">
+          <h2>Worked Example: How Much Is Left Over?</h2>
+          <p>Once we know the limiting reactant, we can find how much of the excess reactant is left when the reaction stops.</p>
+          <p><strong>The plan:</strong> find the limiting reactant, as before. Then the limiting reactant crosses the bridge to the excess reactant: that is how much of it is USED. What we had minus what we used is what is left over.</p>
+          <p><strong>Recall:</strong> mass is conserved. 7.59 g of Mg used + 5.00 g of O<sub>2</sub> = 12.59 g, the mass of MgO we made.</p>
+          <p>In the simulation, click the “Next step” button to find the limiting reactant, then what is left over.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p14-turn-excess" data-nav="Your turn: how much is left over?" data-badge="Your turn: how much is left over?">
+          <h2>Your Turn: How Much Is Left Over?</h2>
+          <p>Now it is your turn. Find the limiting reactant first. Then use it to find how much of the excess reactant is used, and subtract.</p>
+          <p><strong>Recall:</strong> when we subtract, the answer keeps the fewest decimal places.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-three" data-nav="Worked example: three reactants" data-badge="Worked example: three reactants">
+          <h2>Worked Example: Three Reactants</h2>
+          <p>Some reactions have more than two reactants. The method doesn't change: every reactant crosses the bridge to the product, and the one that makes the least is limiting. The other two are both in excess.</p>
+          <p>KI is the limiting reactant here, even though KMnO<sub>4</sub> has the fewest grams.</p>
+          <p>In the simulation, click the “Next step” button to send each of the three reactants across the bridge.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p14-turn-three" data-nav="Your turn: three reactants" data-badge="Your turn: three reactants">
+          <h2>Your Turn: Three Reactants</h2>
+          <p>Now it is your turn. Every reactant crosses the bridge to the same product. The one that makes the least is limiting.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-yield" data-nav="Worked example: percentage yield" data-badge="Worked example: percentage yield">
+          <h2>Worked Example: Percentage Yield</h2>
+          <p>The theoretical yield is what we calculate. In the lab, we almost always collect less.</p>
+          <p><strong>Actual yield:</strong> the mass of product we actually collect.<br>
+          <strong>Percentage yield:</strong> actual yield ÷ theoretical yield × 100%.</p>
+          <p><strong>Before a lab:</strong> the theoretical yield is our hypothesis. For example: “If we react 2.00 g of copper with excess silver nitrate, then we will collect 6.80 g of silver.” The limiting reactant decides that number, so we need to know which reactant it is.</p>
+          <p><strong>Why less than 100%?</strong> Some product sticks to the glassware or the filter paper, some is lost when we move it, and the reaction may not finish. A yield OVER 100% usually means the product was still wet when we weighed it.</p>
+          <p>In the simulation, click the “Next step” button to run the reaction, weigh the silver, and compare it with the theoretical yield.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p14-turn-yield" data-nav="Your turn: percentage yield" data-badge="Your turn: percentage yield">
+          <h2>Your Turn: Percentage Yield</h2>
+          <p>Now it is your turn. Find the theoretical yield first, then compare the actual yield with it.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-purity" data-nav="Worked example: percentage purity" data-badge="Worked example: percentage purity">
+          <h2>Worked Example: Percentage Purity</h2>
+          <p>Real samples are rarely pure. A rock or an ore is a mix of the compound we want and other minerals.</p>
+          <p><strong>Percentage purity:</strong> mass of the pure compound ÷ mass of the sample × 100%.</p>
+          <p><strong>The plan:</strong> the product tells us how much of the compound must have been in the sample. We cross the bridge backwards, from the CO<sub>2</sub> to the CaCO<sub>3</sub>, then divide by the mass of the whole sample.</p>
+          <p>We assume the other minerals in the limestone don't give off any gas.</p>
+          <p>In the simulation, click the “Next step” button to heat the sample and find how much of it is CaCO<sub>3</sub>.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p14-turn-purity" data-nav="Your turn: percentage purity" data-badge="Your turn: percentage purity">
+          <h2>Your Turn: Percentage Purity</h2>
+          <p>Now it is your turn. Use the product to find the mass of the pure compound, then divide by the mass of the sample. Use the same units for both.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-ex-all" data-nav="Worked example: putting it together" data-badge="Worked example: putting it together">
+          <h2>Worked Example: Putting It Together</h2>
+          <p>Sometimes a reaction stops before the limiting reactant is used up. Then the product we measure tells us how far the reaction got.</p>
+          <p>Here, the CO<sub>2</sub> bubbles out of the beaker, so the mass that the balance loses is the mass of CO<sub>2</sub> made. From the CO<sub>2</sub>, we can find every other amount.</p>
+          <p><strong>Recall:</strong> the theoretical yield always comes from ALL of the limiting reactant, not just the part that reacted.</p>
+          <p>In the simulation, click the “Next step” button to run the reaction for 5 minutes, then work through parts A, B and C.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p14-turn-all" data-nav="Your turn: putting it together" data-badge="Your turn: putting it together">
+          <h2>Your Turn: Putting It Together</h2>
+          <p>Now it is your turn. The last problem is a tough one: it puts purity and yield into one chain. Write every value with its unit and substance, and let the units guide you.</p>
+          <p class="st-practice-note">Answers are checked with the Data Booklet's atomic masses, to one decimal. A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-chem.js?v=4"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-draw.js?v=20261129h"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-ui.js?v=7"></script>
+  <script src="../../ap-chemistry-12/solubility/assets/sol-ui.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="assets/st-chem.js?v=2"></script>
+  <script src="assets/st-kit.js?v=3"></script>
+  <script src="assets/st-draw.js?v=12"></script>
+  <script src="assets/st-draw-3.js?v=2"></script>
+  <script src="assets/st-burger.js?v=2"></script>
+  <script src="assets/st-guide-3.js?v=2"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=30"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

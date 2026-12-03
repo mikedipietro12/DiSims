@@ -65,9 +65,10 @@
   }
   function tap(a) { if (a.f !== a.target) a.f = a.target; else if (a.target > 0) a.f = Math.max(0, a.target - 1); else { a.f = 0; a.target = 1; } }
   // Next step drives the picture: the newest line that names a state wins; `tags` lines label acid and base
-  function steps(lines, a) {
+  // o: more stepper options, e.g. { reserve: true } (Chemistry 11H Unit 4: the picture keeps its size as equations appear)
+  function steps(lines, a, o) {
     cur.lines = lines;
-    cur.steps = UI.stepper(right, lines, { bar: footR, onStep: i => {
+    cur.steps = UI.stepper(right, lines, { ...o, bar: footR, onStep: i => {
       let st = 0, tags = false;
       for (let k = 0; k <= i; k++) { if (lines[k].state != null) st = lines[k].state; if (lines[k].tags) tags = true; }
       if (a) a.target = st;
@@ -919,7 +920,9 @@
     scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - innerHeight * 0.38), behavior: smooth ? 'smooth' : 'auto' });
   }
   function stepBeat(dir) {
-    const i = beats.indexOf(active) + dir;
+    let i = beats.indexOf(active) + dir;
+    // practice sections (.practice-beat, Chemistry 11H Unit 4) are the students' own: presentation view steps over them
+    while (learnOn() && beats[i] && beats[i].classList.contains('practice-beat')) i += dir;
     if (i < 0 || i >= beats.length) return;
     goToBeat(beats[i].id); scrollToBeat(beats[i], true);
     if (dir < 0 && cur && cur.sec && cur.sec.tabs) { // coming back: land on the last tab, fully shown

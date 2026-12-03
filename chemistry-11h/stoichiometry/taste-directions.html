@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taste Pass · Stoichiometry and Solutions</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <script src="../../assets/theme.js"></script>
+  <style>
+/* Dev-only taste page (not linked from the hub). The unit reuses the Acids and Bases look (teacher, 2026-12-01);
+   this page only shows the NEW scenes, so the teacher can pick how real the objects look. Numbers are real. */
+:root{--ok:#1f8a5b;--ok-soft:#e3f6ec;--no:#c8233f;--no-soft:#fde7eb;}
+:root[data-theme="dark"]{--ok:#4fe08a;--ok-soft:#0f2a1b;--no:#ff6b86;--no-soft:#33141c;}
+.top-nav-end{display:flex;align-items:center;gap:0.6rem;}
+.lead{color:var(--dim);max-width:62rem;line-height:1.55;}
+.lead + .lead{margin-top:0.5rem;}
+.controls{display:flex;flex-wrap:wrap;gap:0.6rem 1.6rem;margin:1.1rem 0 0.2rem;}
+.seg{display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;}
+.seg .seg-lab{font-weight:700;margin-right:0.2rem;font-family:var(--font-display);}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 1.6rem;margin-top:1.2rem;}
+.scene{min-width:0;}
+.scene h2{font-size:1.1rem;margin:0 0 0.2rem;}
+.scene .sub{font-size:0.9rem;color:var(--dim);margin:0 0 0.5rem;line-height:1.45;}
+.scene canvas{display:block;width:100%;height:auto;border-radius:var(--radius);border:1.5px solid var(--line);}
+.card{margin-top:0.7rem;border:2px solid var(--line-strong);border-radius:12px;padding:0.65rem 0.75rem;background:var(--tray);}
+:root[data-theme="dark"] .card{background:#0e1322;border-color:#2a3554;}
+.card .q{margin:0 0 0.45rem;font-weight:700;}
+.card .opts{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.card .opts .btn{min-width:3.2rem;}
+.card .opts .btn.is-right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok);}
+.card .opts .btn.is-wrong{background:var(--no-soft);border-color:var(--no);color:var(--no);box-shadow:0 3px 0 var(--no);}
+.card .why{margin:0.45rem 0 0;font-size:0.9rem;color:var(--ink-soft);line-height:1.45;}
+.card .why:empty{display:none;}
+.card.is-right{border-color:var(--ok);}
+.card.is-wrong{border-color:var(--no);}
+.note{margin-top:2rem;max-width:62rem;background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);padding:1rem 1.2rem;box-shadow:var(--key-drop);}
+.note h2{font-size:1.2rem;margin-bottom:0.4rem;}
+.note p,.note li{color:var(--ink-soft);line-height:1.5;font-size:0.95rem;}
+.note ol,.note ul{margin:0.4rem 0 0 1.2rem;}
+.note li + li{margin-top:0.3rem;}
+@media (max-width:1100px){.scenes{grid-template-columns:1fr;max-width:40rem;}}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap">
+    <div class="top-nav">
+      <a href="../index.html" class="back-link">← Chemistry 11H</a>
+      <div class="mod-meta">Taste pass · dev only</div>
+    </div>
+    <h1 style="font-size:2.2rem;letter-spacing:-0.03em;margin-bottom:0.4rem;">Taste: Stoichiometry and Solutions</h1>
+    <p class="lead">The unit keeps the Acids and Bases look (ink and spheres in light mode, night lab in dark mode). This page shows only the new scenes, so we can choose how real the objects look before building Guide 1. Every number is real (Data Booklet atomic masses).</p>
+    <p class="lead">Switch the two options below, and use the moon button (top right) for dark mode. Tap any scene to restart it.</p>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Objects">
+        <span class="seg-lab">Objects</span>
+        <button type="button" class="btn" data-look="ink">Illustrated</button>
+        <button type="button" class="btn" data-look="real">Rendered</button>
+      </div>
+      <div class="seg" role="group" aria-label="A mole drawn as">
+        <span class="seg-lab">A mole drawn as</span>
+        <button type="button" class="btn" data-mole="tray">A tray of particles</button>
+        <button type="button" class="btn" data-mole="bag">A labelled bag</button>
+      </div>
+    </div>
+
+    <div class="scenes" id="scenes"></div>
+
+    <div class="note">
+      <h2>What to decide</h2>
+      <ol>
+        <li><b>Illustrated or rendered objects?</b> Illustrated matches the Acids and Bases ink outlines. Rendered drops the outlines for shading, highlights and shadows, so glass, salt, copper and food look more like the real thing. Particles stay the Acids and Bases spheres either way.</li>
+        <li><b>A mole: tray or bag?</b> Used in the atoms / moles / grams rows (only the first couple of examples in 1.2) and on the bridge.</li>
+        <li><b>Electrons</b> are the site's electron yellow (#ffc21a, as in Unit 1), small and glowing, with an e⁻ label. Sulphate is the anion yellow, so the two are close: keep, or pick another colour for electrons in Redox?</li>
+        <li><b>Cu²⁺ and Zn²⁺ are both rose</b> (every cation is rose, AGENTS.md), told apart by their labels. Copper metal and zinc metal take their real colours.</li>
+        <li><b>The methanol flame</b> is pale blue and faint, as it is in real life. Brighter, so it reads from the back of the room?</li>
+        <li><b>The burger recipe</b> (1 bun + 2 patties + 1 cheese slice) is chosen so the patties run out first even though there are more patties than anything else.</li>
+      </ol>
+      <p style="margin-top:0.6rem">Sample sizes in the first scene follow each substance's real volume (water 18 mL, salt about 27 cm³, copper about 7 cm³, sugar about 215 cm³).</p>
+    </div>
+  </div>
+<script src="../../ap-chemistry-12/acids-bases/assets/ab-draw.js"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.AbDraw;
+  const { ball, text, ring, rrect, hexA, shade, mix, ease, clamp, rnd, circ, tri, C, ATOM } = A;
+  const qs = new URLSearchParams(location.search);
+  const S = { look: qs.get('look') === 'real' ? 'real' : 'ink', mole: qs.get('mole') === 'bag' ? 'bag' : 'tray' };
+  const real = () => S.look === 'real';
+  const AT = Object.assign({}, ATOM, { C: '#4a4f57', Mg: '#7fc75a' });
+  const CU = '#c8743f', ZN = '#a8b2bf', E = '#ffc21a';
+
+  function pal() {
+    const p = A.pal();
+    p.line = p.dark ? '#cfd8f2' : '#1d2433';
+    p.accent = p.dark ? '#8f9bff' : '#4152d9';
+    p.air = p.dark ? '#0e1630' : '#f4f7fb';
+    return p;
+  }
+  function bg(g, W, H, p) { g.fillStyle = p.stage; g.fillRect(0, 0, W, H); }
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+
+  // ---------- shared drawing: spheres, glass, outlines ----------
+  // an atom or ion sphere in the Acids and Bases style (ink ring in light mode, glow in dark mode)
+  function sphere(g, p, x, y, r, col, lab, labCol, glow) {
+    g.save();
+    if (p.dark) {
+      if (glow !== false) { g.shadowColor = col; g.shadowBlur = glow ? 18 : 8; }
+      const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, 0, x, y, r);
+      gr.addColorStop(0, shade(col, 0.5)); gr.addColorStop(0.7, col); gr.addColorStop(1, shade(col, -0.25));
+      g.fillStyle = gr; circ(g, x, y, r); g.shadowBlur = 0;
+    } else {
+      ball(g, x, y, r, col, real());
+      ring(g, x, y, r, real() ? 'rgba(29,36,51,0.35)' : p.ink, real() ? 1 : 1.5);
+    }
+    if (lab) text(g, lab, x, y + 0.5, labCol || C.ink, Math.max(7, Math.round(r * (lab.length > 3 ? 0.6 : 0.78))), 700, 'center', 'middle');
+    g.restore();
+  }
+  function outline(g, p, w) {
+    if (p.dark) { g.strokeStyle = '#7fb4ff'; g.lineWidth = 1.5; g.shadowColor = '#6fa8e8'; g.shadowBlur = real() ? 12 : 7; }
+    else if (real()) { g.strokeStyle = 'rgba(29,36,51,0.38)'; g.lineWidth = 1.2; }
+    else { g.strokeStyle = p.line; g.lineWidth = w || 2.2; }
+    g.lineJoin = 'round'; g.lineCap = 'round';
+  }
+  function softShadow(g, p, cx, y, rx) {
+    if (!real()) return;
+    const gr = g.createRadialGradient(cx, y, 0, cx, y, rx);
+    gr.addColorStop(0, p.dark ? 'rgba(111,168,232,0.18)' : 'rgba(29,36,51,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save(); g.translate(cx, y); g.scale(1, 0.18); g.translate(-cx, -y); g.fillStyle = gr; circ(g, cx, y, rx); g.restore();
+  }
+  // a beaker: x, y = top-left of the glass; surf = y of the liquid surface; liq = {col, a}
+  function beakerGlass(g, p, x, y, w, h, surf, liq) {
+    softShadow(g, p, x + w / 2, y + h + 2, w * 0.62);
+    if (real() && !p.dark) { g.save(); g.fillStyle = 'rgba(214,230,245,0.28)'; rrect(g, x, y, w, h, 8); g.fill(); g.restore(); }
+    if (liq) {
+      g.save(); g.beginPath();
+      g.moveTo(x + 1.5, surf); g.lineTo(x + 1.5, y + h - 8); g.quadraticCurveTo(x + 1.5, y + h - 1.5, x + 9, y + h - 1.5);
+      g.lineTo(x + w - 9, y + h - 1.5); g.quadraticCurveTo(x + w - 1.5, y + h - 1.5, x + w - 1.5, y + h - 8); g.lineTo(x + w - 1.5, surf); g.closePath();
+      if (real()) {
+        const gr = g.createLinearGradient(x, 0, x + w, 0);
+        gr.addColorStop(0, hexA(liq.col, liq.a * 0.75)); gr.addColorStop(0.45, hexA(liq.col, liq.a)); gr.addColorStop(1, hexA(liq.col, liq.a * 0.6));
+        g.fillStyle = gr;
+      } else g.fillStyle = hexA(liq.col, liq.a);
+      g.fill();
+      g.strokeStyle = hexA(p.dark ? '#9fc0ff' : '#1d2433', real() ? 0.25 : 0.45); g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(x + 2, surf); g.quadraticCurveTo(x + w / 2, surf + (real() ? 3 : 0), x + w - 2, surf); g.stroke();
+      g.restore();
+    }
+    g.save(); outline(g, p);
+    g.beginPath(); g.moveTo(x - 4, y - 2); g.lineTo(x, y + 3); g.lineTo(x, y + h - 9); g.quadraticCurveTo(x, y + h, x + 9, y + h);
+    g.lineTo(x + w - 9, y + h); g.quadraticCurveTo(x + w, y + h, x + w, y + h - 9); g.lineTo(x + w, y + 3); g.lineTo(x + w + 4, y - 2); g.stroke();
+    g.restore();
+    if (real()) { // highlights on the glass
+      g.save(); g.strokeStyle = p.dark ? 'rgba(160,200,255,0.30)' : 'rgba(255,255,255,0.85)'; g.lineWidth = Math.max(2, w * 0.05); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x + w * 0.14, y + h * 0.12); g.lineTo(x + w * 0.14, y + h * 0.78); g.stroke();
+      g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + w * 0.85, y + h * 0.2); g.lineTo(x + w * 0.85, y + h * 0.5); g.stroke(); g.restore();
+    }
+  }
+
+  // ---------- scene 1: one mole of four substances ----------
+  // Sample sizes follow each real volume: water 18.0 mL, NaCl 58.5 g ÷ 2.16 g/cm³ ≈ 27 cm³,
+  // Cu 63.5 g ÷ 8.96 g/cm³ ≈ 7.1 cm³, sucrose 342.0 g ÷ 1.59 g/cm³ ≈ 215 cm³. Heap width ∝ volume^(1/3).
+  const SAMPLES = [
+    { key: 'water', f: 'H₂O', mass: 18.0, vol: 18 },
+    { key: 'salt', f: 'NaCl', mass: 58.5, vol: 27 },
+    { key: 'cu', f: 'Cu', mass: 63.5, vol: 7.1 },
+    { key: 'sugar', f: 'C₁₂H₂₂O₁₁', mass: 342.0, vol: 215 }
+  ];
+  function balance(g, p, cx, by, w, reading) {
+    const bh = 30, top = by - bh, bx = cx - w / 2;
+    softShadow(g, p, cx, by + 1, w * 0.62);
+    g.save(); rrect(g, bx, top, w, bh, 7);
+    if (real()) { const gr = g.createLinearGradient(0, top, 0, by); gr.addColorStop(0, p.dark ? '#26324d' : '#ffffff'); gr.addColorStop(1, p.dark ? '#121a2c' : '#d5dbe4'); g.fillStyle = gr; }
+    else g.fillStyle = p.dark ? '#161f33' : '#f3f5f8';
+    g.fill(); outline(g, p, 1.8); g.stroke(); g.restore();
+    g.save(); rrect(g, cx - 30, top + 8, 60, 16, 3); g.fillStyle = p.dark ? '#050b08' : '#13201a'; g.fill(); g.restore();
+    text(g, reading, cx + 25, top + 16.5, '#7dffb0', 11, 600, 'right', 'middle');
+    g.save(); g.fillStyle = p.dark ? '#3a4766' : '#9aa4b2'; g.fillRect(cx - 4, top - 6, 8, 6);
+    g.beginPath(); g.ellipse(cx, top - 7, w * 0.42, 4.5, 0, 0, Math.PI * 2);
+    if (real()) { const gr = g.createLinearGradient(cx - w * 0.42, 0, cx + w * 0.42, 0); gr.addColorStop(0, p.dark ? '#5a6884' : '#aab3bf'); gr.addColorStop(0.45, p.dark ? '#c6d0e6' : '#f7f9fb'); gr.addColorStop(1, p.dark ? '#4a5672' : '#9aa4b2'); g.fillStyle = gr; }
+    else g.fillStyle = p.dark ? '#26324d' : '#e7ebf0';
+    g.fill(); outline(g, p, 1.6); g.stroke(); g.restore();
+    return top - 10;
+  }
+  function weighBoat(g, p, cx, y, w) {
+    g.save(); g.beginPath(); g.moveTo(cx - w / 2 - 6, y - 7); g.lineTo(cx + w / 2 + 6, y - 7); g.lineTo(cx + w / 2, y); g.lineTo(cx - w / 2, y); g.closePath();
+    g.fillStyle = p.dark ? '#22304d' : (real() ? 'rgba(236,241,247,0.95)' : '#eef2f7'); g.fill(); outline(g, p, 1.5); g.stroke(); g.restore();
+  }
+  function heap(g, p, cx, baseY, w, h, kind, seed) {
+    const base = kind === 'cu' ? '#a9592b' : kind === 'salt' ? '#f4f6f9' : '#faf8f1';
+    g.save(); g.beginPath();
+    g.moveTo(cx - w / 2, baseY); g.bezierCurveTo(cx - w * 0.32, baseY - h * 0.25, cx - w * 0.2, baseY - h, cx, baseY - h);
+    g.bezierCurveTo(cx + w * 0.2, baseY - h, cx + w * 0.32, baseY - h * 0.25, cx + w / 2, baseY); g.closePath();
+    if (real()) { const gr = g.createRadialGradient(cx - w * 0.15, baseY - h * 0.8, 1, cx, baseY - h * 0.4, w * 0.6); gr.addColorStop(0, shade(base, 0.35)); gr.addColorStop(1, shade(base, kind === 'cu' ? -0.35 : -0.12)); g.fillStyle = gr; }
+    else g.fillStyle = p.dark && kind !== 'cu' ? '#dfe5f0' : base;
+    g.fill();
+    if (!real()) { outline(g, p, 1.6); g.stroke(); }
+    g.clip();
+    const n = Math.round(w * h / (kind === 'cu' ? 14 : 9));
+    for (let i = 0; i < n; i++) {
+      const x = cx - w / 2 + rnd(i, seed) * w, y = baseY - rnd(i, seed + 1) * h;
+      if (kind === 'cu') {
+        const r = 2.6 + rnd(i, seed + 2) * 0.8;
+        if (real() || p.dark) ball(g, x, y, r, CU, true); else { g.fillStyle = CU; circ(g, x, y, r); ring(g, x, y, r, 'rgba(29,36,51,0.55)', 0.8); }
+      } else {
+        const s = kind === 'salt' ? 2.4 : 1.7;
+        g.save(); g.translate(x, y); g.rotate(rnd(i, seed + 3) * 1.5);
+        g.fillStyle = rnd(i, seed + 4) > 0.5 ? '#ffffff' : (kind === 'salt' ? '#d7dde6' : '#e6e0cf');
+        g.fillRect(-s / 2, -s / 2, s, s); g.restore();
+      }
+    }
+    g.restore();
+  }
+  // the zoom above each sample: what one sample is made of
+  function zoomParticles(g, p, key, cx, cy, r, t) {
+    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fillStyle = key === 'water' ? p.water : p.air; g.fill(); g.clip();
+    if (key === 'water') {
+      [[-16, -14], [14, -10], [-8, 16], [18, 16], [0, -2]].forEach(([dx, dy], i) => {
+        const x = cx + dx + Math.sin(t * 1.3 + i * 2) * 3, y = cy + dy + Math.cos(t * 1.1 + i) * 3, a = t * 0.6 + i * 1.7;
+        [38, 142].forEach(d => { const q = a + d * Math.PI / 180; sphere(g, p, x + Math.cos(q) * 7, y + Math.sin(q) * 7, 4.2, AT.H, '', '', false); });
+        sphere(g, p, x, y, 7, AT.O, '', '', false);
+      });
+    } else if (key === 'salt') {
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+        const na = (i + j) % 2 === 0, x = cx + (i - 1) * 21 + Math.sin(t * 7 + i + j) * 0.6, y = cy + (j - 1) * 21;
+        sphere(g, p, x, y, na ? 8.5 : 11.5, na ? '#eef1f6' : '#dfe4ec', na ? 'Na⁺' : 'Cl⁻', C.ink, false);
+      }
+    } else if (key === 'cu') {
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+        const x = cx + (i - 1.5) * 21 + (j % 2) * 10.5 - 5, y = cy + (j - 1.5) * 18 + Math.sin(t * 6 + i * 2 + j) * 0.5;
+        sphere(g, p, x, y, 10.5, CU, 'Cu', '#ffffff', false);
+      }
+    } else { // one sucrose molecule, simplified: two rings joined by an O, with OH groups
+      const rot = t * 0.25, pts = [];
+      for (let k = 0; k < 6; k++) pts.push({ s: k === 0 ? 'O' : 'C', a: k / 6 * Math.PI * 2, R: 11, ox: -13, oy: 1 });
+      for (let k = 0; k < 5; k++) pts.push({ s: k === 0 ? 'O' : 'C', a: k / 5 * Math.PI * 2 + 0.6, R: 10, ox: 15, oy: -2 });
+      pts.push({ s: 'O', a: 0, R: 0, ox: 1, oy: -4 });
+      [[-27, -13], [-28, 13], [-12, 18], [29, -13], [27, 12], [12, -18]].forEach(([x, y]) => pts.push({ s: 'O', a: 0, R: 0, ox: x, oy: y, oh: true }));
+      const cr = Math.cos(rot * 0.3), sr = Math.sin(rot * 0.3);
+      const pos = pts.map(q => { const x0 = q.ox + Math.cos(q.a + rot) * q.R, y0 = q.oy + Math.sin(q.a + rot) * q.R; return { s: q.s, oh: q.oh, x: cx + x0 * cr - y0 * sr * 0.3, y: cy + y0 + x0 * sr * 0.15 }; });
+      pos.filter(q => q.oh).forEach(q => sphere(g, p, q.x + (q.x > cx ? 5 : -5), q.y - 4, 3.6, AT.H, '', '', false));
+      pos.forEach(q => sphere(g, p, q.x, q.y, q.s === 'C' ? 6.2 : 5.6, AT[q.s], '', '', false));
+    }
+    g.restore();
+    g.save(); g.lineWidth = real() ? 2.5 : 2.2; g.strokeStyle = p.dark ? '#7fb4ff' : real() ? '#8d97a6' : p.line;
+    if (p.dark) { g.shadowColor = '#6fa8e8'; g.shadowBlur = 8; }
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore();
+  }
+  function sceneMole(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    text(g, 'One mole of each: 6.02 × 10²³ particles', W / 2, 16, p.dim, 11.5, 600);
+    const cyc = 10, u = t % cyc, colW = W / 4;
+    SAMPLES.forEach((s, i) => {
+      const cx = colW * (i + 0.5), by = 226, t0 = 0.4 + i * 1.1;
+      const drop = ease(seg(u, t0, t0 + 0.5)), count = ease(seg(u, t0 + 0.5, t0 + 1.3));
+      const panY = balance(g, p, cx, by, 104, (s.mass * count).toFixed(1) + ' g');
+      const off = (1 - drop) * -50, alpha = drop > 0 ? 1 : 0;
+      g.save(); g.globalAlpha = alpha;
+      if (s.key === 'water') {
+        beakerGlass(g, p, cx - 17, panY - 36 + off, 34, 36, panY - 36 + off + 14, { col: p.dark ? '#3a6aa8' : '#7fb3d9', a: p.dark ? 0.55 : 0.45 });
+      } else {
+        const w = 13.5 * Math.cbrt(s.vol), h = w * (s.key === 'cu' ? 0.42 : 0.48);
+        weighBoat(g, p, cx, panY + off, w);
+        heap(g, p, cx, panY - 6 + off, w, h, s.key === 'sugar' ? 'sugar' : s.key, 10 + i * 7);
+      }
+      g.restore();
+      const zr = 40, zy = 66;
+      if (count > 0.05) {
+        g.save(); g.globalAlpha = count;
+        g.strokeStyle = hexA(p.dark ? '#7fb4ff' : '#1d2433', 0.3); g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(cx, zy + zr); g.lineTo(cx, panY - 26); g.stroke();
+        zoomParticles(g, p, s.key, cx, zy, zr, t); g.restore();
+      }
+      text(g, '1 mol ' + s.f, cx, by + 20, p.ink, 12.5, 700);
+    });
+  }
+
+  // ---------- a mole: tray or bag ----------
+  function moleGroup(g, p, x, y, col, lab, alpha) {
+    g.save(); g.globalAlpha = alpha;
+    if (S.mole === 'tray') {
+      rrect(g, x - 23, y - 17, 46, 34, 8);
+      g.fillStyle = p.dark ? '#141f38' : (real() ? '#f7f9fb' : '#f1f4f8'); g.fill();
+      if (real() && !p.dark) { g.strokeStyle = 'rgba(29,36,51,0.3)'; g.lineWidth = 1; } else outline(g, p, 1.6);
+      g.stroke(); g.shadowBlur = 0;
+      for (let k = 0; k < 12; k++) sphere(g, p, x - 14.25 + (k % 4) * 9.5 + (Math.floor(k / 4) % 2) * 0, y - 9 + Math.floor(k / 4) * 9, 3.7, col, '', '', false); // 12 particles (teacher: more)
+      text(g, '1 mol', x, y + 28, p.dim, 9.5, 700);
+    } else {
+      const tint = p.dark ? mix(col, '#0b1020', 0.55) : mix(col, '#ffffff', 0.62);
+      g.beginPath(); g.moveTo(x - 7, y - 16); g.quadraticCurveTo(x - 22, y - 8, x - 20, y + 8); g.quadraticCurveTo(x - 18, y + 18, x, y + 18);
+      g.quadraticCurveTo(x + 18, y + 18, x + 20, y + 8); g.quadraticCurveTo(x + 22, y - 8, x + 7, y - 16); g.closePath();
+      if (real()) { const gr = g.createRadialGradient(x - 6, y - 4, 2, x, y + 2, 24); gr.addColorStop(0, shade(tint, 0.3)); gr.addColorStop(1, shade(tint, -0.12)); g.fillStyle = gr; } else g.fillStyle = tint;
+      g.fill(); if (!real() || p.dark) { outline(g, p, 1.6); g.stroke(); g.shadowBlur = 0; }
+      g.fillStyle = p.dark ? '#7fb4ff' : '#8a6a3a'; g.fillRect(x - 8, y - 19, 16, 4);
+      text(g, '1 mol', x, y + 3, p.dark ? '#ffffff' : C.ink, 10, 700, 'center', 'middle');
+    }
+    g.restore();
+    if (lab) text(g, lab, x, y + (S.mole === 'tray' ? 40 : 32), p.ink, 9.5, 600);
+  }
+
+  // ---------- scene 2: atoms, moles, grams for 2 Mg + O₂ → 2 MgO ----------
+  function sceneRows(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cyc = 13, u = t % cyc;
+    text(g, '2 Mg + O₂ → 2 MgO', W / 2, 24, p.ink, 17, 700);
+    const X = { r1: 140, r2: 250, pr: 435 }, rows = { at: 74, mol: 150, gr: 232 };
+    [['Atoms', rows.at], ['Moles', rows.mol], ['Grams', rows.gr]].forEach(([s, y]) => text(g, s, 14, y + 4, p.dim, 11.5, 700, 'left'));
+    const arrow = (y, a) => { g.save(); g.globalAlpha = a; g.strokeStyle = p.ink; g.fillStyle = p.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(312, y); g.lineTo(352, y); g.stroke();
+      g.beginPath(); g.moveTo(358, y); g.lineTo(349, y - 5); g.lineTo(349, y + 5); g.closePath(); g.fill(); g.restore(); };
+    const plus = (x, y, a) => { g.save(); g.globalAlpha = a; text(g, '+', x, y + 6, p.ink, 17, 700); g.restore(); };
+    // atoms row
+    const aIn = seg(u, 0.2, 0.8), f = ease(seg(u, 1.2, 3.4));
+    const MG = [[118, 395], [162, 452]], O = [[240, 417], [260, 474]]; // [start x, end x] for each atom
+    g.save(); g.globalAlpha = aIn;
+    plus(195, rows.at, 1 - f); arrow(rows.at, 1);
+    O.forEach(([a, b], k) => sphere(g, p, lerp(a, b, f), rows.at - Math.sin(Math.PI * f) * (k ? 22 : 10), 11, AT.O, 'O', '#ffffff'));
+    MG.forEach(([a, b], k) => sphere(g, p, lerp(a, b, f), rows.at + Math.sin(Math.PI * f) * (k ? 14 : 6), 13, AT.Mg, 'Mg', C.ink));
+    g.restore();
+    g.save(); g.globalAlpha = aIn * (1 - 0.5 * f); text(g, '2 Mg', 140, rows.at + 30, p.dim, 10.5, 600); text(g, 'O₂', 250, rows.at + 30, p.dim, 10.5, 600); g.restore();
+    g.save(); g.globalAlpha = seg(u, 3.2, 3.6); text(g, '2 MgO', X.pr, rows.at + 30, p.dim, 10.5, 600); g.restore();
+    // moles row
+    const m = ease(seg(u, 4.2, 5.0));
+    if (m > 0) {
+      plus(195, rows.mol, m); arrow(rows.mol, m);
+      moleGroup(g, p, 112, rows.mol, AT.Mg, '', m); moleGroup(g, p, 168, rows.mol, AT.Mg, '', m);
+      moleGroup(g, p, 250, rows.mol, AT.O, '', m);
+      moleGroup(g, p, 406, rows.mol, '#eef0f3', '', m); moleGroup(g, p, 464, rows.mol, '#eef0f3', '', m);
+      g.save(); g.globalAlpha = m; const ly = rows.mol + (S.mole === 'tray' ? 44 : 36);
+      text(g, '2 mol Mg', 140, ly, p.ink, 11, 700); text(g, '1 mol O₂', 250, ly, p.ink, 11, 700); text(g, '2 mol MgO', X.pr, ly, p.ink, 11, 700); g.restore();
+    }
+    // grams row: bars to scale (1 px per 1 g)
+    const gIn = ease(seg(u, 6.4, 7.4));
+    if (gIn > 0) {
+      plus(195, rows.gr, gIn); arrow(rows.gr, gIn);
+      [[140, 48.6, AT.Mg], [250, 32.0, AT.O], [X.pr, 80.6, p.dark ? '#c9d2e4' : '#cdd3dc']].forEach(([x, gm, col]) => {
+        const w = gm * 1.05 * gIn, y = rows.gr - 8;
+        g.save(); rrect(g, x - w / 2, y, Math.max(w, 1), 16, 8);
+        const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, shade(col, 0.3)); gr.addColorStop(1, col); g.fillStyle = gr;
+        if (p.dark) { g.shadowColor = col; g.shadowBlur = 10; } g.fill(); g.restore();
+        g.save(); g.globalAlpha = gIn; text(g, gm.toFixed(1) + ' g', x, rows.gr + 26, p.ink, 12, 700); g.restore();
+      });
+    }
+    const w1 = seg(u, 8.4, 8.9), w2 = seg(u, 9.4, 9.9);
+    g.save(); g.globalAlpha = w1; text(g, '48.6 g + 32.0 g = 80.6 g', 140, H - 12, p.dim, 11.5, 600, 'left'); g.restore();
+    if (w2 > 0) {
+      g.save(); g.globalAlpha = w2; const x0 = 330, s = '2 g + 1 g → 2 g';
+      text(g, s, x0, H - 12, p.dim, 12, 600, 'left'); g.font = '600 12px ' + A.FONT; const tw = g.measureText(s).width;
+      g.strokeStyle = p.dark ? '#ff6b86' : '#c8233f'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - 2, H - 16); g.lineTo(x0 + tw + 2, H - 16); g.stroke();
+      text(g, '✗', x0 + tw + 14, H - 11, p.dark ? '#ff6b86' : '#c8233f', 15, 700); g.restore();
+    }
+  }
+
+  // ---------- scene 3: the bridge, with its unit analysis chain ----------
+  const CHAIN = {
+    start: { n: '209', u: 'g CH₃OH' },
+    facs: [{ n: { n: '1', u: 'mol CH₃OH' }, d: { n: '32.0', u: 'g CH₃OH' } },
+           { n: { n: '4', u: 'mol H₂O' }, d: { n: '2', u: 'mol CH₃OH' } },
+           { n: { n: '18.0', u: 'g H₂O' }, d: { n: '1', u: 'mol H₂O' } }],
+    end: '235 g H₂O'
+  };
+  const NODES = [['grams', '209 g CH₃OH'], ['moles', '6.53 mol CH₃OH'], ['moles', '13.1 mol H₂O'], ['grams', '235 g H₂O']];
+  function sceneBridge(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cyc = 11, u = t % cyc, xs = [62, 192, 328, 458], ny = 122, bw = 108, bh = 46, ctl = 62;
+    const arrive = k => 1.0 + (k - 1) * 2.0 + 1.4; // when the token reaches node k (k ≥ 1)
+    // arches with their factors
+    for (let k = 0; k < 3; k++) {
+      const x1 = xs[k] + 30, x2 = xs[k + 1] - 30, mx = (x1 + x2) / 2, ratio = k === 1;
+      g.save(); g.strokeStyle = ratio ? p.accent : hexA(p.dark ? '#cfd8f2' : '#1d2433', 0.45); g.lineWidth = ratio ? 3 : 2;
+      g.beginPath(); g.moveTo(x1, ny - bh / 2); g.quadraticCurveTo(mx, ctl, x2, ny - bh / 2); g.stroke();
+      g.fillStyle = g.strokeStyle; g.beginPath(); g.moveTo(x2 + 1, ny - bh / 2 + 1); g.lineTo(x2 - 8, ny - bh / 2 - 5); g.lineTo(x2 - 2, ny - bh / 2 - 9); g.closePath(); g.fill(); g.restore();
+      const fc = CHAIN.facs[k], fy = 30;
+      text(g, fc.n.n + ' ' + fc.n.u, mx, fy - 4, ratio ? p.accent : p.ink, 10, 700);
+      g.save(); g.strokeStyle = ratio ? p.accent : p.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(mx - 38, fy); g.lineTo(mx + 38, fy); g.stroke(); g.restore();
+      text(g, fc.d.n + ' ' + fc.d.u, mx, fy + 12, ratio ? p.accent : p.ink, 10, 700);
+      if (ratio) text(g, 'mole ratio', mx, fy + 27, p.accent, 9.5, 600);
+    }
+    // nodes
+    xs.forEach((x, k) => {
+      const on = k === 0 ? u > 0.4 : u > arrive(k);
+      g.save(); rrect(g, x - bw / 2, ny - bh / 2, bw, bh, 10);
+      g.fillStyle = on ? (p.dark ? '#141f38' : '#ffffff') : (p.dark ? '#0e1630' : '#f4f6f9'); g.fill();
+      g.strokeStyle = on ? (k === 3 ? p.accent : p.line) : hexA(p.dark ? '#cfd8f2' : '#1d2433', 0.25); g.lineWidth = on ? 2 : 1.4;
+      if (p.dark && on) { g.shadowColor = '#6fa8e8'; g.shadowBlur = 8; } g.stroke(); g.restore();
+      text(g, NODES[k][0], x, ny - 6, p.dim, 10, 600);
+      g.save(); g.globalAlpha = on ? 1 : 0.0; text(g, NODES[k][1], x, ny + 12, k === 3 ? p.accent : p.ink, 12, 700); g.restore();
+    });
+    // the token travelling along the arches
+    for (let k = 0; k < 3; k++) {
+      const s0 = 1.0 + k * 2.0, f = seg(u, s0, s0 + 1.4);
+      if (f > 0 && f < 1) {
+        const x1 = xs[k] + 30, x2 = xs[k + 1] - 30, mx = (x1 + x2) / 2, e = ease(f), y0 = ny - bh / 2;
+        const x = (1 - e) * (1 - e) * x1 + 2 * (1 - e) * e * mx + e * e * x2, y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * ctl + e * e * y0;
+        g.save(); g.fillStyle = p.accent; g.shadowColor = p.accent; g.shadowBlur = 14; circ(g, x, y, 5.5); g.restore();
+      }
+    }
+    chain(g, p, W, 196, u, arrive);
+  }
+  // the unit analysis chain drawn on canvas (the Guides use SolUI.ua in HTML; this shows the same look)
+  function chain(g, p, W, y, u, arrive) {
+    let fs = 11.5; const font = s => '600 ' + s + 'px ' + A.FONT;
+    const termW = (q, s) => { g.font = font(s); return g.measureText(q.n + ' ' + q.u).width; };
+    const layout = s => { const items = []; items.push({ k: 'term', q: CHAIN.start, w: termW(CHAIN.start, s) });
+      CHAIN.facs.forEach((fc, i) => { items.push({ k: 'op', s: '×', w: s * 1.3 }); items.push({ k: 'frac', fc, i, w: Math.max(termW(fc.n, s), termW(fc.d, s)) + 8 }); });
+      items.push({ k: 'op', s: '=', w: s * 1.3 }); g.font = '700 ' + s + 'px ' + A.FONT; items.push({ k: 'end', w: g.measureText(CHAIN.end).width });
+      return items; };
+    let items = layout(fs), tot = items.reduce((a, b) => a + b.w, 0);
+    while (tot > W - 24 && fs > 8) { fs -= 0.5; items = layout(fs); tot = items.reduce((a, b) => a + b.w, 0); }
+    let x = (W - tot) / 2;
+    const cut = (q, xx, yy, s) => { g.font = font(s); const nw = g.measureText(q.n + ' ').width, uw = g.measureText(q.u).width;
+      g.save(); g.strokeStyle = p.accent; g.lineWidth = 2; g.beginPath(); g.moveTo(xx + nw - 1, yy + 3); g.lineTo(xx + nw + uw + 1, yy - s + 1); g.stroke(); g.restore(); };
+    const shown = i => u > (i === 0 ? 1.0 : arrive(i));      // factor i appears when the token leaves node i
+    const cancelled = i => u > arrive(i + 1) - 0.2;          // and its units cancel on arrival
+    items.forEach(it => {
+      if (it.k === 'term') { text(g, it.q.n + ' ' + it.q.u, x, y + 4, p.ink, fs, 600, 'left'); if (cancelled(0)) cut(it.q, x, y + 4, fs); }
+      else if (it.k === 'op') { const i = items.indexOf(it); const nxt = items[i + 1]; const vis = nxt.k === 'frac' ? shown(nxt.i) : u > arrive(3);
+        g.save(); g.globalAlpha = vis ? 1 : 0.15; text(g, it.s, x + it.w / 2, y + 4, p.ink, fs, 600); g.restore(); }
+      else if (it.k === 'frac') {
+        const cx = x + it.w / 2, vis = shown(it.i);
+        g.save(); g.globalAlpha = vis ? 1 : 0.15;
+        g.font = font(fs); const wn = g.measureText(it.fc.n.n + ' ' + it.fc.n.u).width, wd = g.measureText(it.fc.d.n + ' ' + it.fc.d.u).width;
+        text(g, it.fc.n.n + ' ' + it.fc.n.u, cx - wn / 2, y - 6, p.ink, fs, 600, 'left');
+        text(g, it.fc.d.n + ' ' + it.fc.d.u, cx - wd / 2, y + 16, p.ink, fs, 600, 'left');
+        g.strokeStyle = p.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 2, y); g.lineTo(x + it.w - 2, y); g.stroke(); g.restore();
+        if (cancelled(it.i)) cut(it.fc.d, cx - wd / 2, y + 16, fs);
+        if (it.i < 2 && cancelled(it.i + 1)) cut(it.fc.n, cx - wn / 2, y - 6, fs);
+      } else { g.save(); g.globalAlpha = u > arrive(3) ? 1 : 0.0; text(g, CHAIN.end, x, y + 4, p.accent, fs, 700, 'left'); g.restore(); }
+      x += it.w;
+    });
+  }
+
+  // ---------- scene 4: burning methanol, atoms rearranging ----------
+  // 2 CH₃OH + 3 O₂ → 2 CO₂ + 4 H₂O. Every atom has a start and an end place, so the count never changes.
+  const MOLS = (function () {
+    const atoms = [];
+    const meth = (cx, cy) => [['C', cx - 8, cy], ['O', cx + 12, cy], ['H', cx + 21, cy - 8], ['H', cx - 18, cy - 10], ['H', cx - 19, cy + 9], ['H', cx - 5, cy + 14]];
+    const o2 = (cx, cy) => [['O', cx - 8, cy], ['O', cx + 8, cy]];
+    const co2 = (cx, cy) => [['O', cx - 18, cy], ['C', cx, cy], ['O', cx + 18, cy]];
+    const h2o = (cx, cy) => [['O', cx, cy], ['H', cx - 11, cy + 8], ['H', cx + 11, cy + 8]];
+    const R = [].concat(meth(-48, -42), meth(-48, 40), o2(38, -58), o2(46, 0), o2(36, 58));
+    const P = { C: [co2(-42, -40)[1], co2(-42, 44)[1]], H: [], O: [] };
+    const waters = [h2o(30, -64), h2o(52, -18), h2o(52, 28), h2o(28, 70)];
+    waters.forEach(w => { P.O.push(w[0]); P.H.push(w[1], w[2]); });
+    P.O.unshift(co2(-42, -40)[0], co2(-42, -40)[2], co2(-42, 44)[0], co2(-42, 44)[2]);
+    // match atoms of each element to the nearest free product place
+    ['C', 'H', 'O'].forEach(el => {
+      const from = R.filter(a => a[0] === el), to = P[el].slice();
+      from.forEach(a => { let bi = 0, bd = 1e9; to.forEach((b, i) => { const d = (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < bd) { bd = d; bi = i; } });
+        const b = to.splice(bi, 1)[0]; atoms.push({ el, x0: a[1], y0: a[2], x1: b[1], y1: b[2] }); });
+    });
+    return { atoms, rLabels: [['CH₃OH', -48, -14], ['CH₃OH', -48, 68], ['O₂', 38, -40], ['O₂', 46, 18], ['O₂', 36, 76]],
+      pLabels: [['CO₂', -42, -20], ['CO₂', -42, 64], ['H₂O', 30, -42], ['H₂O', 52, 4], ['H₂O', 52, 50], ['H₂O', 28, 92]] };
+  })();
+  function flame(g, p, x, y, t, k) {
+    const fl = Math.sin(t * 9) * 2.5 + Math.sin(t * 13.7) * 1.5, h = 66 * k + Math.sin(t * 7.3) * 4, w = 15 * k;
+    g.save();
+    if (p.dark) g.globalCompositeOperation = 'lighter';
+    const path = (hh, ww) => { g.beginPath(); g.moveTo(x - ww, y); g.bezierCurveTo(x - ww * 1.1, y - hh * 0.45, x + fl * 0.5 - ww * 0.3, y - hh * 0.8, x + fl, y - hh);
+      g.bezierCurveTo(x + fl * 0.5 + ww * 0.3, y - hh * 0.8, x + ww * 1.1, y - hh * 0.45, x + ww, y); g.quadraticCurveTo(x, y + ww * 0.5, x - ww, y); g.closePath(); };
+    if (real()) {
+      path(h, w); let gr = g.createLinearGradient(0, y, 0, y - h); gr.addColorStop(0, 'rgba(80,140,255,0.55)'); gr.addColorStop(0.5, 'rgba(120,175,255,0.28)'); gr.addColorStop(1, 'rgba(160,200,255,0)'); g.fillStyle = gr; g.fill();
+      path(h * 0.45, w * 0.55); gr = g.createLinearGradient(0, y, 0, y - h * 0.45); gr.addColorStop(0, 'rgba(40,90,230,0.7)'); gr.addColorStop(1, 'rgba(90,140,255,0.1)'); g.fillStyle = gr; g.fill();
+      g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = p.dark ? 'rgba(160,200,255,0.12)' : 'rgba(29,36,51,0.08)'; g.lineWidth = 1.2; // heat shimmer
+      for (let i = 0; i < 3; i++) { g.beginPath(); for (let j = 0; j <= 10; j++) { const yy = y - h - 4 - j * 3.5, xx = x - 10 + i * 10 + Math.sin(t * 4 + j * 0.9 + i) * 2.5; j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); }
+    } else {
+      path(h, w); g.fillStyle = p.dark ? 'rgba(111,168,255,0.45)' : '#d4e7ff'; g.fill();
+      path(h * 0.45, w * 0.55); g.fillStyle = p.dark ? 'rgba(80,130,255,0.7)' : '#8fbaf3'; g.fill();
+    }
+    g.restore();
+  }
+  function burner(g, p, cx, by) {
+    const x = cx - 52, y = by - 66, w = 104, h = 66;
+    softShadow(g, p, cx, by + 2, 64);
+    g.save(); g.beginPath();
+    g.moveTo(cx - 14, y - 6); g.lineTo(cx - 14, y + 4); g.quadraticCurveTo(x, y + 6, x, y + 24); g.lineTo(x, by - 8); g.quadraticCurveTo(x, by, x + 8, by);
+    g.lineTo(x + w - 8, by); g.quadraticCurveTo(x + w, by, x + w, by - 8); g.lineTo(x + w, y + 24); g.quadraticCurveTo(x + w, y + 6, cx + 14, y + 4); g.lineTo(cx + 14, y - 6);
+    if (real() && !p.dark) { g.fillStyle = 'rgba(214,230,245,0.35)'; g.fill(); }
+    g.save(); g.clip(); g.fillStyle = hexA(p.dark ? '#3a6aa8' : '#9cc6ea', p.dark ? 0.35 : 0.3); g.fillRect(x, y + 30, w, h); g.restore();
+    outline(g, p); g.stroke(); g.restore();
+    if (real()) { g.save(); g.strokeStyle = p.dark ? 'rgba(160,200,255,0.3)' : 'rgba(255,255,255,0.9)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 10, y + 28); g.lineTo(x + 10, by - 12); g.stroke(); g.restore(); }
+    g.save(); rrect(g, cx - 17, y - 14, 34, 10, 3);
+    const gr = g.createLinearGradient(cx - 17, 0, cx + 17, 0); gr.addColorStop(0, '#8d97a3'); gr.addColorStop(0.5, '#e3e8ee'); gr.addColorStop(1, '#7f8995');
+    g.fillStyle = real() ? gr : (p.dark ? '#5a6884' : '#c9d0d8'); g.fill(); if (!real()) { outline(g, p, 1.6); g.stroke(); } g.restore();
+    g.save(); g.fillStyle = p.dark ? '#e8e2cf' : '#f1ead6'; g.fillRect(cx - 3, y - 24, 6, 10); if (!real()) { g.strokeStyle = p.line; g.lineWidth = 1.2; g.strokeRect(cx - 3, y - 24, 6, 10); } g.restore();
+    return y - 24;
+  }
+  function sceneMethanol(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cyc = 9, u = t % cyc;
+    const top = burner(g, p, 118, 214);
+    flame(g, p, 118, top, t, 1);
+    text(g, 'methanol, CH₃OH(l)', 118, 236, p.dim, 11, 600);
+    const zx = 382, zy = 124, zr = 104;
+    g.save(); g.strokeStyle = hexA(p.dark ? '#7fb4ff' : '#1d2433', 0.3); g.lineWidth = 1.2; g.beginPath(); g.moveTo(132, top - 40); g.lineTo(zx - zr + 6, zy - 20); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, Math.PI * 2); g.fillStyle = p.air; g.fill(); g.clip();
+    const f = ease(seg(u, 2.0, 4.4)), back = seg(u, 8.4, 9);
+    const k = f * (1 - back);
+    const pos = MOLS.atoms.map((a, i) => ({ el: a.el, x: zx + lerp(a.x0, a.x1, k) + Math.sin(t * 2 + i) * 1.2, y: zy + lerp(a.y0, a.y1, k) - Math.sin(Math.PI * k) * (8 + (i % 3) * 5) + Math.cos(t * 1.7 + i) * 1.2 }));
+    pos.filter(a => a.el === 'H').forEach(a => sphere(g, p, a.x, a.y, 6, AT.H, '', '', false));
+    pos.filter(a => a.el !== 'H').forEach(a => sphere(g, p, a.x, a.y, a.el === 'C' ? 10 : 9.5, AT[a.el], '', '', false));
+    g.save(); g.globalAlpha = 1 - seg(u, 1.6, 2.1); MOLS.rLabels.forEach(([s, x, y]) => text(g, s, zx + x, zy + y + 14, p.ink, 9.5, 700)); g.restore();
+    g.save(); g.globalAlpha = seg(u, 4.4, 4.9) * (1 - back); MOLS.pLabels.forEach(([s, x, y]) => text(g, s, zx + x, zy + y + 14, p.ink, 9.5, 700)); g.restore();
+    g.restore();
+    g.save(); g.lineWidth = real() ? 2.5 : 2.2; g.strokeStyle = p.dark ? '#7fb4ff' : real() ? '#8d97a6' : p.line; if (p.dark) { g.shadowColor = '#6fa8e8'; g.shadowBlur = 8; }
+    g.beginPath(); g.arc(zx, zy, zr, 0, Math.PI * 2); g.stroke(); g.restore();
+    text(g, '2 CH₃OH + 3 O₂ → 2 CO₂ + 4 H₂O', W / 2, H - 12, p.ink, 14, 700);
+  }
+
+  // ---------- scene 5: the burger game ----------
+  // Recipe: 1 bun + 2 patties + 1 cheese slice → 1 burger. Pile: 6 buns, 8 patties, 5 slices.
+  // Patties run out first: 4 burgers, with 2 buns and 1 slice left over.
+  function bunTop(g, p, x, y, s) {
+    const w = 26 * s, h = 13 * s;
+    g.save(); g.beginPath(); g.moveTo(x - w / 2, y); g.bezierCurveTo(x - w / 2, y - h * 1.2, x + w / 2, y - h * 1.2, x + w / 2, y); g.closePath();
+    if (real()) { const gr = g.createRadialGradient(x - w * 0.15, y - h * 0.8, 1, x, y - h * 0.3, w * 0.7); gr.addColorStop(0, '#f2bd6c'); gr.addColorStop(1, '#a9631f'); g.fillStyle = gr; }
+    else g.fillStyle = '#dc9845';
+    g.fill(); if (!real()) { g.strokeStyle = p.line; g.lineWidth = 1.4; g.stroke(); }
+    g.fillStyle = '#fff3d2'; [[-0.25, -0.55], [0.05, -0.75], [0.25, -0.45], [-0.05, -0.4]].forEach(([a, b]) => { g.beginPath(); g.ellipse(x + a * w, y + b * h, 1.6 * s, 1 * s, a, 0, Math.PI * 2); g.fill(); });
+    g.restore();
+  }
+  function bunBottom(g, p, x, y, s) {
+    const w = 26 * s, h = 6 * s;
+    g.save(); rrect(g, x - w / 2, y - h, w, h, 3 * s);
+    if (real()) { const gr = g.createLinearGradient(0, y - h, 0, y); gr.addColorStop(0, '#f4d29a'); gr.addColorStop(1, '#b8732c'); g.fillStyle = gr; } else g.fillStyle = '#e8b56a';
+    g.fill(); if (!real()) { g.strokeStyle = p.line; g.lineWidth = 1.4; g.stroke(); } g.restore();
+  }
+  function patty(g, p, x, y, s) {
+    const w = 28 * s, h = 7 * s;
+    g.save(); rrect(g, x - w / 2, y - h, w, h, 3.5 * s);
+    if (real()) { const gr = g.createLinearGradient(0, y - h, 0, y); gr.addColorStop(0, '#8a5434'); gr.addColorStop(1, '#3f2112'); g.fillStyle = gr; } else g.fillStyle = '#6b3a22';
+    g.fill(); if (!real()) { g.strokeStyle = p.dark ? '#cfd8f2' : p.line; g.lineWidth = 1.4; g.stroke(); }
+    if (real()) { g.strokeStyle = 'rgba(30,14,6,0.55)'; g.lineWidth = 1; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(x + i * 5 * s - 2, y - h + 1.5); g.lineTo(x + i * 5 * s + 2, y - 1.5); g.stroke(); } }
+    g.restore();
+  }
+  function cheese(g, p, x, y, s) {
+    const w = 28 * s, h = 3.6 * s;
+    g.save(); g.beginPath(); g.moveTo(x - w / 2, y - h); g.lineTo(x + w / 2, y - h); g.lineTo(x + w / 2, y); g.lineTo(x + w / 2 - 3 * s, y + 3 * s); g.lineTo(x + w / 2 - 6 * s, y);
+    g.lineTo(x - w / 2 + 6 * s, y); g.lineTo(x - w / 2 + 3 * s, y + 3 * s); g.lineTo(x - w / 2, y); g.closePath();
+    g.fillStyle = real() ? '#f7b52a' : '#f6c13a'; g.fill(); if (!real()) { g.strokeStyle = p.line; g.lineWidth = 1.2; g.stroke(); } g.restore();
+  }
+  const ITEM = { bun: (g, p, x, y, s) => { bunBottom(g, p, x, y, s); bunTop(g, p, x, y - 7 * s, s); }, patty, cheese };
+  function sceneBurgers(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cyc = 12, u = t % cyc;
+    text(g, 'Recipe: 1 bun + 2 patties + 1 cheese slice → 1 burger', W / 2, 22, p.ink, 13, 700);
+    const rows = { bun: { y: 80, n: 6, dx: 36 }, patty: { y: 128, n: 8, dx: 30 }, cheese: { y: 174, n: 5, dx: 36 } };
+    const names = { bun: 'Buns', patty: 'Patties', cheese: 'Cheese' };
+    const slotX = k => 300 + k * 56, base = 232;
+    // which pile item goes into which burger, and when
+    const plan = [];
+    for (let k = 0; k < 4; k++) {
+      const s0 = 1.2 + k * 1.7;
+      plan.push({ kind: 'bun', idx: 5 - k, k, t: s0, layer: 0 });
+      plan.push({ kind: 'patty', idx: 7 - 2 * k, k, t: s0 + 0.3, layer: 1 });
+      plan.push({ kind: 'cheese', idx: 4 - k, k, t: s0 + 0.55, layer: 2 });
+      plan.push({ kind: 'patty', idx: 6 - 2 * k, k, t: s0 + 0.8, layer: 3 });
+    }
+    const layerY = [base, base - 8, base - 16, base - 20];
+    const done = u > plan[plan.length - 1].t + 1.2;
+    // plate
+    g.save(); g.beginPath(); g.ellipse(382, base + 5, 128, 9, 0, 0, Math.PI * 2);
+    g.fillStyle = p.dark ? '#1a2440' : (real() ? '#f7f9fb' : '#eef2f7'); g.fill(); if (!real() || p.dark) { outline(g, p, 1.6); g.stroke(); } else { g.strokeStyle = 'rgba(29,36,51,0.25)'; g.lineWidth = 1; g.stroke(); } g.restore();
+    softShadow(g, p, 382, base + 9, 130);
+    // pile
+    Object.keys(rows).forEach(kind => {
+      const r = rows[kind]; let left = 0;
+      for (let i = 0; i < r.n; i++) {
+        const pl = plan.find(q => q.kind === kind && q.idx === i);
+        if (pl && u > pl.t) continue;
+        left++;
+        const x = 92 + i * r.dx, leftover = done && !pl;
+        if (leftover) { g.save(); g.fillStyle = hexA(p.accent, 0.16); circ(g, x, r.y - 6, 16); g.restore(); }
+        ITEM[kind](g, p, x, r.y, 1);
+      }
+      text(g, names[kind], 14, r.y - 2, p.ink, 11.5, 700, 'left');
+      text(g, String(left), 66, r.y - 2, left === 0 ? (p.dark ? '#ff6b86' : '#c8233f') : p.dim, 12, 700, 'right');
+    });
+    // flights and finished burgers
+    plan.forEach(q => {
+      const f = ease(seg(u, q.t, q.t + 0.5)); if (f <= 0) return;
+      const r = rows[q.kind], x0 = 92 + q.idx * r.dx, y0 = r.y, x1 = slotX(q.k), y1 = layerY[q.layer];
+      const x = lerp(x0, x1, f), y = lerp(y0, y1, f) - Math.sin(Math.PI * f) * 30;
+      if (q.kind === 'bun') { // the bottom lands; the top waits above until the last patty is on
+        bunBottom(g, p, x, y, 0.9);
+        const drop = ease(seg(u, q.t + 1.3, q.t + 1.55)), topY = f < 1 ? y - 7 * 0.9 : lerp(base - 52, base - 27, drop);
+        bunTop(g, p, x, topY, 0.9);
+      } else ITEM[q.kind](g, p, x, y, 0.9);
+    });
+    if (done) {
+      const a = seg(u, plan[plan.length - 1].t + 1.2, plan[plan.length - 1].t + 1.7);
+      g.save(); g.globalAlpha = a;
+      text(g, 'Patties ran out first', 92 + 3.5 * 30, rows.patty.y - 2, p.dark ? '#ff6b86' : '#c8233f', 13, 700);
+      text(g, '4 burgers · left over: 2 buns, 1 cheese slice', W / 2, H - 12, p.ink, 13, 700);
+      g.restore();
+    }
+  }
+
+  // ---------- scene 6: zinc in copper(II) sulphate ----------
+  function sceneRedox(g, W, H, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cyc = 10.5, u = t % cyc, prog = clamp(u / 9.4, 0, 1);
+    const bx = 36, by = 70, bw = 160, bh = 196, surf = 98;
+    beakerGlass(g, p, bx, by, bw, bh, surf, { col: p.dark ? '#2f7fe0' : '#3a8ee0', a: (p.dark ? 0.55 : 0.5) * (1 - 0.82 * prog) });
+    // zinc strip
+    const sx = 106, sw = 22, sTop = 34, sBot = 246;
+    g.save(); rrect(g, sx, sTop, sw, sBot - sTop, 2);
+    const gr = g.createLinearGradient(sx, 0, sx + sw, 0); gr.addColorStop(0, '#8d97a3'); gr.addColorStop(0.45, '#e1e6ec'); gr.addColorStop(1, '#7f8995');
+    g.fillStyle = real() ? gr : (p.dark ? '#6c7891' : '#c3cad3'); g.fill(); if (!real() || p.dark) { outline(g, p, 1.6); g.stroke(); } g.restore();
+    // copper coating grows on the part under the liquid
+    g.save(); g.beginPath(); g.rect(sx - 6, surf + 2, sw + 12, sBot - surf); g.clip();
+    for (let i = 0; i < 70; i++) {
+      if (rnd(i, 3) > prog * 1.1) continue;
+      const x = sx - 2 + rnd(i, 4) * (sw + 4), y = surf + 4 + rnd(i, 5) * (sBot - surf - 6), r = 2 + rnd(i, 6) * 3.4;
+      g.fillStyle = rnd(i, 7) > 0.5 ? '#b5562d' : '#8a3d1e'; circ(g, x, y, r);
+    }
+    g.restore();
+    for (let i = 0; i < 9; i++) if (rnd(i, 9) < prog) { g.fillStyle = '#9a4724'; circ(g, bx + 30 + rnd(i, 10) * (bw - 60), by + bh - 4 - rnd(i, 11) * 3, 2 + rnd(i, 12) * 2); }
+    text(g, 'Zn(s) in CuSO₄(aq)', bx + bw / 2, H - 12, p.dim, 11, 600);
+    // the zoom: the zinc surface
+    const zx = 384, zy = 140, zr = 112;
+    g.save(); g.strokeStyle = hexA(p.dark ? '#7fb4ff' : '#1d2433', 0.3); g.lineWidth = 1.2; g.beginPath(); g.moveTo(sx + sw + 2, 170); g.lineTo(zx - zr + 4, zy + 30); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, Math.PI * 2); g.fillStyle = p.air; g.fill(); g.clip();
+    g.fillStyle = hexA(p.dark ? '#2f7fe0' : '#3a8ee0', (p.dark ? 0.16 : 0.12) * (1 - 0.6 * prog)); g.fillRect(zx - 42, zy - zr, zr * 2, zr * 2);
+    const rowsY = [-84, -60, -36, -12, 12, 36, 60, 84], colX = [-100, -78, -56];
+    const EV = [{ r: 2, t: 0.6, from: [52, -70], to: [86, -10] }, { r: 4, t: 3.4, from: [40, 30], to: [92, 70] }, { r: 6, t: 6.2, from: [58, 84], to: [70, -60] }];
+    // spectator sulphate ions
+    [[10, -50], [60, 10], [20, 70]].forEach(([x, y], i) => sphere(g, p, zx + x + Math.sin(t * 0.7 + i * 2) * 8, zy + y + Math.cos(t * 0.6 + i) * 8, 13, C.anion, 'SO₄²⁻', C.ink));
+    colX.forEach((cx, ci) => rowsY.forEach((ry, ri) => {
+      const ev = ci === 2 && EV.find(e => e.r === ri);
+      if (ev) return;
+      sphere(g, p, zx + cx, zy + ry, 11, ZN, 'Zn', C.ink, false);
+    }));
+    EV.forEach(ev => {
+      const ry = rowsY[ev.r], zn = [zx - 56, zy + ry], site = [zx - 34, zy + ry + 12];
+      const a = ease(seg(u, ev.t, ev.t + 1.2)), e = seg(u, ev.t + 1.2, ev.t + 2.0), c = ease(seg(u, ev.t + 1.9, ev.t + 2.2)), out = ease(seg(u, ev.t + 2.1, ev.t + 3.1));
+      // Cu²⁺ comes to the surface, takes 2 e⁻ and stays there as Cu
+      const cuX = lerp(zx + ev.from[0], site[0], a) + (a < 1 ? Math.sin(t * 2 + ev.r) * 3 : 0), cuY = lerp(zy + ev.from[1], site[1], a);
+      // Zn: stays in the metal until its 2 e⁻ have moved, then leaves as Zn²⁺
+      const zX = lerp(zn[0], zx + ev.to[0], out), zY = lerp(zn[1], zy + ev.to[1], out) - Math.sin(Math.PI * out) * 26;
+      sphere(g, p, zX, zY, 12.5, mix(ZN, C.cation, c), c > 0.5 ? 'Zn²⁺' : 'Zn', C.ink, c > 0.5);
+      sphere(g, p, cuX, cuY, 12.5, mix(C.cation, CU, c), c > 0.5 ? 'Cu' : 'Cu²⁺', c > 0.5 ? '#ffffff' : C.ink, c > 0.5 ? false : true);
+      if (e > 0 && e < 1) for (let k = 0; k < 2; k++) {
+        const f = ease(clamp(e * 1.25 - k * 0.25, 0, 1)), x = lerp(zn[0], cuX, f), y = lerp(zn[1], cuY, f) - Math.sin(Math.PI * f) * 14 + (k ? 6 : -6);
+        g.save(); g.fillStyle = E; g.shadowColor = E; g.shadowBlur = 12; circ(g, x, y, 4); g.restore();
+        text(g, 'e⁻', x + 8, y - 6, p.dark ? E : '#9a6c00', 9, 700, 'left');
+      }
+      const tag = seg(u, ev.t + 2.2, ev.t + 2.5) * (1 - seg(u, ev.t + 3.6, ev.t + 4.0));
+      if (tag > 0) { g.save(); g.globalAlpha = tag; text(g, 'oxidized', zX, zY + 23, p.dim, 9.5, 700); text(g, 'reduced', cuX + 4, cuY + 23, p.dim, 9.5, 700); g.restore(); }
+    });
+    g.restore();
+    g.save(); g.lineWidth = real() ? 2.5 : 2.2; g.strokeStyle = p.dark ? '#7fb4ff' : real() ? '#8d97a6' : p.line; if (p.dark) { g.shadowColor = '#6fa8e8'; g.shadowBlur = 8; }
+    g.beginPath(); g.arc(zx, zy, zr, 0, Math.PI * 2); g.stroke(); g.restore();
+    text(g, 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)', zx, H - 12, p.ink, 12.5, 700);
+  }
+
+  // ---------- build the page ----------
+  const SCENES = [
+    { title: 'One mole, four substances (1.1)', sub: 'Same number of particles, four different masses. The zoom shows what each sample is made of.', fn: sceneMole, h: 262 },
+    { title: 'Atoms, moles, grams (1.2, first examples only)', sub: 'The atom and mole rows follow the coefficients; the grams do not. Only the totals match.', fn: sceneRows, h: 300 },
+    { title: 'The stoichiometry bridge (1.2)', sub: '209 g of methanol to grams of water, with the unit analysis chain cancelling as the token crosses.', fn: sceneBridge, h: 226 },
+    { title: 'Burning methanol (1.2 worked example)', sub: 'A spirit burner, then the same atoms rearranging. Count any element: it is the same on both sides.', fn: sceneMethanol, h: 274 },
+    { title: 'The burger game (1.4)', sub: 'One ingredient runs out first.', fn: sceneBurgers, h: 286, card: true },
+    { title: 'Zinc in copper(II) sulphate (Redox)', sub: 'The blue fades and copper coats the zinc. In the zoom, 2 e⁻ move from a zinc atom to a Cu²⁺ ion.', fn: sceneRedox, h: 300 }
+  ];
+  const W = 520, items = [], host = document.getElementById('scenes');
+  SCENES.forEach(Sc => {
+    const el = document.createElement('section'); el.className = 'scene';
+    el.innerHTML = '<h2></h2><p class="sub"></p>';
+    el.querySelector('h2').textContent = Sc.title; el.querySelector('.sub').textContent = Sc.sub;
+    const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = Sc.h * 2;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', Sc.title); el.appendChild(cv);
+    if (Sc.card) el.appendChild(burgerCard());
+    host.appendChild(el);
+    const it = { cv, g: cv.getContext('2d'), Sc, t0: performance.now() };
+    cv.addEventListener('click', () => { it.t0 = performance.now(); });
+    items.push(it);
+  });
+  function burgerCard() {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = '<p class="q">Before we build: with 6 buns, 8 patties and 5 cheese slices, how many burgers can we make?</p><div class="opts"></div><p class="why" aria-live="polite"></p>';
+    const opts = card.querySelector('.opts'), why = card.querySelector('.why');
+    [4, 5, 6, 8].forEach(n => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = n;
+      b.addEventListener('click', () => {
+        opts.querySelectorAll('.btn').forEach(x => x.classList.remove('is-right', 'is-wrong'));
+        const ok = n === 4; b.classList.add(ok ? 'is-right' : 'is-wrong');
+        card.classList.toggle('is-right', ok); card.classList.toggle('is-wrong', !ok);
+        why.textContent = (ok ? '✓ Correct. ' : '✗ Not quite. ') + 'Each burger needs 2 patties, so 8 patties make only 4 burgers. The patties run out first, even though we have more patties than anything else.';
+      });
+      opts.appendChild(b);
+    });
+    return card;
+  }
+  function syncButtons() {
+    document.querySelectorAll('[data-look]').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === S.look ? 'true' : 'false'));
+    document.querySelectorAll('[data-mole]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mole === S.mole ? 'true' : 'false'));
+  }
+  document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { S.look = b.dataset.look; syncButtons(); }));
+  document.querySelectorAll('[data-mole]').forEach(b => b.addEventListener('click', () => { S.mole = b.dataset.mole; syncButtons(); }));
+  syncButtons();
+  // dev hooks: ?t=seconds (every scene frozen at that moment, for screenshots) · ?look=ink|real · ?mole=tray|bag · ?theme=light|dark
+  const T0 = qs.has('t') ? +qs.get('t') : null;   // a fixed moment, no clock (deterministic screenshots)
+  function frame(now) {
+    items.forEach(it => { const t = T0 !== null ? T0 : (now - it.t0) / 1000; it.g.setTransform(2, 0, 0, 2, 0, 0); it.Sc.fn(it.g, W, it.Sc.h, t); });
+    requestAnimationFrame(frame);
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(frame));
+})();
+</script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

@@ -43,6 +43,9 @@ with more specific build rules; those add to this file, they don't replace it.
     Cᵢ × Vᵢ gives the moles moved, then those moles over the final volume. Then finish with
     `CᵢVᵢ = C_fV_f` rearranged and worked out, as the same answer in one step. Label the picture the same way
     (CᵢVᵢ and its values under the starting solution). The Solubility Guide's Dilution tab is the model.
+  - **Dilution practice answers** (user, 2026-12-02): the "Practice: dilution" problems are answered with
+    `CᵢVᵢ = C_fV_f` only: rearranged for the unknown, then the numbers with their units (cancelled units struck through),
+    no moles route. A "how much water was added" problem finds V_f this way, then V_f − Vᵢ.
 - Solubility builds these with `SolUI.ua` (`frac`, `x`, `chain`) in `ap-chemistry-12/solubility/assets/sol-ui.js`, styled
   by `.ua-*` in `sol.css`. Reuse it rather than writing fractions by hand.
 
@@ -83,6 +86,25 @@ with more specific build rules; those add to this file, they don't replace it.
   Ions inside a solid take the solid's real colour; a yellow solid is a paler yellow than the anion yellow
   (PbI₂ `#f6e39a`, user 2026-11-20), so solid and dissolved never look alike. Tokens live in `ap-chemistry-12/solubility/assets/sol.css`; the
   acids and bases unit reuses them.
+- **Lab equipment references** (user, 2026-12-02). Look at `private/design-refs/` before drawing glassware or a
+  balance in a sim. The images are the teacher's picks from the web: reference only, never copy them, trace them or
+  put their branding (LabSolv) into the site. What to take from each:
+  - `beaker.jpg`: clear glass with a faint blue-grey tint and a dark outline, rounded bottom corners, a rim ellipse
+    with a pouring spout, graduations with numbers up one side, one white shine streak, a brightly coloured liquid
+    whose surface is a lighter ellipse.
+  - `volumetric-pipette.png`: simple and clean. A straight top tube with one mark line, an oval bulb, a long stem
+    tapering to a point.
+  - `balance.jpg`: take the shape, not the colours. A flat, friendly look: a body a little narrower at the top with a
+    band along its base, a light flat pan on a short post, a pale display with diagonal glare streaks and dark digits,
+    dark feet, a soft shadow on the bench. Colours are the class lab's balance (user, 2026-12-02): a blue body, an orange
+    base band and two orange keys beside the display, a steel pan.
+  - `volumetric-flask.png`: tall and slender. A teardrop bulb, widest near the flat base, that narrows smoothly into
+    a long neck with no shoulder corner. One ring mark on the neck, a ground-glass collar at the top, a round
+    stopper. (The reference has the volume printed on the bulb; ours doesn't, see below.)
+  - **No numbers on glassware** (user, 2026-12-02): graduation marks only, no printed volumes, so one drawing works in
+    any sim. A volume the students need goes in a caption under the glassware.
+  - The Unit 4 drawings follow these: `StDraw.beaker` and `StDraw.balance` (`chemistry-11h/stoichiometry/assets/st-draw.js`),
+    `StDraw2.flask` and `StDraw2.pipette` (`st-draw-2.js`). Reuse them, or copy them as the starting point.
 
 ## Folder layout
 

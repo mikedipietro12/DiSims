@@ -197,3 +197,10 @@
 @keyframes ind-drop{0%{transform:translateY(0);opacity:1}70%{transform:translateY(24px);opacity:1}71%,100%{transform:translateY(24px);opacity:0}}
 @keyframes ind-a{0%,10%{opacity:1}65%,80%{opacity:0.25}100%{opacity:1}}
 @keyframes ind-b{0%,10%{opacity:0.25}65%,80%{opacity:1}100%{opacity:0.25}}
+
+/* ---------- Solutions and Dilutions: water runs into a blue solution, the volume rises and the colour pales ---------- */
+.anim-dil .dl-liq{transform-box:fill-box;transform-origin:50% 100%;animation:dl-liq 8s ease-in-out infinite !important;}
+.anim-dil .dl-pour{stroke-dasharray:6 5;animation:dl-pour 8s linear infinite, dl-flow 0.5s linear infinite !important;}
+@keyframes dl-liq{0%,12%{transform:scaleY(0.4);fill:#2f7fd0}58%,86%{transform:scaleY(1);fill:#a6d0f1}100%{transform:scaleY(0.4);fill:#2f7fd0}}
+@keyframes dl-pour{0%,10%{opacity:0}14%,54%{opacity:1}58%,100%{opacity:0}}
+@keyframes dl-flow{to{stroke-dashoffset:-11}}

@@ -10,7 +10,9 @@
                          No sentences on the stage: a line can carry an equation (eqn), shown large under the
                          picture; the newest equation stays until a later line replaces it.
                          { stack: true }: a worked problem. Every equation so far stays, one per line, newest last
-                         (calculation, then its result where it belongs: memory presenting-tool). */
+                         (calculation, then its result where it belongs: memory presenting-tool).
+                         { reserve: true }: the equation box is as tall as its tallest line from the start, so the
+                         picture never changes size as equations appear (teacher, 2026-12-02; Chemistry 11H Unit 4). */
 (function (global) {
   'use strict';
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -171,6 +173,29 @@
     };
     bNext.addEventListener('click', api.next); bBack.addEventListener('click', api.back); bAll.addEventListener('click', api.all);
     render(false);
+    // reserve: measure every equation the box will hold (all of them at once for a stack), keep the tallest as its
+    // min-height. Measured again when the box changes width (presentation view, resizing) and once the fonts load.
+    if (has && o.reserve) {
+      const reserve = () => {
+        const keep = box.innerHTML, empty = box.classList.contains('is-empty');
+        box.style.minHeight = ''; box.classList.remove('is-empty');
+        const eqns = lines.filter(l => l.eqn).map(l => l.eqn);
+        const sets = o.stack ? [eqns.map(h => '<div class="ab-calc-line">' + h + '</div>').join('')] : eqns;
+        let most = 0;
+        // the exact layout height, rounded up (offsetHeight rounds to the nearest px, so a line 0.4 px taller than the
+        // reserve would still grow the box and nudge the picture under it)
+        sets.forEach(s => { box.innerHTML = s; most = Math.max(most, Math.ceil(parseFloat(getComputedStyle(box).height) - 0.001)); });
+        box.innerHTML = keep; box.classList.toggle('is-empty', empty);
+        if (most) box.style.minHeight = most + 'px';
+      };
+      reserve();
+      let lastW = -1;
+      if (global.ResizeObserver) new ResizeObserver(es => {
+        const w = Math.round(es[0].contentRect.width);
+        if (w !== lastW) { lastW = w; reserve(); }
+      }).observe(box);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected) reserve(); });
+    }
     return api;
   }
 
