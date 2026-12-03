@@ -1,7 +1,7 @@
 /* Self-test for Guide 2 (solutions-dilutions.html). Run through
    dev/run.html?page=solutions-dilutions.html&test=guide2-test.js&selftest (.claude/scripts/run-page.sh prints the PASS /
    FAIL lines). Checks every worked and practice answer against the Data Booklet's one-decimal atomic masses, that every
-   section and tab loads, that the picture keeps its size as lines appear, and that presentation view skips practice. */
+   section and tab loads, that the picture keeps its size as lines appear, and that presentation view shows practice. */
 (function () {
   'use strict';
   const out = [];
@@ -124,7 +124,7 @@
     AB.apply(document.getElementById('p13-conc'), true);
     const seen = [];
     for (let i = 0; i < 60; i++) { document.getElementById('learnNext').click(); seen.push(AB.active().id); }
-    ok(seen.indexOf('p13-practice') < 0 && seen.indexOf('p13-dil-practice') < 0 && seen.indexOf('p13-stoich') >= 0, 'presentation view reaches Solution stoichiometry and skips practice');
+    ok(seen.indexOf('p13-practice') >= 0 && seen.indexOf('p13-dil-practice') >= 0 && seen.indexOf('p13-stoich') >= 0, 'presentation view reaches Solution stoichiometry and shows the practice sections');
     document.getElementById('learnToggle').click();
     const pre = document.createElement('pre'); pre.textContent = out.join('\n'); document.body.appendChild(pre);
   }

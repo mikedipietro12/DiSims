@@ -93,3 +93,64 @@ body.learn-mode .ab-stage .st-calc-q{flex:none;font-size:clamp(1.1rem,1.6vw,1.75
 /* the burger game (st-burger.js): its messages, read out by screen readers only (the picture shows them) */
 .st-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 .ab-canvas-wrap:has(.st-sr){position:relative;}
+/* 2 H₂ + O₂ (drag to react): the balanced equation, what is in the container, a one-line note, then the limiting and
+   excess reactants under it (its space kept from the start, so the picture never changes size) */
+.st-lim{display:flex;flex-direction:column;align-items:center;gap:0.6rem;padding:0.4rem 0.6rem;}
+.st-lim-eq{font-size:1.35rem;font-weight:700;text-align:center;}
+.st-lim-count{display:flex;flex-wrap:wrap;justify-content:center;gap:0.4rem 1.4rem;font-size:1.05rem;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+.st-lim-n b{font-size:1.2em;color:var(--ink);}
+.st-lim-n.is-out b{color:var(--ab-wrong);}
+.st-lim-say{margin:0;min-height:1.5em;font-weight:600;color:var(--ink-soft);text-align:center;}
+.st-lim-out{padding:0.55rem 0.9rem;border:2px solid var(--line-strong);border-radius:12px;background:var(--tray);line-height:1.45;}
+:root[data-theme="dark"] .st-lim-out{background:#0e1322;border-color:#2a3554;}
+.st-lim-out p{margin:0.15rem 0;}
+.st-lim-out.is-off{visibility:hidden;}   /* keeps its space, so the picture never changes size */
+body.learn-mode .ab-stage .st-lim-eq{font-size:clamp(1.5rem,2.4vw,2.4rem);}
+body.learn-mode .ab-stage .st-lim-count,body.learn-mode .ab-stage .st-lim-out{font-size:clamp(1.05rem,1.5vw,1.5rem);}
+
+/* ---------- a limiting reactant problem worked as unit analysis only (st-guide-3.js board(): teacher, 2026-12-02) ---------- */
+/* each reactant's chain, its result in a column on the right, one above the other */
+.st-board{position:relative;font-size:1.1rem;line-height:1.5;padding:0.7rem 0.3rem 0.4rem;}
+.st-bd-rows{display:grid;grid-template-columns:minmax(0,max-content) auto auto;justify-content:center;align-items:center;gap:0.8rem 0.5rem;}
+.st-bd-chain,.st-bd-start{display:inline-block;max-width:100%;}
+.st-board .ua-frac{font-size:0.88em;}
+.st-bd-eq,.st-bd-op{font-weight:700;padding:0 0.1rem;}
+.st-bd-res{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0.05rem;padding:0.2rem 0.5rem;border:2px solid transparent;border-radius:10px;
+  transition:background-color 0.45s,border-color 0.45s;}
+.st-bd-val{font-weight:700;white-space:nowrap;transition:color 0.45s;}
+.st-bd-tag{font-size:0.72em;font-weight:700;white-space:nowrap;color:var(--ink-soft);}
+/* the smaller result changes colour: limiting */
+.st-bd-res.is-limit{border-color:var(--ab-right);background:var(--ab-right-soft);}
+.st-bd-res.is-limit .st-bd-val,.st-bd-res.is-limit .st-bd-tag{color:var(--ab-right);}
+.st-bd-res.is-excess .st-bd-val{color:var(--ink-soft);}
+.st-bd-res.is-left{border-color:var(--accent);background:var(--accent-soft);}
+.st-bd-res.is-left .st-bd-val,.st-bd-res.is-left .st-bd-tag{color:var(--accent);}
+/* the left-over part: the two results subtracted, then the difference backwards to the excess reactant */
+.st-bd-sub,.st-bd-back{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.5rem;}
+.st-bd-sub{margin-bottom:1rem;}
+/* motion: what stays slides to its new place, what goes slides away, what is new fades in */
+.st-bd-move{transition:transform 0.75s cubic-bezier(0.3,0.7,0.2,1);}
+.st-bd-in,.st-board .ua-step.st-bd-new{animation:st-fade 0.45s ease both;}
+.st-bd-diff.st-bd-in{animation-delay:0.6s;}
+.st-bd-ghost{position:absolute;margin:0;pointer-events:none;transition:opacity 0.6s ease,transform 0.6s ease;}
+.st-bd-ghost.is-out{opacity:0;transform:translateX(-70px);}
+@keyframes st-fade{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){ .st-bd-move,.st-bd-ghost{transition:none;} .st-bd-in,.st-board .ua-step.st-bd-new{animation:none;} }
+body.learn-mode .ab-stage .ice-grid.is-calc .st-board{font-size:clamp(1.2rem,2vw,2.1rem);}
+/* the problem, with the reaction small beside it (teacher, 2026-12-02: the stoichiometry is the point) */
+.st-bd-head{display:flex;align-items:center;gap:0.8rem;border-bottom:2px solid var(--line);}
+.st-bd-head > .ab-calc-q{flex:1 1 auto;min-width:0;border-bottom:0;}
+.st-bd-head > .st-bd-pic,body.learn-mode .ab-stage .st-bd-head > .st-bd-pic{flex:0 0 clamp(150px,30%,230px);display:block;margin:0 0 0.4rem;}
+body.learn-mode .ab-stage .st-bd-head{flex:none;}
+body.learn-mode .ab-stage .st-bd-head > .ab-calc-q{flex:1 1 auto;min-width:0;}
+body.learn-mode .ab-stage .st-bd-head > .st-bd-pic{flex:0 0 clamp(200px,22vw,320px);}
+.st-bd-head .ab-canvas,body.learn-mode .ab-stage .st-bd-head .ab-canvas{width:100%;height:auto;max-height:none;}
+/* the last three worked examples: the same place, a little bigger */
+.st-bd-head > .st-ex-pic,body.learn-mode .ab-stage .st-bd-head > .st-ex-pic{flex-basis:clamp(190px,40%,330px);}
+body.learn-mode .ab-stage .st-bd-head > .st-ex-pic{flex-basis:clamp(260px,30vw,420px);}
+@media (max-width:520px){ .st-bd-head{flex-wrap:wrap;justify-content:center;} .st-bd-head > .st-bd-pic{flex-basis:60%;} .st-bd-head > .st-ex-pic{flex-basis:80%;} }
+
+/* Your turn in presentation view (shown there too: teacher, 2026-12-02): bigger, to read from the back of the room */
+body.learn-mode .ab-stage .st-prac{font-size:clamp(1.05rem,1.55vw,1.55rem);}
+body.learn-mode .ab-stage .st-prac .st-in,body.learn-mode .ab-stage .st-prac .st-say,body.learn-mode .ab-stage .st-prac .btn-sm{font-size:0.95em;}
+body.learn-mode .ab-stage .st-prac .st-in{width:8em;}

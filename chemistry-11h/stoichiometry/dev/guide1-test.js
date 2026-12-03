@@ -133,7 +133,7 @@
     AB.apply(document.getElementById('p11-convert'), true);
     const seen = [];
     for (let i = 0; i < 60 && AB.active().id !== 'p12-methanol'; i++) { document.getElementById('learnNext').click(); seen.push(AB.active().id); }
-    ok(seen.indexOf('p11-practice') < 0, 'presentation view skips Part 1.1 practice');
+    ok(seen.indexOf('p11-practice') >= 0, 'presentation view shows Part 1.1 practice');
     ok(seen.indexOf('p12-brief') >= 0, 'presentation view goes on to Part 1.2: Before we begin');
     document.getElementById('learnToggle').click();
     const pre = document.createElement('pre'); pre.textContent = out.join('\n'); document.body.appendChild(pre);

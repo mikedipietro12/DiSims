@@ -2,7 +2,7 @@
    dev/run.html?page=excess-limiting.html&test=guide3-test.js&selftest (.claude/scripts/run-page.sh prints the PASS / FAIL
    lines). Checks every worked and practice answer against the Data Booklet's one-decimal atomic masses, that every scene
    draws at in-between states (a throw would freeze every picture on the page), that every section and tab loads, that
-   the pictures keep their size as lines appear, that the practice checks itself, and that presentation view skips it. */
+   the pictures keep their size as lines appear, that the practice checks itself, and that presentation view shows it. */
 (function () {
   'use strict';
   const out = [];
@@ -20,7 +20,7 @@
       ['thermite: Fe₂O₃ could make (limiting)', f3(toP(150, 'Fe2O3', 1, 'Fe', 2)), '105'],
       ['Mg + O₂: Mg could make', f3(toP(10, 'Mg', 2, 'MgO', 2)), '16.6'],
       ['Mg + O₂: O₂ could make (limiting)', f3(toP(5, 'O2', 1, 'MgO', 2)), '12.6'],
-      ['Mg + O₂: Mg used', f3(toP(5, 'O2', 1, 'Mg', 2)), '7.59'],
+      ['Mg + O₂: Mg left over, from 16.6 − 12.6 = 4.0 g MgO backwards (2 sig figs)', CH.fmt(4.0 / M('MgO') * 2 / 2 * M('Mg'), 2, 'text'), '2.4'],
       ['three reactants: KMnO₄', f3(toP(10, 'KMnO4', 2, 'I2', 5)), '40.2'],
       ['three reactants: KI (limiting)', f3(toP(50, 'KI', 10, 'I2', 5)), '38.2'],
       ['three reactants: H₂SO₄', f3(toP(40, 'H2SO4', 8, 'I2', 5)), '64.7'],
@@ -93,15 +93,13 @@
     // every scene draws at in-between states and several times
     const cv = document.createElement('canvas'); cv.width = 1520; cv.height = 1000; const g = cv.getContext('2d');
     const R1 = { recipe: [['bun', 1], ['patty', 2], ['cheese', 1]], layers: ['patty', 'cheese', 'patty'] };
-    const spec2 = { rows: [{ nodes: [['given', '10.00 g Mg'], ['moles', '0.412 mol Mg'], ['moles', '0.412 mol MgO'], ['could make', '16.6 g MgO']] },
-      { nodes: [['given', '5.00 g O₂'], ['moles', '0.156 mol O₂'], ['moles', '0.313 mol MgO'], ['could make', '12.6 g MgO']] }], win: 1,
-      used: { nodes: [['l', 'a'], ['m', 'b'], ['m', 'c'], ['u', 'd']] }, bar: { name: '10.00 g Mg', have: 10, used: 7.59, usedText: 'x', leftText: 'y' } };
     const scenes = [
-      ['h2o2', (f, t) => D3.h2o2(g, 760, 340, f, t), 4],
-      ['limitRows', (f, t) => D3.limitRows(g, 760, D3.limitRows.height(spec2), spec2, f), 5],
-      ['yieldLab', (f, t) => D3.yieldLab(g, 760, 330, { theo: 6.8, actual: 6.12, theoText: '6.80 g', actualText: '6.12 g', pct: '90.0%' }, f, t), 3],
-      ['purity', (f, t) => D3.purity(g, 760, 330, { sample: 50, sampleText: '50.0 g', pure: 42.09, pureText: 'a', otherText: 'b', gasText: 'c', pct: '84.2%' }, f, t), 2],
-      ['marble', (f, t) => D3.marble(g, 760, 330, { start: 162.4, end: 159.7, answers: [['A', '1'], ['B', '2'], ['C', '3']] }, f, t), 4]
+      ['thermite', (f, t) => D3.thermite(g, 340, 220, f, t), 1],
+      ['mgJar', (f, t) => D3.mgJar(g, 340, 220, f, t), 2],
+      ['mix', (f, t) => { const ms = D3.mix.start(); D3.mix.draw(g, 760, 340, { mols: ms, evs: [D3.mix.react(ms.slice(0, 3), 760, 340)].map(e => (e.k = f / 4, e)), drag: ms[4], hover: ms[5], reveal: f / 4, left: ms.slice(6, 8), out: 'H₂' }, t); }, 4],
+      ['yieldLab', (f, t) => D3.yieldLab(g, 420, 260, { theo: 6.8, actual: 6.12, theoText: '6.80 g', actualText: '6.12 g', pct: '90.0%' }, f, t), 3],
+      ['purity', (f, t) => D3.purity(g, 420, 260, { sample: 50, sampleText: '50.0 g', pure: 42.09, pureText: 'a', otherText: 'b', gasText: 'c', pct: '84.2%' }, f, t), 2],
+      ['marble', (f, t) => D3.marble(g, 420, 260, { start: 162.4, end: 159.7, answers: [['A', '1'], ['B', '2'], ['C', '3']] }, f, t), 4]
     ];
     scenes.forEach(([name, draw, max]) => {
       let err = null, at = null;
@@ -151,18 +149,113 @@
       plus.click(); plus.click(); plus.click();
       ok(n0 === 4 && AB.cur().steps.length === 5, 'your pile: 5 buns, 7 patties, 4 slices make 3 burgers; 3 more patties make 4 (' + n0 + ' → ' + AB.cur().steps.length + ' steps)');
     })();
-    // worked examples: problem, then unit analysis, then the picture; only the coefficients a line uses turn blue
-    ['p14-ex-limit', 'p14-ex-excess', 'p14-ex-three', 'p14-ex-yield', 'p14-ex-purity', 'p14-ex-all'].forEach(id => {
+    // 2 H₂ + O₂: the students drag molecules together. Only 2 H₂ + 1 O₂ touching react; that moves Next step; once the H₂
+    // is used up the limiting and excess show
+    AB.apply(document.getElementById('p14-limiting'), true);
+    (function () {
+      const cur = AB.cur(), st = cur.steps, X = cur.mix, out = document.querySelector('#right .st-lim-out'), say = document.querySelector('#right .st-lim-say');
+      const eqFirst = document.querySelector('#right .st-lim').firstElementChild.classList.contains('st-lim-eq');
+      ok(eqFirst && out && out.classList.contains('is-off') && st.index === 0, 'H₂ + O₂: the balanced equation shows, the limiting and excess stay hidden at first');
+      // nothing starts touching: no ready-made groups
+      const ms = X.mols, near = ms.some((a, i) => ms.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y) < D3.mix.LINK));
+      ok(!near && ms.length === 11, 'H₂ + O₂: 11 molecules, none touching at the start');
+      ok(D3.mix.hit(ms, ms[0].x + 5, ms[0].y) === ms[0] && D3.mix.hit(ms, 720, 300) === null, 'H₂ + O₂: a pointer on a molecule picks it up, empty space picks nothing');
+      const H = X.free('H2'), O = X.free('O2'), put = (m, x, y) => { m.x = x; m.y = y; X.drop(m); };
+      put(O[0], 600, 275); put(H[0], 550, 275);
+      ok(st.index === 0 && /Not yet/.test(say.textContent), 'H₂ + O₂: 1 H₂ beside 1 O₂ does not react (' + say.textContent + ')');
+      put(H[1], 650, 275);
+      ok(st.index === 1 && X.free('H2').length === 4 && X.free('O2').length === 4, 'H₂ + O₂: a second H₂ dropped on the O₂ reacts all three and moves Next step to 1 / 3');
+      put(H[2], 200, 280); put(H[3], 250, 280);
+      ok(st.index === 1, 'H₂ + O₂: 2 H₂ with no O₂ do not react');
+      st.next();
+      ok(st.index === 2 && X.evs.length === 2, 'H₂ + O₂: Next step reacts the next set');
+      st.next();
+      cur.anim.f = 0;
+      ok(st.index === 3 && X.free('H2').length === 0 && X.free('O2').length === 2 && !out.classList.contains('is-off') && /0 H/.test(document.querySelector('#right .st-lim-count').textContent),
+        'H₂ + O₂: once the H₂ is used up, 2 O₂ are left and the limiting and excess show');
+      st.back();
+      ok(out.classList.contains('is-off') && X.evs.length === 2 && X.free('H2').length === 2, 'H₂ + O₂: Back takes the last reaction back');
+      document.querySelector('#footL .btn').click();
+      ok(st.index === 0 && X.evs.length === 0 && X.mols[0].x === 115, 'H₂ + O₂: Start over puts every molecule back');
+      // a real drag with the pointer: the molecule follows it, in the picture's own units
+      const cv = cur.canvases[0].cv, r = cv.getBoundingClientRect(), m = X.mols[1];
+      const ev = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: r.left + x / 760 * r.width, clientY: r.top + y / 340 * r.height }));
+      ev('pointerdown', 280, 88); ev('pointermove', 330, 120); ev('pointermove', 380, 140); ev('pointerup', 380, 140);
+      ok(r.width > 0 && Math.abs(m.x - 380) < 1.5 && Math.abs(m.y - 140) < 1.5, 'H₂ + O₂: dragging with the pointer moves the O₂ (' + m.x.toFixed(1) + ', ' + m.y.toFixed(1) + ')');
+    })();
+    // the last three worked examples: the problem with its scene beside it (a little bigger than the first two's), then
+    // the unit analysis at full width
+    ['p14-ex-yield', 'p14-ex-purity', 'p14-ex-all'].forEach(id => {
       AB.apply(document.getElementById(id), true);
-      const kids = [...document.getElementById('left').children];
-      const iq = kids.findIndex(e => e.classList.contains('st-calc-q')), ie = kids.findIndex(e => e.classList.contains('ab-eqn')), ic = kids.findIndex(e => e.querySelector && e.querySelector('canvas'));
-      ok(iq === 0 && ie > iq && ic > ie, id + ': problem, then unit analysis, then the picture');
+      const kids = [...document.getElementById('left').children], head = kids[0], pic = head && head.querySelector('.st-ex-pic'), q = head && head.querySelector('.st-calc-q');
+      const ok1 = q && pic && kids[1] && kids[1].classList.contains('ab-eqn') && pic.getBoundingClientRect().left > q.getBoundingClientRect().left;
+      const w = pic ? pic.getBoundingClientRect().width : 0, wl = document.getElementById('left').getBoundingClientRect().width;
+      ok(ok1 && w > 0.3 * wl && w < 0.5 * wl, id + ': the problem with the scene beside it (' + Math.round(w) + ' of ' + Math.round(wl) + ' px), then the unit analysis');
+      // every line of working stays as the next one comes in (teacher, 2026-12-02: students see where each number came from)
+      const st = AB.cur().steps; st.reset(); st.next(); st.next();
+      const shown = document.querySelectorAll('#left .ab-eqn .ab-calc-line').length;
+      st.all();
+      const all = document.querySelectorAll('#left .ab-eqn .ab-calc-line').length;
+      ok(shown === 2 && all === st.length, id + ': each line stays on the page (' + shown + ' after 2 steps, ' + all + ' of ' + st.length + ' at the end)');
     });
+    // the first two worked examples are unit analysis only (teacher, 2026-12-02): no boxes and arrows, one factor per step
+    const txt = () => document.querySelector('#left .st-board').textContent.replace(/\s+/g, ' ');
+    const coOn = () => [...document.querySelectorAll('#left .st-ratio-coef.is-on')].map(b => b.dataset.co).join();
     AB.apply(document.getElementById('p14-ex-limit'), true);
     (function () {
-      const st = AB.cur().steps, on = () => [...document.querySelectorAll('#left .st-ratio-coef.is-on')].map(b => b.dataset.co).join();
-      st.reset(); st.next(); const a = on(); st.next(); const b = on(); st.next(); const c = on();
-      ok(a === 'Al,Fe' && b === 'Fe2O3,Fe' && c === '', 'thermite: the coefficients each line uses turn blue (' + [a, b, c].join(' | ') + ')');
+      const cur = AB.cur(), st = cur.steps, kids = [...document.getElementById('left').children];
+      const pic = kids[0].querySelector('.st-bd-pic'), qb = kids[0].querySelector('.st-calc-q');
+      ok(cur.canvases.length === 1 && qb && pic && kids[1].classList.contains('st-board') && st.length === 7 &&
+        pic.getBoundingClientRect().left > qb.getBoundingClientRect().left && pic.getBoundingClientRect().width < kids[1].getBoundingClientRect().width * 0.45,
+        'thermite: the problem with a small scene beside it, then the unit analysis at full width; 7 steps (' + st.length + ')');
+      const bd = document.querySelector('#left .st-board');
+      st.reset(); st.all();
+      const rows = bd.querySelector('.st-bd-rows');
+      const rb = rows.getBoundingClientRect(), bb = bd.getBoundingClientRect();
+      ok(Math.abs((rb.left - bb.left) - (bb.right - rb.right)) < 2, 'thermite: the unit analysis is centred (' + Math.round(rb.left - bb.left) + ' / ' + Math.round(bb.right - rb.right) + ')');
+      ok(cur.anim.target === 1, 'thermite: the scene runs at the limiting step');
+      st.reset(); st.next();
+      ok(document.querySelectorAll('#left .st-board .ua-step').length === 1 && coOn() === '', 'thermite step 1: 60.0 g Al and the first factor only');
+      st.next();
+      ok(document.querySelectorAll('#left .st-board .ua-step').length === 2 && coOn() === 'Al,Fe', 'thermite step 2: the mole ratio, and its coefficients turn blue');
+      st.next();
+      ok(/=\s?124 g Fe/.test(txt()), 'thermite step 3: Al could make 124 g Fe (' + txt().slice(-30) + ')');
+      st.next(); st.next(); st.next();
+      const res = [...document.querySelectorAll('#left .st-bd-res')];
+      const above = res.length === 2 && res[0].offsetTop + res[0].offsetHeight <= res[1].offsetTop + 1 && Math.abs(res[0].offsetLeft - res[1].offsetLeft) < 1;   // layout, not the slide in progress
+      ok(above && /105 g Fe/.test(res[1].textContent) && coOn() === 'Fe2O3,Fe', 'thermite step 6: both chains end at g Fe, one result above the other');
+      ok(!document.querySelector('#left .st-bd-res.is-limit'), 'thermite: nothing is marked limiting yet');
+      st.next();
+      const lim = document.querySelector('#left .st-bd-res.is-limit');
+      ok(lim && /105 g Fe/.test(lim.textContent) && /limiting: Fe/.test(lim.textContent) && /excess: Al/.test(document.querySelector('#left .st-bd-res.is-excess').textContent),
+        'thermite step 7: 105 g Fe changes colour, limiting: Fe₂O₃; Al is excess');
+    })();
+    AB.apply(document.getElementById('p14-ex-three'), true);
+    (function () {
+      const cur = AB.cur(), st = cur.steps;
+      ok(!cur.canvases.length && document.querySelector('#left .st-board') && st.length === 10, 'three reactants: unit analysis only, no picture, 10 steps (' + st.length + ')');
+      st.reset(); st.all();
+      const res = [...document.querySelectorAll('#left .st-bd-res')], lim = document.querySelectorAll('#left .st-bd-res.is-limit'), exc = document.querySelectorAll('#left .st-bd-res.is-excess');
+      const col = res.length === 3 && res.every(r => Math.abs(r.offsetLeft - res[0].offsetLeft) < 1) && res[0].offsetTop < res[1].offsetTop && res[1].offsetTop < res[2].offsetTop;
+      ok(col && lim.length === 1 && /38\.2 g I/.test(lim[0].textContent) && /limiting: KI/.test(lim[0].textContent) && exc.length === 2,
+        'three reactants: three results in a column; 38.2 g I₂ is limiting (KI), the other two are excess');
+    })();
+    AB.apply(document.getElementById('p14-ex-excess'), true);
+    (function () {
+      const st = AB.cur().steps;
+      ok(st.length === 11, 'Mg + O₂: 11 steps (' + st.length + ')');
+      st.reset(); st.all(); ok(AB.cur().anim.target === 2, 'Mg + O₂: the scene rings the Mg left over at the last step'); st.reset();
+      st.reset(); for (let i = 0; i < 7; i++) st.next();
+      ok(/limiting: O/.test(document.querySelector('#left .st-bd-res.is-limit').textContent), 'Mg + O₂ step 7: O₂ is limiting');
+      st.next();
+      const sub = document.querySelector('#left .st-bd-sub'), vals = sub ? [...sub.querySelectorAll('.st-bd-val')].map(v => v.textContent).join(' | ') : '';
+      ok(!document.querySelector('#left .st-bd-rows') && vals === '16.6 g MgO | 12.6 g MgO | 4.0 g MgO', 'Mg + O₂ step 8: the chains go; 16.6 g MgO − 12.6 g MgO = 4.0 g MgO (' + vals + ')');
+      st.next(); st.next();
+      ok(coOn() === 'Mg,MgO', 'Mg + O₂ step 10: backwards, the mole ratio is MgO to Mg');
+      st.next();
+      ok(/=\s?2\.4 g Mg\s?left over/.test(txt()), 'Mg + O₂ step 11: 4.0 g MgO backwards is 2.4 g Mg left over (' + txt().slice(-40) + ')');
+      st.reset(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.back();
+      ok(document.querySelector('#left .st-bd-rows') && document.querySelectorAll('#left .st-bd-chain').length === 2, 'Mg + O₂: Back from the subtraction brings both chains back');
     })();
     // the picture keeps its size as lines appear
     function steady(view) {
@@ -171,10 +264,11 @@
         const sec = AB.cur().sec;
         (sec.tabs ? sec.tabs.map(t => t[0]) : [null]).forEach(tab => {
           if (tab) AB.load(id, tab);
-          const cur = AB.cur(), cv2 = cur.canvases[0].cv, sizes = [];
+          // the picture keeps its size; the first two worked examples have no picture, so their board keeps its size
+          const cur = AB.cur(), cv2 = cur.canvases.length ? cur.canvases[0].cv : document.querySelector('#left .st-board'), sizes = [];
           cur.steps.reset();
           for (let k = 0; k <= cur.steps.length; k++) { sizes.push(Math.round(cv2.getBoundingClientRect().height)); cur.steps.next(); }
-          ok(sizes.every(s => s === sizes[0]) && (sizes[0] > 0 || view !== 'reading view'), view + ': ' + id + (tab ? ' / ' + tab : '') + ' picture stays ' + sizes[0] + ' px tall');
+          ok(sizes.every(s => s === sizes[0]) && (sizes[0] > 0 || view !== 'reading view'), view + ': ' + id + (tab ? ' / ' + tab : '') + (cur.canvases.length ? ' picture' : ' unit analysis') + ' stays ' + sizes[0] + ' px tall');
         });
       });
     }
@@ -220,7 +314,7 @@
     AB.apply(document.getElementById('p14-burger'), true);
     const seen = [];
     for (let i = 0; i < 120; i++) { document.getElementById('learnNext').click(); seen.push(AB.active().id); }
-    ok(prac.every(id => seen.indexOf(id) < 0) && seen.indexOf('p14-ex-all') >= 0, 'presentation view reaches Putting it together and skips every practice section');
+    ok(prac.every(id => seen.indexOf(id) >= 0) && seen.indexOf('p14-ex-all') >= 0, 'presentation view reaches Putting it together and shows every practice section');
     document.getElementById('learnToggle').click();
     const pre = document.createElement('pre'); pre.textContent = out.join('\n'); document.body.appendChild(pre);
   }

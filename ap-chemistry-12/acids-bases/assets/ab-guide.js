@@ -921,8 +921,7 @@
   }
   function stepBeat(dir) {
     let i = beats.indexOf(active) + dir;
-    // practice sections (.practice-beat, Chemistry 11H Unit 4) are the students' own: presentation view steps over them
-    while (learnOn() && beats[i] && beats[i].classList.contains('practice-beat')) i += dir;
+    // practice sections (.practice-beat, Chemistry 11H Unit 4) are shown in presentation view too (teacher, 2026-12-02)
     if (i < 0 || i >= beats.length) return;
     goToBeat(beats[i].id); scrollToBeat(beats[i], true);
     if (dir < 0 && cur && cur.sec && cur.sec.tabs) { // coming back: land on the last tab, fully shown

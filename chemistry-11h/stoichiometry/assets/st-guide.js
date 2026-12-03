@@ -3,7 +3,7 @@
    these to its sections (the same controller as the Acids and Bases Guides: scroll, tabs, steps, presentation view).
    Plan: docs/designpowers/plans/2026-12-01-guide-1-plan.md. Visual primary: no sentences on the stage; the explaining is
    in the section text. Every number comes from StChem (Data Booklet atomic masses, one decimal).
-   Practice sections (.practice-beat) are the students' own: presentation view skips them. Each problem is typed and
+   Practice sections (.practice-beat) are shown in presentation view too (teacher, 2026-12-02). Each problem is typed and
    checked; a right value with the wrong significant figures is still right, with a note (teacher, 2026-12-01). */
 (function () {
   'use strict';

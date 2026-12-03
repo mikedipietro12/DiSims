@@ -4,7 +4,7 @@
    Visual primary: no sentences on the stage. Every number comes from StChem (Data Booklet atomic masses, one decimal).
    Calculations are unit analysis. The dilution walkthrough is drawn on its stage instead (teacher, 2026-12-02): CᵢVᵢ = C_fV_f
    fills in as the picture goes, with the moles (Cᵢ × Vᵢ) and then C_f (the moles over V_f) worked beside the glassware.
-   Practice (.practice-beat) is the students' own; presentation view skips it. */
+   Practice (.practice-beat) is shown in presentation view too (teacher, 2026-12-02). */
 (function () {
   'use strict';
   const CH = window.StChem, D2 = window.StDraw2;

@@ -5,11 +5,11 @@
    product. The one that makes the least product is the limiting reactant, and that least amount is the theoretical
    yield. The excess used comes from the limiting reactant, and what is left is what we had minus what we used.
    Layout like the ICE Tables page (teacher, 2026-12-01): each problem type is a worked Example (picture + unit analysis,
-   one step at a time) followed by a Your turn practice section (.practice-beat, skipped in presentation view).
+   one step at a time) followed by a Your turn practice section (.practice-beat; presentation view shows it too, teacher 2026-12-02).
    Problems are our own, the same shape as the plan's (DISCOVERY.md). Every number: StChem (Data Booklet masses). */
 (function () {
   'use strict';
-  const CH = window.StChem, D3 = window.StDraw3;
+  const CH = window.StChem, D3 = window.StDraw3, ease = window.AbDraw.ease;
   window.AbGuideMore = function (K) {
     const { U, el, left, right, footL, footR, UI } = K;
     const S = window.StKit(K);
@@ -24,11 +24,6 @@
       return chain(qty(g, 'g', fA, true), molFrac(fA, false, true, true), blue(fr(qty(b, 'mol', fP, true), qty(a, 'mol', fA, true))), molFrac(fP, true, false, true)) +
         ' = ' + (bold ? '<b>' + v + '</b>' : v);
     };
-    // the same crossing as a row of boxes on the picture: given → moles → moles of product → grams of product
-    const rowOf = (g, fA, a, fP, b, sig) => {
-      const mA = +g / M(fA), mP = mA * b / a;
-      return { nodes: [['given', g + ' g ' + uni(fA)], ['moles', F(mA, sig) + ' mol ' + uni(fA)], ['moles', F(mP, sig) + ' mol ' + uni(fP)], ['could make', F(mP * M(fP), sig) + ' g ' + uni(fP)]] };
-    };
     // a balanced equation whose coefficients can turn blue: terms [[coefficient, formula]], split = first product.
     // An unwritten 1 boxes the formula instead (as Guide 2).
     const coK = (s, k, boxed) => '<b class="st-ratio-coef' + (boxed ? ' is-f' : '') + '" data-co="' + k + '">' + s + '</b>';
@@ -36,22 +31,144 @@
     const plainEq = (terms, split) => terms.map(([c, f], i) => (i === 0 ? '' : i === split ? ' → ' : ' + ') + (c === 1 ? '' : c + ' ') + h(f)).join('');
     const pct = (num, den, unit, res) => fr(num + ' ' + x(unit), den + ' ' + x(unit)) + ' × 100% = ' + res;
 
-    // a worked example: the problem and its equation, the unit analysis (one line per step: the newest line holds
-    // the newest calculation; the picture keeps every result), then the picture. A line's `blue` lists the
-    // coefficients its mole ratio uses; they turn blue with it.
+    // a worked example: the problem and its equation, the unit analysis (one line per step; every line stays as the next
+    // one comes in, so the students see where each number came from: teacher, 2026-12-02), then the picture. A line's
+    // `blue` lists the coefficients its mole ratio uses; they turn blue with it.
     function example(o) {
+      // the problem with the scene beside it (a little bigger than the board's), then the unit analysis at full width
       const q = el('div', 'ab-calc-q st-calc-q', o.q + (o.eqn ? '<div class="ab-mini st-rxn">' + o.eqn + '</div>' : ''));
-      left.appendChild(q);
+      const head = el('div', 'st-bd-head'); head.appendChild(q); left.appendChild(head);
+      K.grid.classList.add('is-calc');
       const a = K.anim(), c = K.cur(); c.anim = a; c.lines = o.lines;
-      c.steps = UI.stepper(left, o.lines, { bar: footR, reserve: true, onStep: i => {
+      c.steps = UI.stepper(left, o.lines, { bar: footR, reserve: true, stack: true, onStep: i => {
         let st = 0;
         for (let k = 0; k <= i; k++) if (o.lines[k].state != null) st = o.lines[k].state;
         a.target = st;
         const on = i >= 0 ? o.lines[i].blue || [] : [];
         q.querySelectorAll('[data-co]').forEach(b => b.classList.toggle('is-on', on.indexOf(b.dataset.co) >= 0));
       } });
-      K.canvas(o.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / (o.slow || 1)); o.draw(g, W, H, a.f, t); }, () => K.tap(a), o.aria);
+      const pc = K.canvas(o.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / (o.slow || 1)); o.draw(g, W, H, a.f, t); }, () => K.tap(a), o.aria, o.w, head);
+      pc.cv.parentNode.classList.add('st-bd-pic', 'st-ex-pic');
       return a;
+    }
+
+    // ---------- a limiting reactant problem worked as unit analysis only (teacher, 2026-12-02) ----------
+    // No picture. Each Next step adds one factor: each reactant's chain ends at grams of the product, the two results one
+    // above the other. Then the smaller one changes colour: limiting. With o.left, the chains slide away, the two results
+    // slide into a subtraction (the product the excess reactant could have made but didn't), and that difference crosses
+    // the bridge backwards to grams of the excess reactant left over.
+    // o: { q, terms (balanced equation [[coef, formula]]), split, rows: [[g, formula, coef]], prod: [formula, coef], sig,
+    //      left: true for the left-over part, pic: { draw, at: [[step, state]], aria } a small scene under it that runs
+    //      when the limiting reactant is found }
+    const decs = s => (String(s).split('.')[1] || '').length;
+    const sigOf = s => String(s).replace('.', '').replace(/^0+/, '').length;
+    function board(o) {
+      const [fP, b] = o.prod, rows = o.rows, sig = o.sig || 3;
+      const made = rows.map(([g, f, a]) => toP(g, f, a, fP, b)), k = made.indexOf(Math.min.apply(null, made)), ex = k === 0 ? 1 : 0;
+      const q = el('div', 'ab-calc-q st-calc-q', o.q + '<div class="ab-mini st-rxn">' + eqn(o.terms, o.split) + '</div>');
+      // the problem with the small scene beside it, then the unit analysis below at full width
+      const head = el('div', 'st-bd-head'); head.appendChild(q); left.appendChild(head);
+      K.grid.classList.add('is-calc');
+      const box = el('div', 'st-board'); box.setAttribute('aria-live', 'polite'); left.appendChild(box);
+      // the small scene: its state follows the step (a tap replays the last change)
+      let a = null;
+      if (o.pic) {
+        a = K.anim();
+        const d = o.pic.draw, pc = K.canvas(d.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / 1.6); d(g, W, H, a.f, t); }, () => K.tap(a), o.pic.aria, d.w, head);
+        pc.cv.parentNode.classList.add('st-bd-pic');
+      }
+      const picAt = s => o.pic ? o.pic.at.reduce((v, [n, st]) => s >= n ? st : v, 0) : 0;
+      // the steps
+      const lines = [];
+      rows.forEach((r, i) => { for (let n = 1; n <= 3; n++) lines.push({ row: i, n, blue: n >= 2 ? [r[1], fP] : [] }); });
+      lines.push({ limit: true });
+      // the left-over part: the difference in product, backwards to the excess reactant
+      const madeT = made.map(v => F(v, sig)), D = {};
+      if (o.left) {
+        D.f = rows[ex][1]; D.a = rows[ex][2];
+        D.txt = (+madeT[ex] - +madeT[k]).toFixed(Math.min(decs(madeT[ex]), decs(madeT[k])));
+        D.left = +D.txt / M(fP) * D.a / b * M(D.f);
+        lines.push({ slide: true });
+        for (let n = 1; n <= 3; n++) lines.push({ back: n, blue: n >= 2 ? [fP, D.f] : [] });
+      }
+      // a chain with its first n factors: grams → moles → moles of the other substance (blue) → grams
+      const across = (start, fA, a, fB, bb, n) => chain(start, molFrac(fA, false, n >= 2, true),
+        blue(fr(qty(bb, 'mol', fB, n >= 3), qty(a, 'mol', fA, true))), molFrac(fB, true, false, true)).split(' <span class="ua-step">').slice(0, n + 1).join(' <span class="ua-step">');
+      const fresh = (html, on) => {   // the newest factor fades in
+        if (!on) return html;
+        const i = html.lastIndexOf('<span class="ua-step">');
+        return i < 0 ? html : html.slice(0, i) + '<span class="ua-step st-bd-new">' + html.slice(i + 22);
+      };
+      const res = (i, lim) => '<span class="st-bd-res' + (lim ? (i === k ? ' is-limit' : ' is-excess') : '') + '" data-k="res' + i + '">' +
+        '<span class="st-bd-val">' + fmtH(made[i], sig) + ' g ' + h(fP) + '</span>' +
+        (lim ? '<span class="st-bd-tag">' + (i === k ? 'limiting: ' : 'excess: ') + h(rows[i][1]) + '</span>' : '') + '</span>';
+      function html(s, fwd) {
+        const L = lines.slice(0, s), newest = L[L.length - 1] || {};
+        const lim = L.some(l => l.limit), slid = L.some(l => l.slide), bn = Math.max(0, ...L.map(l => l.back || 0));
+        if (!slid) {
+          return '<div class="st-bd-rows">' + rows.map(([g, f, a], i) => {
+            const n = Math.max(0, ...L.filter(l => l.row === i).map(l => l.n));
+            if (!n) return '';
+            return '<span class="st-bd-chain" data-k="chain' + i + '">' + fresh(across(qty(g, 'g', f, true), f, a, fP, b, n), fwd && newest.row === i) + '</span>' +
+              (n === 3 ? '<span class="st-bd-eq">=</span>' + res(i, lim) : '<span></span><span></span>');
+          }).join('') + '</div>';
+        }
+        let out = '<div class="st-bd-sub">' + res(ex, true) + '<span class="st-bd-op">−</span>' + res(k, true) +
+          '<span class="st-bd-eq">=</span><span class="st-bd-val st-bd-diff" data-k="diff">' + D.txt + ' g ' + h(fP) + '</span></div>';
+        if (bn) {
+          const start = '<span class="st-bd-start" data-k="bstart" data-from="diff">' + qty(D.txt, 'g', fP, true) + '</span>';
+          out += '<div class="st-bd-back"><span class="st-bd-chain" data-k="back" data-nofade="1">' + fresh(across(start, fP, b, D.f, D.a, bn), fwd && newest.back >= 1) + '</span>' +
+            (bn === 3 ? '<span class="st-bd-eq">=</span><span class="st-bd-res is-left" data-k="left"><span class="st-bd-val">' + fmtH(D.left, sigOf(D.txt)) + ' g ' + h(D.f) + '</span><span class="st-bd-tag">left over</span></span>' : '') + '</div>';
+        }
+        return out;
+      }
+      // show step s; going forward, what stays slides to its new place, what goes slides away (FLIP)
+      const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function show(s, fwd) {
+        const old = {}, nodes = {}, base = box.getBoundingClientRect();
+        box.querySelectorAll('.st-bd-ghost').forEach(n => n.remove());
+        if (fwd) box.querySelectorAll('[data-k]').forEach(n => { old[n.dataset.k] = n.getBoundingClientRect(); nodes[n.dataset.k] = n; });
+        box.innerHTML = html(s, fwd);
+        const on = i => { const l = lines[s - 1]; return l && l.blue ? l.blue.indexOf(i) >= 0 : false; };
+        q.querySelectorAll('[data-co]').forEach(c => c.classList.toggle('is-on', on(c.dataset.co)));
+        if (a) a.target = picAt(s);
+        if (!fwd || still()) return;
+        const now = {};
+        box.querySelectorAll('[data-k]').forEach(n => {
+          now[n.dataset.k] = 1;
+          const from = old[n.dataset.k] || (n.dataset.from && old[n.dataset.from]);
+          if (!from) { if (!n.dataset.nofade) n.classList.add('st-bd-in'); return; }
+          const r = n.getBoundingClientRect(), dx = from.left - r.left, dy = from.top - r.top;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+          n.style.transition = 'none'; n.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+          n.getBoundingClientRect();
+          n.style.transition = ''; n.classList.add('st-bd-move'); n.style.transform = '';
+        });
+        Object.keys(old).forEach(key => {
+          if (now[key]) return;
+          const g = nodes[key], r = old[key];
+          g.classList.add('st-bd-ghost'); g.style.left = (r.left - base.left) + 'px'; g.style.top = (r.top - base.top) + 'px'; g.style.width = r.width + 'px';
+          box.appendChild(g);
+          requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('is-out')));
+          setTimeout(() => g.remove(), 900);
+        });
+      }
+      // the board keeps the height of its tallest step, so nothing under it moves
+      let shown = 0;
+      const reserve = () => {
+        box.style.minHeight = '';
+        let most = 0;
+        for (let s = 0; s <= lines.length; s++) { box.innerHTML = html(s); most = Math.max(most, box.offsetHeight); }
+        box.innerHTML = html(shown); box.style.minHeight = most + 'px';
+      };
+      const c = K.cur();
+      if (a) c.anim = a;
+      c.steps = S.stepper(lines, (i, l, fwd) => { shown = i + 1; show(shown, fwd); });
+      reserve();
+      let lastW = -1;
+      if (window.ResizeObserver) new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== lastW) { lastW = w; reserve(); } }).observe(box);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (box.isConnected) reserve(); });
+      c.board = { box, lines, k };   // dev: dev/guide3-test.js
     }
 
     // ---------- the burger game (StBurger: assets/st-burger.js) ----------
@@ -101,13 +218,6 @@
     }
 
     // ---------- worked examples (our own, the plan's shapes) ----------
-    const EX1 = { rows: [rowOf('60.0', 'Al', 2, 'Fe', 2, 3), rowOf('150.0', 'Fe2O3', 1, 'Fe', 2, 3)], win: 1 };
-    const EX2 = {
-      rows: [rowOf('10.00', 'Mg', 2, 'MgO', 2, 3), rowOf('5.00', 'O2', 1, 'MgO', 2, 3)], win: 1,
-      used: { nodes: [['limiting', '5.00 g O₂'], ['moles', F(5 / M('O2'), 3) + ' mol O₂'], ['moles', F(5 / M('O2') * 2, 3) + ' mol Mg'], ['used', F(toP(5, 'O2', 1, 'Mg', 2), 3) + ' g Mg']] },
-      bar: { name: '10.00 g Mg', have: 10, used: toP(5, 'O2', 1, 'Mg', 2), usedText: F(toP(5, 'O2', 1, 'Mg', 2), 3) + ' g used', leftText: (10 - +F(toP(5, 'O2', 1, 'Mg', 2), 3)).toFixed(2) + ' g left over' }
-    };
-    const EX3 = { rows: [rowOf('10.0', 'KMnO4', 2, 'I2', 5, 3), rowOf('50.0', 'KI', 10, 'I2', 5, 3), rowOf('40.0', 'H2SO4', 8, 'I2', 5, 3)], win: 1 };
     const AG = { theo: toP(2.00, 'Cu', 1, 'Ag', 2), actual: 6.12 };
     const LS = { sample: 50.0, co2: 18.5 }; LS.pure = toP(LS.co2, 'CO2', 1, 'CaCO3', 1);
     const MC = { start: 162.40, end: 159.70, chips: 10.00 }; MC.co2 = +(MC.start - MC.end).toFixed(2);
@@ -250,71 +360,158 @@
           });
         }
       },
+      // The students drag the molecules together themselves (teacher, 2026-12-02: no groups made for them). A molecule
+      // dropped where it touches 2 H₂ and 1 O₂ (counting itself) reacts with them. Next step reacts the next set for the
+      // teacher, Back takes the last reaction back. Once a reactant is used up, the limiting and excess reactants show
+      // under the balanced equation.
       'p14-limiting': {
         load() {
-          const a = S.scene(340, D3.h2o2, 'A container of 6 H₂ molecules and 5 O₂ molecules. Each Next step: three times, 2 H₂ and 1 O₂ rearrange into 2 H₂O. ' +
-            'Then the H₂ has run out: 6 H₂O have formed and 2 O₂ molecules are left over.', 1.25);
-          const mol = (n, f, c) => qty(n, n === 1 ? 'molecule' : 'molecules', f, c);
-          steps([
-            { state: 0, eqn: '2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O' },
-            { state: 0, eqn: chain(mol(6, 'H2', true), blue(fr(mol(2, 'H2O'), mol(2, 'H2', true)))) + ' = 6 molecules ' + h('H2O') },
-            { state: 0, eqn: chain(mol(5, 'O2', true), blue(fr(mol(2, 'H2O'), mol(1, 'O2', true)))) + ' = 10 molecules ' + h('H2O') },
-            { state: 3, eqn: '6 H<sub>2</sub> + 3 O<sub>2</sub> → 6 H<sub>2</sub>O' },
-            { state: 4, eqn: 'limiting: H<sub>2</sub> · excess: O<sub>2</sub> (2 left over) · theoretical yield: 6 H<sub>2</sub>O' }
-          ], a);
+          const MX = D3.mix, N = 3, H_ = 340, W_ = 760;
+          let mols = MX.start(), evs = [], reveal = 0, hover = null, drag = null, grab = [0, 0], sync = false, st = null;
+          const free = f => mols.filter(m => !m.gone && !m.hidden && (!f || m.f === f));
+          const canReact = () => free('H2').length >= 2 && free('O2').length >= 1;
+          const moving = () => evs.some(e => e.k < 1);
+          // the balanced equation, what is in the container, and (once a reactant is used up) the limiting and excess
+          const box = el('div', 'st-lim');
+          box.innerHTML = '<div class="st-lim-eq">2 ' + h('H2') + ' + ' + h('O2') + ' → 2 ' + h('H2O') + '</div>' +
+            '<div class="st-lim-count" aria-hidden="true"></div>' +
+            '<p class="st-lim-say" aria-live="polite"></p>' +
+            '<div class="st-lim-out is-off" aria-hidden="true">' +
+              '<p><b>Limiting reactant:</b> ' + h('H2') + '. It was used up first.</p>' +
+              '<p><b>Excess reactant:</b> ' + h('O2') + '. 2 molecules are left over.</p>' +
+              '<p><b>Theoretical yield:</b> 6 molecules of ' + h('H2O') + '</p>' +
+            '</div>';
+          right.appendChild(box);
+          const count = box.querySelector('.st-lim-count'), out = box.querySelector('.st-lim-out'), sayEl = box.querySelector('.st-lim-say');
+          const say = m => { sayEl.textContent = m; };
+          const ariaOf = () => 'A container of hydrogen and oxygen molecules: ' + free('H2').length + ' H₂, ' + free('O2').length + ' O₂ and ' + free('H2O').length + ' H₂O. ' +
+            (canReact() ? 'Drag molecules together to react them, or use Next step.' : 'The H₂ is used up and 2 O₂ molecules are left over. H₂ is the limiting reactant and O₂ is the excess reactant.');
+          const update = () => {
+            const n = evs.length, done = !canReact();
+            count.innerHTML = [[6 - 2 * n, 'H2'], [5 - n, 'O2'], [2 * n, 'H2O']].map(([v, f]) =>
+              '<span class="st-lim-n' + (v === 0 && f !== 'H2O' ? ' is-out' : '') + '"><b>' + v + '</b> ' + h(f) + '</span>').join('');
+            out.classList.toggle('is-off', !done); out.setAttribute('aria-hidden', String(!done));
+            c.cv.setAttribute('aria-label', ariaOf());
+          };
+          // a reaction: the reactants' atoms move into two H₂O where they met
+          function react(set) {
+            const ev = MX.react(set, W_, H_);
+            ev.set = set; ev.from = set.map(m => [m.x, m.y]); ev.k = 0;
+            set.forEach(m => { m.gone = true; });
+            ev.prods = ev.prods.map((q, i) => { const m = { id: 'w' + evs.length + i, f: 'H2O', x: q.x, y: q.y, hidden: true }; mols.push(m); return m; });
+            evs.push(ev);
+          }
+          function undo() {
+            const ev = evs.pop();
+            mols = mols.filter(m => ev.prods.indexOf(m) < 0);
+            ev.set.forEach((m, i) => { m.gone = false; m.x = ev.from[i][0]; m.y = ev.from[i][1]; });
+          }
+          // Next step: the O₂ with the two closest H₂
+          function auto() {
+            let best = null, bd = Infinity;
+            free('O2').forEach(o => {
+              const hs = free('H2').sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y)).slice(0, 2);
+              const d = hs.reduce((s, m) => s + Math.hypot(m.x - o.x, m.y - o.y), 0);
+              if (hs.length === 2 && d < bd) { bd = d; best = [hs[0], o, hs[1]]; }
+            });
+            if (best) react(best);
+          }
+          // the reactant molecules touching m, directly or through each other
+          function cluster(m) {
+            const pool = free().filter(q => q.f !== 'H2O'), seen = [m];
+            for (let i = 0; i < seen.length; i++) pool.forEach(q => { if (seen.indexOf(q) < 0 && Math.hypot(q.x - seen[i].x, q.y - seen[i].y) < MX.LINK) seen.push(q); });
+            return seen;
+          }
+          function drop(m) {
+            if (m.f === 'H2O') return;
+            const cl = cluster(m);
+            const need = { H2: 2, O2: 1 }; need[m.f]--;
+            const set = [m];
+            cl.slice(1).sort((a, b) => Math.hypot(a.x - m.x, a.y - m.y) - Math.hypot(b.x - m.x, b.y - m.y))
+              .forEach(q => { if (need[q.f] > 0) { need[q.f]--; set.push(q); } });
+            if (need.H2 > 0 || need.O2 > 0) { if (cl.length > 1) say('Not yet: check the balanced equation.'); return; }
+            react(set);
+            sync = true; st.next(); sync = false;
+            say(canReact() ? '2 H₂O formed.' : 'No more H₂O can form.');
+          }
+          const at = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
+          const c = K.canvas(H_, (g, W, H, t, dt) => {
+            const sp = (dt || 0) / 0.9;
+            evs.forEach(e => { if (e.k < 1) { e.k = Math.min(1, e.k + sp); if (e.k >= 1) e.prods.forEach(m => { m.hidden = false; }); } });
+            const done = !canReact() && !moving();
+            reveal = done ? Math.min(1, reveal + sp) : Math.max(0, reveal - sp * 2);
+            MX.draw(g, W, H, { mols: free(), evs: evs.filter(e => e.k < 1), drag, hover, reveal: ease(reveal), left: free('O2').concat(free('H2')), out: 'H₂' }, t);
+          }, () => {}, '');
+          const cv = c.cv;
+          cv.style.touchAction = 'none';
+          cv.addEventListener('pointerdown', e => {
+            const [x, y] = at(e), m = MX.hit(free(), x, y);
+            if (!m) return;
+            drag = m; grab = [m.x - x, m.y - y]; cv.style.cursor = 'grabbing';
+            try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+            e.preventDefault();
+          });
+          cv.addEventListener('pointermove', e => {
+            const [x, y] = at(e);
+            if (drag) { drag.x = x + grab[0]; drag.y = y + grab[1]; MX.keep(drag, c.w, c.h); return; }
+            hover = MX.hit(free(), x, y); cv.style.cursor = hover ? 'grab' : 'default';
+          });
+          const letGo = () => { if (!drag) return; const m = drag; drag = null; cv.style.cursor = 'grab'; drop(m); };
+          cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+          cv.addEventListener('pointerleave', () => { if (!drag) hover = null; });
+          // Next step reacts the next set; Back takes the last reaction back
+          st = S.stepper(Array.from({ length: N }, () => ({})), i => {
+            if (!sync) {
+              while (evs.length > i + 1) undo();
+              while (evs.length < i + 1 && canReact()) auto();
+              say('');
+            }
+            update();
+          });
+          const again = el('button', 'btn btn-sm', 'Start over'); again.type = 'button';
+          again.addEventListener('click', () => { st.reset(); mols = MX.start(); reveal = 0; say(''); update(); });
+          footL.appendChild(again);
+          const cur = K.cur();
+          cur.mix = { get mols() { return mols; }, get evs() { return evs; }, drop, free };   // dev: dev/guide3-test.js
+          // the controller finishes a move by setting anim.f to anim.target (jumping to a step): every reaction settles
+          cur.anim = { target: 0, get f() { return 0; }, set f(v) {
+            evs.forEach(e => { e.k = 1; e.prods.forEach(m => { m.hidden = false; }); });
+            reveal = canReact() ? 0 : 1;
+          } };
         }
       },
       'p14-ex-limit': {
         load() {
-          const T = [[2, 'Al'], [1, 'Fe2O3'], [1, 'Al2O3'], [2, 'Fe']];
-          example({
+          board({
             q: 'In a thermite reaction, 60.0 g of Al reacts with 150.0 g of Fe<sub>2</sub>O<sub>3</sub>. What mass of iron forms?',
-            eqn: eqn(T, 2), h: D3.limitRows.height(EX1), slow: 1.4, draw: (g, W, H, f) => D3.limitRows(g, W, H, EX1, f),
-            lines: [
-              { state: 1, blue: ['Al', 'Fe'], eqn: gChain('60.0', 'Al', 2, 'Fe', 2, 3) },
-              { state: 2, blue: ['Fe2O3', 'Fe'], eqn: gChain('150.0', 'Fe2O3', 1, 'Fe', 2, 3) },
-              { state: 3, eqn: 'limiting reactant: Fe<sub>2</sub>O<sub>3</sub> · theoretical yield: <b>' + fmtH(toP(150, 'Fe2O3', 1, 'Fe', 2), 3) + ' g Fe</b>' }
-            ],
-            aria: 'Each reactant crosses the bridge to iron. 60.0 g Al is 2.22 mol Al, which could make 2.22 mol Fe, 124 g Fe. 150.0 g Fe₂O₃ is 0.940 mol Fe₂O₃, which could make 1.88 mol Fe, 105 g Fe. ' +
-              'Fe₂O₃ makes less, so Fe₂O₃ is the limiting reactant, Al is the excess reactant, and the theoretical yield is 105 g Fe.'
+            terms: [[2, 'Al'], [1, 'Fe2O3'], [1, 'Al2O3'], [2, 'Fe']], split: 2,
+            rows: [['60.0', 'Al', 2], ['150.0', 'Fe2O3', 1]], prod: ['Fe', 2],
+            pic: { draw: D3.thermite, at: [[7, 1]],
+              aria: 'A clay pot of aluminum and iron(III) oxide powder on a ring stand over a tray of sand. When the limiting reactant is found, the mixture flares with sparks, ' +
+                'molten iron drips into the sand and cools to a lump of Fe. The Fe₂O₃ is used up and some grey Al is left over in the pot.' }
           });
         }
       },
       'p14-turn-limit': { load() { practice(PRAC_LIMIT); } },
       'p14-ex-excess': {
         load() {
-          const T = [[2, 'Mg'], [1, 'O2'], [2, 'MgO']];
-          const used = toP(5, 'O2', 1, 'Mg', 2);
-          example({
+          board({
             q: '10.00 g of Mg burns in 5.00 g of O<sub>2</sub>. What mass of MgO forms, and how much of the excess reactant is left over?',
-            eqn: eqn(T, 2), h: D3.limitRows.height(EX2), slow: 1.4, draw: (g, W, H, f) => D3.limitRows(g, W, H, EX2, f),
-            lines: [
-              { state: 1, blue: ['Mg', 'MgO'], eqn: gChain('10.00', 'Mg', 2, 'MgO', 2, 3) },
-              { state: 2, blue: ['O2', 'MgO'], eqn: gChain('5.00', 'O2', 1, 'MgO', 2, 3) },
-              { state: 3, eqn: 'limiting reactant: O<sub>2</sub> · theoretical yield: <b>' + fmtH(toP(5, 'O2', 1, 'MgO', 2), 3) + ' g MgO</b>' },
-              { state: 4, blue: ['O2', 'Mg'], eqn: gChain('5.00', 'O2', 1, 'Mg', 2, 3) + ' used' },
-              { state: 5, eqn: '10.00 g Mg − ' + fmtH(used, 3) + ' g Mg = <b>' + (10 - +fmtH(used, 3)).toFixed(2) + ' g Mg</b> left over' }
-            ],
-            aria: '10.00 g Mg could make 16.6 g MgO; 5.00 g O₂ could make 12.6 g MgO. O₂ makes less, so O₂ is the limiting reactant and the theoretical yield is 12.6 g MgO. ' +
-              'Then 5.00 g O₂ crosses the bridge to Mg: 0.156 mol O₂, 0.313 mol Mg, 7.59 g Mg used. A bar for the 10.00 g of Mg: 7.59 g used, 2.41 g left over.'
+            terms: [[2, 'Mg'], [1, 'O2'], [2, 'MgO']], split: 2,
+            rows: [['10.00', 'Mg', 2], ['5.00', 'O2', 1]], prod: ['MgO', 2], left: true,
+            pic: { draw: D3.mgJar, at: [[7, 1], [11, 2]],
+              aria: 'A strip of magnesium ribbon hangs from a clip inside a closed glass jar of oxygen. When the limiting reactant is found, the ribbon burns from the bottom with a bright white light ' +
+                'and white MgO settles on the bottom, until the O₂ is used up. About a quarter of the ribbon is left: the Mg left over.' }
           });
         }
       },
       'p14-turn-excess': { load() { practice(PRAC_EXCESS); } },
       'p14-ex-three': {
         load() {
-          const T = [[2, 'KMnO4'], [10, 'KI'], [8, 'H2SO4'], [2, 'MnSO4'], [5, 'I2'], [6, 'K2SO4'], [8, 'H2O']];
-          example({
+          board({
             q: '10.0 g of KMnO<sub>4</sub>, 50.0 g of KI and 40.0 g of H<sub>2</sub>SO<sub>4</sub> react. What mass of I<sub>2</sub> forms?',
-            eqn: eqn(T, 3), h: D3.limitRows.height(EX3), slow: 1.4, draw: (g, W, H, f) => D3.limitRows(g, W, H, EX3, f),
-            lines: [
-              { state: 1, blue: ['KMnO4', 'I2'], eqn: gChain('10.0', 'KMnO4', 2, 'I2', 5, 3) },
-              { state: 2, blue: ['KI', 'I2'], eqn: gChain('50.0', 'KI', 10, 'I2', 5, 3) },
-              { state: 3, blue: ['H2SO4', 'I2'], eqn: gChain('40.0', 'H2SO4', 8, 'I2', 5, 3) },
-              { state: 4, eqn: 'limiting reactant: KI · excess: KMnO<sub>4</sub> and H<sub>2</sub>SO<sub>4</sub> · theoretical yield: <b>' + fmtH(toP(50, 'KI', 10, 'I2', 5), 3) + ' g I<sub>2</sub></b>' }
-            ],
-            aria: 'Each of the three reactants crosses the bridge to I₂. 10.0 g KMnO₄ could make 40.2 g I₂; 50.0 g KI could make 38.2 g I₂; 40.0 g H₂SO₄ could make 64.7 g I₂. ' +
-              'KI makes the least, so KI is the limiting reactant; KMnO₄ and H₂SO₄ are both in excess. The theoretical yield is 38.2 g I₂.'
+            terms: [[2, 'KMnO4'], [10, 'KI'], [8, 'H2SO4'], [2, 'MnSO4'], [5, 'I2'], [6, 'K2SO4'], [8, 'H2O']], split: 3,
+            rows: [['10.0', 'KMnO4', 2], ['50.0', 'KI', 10], ['40.0', 'H2SO4', 8]], prod: ['I2', 5]
           });
         }
       },
@@ -325,7 +522,7 @@
           const spec = { theo: AG.theo, actual: AG.actual, theoText: F(AG.theo, 3) + ' g', actualText: AG.actual.toFixed(2) + ' g', pct: F(AG.actual / AG.theo * 100, 3) + '%' };
           example({
             q: 'We put 2.00 g of copper wire into excess silver nitrate solution. We collect and dry 6.12 g of silver. What is the percentage yield?',
-            eqn: eqn(T, 2), h: 330, slow: 1.6, draw: (g, W, H, f, t) => D3.yieldLab(g, W, H, spec, f, t),
+            eqn: eqn(T, 2), h: D3.yieldLab.h, w: D3.yieldLab.w, slow: 1.6, draw: (g, W, H, f, t) => D3.yieldLab(g, W, H, spec, f, t),
             lines: [
               { state: 1, blue: ['Cu', 'Ag'], eqn: 'theoretical yield = ' + gChain('2.00', 'Cu', 1, 'Ag', 2, 3) },
               { state: 2, eqn: 'actual yield = 6.12 g Ag' },
@@ -343,7 +540,7 @@
           const spec = { sample: LS.sample, sampleText: '50.0 g', pure: LS.pure, pureText: F(LS.pure, 3) + ' g CaCO₃', otherText: (50 - +F(LS.pure, 3)).toFixed(1) + ' g other', gasText: '18.5 g CO₂', pct: F(LS.pure / LS.sample * 100, 3) + '%' };
           example({
             q: 'We heat a 50.0 g sample of limestone until all of its CaCO<sub>3</sub> breaks down. It gives off 18.5 g of CO<sub>2</sub>. What is the percentage purity of the CaCO<sub>3</sub>?',
-            eqn: eqn(T, 1), h: 330, slow: 1.5, draw: (g, W, H, f, t) => D3.purity(g, W, H, spec, f, t),
+            eqn: eqn(T, 1), h: D3.purity.h, w: D3.purity.w, slow: 1.5, draw: (g, W, H, f, t) => D3.purity(g, W, H, spec, f, t),
             lines: [
               { state: 1, blue: ['CO2', 'CaCO3'], eqn: gChain('18.5', 'CO2', 1, 'CaCO3', 1, 3) },
               { state: 2, eqn: 'percentage purity = ' + fr(F(LS.pure, 3) + ' ' + x('g') + ' ' + h('CaCO3'), '50.0 ' + x('g') + ' sample') + ' × 100% = <b>' + F(LS.pure / LS.sample * 100, 3) + '%</b>' }
@@ -362,7 +559,7 @@
           example({
             q: '10.00 g of marble chips (CaCO<sub>3</sub>) sit in a small excess of HCl on a balance for 5 minutes, then we take them out. The reading drops from 162.40 g to 159.70 g as CO<sub>2</sub> bubbles out. ' +
               '(A) What mass of CaCl<sub>2</sub> forms? (B) What mass of CaCO<sub>3</sub> is left? (C) What is the percentage yield of CO<sub>2</sub>?',
-            eqn: eqn(T, 2), h: 330, slow: 1.4, draw: (g, W, H, f, t) => D3.marble(g, W, H, spec, f, t),
+            eqn: eqn(T, 2), h: D3.marble.h, w: D3.marble.w, slow: 1.4, draw: (g, W, H, f, t) => D3.marble(g, W, H, spec, f, t),
             lines: [
               { state: 1, eqn: '162.40 g − 159.70 g = ' + MC.co2.toFixed(2) + ' g ' + h('CO2') },
               { state: 2, blue: ['CO2', 'CaCl2'], eqn: '(A) ' + gChain('2.70', 'CO2', 1, 'CaCl2', 1, 3, true) },
