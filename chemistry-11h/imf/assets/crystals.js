@@ -1,0 +1,1624 @@
+/* Crystal Structures Guide, the stage (Chem 11H Unit 3, user 2026-12-07: "brief, and SHOW the properties").
+
+   One SVG picture of a crystal's particles, and the same three tests for every crystal:
+     Hit it            a hammer: ionic shatters (a layer shifts, like charges line up), metals bend (layers slide),
+                       molecular crumbles, covalent networks don't dent, glass cracks, alloys resist sliding
+     Heat it           a thermometer climbs to the melting point; the crystal shakes harder, then comes apart.
+                       Molecules stay whole (solid lines stay, dashed IMF lines go). Glass softens over a range.
+     Test conductivity a battery, two electrodes and a bulb: moving charges light it (metal electrons always,
+                       ions only once melted)
+   The overview and summary sections show small crystals side by side instead (tiles).
+
+   const stage = CrystalStage.create(svg, { onChange });
+   stage.show(key)        load one crystal (a key of CrystalStage.SCENES); results are kept per crystal until reset()
+   stage.tiles(items)     [{ key, title, lines: ['Label: text'] }]: small crystals side by side
+   stage.hit() / heat() / conduct() / reset()
+   stage.status()         { heat, conduct, busy, melted, results: { hit, heat, solid, melted }, word }
+   onChange()             called when a test starts, ends or gives a result
+
+   Colours: cations rose and anions yellow (AGENTS.md ion colours), atoms in the IMF kit's model-kit hues,
+   metals in their own colours. Labels are IBM Plex Sans; sub/superscripts are drawn as tspans here
+   (assets/chem-text.js skips SVG). */
+(function (global) {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = 640, H = 400;
+  const BOX = { x: 26, y: 88, w: 456, h: 294 };        // where a crystal sits
+  const TH = { x: 568, top: 58, bot: 332, lo: -200, hi: 4000 };   // thermometer
+  const RATE = 900;                                     // °C per second while heating
+  const FONT = "'IBM Plex Sans', Helvetica, sans-serif";
+  const MINUS = '−';
+
+  // ?frames=timer (dev screenshots only): headless Chrome's virtual time barely runs requestAnimationFrame, so step on a timer
+  const nextFrame = /[?&]frames=timer\b/.test(global.location.search)
+    ? cb => setTimeout(() => cb(performance.now()), 16)
+    : cb => global.requestAnimationFrame(cb);
+  const reducedMQ = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const reduced = () => !!(reducedMQ && reducedMQ.matches);
+
+  function mk(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const seg = (t, a, b) => clamp01((t - a) / (b - a));
+  const ease = s => (s < 0.5 ? 2 * s * s : 1 - Math.pow(-2 * s + 2, 2) / 2);
+  const easeOut = s => 1 - Math.pow(1 - s, 3);
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const fmtT = v => (v < 0 ? MINUS + Math.abs(Math.round(v)) : String(Math.round(v))) + ' °C';
+
+  /* ---------- colours: [highlight, edge, label ink] ---------- */
+  const COL = {
+    cat: ['#ffb4c2', '#f06a84', '#1d2433'],   // cation rose
+    an: ['#ffeeb5', '#ffd257', '#1d2433'],    // anion yellow
+    C: ['#545b6e', '#23272f', '#ffffff'],
+    O: ['#ff8a6a', '#e0503a', '#1d2433'],
+    Si: ['#f4dfb4', '#c99b55', '#1d2433'],
+    I: ['#b893e6', '#6c3fae', '#ffffff'],
+    Na: ['#f6f8fb', '#aab2c0', '#1d2433'],
+    Cu: ['#f8c4a0', '#c46a3c', '#1d2433'],
+    Zn: ['#e6ecf5', '#8d9bb4', '#1d2433'],
+    Fe: ['#cdd3de', '#737c8f', '#1d2433'],
+    W: ['#bfc6d2', '#5f687a', '#ffffff'],
+    H: ['#ffffff', '#c3cad6', '#1d2433'],
+  };
+  // Gradients live in their own hidden <svg>, so a still copy of the stage (guide-inline.js strips ids) keeps its fills
+  let defsDone = false;
+  function ensureDefs() {
+    if (defsDone) return;
+    defsDone = true;
+    const svg = mk('svg', { class: 'cr-defs', 'aria-hidden': 'true', focusable: 'false', width: 0, height: 0 });
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    const defs = mk('defs', null, svg);
+    Object.keys(COL).forEach(k => {
+      const g = mk('radialGradient', { id: 'crg-' + k, cx: '35%', cy: '30%', r: '75%' }, defs);
+      mk('stop', { offset: 0, 'stop-color': COL[k][0] }, g);
+      mk('stop', { offset: 1, 'stop-color': COL[k][1] }, g);
+    });
+    // the sea of electrons in a metal: a soft yellow haze behind the ions (electron yellow, as for negative charge)
+    const hz = mk('radialGradient', { id: 'crg-haze' }, defs);
+    [[0, 0.5], [0.55, 0.26], [1, 0]].forEach(([o, a]) => mk('stop', { offset: o, 'stop-color': '#ffd257', 'stop-opacity': a }, hz));
+    document.body.appendChild(svg);
+  }
+
+  /* ---------- formula text in SVG: ₂ and ⁺ as real sub/superscripts ---------- */
+  const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻';
+  function plain(ch) {
+    let i = SUB.indexOf(ch);
+    if (i >= 0) return String(i);
+    i = SUP.indexOf(ch);
+    return i < 10 ? String(i) : i === 10 ? '+' : MINUS;
+  }
+  // parts: [[text, bold]]; each run of sub/superscript characters becomes a smaller, shifted tspan
+  function setChem(t, str, size) {
+    while (t.firstChild) t.removeChild(t.firstChild);
+    const parts = Array.isArray(str) ? str : [[str, false]];
+    let cur = 0;
+    parts.forEach(([s, bold]) => {
+      const re = /([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|([^₀-₉⁰¹²³⁴-⁹⁺⁻]+)/g;
+      let m;
+      while ((m = re.exec(s))) {
+        const sp = mk('tspan', null, t);
+        if (bold) sp.setAttribute('font-weight', '700');
+        const target = m[1] ? size * 0.28 : m[2] ? -size * 0.42 : 0;
+        if (target !== cur) sp.setAttribute('dy', (target - cur).toFixed(2));
+        cur = target;
+        if (m[3]) sp.textContent = m[3];
+        else {
+          sp.setAttribute('font-size', (size * 0.68).toFixed(1));
+          sp.textContent = m[0].split('').map(plain).join('');
+        }
+      }
+    });
+  }
+
+  /* ---------- the crystals ---------- */
+  const SCENES = {
+    nacl: { type: 'ionic', formula: 'NaCl', cat: 'Na⁺', an: 'Cl⁻', rc: 16, ra: 24, mp: 801 },
+    mgo: { type: 'ionic', formula: 'MgO', cat: 'Mg²⁺', an: 'O²⁻', rc: 15, ra: 23, mp: 2852 },
+    diamond: { type: 'diamond', formula: 'C (diamond)', mp: 3550 },
+    graphite: { type: 'graphite', formula: 'C (graphite)', mp: 3650, about: true, sublime: true },
+    quartz: { type: 'silica', formula: 'SiO₂ (quartz)', mp: 1713 },
+    glass: { type: 'silica', glass: true, formula: 'SiO₂ (glass)', soften: [1200, 1700] },
+    i2: { type: 'molecular', mol: 'I2', formula: 'I₂', mp: 114 },
+    co2: { type: 'molecular', mol: 'CO2', formula: 'CO₂ (dry ice)', mp: -78, start: -120, sublime: true },
+    ice: { type: 'ice', formula: 'H₂O (ice)', mp: 0, start: -20 },
+    sugar: { type: 'molecular', mol: 'SUGAR', formula: 'C₁₂H₂₂O₁₁ (sugar)', mp: 186 },
+    na: { type: 'metal', el: 'Na', formula: 'Na', mp: 98 },
+    cu: { type: 'metal', el: 'Cu', formula: 'Cu', mp: 1085 },
+    w: { type: 'metal', el: 'W', formula: 'W', mp: 3422 },
+    brass: { type: 'metal', el: 'Cu', alloy: 'sub', formula: 'Brass: Cu with Zn', mp: 930, about: true },
+    steel: { type: 'metal', el: 'Fe', alloy: 'int', formula: 'Steel: Fe with C', mp: 1450, about: true },
+  };
+  function hitKind(c) {
+    if (c.type === 'ionic') return 'shatter';
+    if (c.type === 'molecular' || c.type === 'ice') return 'crumble';
+    if (c.type === 'metal') return c.alloy ? 'snag' : 'slide';
+    if (c.type === 'silica' && c.glass) return 'crack';
+    if (c.type === 'graphite') return 'flake';
+    return 'hard';
+  }
+  const HIT_TEXT = {
+    shatter: 'Brittle: shatters', hard: 'Very hard: no dent', crumble: 'Soft: crumbles',
+    slide: 'Malleable: bends', snag: 'Harder: layers don’t slide', crack: 'Brittle: cracks',
+    flake: 'Soft: layers slide apart',
+  };
+
+  function newScene(key, mini) {
+    return { key, cfg: SCENES[key], mini, parts: [], bodies: [], bonds: [], order: {}, imf: [], stubs: [], electrons: [], obstacles: [] };
+  }
+  function addP(S, p) {
+    p.i = S.parts.length;
+    S.parts.push(p);
+    return p.i;
+  }
+  function addBody(S, x, y, ids, rel) {
+    S.bodies.push({ x, y, ids, rel });
+    ids.forEach(i => (S.parts[i].b = S.bodies.length - 1));
+  }
+  const solo = (S, i) => addBody(S, S.parts[i].x, S.parts[i].y, [i], [[0, 0]]);
+
+  function buildIonic(S, b) {
+    const c = S.cfg, d = 56, m = c.ra;
+    // four rows on the stage, so the block the hammer pushes down by one ion still fits in the picture
+    const cols = Math.max(2, Math.floor((b.w - 2 * m) / d) + 1), rows = Math.min(S.mini ? 99 : 4, Math.max(2, Math.floor((b.h - 2 * m) / d) + 1));
+    const x0 = b.x + (b.w - (cols - 1) * d) / 2, y0 = b.y + (b.h - (rows - 1) * d) / 2;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const cat = (r + k) % 2 === 0;
+      solo(S, addP(S, { x: x0 + k * d, y: y0 + r * d, r: cat ? c.rc : c.ra, col: cat ? 'cat' : 'an', label: cat ? c.cat : c.an, q: cat ? 1 : -1, row: r, ck: k }));
+    }
+    S.d = d;
+    // the crack runs up and down, in the direction of the hammer: the hammer lands on the block right of slipX
+    S.slipCol = Math.max(1, cols - 3);
+    S.slipX = x0 + (S.slipCol - 0.5) * d;
+    S.hitX = x0 + (S.slipCol + 0.5) * d;
+    S.meltW = d * 0.34;
+    S.liquid = !S.mini;   // melted, the ions flow past each other (liquidStep)
+  }
+
+  /* Diamond and graphite are drawn from real 3D positions, turned to a viewing angle and flattened: atoms further
+     back are smaller and paler, so the shape of the network reads. Each is a compact piece of crystal (a cube of
+     diamond, three plates of graphite) that students can turn by dragging it (see create(): turnable).
+     pts: [{ x, y, z, nb: [[dx, dy, dz]…], layer }], the lattice; nb: the offsets to its bonded neighbours;
+     keep(p): inside the piece drawn. opt: { r0, dr (radius, back to front), noLabel, view: { ax, ay } } */
+  function rotator(ax, ay, az) {
+    const ca = Math.cos(ax), sa = Math.sin(ax), cb = Math.cos(ay), sb = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
+    return (x, y, z) => {
+      let x1 = x * cz - y * sz, y1 = x * sz + y * cz, z1 = z;                 // about z
+      const x2 = x1 * cb + z1 * sb, z2 = -x1 * sb + z1 * cb;                   // about y
+      return [x2, y1 * ca - z2 * sa, y1 * sa + z2 * ca];                      // about x: [x, y, depth (bigger = nearer)]
+    };
+  }
+  function buildNet3D(S, b, pts, keep, opt) {
+    const key = (x, y, z) => Math.round(x * 4) + ',' + Math.round(y * 4) + ',' + Math.round(z * 4);
+    // trim the corners: an atom with fewer than two bonds inside the piece would look like it floats on its own
+    let kept = pts.filter(keep);
+    for (;;) {
+      const has = new Set(kept.map(p => key(p.x, p.y, p.z)));
+      const next = kept.filter(p => p.nb.filter(([dx, dy, dz]) => has.has(key(p.x + dx, p.y + dy, p.z + dz))).length >= 2);
+      if (next.length === kept.length || !next.length) break;
+      kept = next;
+    }
+    let mx = 0, my = 0, mz = 0;
+    kept.forEach(p => { mx += p.x; my += p.y; mz += p.z; });
+    mx /= kept.length; my /= kept.length; mz /= kept.length;
+    let rb = 1;
+    kept.forEach(p => { rb = Math.max(rb, Math.hypot(p.x - mx, p.y - my, p.z - mz)); });
+    // on the stage the piece sits a little left, so the panel showing one carbon fits top right (see create(): cell)
+    S.c3 = { x0: b.x + b.w / 2, x: b.x + b.w / 2 - (S.mini ? 0 : 36), y: b.y + b.h / 2 - (S.mini ? 0 : 12), off: [mx, my, mz], rb, r0: opt.r0, dr: opt.dr };
+    S.view = { ax: opt.view.ax, ay: opt.view.ay };
+    S.view0 = { ax: opt.view.ax, ay: opt.view.ay };
+    S.turnable = !S.mini;
+    const index = new Map();
+    kept.forEach(p => {
+      const i = addP(S, { x: 0, y: 0, r: opt.r0, col: 'C', label: opt.noLabel ? '' : 'C', layer: p.layer, l3: [p.x, p.y, p.z], p3: [p.x - mx, p.y - my, p.z - mz] });
+      solo(S, i);
+      index.set(key(p.x, p.y, p.z), i);
+    });
+    kept.forEach(p => {
+      const i = index.get(key(p.x, p.y, p.z));
+      p.nb.forEach(([dx, dy, dz]) => {
+        const j = index.get(key(p.x + dx, p.y + dy, p.z + dz));
+        if (j != null) { if (j > i) S.bonds.push([i, j]); return; }
+        // a bond to an atom outside the piece: drawn part way, so every carbon keeps all its bonds
+        S.stubs.push({ i, v3: [dx, dy, dz] });
+      });
+    });
+    project3D(S);
+    if (!S.mini && opt.cell) {
+      // the carbon the panel shows: one with all its bonds inside the piece, near the middle and to the front
+      const cut = new Set(S.stubs.map(t => t.i));
+      let best = -1, bs = -Infinity;
+      S.parts.forEach((p, i) => {
+        if (cut.has(i)) return;
+        const sc = p.zv - 1.5 * Math.hypot(p.x - S.c3.x, p.y - S.c3.y);
+        if (sc > bs) { bs = sc; best = i; }
+      });
+      const P = S.parts[best], nb = [];
+      S.bonds.forEach(([a, c]) => { if (a === best || c === best) nb.push(S.parts[a === best ? c : a].p3.map((t, k) => t - P.p3[k])); });
+      S.focus = best;
+      S.cell = Object.assign({ nb }, opt.cell);
+    }
+    return index;
+  }
+  // place the piece at its current turn (S.view): positions, sizes and paleness by depth, stubs, and drawing order
+  function project3D(S) {
+    const R = rotator(S.view.ax, S.view.ay, 0), C = S.c3;
+    S.rot3 = R;
+    S.parts.forEach(p => {
+      const v = R(p.p3[0], p.p3[1], p.p3[2]);
+      p.x = C.x + v[0]; p.y = C.y + v[1]; p.zv = v[2];
+      p.zn = clamp01((v[2] + C.rb) / (2 * C.rb));
+      p.r = C.r0 + C.dr * p.zn;
+      p.fade = 0.55 + 0.45 * p.zn;
+    });
+    S.bodies.forEach(B => { const p = S.parts[B.ids[0]]; B.x = p.x; B.y = p.y; });
+    S.stubs.forEach(st => {
+      const w = R(st.v3[0], st.v3[1], st.v3[2]), len = Math.hypot(w[0], w[1]);
+      st.dx = len ? w[0] / len : 0; st.dy = len ? w[1] / len : 0; st.len = len > 6 ? len * 0.42 : 0;
+    });
+    S.bondBase = S.bonds.map(([a, b]) => 0.45 + 0.55 * Math.min(S.parts[a].zn, S.parts[b].zn));
+    if (S.sheet) S.sheet.rot = R;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    S.parts.forEach(p => { x0 = Math.min(x0, p.x - p.r); y0 = Math.min(y0, p.y - p.r); x1 = Math.max(x1, p.x + p.r); y1 = Math.max(y1, p.y + p.r); });
+    S.bx = { x0, y0, x1, y1 };
+    // lengths as drawn now (a bond seen end-on is short; at least 8, so a stretched bond never divides by nearly 0)
+    const len = ([a, b]) => Math.max(8, Math.hypot(S.parts[a].x - S.parts[b].x, S.parts[a].y - S.parts[b].y));
+    S.rest = S.bonds.map(len);
+    S.imfRest = S.imf.map(len);
+    if (!S.partEls) return;
+    const covered = p => S.parts.some(q => q.zv > p.zv && Math.hypot(q.x - p.x, q.y - p.y) < q.r * 0.9);
+    S.parts.map((p, i) => i).sort((a, b) => S.parts[a].zv - S.parts[b].zv).forEach(i => {
+      const p = S.parts[i], g = S.partEls[i], l = S.labEls[i];
+      g.firstChild.setAttribute('r', p.r.toFixed(1));
+      g.setAttribute('opacity', p.fade.toFixed(2));
+      g.parentNode.appendChild(g);                       // back first, so nearer atoms cover them
+      if (l) {
+        l.setAttribute('opacity', p.fade.toFixed(2));
+        l.style.display = p.zn > 0.6 && !covered(p) ? '' : 'none';   // only the nearest atoms are labelled: all carbon
+        l.parentNode.appendChild(l);
+      }
+    });
+  }
+
+  // diamond: every carbon bonded to four others, pointing to the corners of a tetrahedron (sp³)
+  function buildDiamond(S, b) {
+    // the tiles show the same piece as the stage, drawn smaller (a smaller cut of the lattice would trim away to nothing)
+    const hs = Math.min(b.w, b.h) * (S.mini ? 0.36 : 0.355), L = S.mini ? hs / 2.36 : 44, k = L / 44;
+    const a = L / 0.4330127, q = a / 4, N = 3;
+    const A = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => v.map(t => t * q));
+    const Bn = A.map(v => v.map(t => -t));
+    const pts = [];
+    for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) for (let k = -N; k <= N; k++)
+      [[0, 0, 0], [0, 2, 2], [2, 0, 2], [2, 2, 0]].forEach(f => {
+        const x = i * a + f[0] * q, y = j * a + f[1] * q, z = k * a + f[2] * q;
+        pts.push({ x, y, z, nb: A }, { x: x + q, y: y + q, z: z + q, nb: Bn });
+      });
+    // a cube of crystal, first seen nearly down a face diagonal, tipped a little: the six-carbon rings and the open
+    // channels between them show, and the tip shows they are puckered
+    buildNet3D(S, b, pts, p => Math.abs(p.x) <= hs && Math.abs(p.y) <= hs && Math.abs(p.z) <= hs,
+      { r0: 9 * k, dr: 5.5 * k, view: { ax: -0.77, ay: 1.585 }, cell: { name: 'tetrahedral', angle: '109.5°', view: { ax: -0.28, ay: 0.35 } } });
+    S.d = L;
+    S.meltW = L * 0.45;
+  }
+
+  // graphite: flat sheets of carbon, each bonded to three others (sp²), stacked in layers held only by London forces
+  function buildGraphite(S, b) {
+    // the gap between sheets is drawn wider than it is (3.8 bond lengths, not 2.36), as diagrams do, so the rings
+    // of each sheet show between the others
+    const L = 24, c = L * 3.8, s3 = Math.sqrt(3) * L, layers = 3;
+    const hx = Math.min(b.w * 0.24, 108), hz = Math.min(b.h * 0.28, 80);
+    const n0 = [[0, 0, L], [-s3 / 2, 0, -L / 2], [s3 / 2, 0, -L / 2]], n1 = n0.map(v => v.map(t => -t));
+    const pts = [];
+    for (let l = 0; l < layers; l++) {
+      const y = (l - (layers - 1) / 2) * c, shift = l % 2 ? L : 0;
+      for (let i = -14; i <= 14; i++) for (let j = -8; j <= 8; j++) {
+        const x = i * s3 + j * s3 / 2, z = j * 1.5 * L + shift;
+        pts.push({ x, y, z, nb: n0, layer: l }, { x, y, z: z + L, nb: n1, layer: l });
+      }
+    }
+    const zc = l => (l % 2 ? L / 2 : 0);
+    buildNet3D(S, b, pts, p => Math.abs(p.x) < hx && Math.abs(p.z - zc(p.layer)) < hz,
+      { r0: 6, dr: 3, noLabel: true, view: { ax: -0.4, ay: 0.5 }, cell: { name: 'trigonal planar', angle: '120°', flat: true, view: { ax: -0.95, ay: 0.25 } } });
+    // London forces between the sheets: a dashed line from an atom to the atom straight above it, around the edges
+    // of the plates (all of them would crowd the picture)
+    S.parts.forEach((P, i) => {
+      if (!P.layer) return;
+      const [x, y, z] = P.l3;
+      if (Math.abs(x) < hx - L * 1.3 && Math.abs(z - zc(P.layer)) < hz - L * 1.3) return;
+      const up = S.parts.findIndex(Q => Q.layer === P.layer - 1 && Math.abs(Q.l3[0] - x) < 0.5 && Math.abs(Q.l3[2] - z) < 0.5);
+      if (up >= 0) S.imf.push([i, up]);
+    });
+    // one electron from each carbon moves along its sheet
+    S.layerY = [];
+    for (let l = 0; l < layers; l++) S.layerY.push((l - (layers - 1) / 2) * c);
+    S.sheet = { x0: -hx, x1: hx, z0: -hz, z1: hz, zs: L / 2, rot: S.rot3 };
+    const R = rng(41), ne = Math.round(S.parts.length * 0.3);
+    for (let e = 0; e < ne; e++) {
+      const ang = R() * 6.283, sp = 20 + 22 * R();
+      S.electrons.push({ layer: e % layers, x: -hx + R() * 2 * hx, z: -hz + R() * 2 * hz, vx: Math.cos(ang) * sp, vz: Math.sin(ang) * sp * 0.5, ph: [R() * 6.3, R() * 6.3] });
+    }
+    S.d = L * 1.6;
+    S.meltW = L * 0.5;
+    S.graphite = true;
+  }
+
+  /* SiO₂: Si at the corners of a Voronoi network, O halfway along each Si–Si link. Seeds on a triangular lattice
+     give the honeycomb of quartz; scattered seeds, relaxed to even bond lengths and angles, give glass. */
+  function circum(P, a, b, c) {
+    const A = P[a], B = P[b], C = P[c];
+    const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+    const x = (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d;
+    const y = (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d;
+    return { v: [a, b, c], x, y, r2: (A.x - x) * (A.x - x) + (A.y - y) * (A.y - y) };
+  }
+  function delaunay(pts) {
+    const P = pts.map(p => ({ x: p.x, y: p.y })), n = P.length;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    P.forEach(p => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    const dm = Math.max(x1 - x0, y1 - y0) || 1, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    P.push({ x: mx - 20 * dm, y: my - dm }, { x: mx, y: my + 20 * dm }, { x: mx + 20 * dm, y: my - dm });
+    let tris = [circum(P, n, n + 1, n + 2)];
+    for (let i = 0; i < n; i++) {
+      const p = P[i], keep = [], edges = new Map();
+      tris.forEach(t => {
+        if ((p.x - t.x) * (p.x - t.x) + (p.y - t.y) * (p.y - t.y) < t.r2) {
+          [[t.v[0], t.v[1]], [t.v[1], t.v[2]], [t.v[2], t.v[0]]].forEach(e => {
+            const k = Math.min(e[0], e[1]) + ',' + Math.max(e[0], e[1]);
+            edges.set(k, edges.has(k) ? null : e);
+          });
+        } else keep.push(t);
+      });
+      edges.forEach(e => { if (e) keep.push(circum(P, e[0], e[1], i)); });
+      tris = keep;
+    }
+    return tris;
+  }
+  function voronoi(seeds, inside) {
+    const tris = delaunay(seeds), emap = new Map(), keepIdx = new Map(), verts = [];
+    tris.forEach((t, ti) => {
+      [[t.v[0], t.v[1]], [t.v[1], t.v[2]], [t.v[2], t.v[0]]].forEach(e => {
+        const k = Math.min(e[0], e[1]) + ',' + Math.max(e[0], e[1]);
+        if (!emap.has(k)) emap.set(k, []);
+        emap.get(k).push(ti);
+      });
+      if (inside(t.x, t.y)) { keepIdx.set(ti, verts.length); verts.push({ x: t.x, y: t.y }); }
+    });
+    const links = [];
+    emap.forEach(list => {
+      if (list.length !== 2) return;
+      const a = keepIdx.get(list[0]), b = keepIdx.get(list[1]);
+      if (a != null && b != null) links.push([a, b]);
+    });
+    return { verts, links };
+  }
+  function spring(A, B, len, k) {
+    const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1e-6, f = ((d - len) / d) * k * 0.5;
+    A.x += dx * f; A.y += dy * f; B.x -= dx * f; B.y -= dy * f;
+  }
+  function relax(verts, links, L, iters) {
+    const nb = verts.map(() => []);
+    links.forEach(([a, b]) => { nb[a].push(b); nb[b].push(a); });
+    const home = verts.map(v => ({ x: v.x, y: v.y }));
+    for (let it = 0; it < iters; it++) {
+      links.forEach(([a, b]) => spring(verts[a], verts[b], L, 0.3));
+      nb.forEach(list => {
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) spring(verts[list[i]], verts[list[j]], L * 1.732, 0.08);
+      });
+      for (let a = 0; a < verts.length; a++) for (let b = a + 1; b < verts.length; b++) {
+        if (nb[a].indexOf(b) >= 0) continue;
+        const A = verts[a], B = verts[b], d = Math.hypot(B.x - A.x, B.y - A.y);
+        if (d < L * 1.35) spring(A, B, L * 1.35, 0.1);
+      }
+      verts.forEach((v, i) => {
+        if (nb[i].length < 3) { v.x += (home[i].x - v.x) * 0.06; v.y += (home[i].y - v.y) * 0.06; }
+      });
+    }
+    return nb;
+  }
+  function buildSilica(S, b) {
+    const c = S.cfg, L = 60, A = L * Math.sqrt(3), R = rng(c.glass ? 71 : 5);
+    const seeds = [], ex = { x0: b.x - A, y0: b.y - A, x1: b.x + b.w + A, y1: b.y + b.h + A };
+    if (!c.glass) {
+      const rh = (A * Math.sqrt(3)) / 2;
+      for (let r = 0, y = ex.y0; y <= ex.y1; r++, y += rh)
+        for (let x = ex.x0 + (r % 2) * (A / 2); x <= ex.x1; x += A) seeds.push({ x: x + (R() - 0.5) * 0.02, y: y + (R() - 0.5) * 0.02 });
+    } else {
+      const rmin = A * 0.9;
+      for (let tries = 0; tries < 9000; tries++) {
+        const p = { x: ex.x0 + R() * (ex.x1 - ex.x0), y: ex.y0 + R() * (ex.y1 - ex.y0) };
+        if (seeds.every(q => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) > rmin * rmin)) seeds.push(p);
+      }
+    }
+    const pad = S.mini ? 22 : 30;
+    const net = voronoi(seeds, (x, y) => x > b.x + pad && x < b.x + b.w - pad && y > b.y + pad && y < b.y + b.h - pad);
+    const nb = relax(net.verts, net.links, L, c.glass ? 260 : 0);
+    // every Si keeps three links in the picture: at the edge, the missing ones carry on out of it
+    const siIdx = net.verts.map((v, i) => {
+      if (!nb[i].length) return -1;
+      const k = addP(S, { x: v.x, y: v.y, r: 13, col: 'Si', label: 'Si' });
+      solo(S, k);
+      return k;
+    });
+    net.links.forEach(([a, b2]) => {
+      const A2 = net.verts[a], B2 = net.verts[b2];
+      const o = addP(S, { x: (A2.x + B2.x) / 2, y: (A2.y + B2.y) / 2, r: 9.5, col: 'O', label: 'O' });
+      solo(S, o);
+      S.bonds.push([siIdx[a], o], [o, siIdx[b2]]);
+    });
+    net.verts.forEach((v, i) => {
+      const n = nb[i].length;
+      if (!n || n >= 3) return;
+      const u = nb[i].map(j => {
+        const dx = net.verts[j].x - v.x, dy = net.verts[j].y - v.y, d = Math.hypot(dx, dy) || 1;
+        return [dx / d, dy / d];
+      });
+      let dirs;
+      if (n === 2) {
+        const sx = -(u[0][0] + u[1][0]), sy = -(u[0][1] + u[1][1]), d = Math.hypot(sx, sy) || 1;
+        dirs = [[sx / d, sy / d]];
+      } else {
+        const a0 = Math.atan2(u[0][1], u[0][0]);
+        dirs = [[Math.cos(a0 + 2.094), Math.sin(a0 + 2.094)], [Math.cos(a0 - 2.094), Math.sin(a0 - 2.094)]];
+      }
+      dirs.forEach(([dx, dy]) => {
+        const o = addP(S, { x: v.x + dx * L / 2, y: v.y + dy * L / 2, r: 9.5, col: 'O', label: 'O' });
+        solo(S, o);
+        S.bonds.push([siIdx[i], o]);
+        S.stubs.push({ i: o, dx, dy, len: L * 0.3 });
+      });
+    });
+    S.d = L;
+    S.meltW = L * 0.38;
+  }
+
+  /* Molecules: atoms [element, x, y, radius], bonds [a, b, order]. dx, dy: the spacing of the grid they sit on;
+     ang: neighbours turn opposite ways by this many degrees; flip: every other one is mirrored instead; mx, my: room
+     left at the edges; hb: the dashed lines between molecules are hydrogen bonds (H of one to O of the other) */
+  // sucrose: a six-ring (glucose) and a five-ring (fructose) joined through an O. Only the H atoms of the O–H groups
+  // are drawn: they are the ones that hydrogen bond
+  const SUC = [
+    ['C', -36, -19], ['O', -19.5, -9.5], ['C', -19.5, 9.5], ['C', -36, 19], ['C', -52.5, 9.5], ['C', -52.5, -9.5],
+    ['O', -36, 37], ['H', -26, 44], ['O', -68, 18.5], ['H', -74, 28.5], ['O', -68, -18.5], ['H', -74, -28.5],
+    ['C', -36, -37], ['O', -22, -48], ['H', -11, -52], ['O', -4, 18.5],
+    ['C', 13, 10], ['C', 24.75, -6.2], ['C', 43.75, 0], ['C', 43.75, 20], ['O', 24.75, 26.2],
+    ['C', 4, -5.6], ['O', 4, -22.6], ['H', 8, -31], ['O', 26.75, -24.2], ['H', 34.75, -32.2],
+    ['O', 60.9, -5.6], ['H', 68, -13], ['C', 57.75, 31], ['O', 70.75, 25], ['H', 78.75, 33],
+  ];
+  const SUC_B = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [3, 6], [6, 7], [4, 8], [8, 9], [5, 10], [10, 11], [0, 12],
+    [12, 13], [13, 14], [2, 15], [15, 16], [16, 17], [17, 18], [18, 19], [19, 20], [20, 16], [16, 21], [21, 22], [22, 23],
+    [17, 24], [24, 25], [18, 26], [26, 27], [19, 28], [28, 29], [29, 30]];
+  const MOLS = {
+    I2: { atoms: [['I', -21, 0, 15], ['I', 21, 0, 15]], bonds: [[0, 1, 1]], dx: 88, dy: 66, ang: 38 },
+    CO2: { atoms: [['O', -32, 0, 10.5], ['C', 0, 0, 11.5], ['O', 32, 0, 10.5]], bonds: [[0, 1, 2], [1, 2, 2]], dx: 92, dy: 66, ang: 40 },
+    SUGAR: {
+      atoms: SUC.map(([el, x, y]) => [el, (x - 2) * 0.85, (y + 4) * 0.85, el === 'H' ? 3.8 : 6.2]),
+      bonds: SUC_B.map(([p, q]) => [p, q, 1]), dx: 152, dy: 118, ang: 6, flip: true, mx: 150, my: 100, hb: true,
+    },
+  };
+  function buildMolecular(S, b) {
+    const M = MOLS[S.cfg.mol];
+    const mx = M.mx || 70, my = M.my || 54;
+    const cols = Math.max(2, Math.floor((b.w - mx) / M.dx) + 1), rows = Math.max(2, Math.floor((b.h - my) / M.dy) + 1);
+    const x0 = b.x + (b.w - (cols - 1) * M.dx) / 2, y0 = b.y + (b.h - (rows - 1) * M.dy) / 2;
+    const mols = [];
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const odd = (r + k) % 2, cx = x0 + k * M.dx, cy = y0 + r * M.dy, a = ((odd ? 1 : -1) * M.ang * Math.PI) / 180;
+      const ids = [], rel = [];
+      M.atoms.forEach(([el, x, y, rad]) => {
+        const fx = M.flip && odd ? -x : x;
+        const ox = Math.cos(a) * fx - Math.sin(a) * y, oy = Math.sin(a) * fx + Math.cos(a) * y;
+        // small H spheres in sugar go unlabelled: a letter would not fit
+        ids.push(addP(S, { x: cx + ox, y: cy + oy, r: rad, col: el, label: rad < 5 ? '' : el }));
+        rel.push([ox, oy]);
+      });
+      M.bonds.forEach(([p, q, o]) => { S.bonds.push([ids[p], ids[q]]); S.order[S.bonds.length - 1] = o; });
+      addBody(S, cx, cy, ids, rel);
+      mols.push({ r, k, ids });
+    }
+    // dashed IMF lines to the neighbours on the right and below, between the closest atoms (for sugar: an H and an O)
+    const at = (r, k) => mols.find(m => m.r === r && m.k === k);
+    const ok = (i, j) => !M.hb || (S.parts[i].col === 'H' && S.parts[j].col === 'O') || (S.parts[i].col === 'O' && S.parts[j].col === 'H');
+    mols.forEach(m => {
+      [at(m.r, m.k + 1), at(m.r + 1, m.k)].forEach(n => {
+        if (!n) return;
+        let best = null, bd = Infinity;
+        m.ids.forEach(i => n.ids.forEach(j => {
+          if (!ok(i, j)) return;
+          const d = Math.hypot(S.parts[i].x - S.parts[j].x, S.parts[i].y - S.parts[j].y);
+          if (d < bd) { bd = d; best = [i, j]; }
+        }));
+        if (best) S.imf.push(best);
+      });
+    });
+    S.d = Math.max(M.dx, M.dy);
+    S.meltW = M.dx * (M.hb ? 0.12 : 0.22);
+    S.spin = M.hb ? 0.3 : 0.55;
+    S.molecular = true;
+  }
+
+  /* Ice: water molecules on an open hexagonal pattern, each O joined to its neighbours by hydrogen bonds (dashed, from
+     an H of one molecule to the O of the next). Seen from above, every link between two O atoms holds one H. Half the
+     molecules have both H atoms in the picture; the other half have one in it and one pointing up out of it, drawn
+     short, the way it looks from above */
+  function buildIce(S, b) {
+    const L = 52, rOH = 19, h = Math.sqrt(3) / 2;
+    const u = [[0, L], [h * L, -L / 2], [-h * L, -L / 2]];
+    const t1 = [u[0][0] - u[1][0], u[0][1] - u[1][1]], t2 = [u[0][0] - u[2][0], u[0][1] - u[2][1]];
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, pad = 10;
+    const inside = (x, y) => Math.abs(x - cx) < b.w / 2 - pad && Math.abs(y - cy) < b.h / 2 - pad;
+    const key = (x, y) => Math.round(x) + ',' + Math.round(y);
+    const Os = [], at = new Map();
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+      const ax = cx + i * t1[0] + j * t2[0], ay = cy - L / 2 + i * t1[1] + j * t2[1];
+      [[ax, ay, 'A'], [ax + u[0][0], ay + u[0][1], 'B']].forEach(([x, y, sub]) => {
+        if (inside(x, y) && !at.has(key(x, y))) { at.set(key(x, y), Os.length); Os.push({ x, y, sub }); }
+      });
+    }
+    const links = [];
+    Os.forEach(O => {
+      const own = O.sub === 'A' ? [u[0], u[1]] : [[-u[2][0], -u[2][1]]];
+      const ids = [addP(S, { x: O.x, y: O.y, r: 11, col: 'O', label: 'O' })], rel = [[0, 0]];
+      own.forEach(([dx, dy]) => {
+        const hx = (dx / L) * rOH, hy = (dy / L) * rOH;
+        const hi = addP(S, { x: O.x + hx, y: O.y + hy, r: 6, col: 'H', label: 'H' });
+        ids.push(hi); rel.push([hx, hy]);
+        links.push([hi, key(O.x + dx, O.y + dy)]);
+      });
+      if (O.sub === 'B') {
+        // the H pointing up toward us: foreshortened
+        const hx = (u[1][0] / L) * rOH * 0.62, hy = (u[1][1] / L) * rOH * 0.62;
+        ids.push(addP(S, { x: O.x + hx, y: O.y + hy, r: 6, col: 'H', label: 'H' })); rel.push([hx, hy]);
+      }
+      ids.forEach((id, n) => { if (n) S.bonds.push([ids[0], id]); });
+      O.ids = ids;
+      addBody(S, O.x, O.y, ids, rel);
+    });
+    links.forEach(([hi, k]) => { const j = at.get(k); if (j != null) S.imf.push([hi, Os[j].ids[0]]); });
+    S.d = L;
+    S.meltW = L * 0.22;
+    S.spin = 0.6;
+    S.molecular = true;
+  }
+
+  function buildMetal(S, b) {
+    const c = S.cfg, r = 22, d = 46, rh = (d * Math.sqrt(3)) / 2, R = rng(c.alloy === 'sub' ? 19 : 23);
+    const cols = Math.max(2, Math.floor((b.w - 2 * r - d / 2) / d) + 1), rows = Math.max(2, Math.floor((b.h - 2 * r) / rh) + 1);
+    const x0 = b.x + (b.w - ((cols - 1) * d + d / 2)) / 2, y0 = b.y + (b.h - (rows - 1) * rh) / 2;
+    const grid = [];
+    for (let rr = 0; rr < rows; rr++) {
+      const row = [];
+      for (let k = 0; k < cols; k++) {
+        const zn = c.alloy === 'sub' && R() < 0.3;
+        row.push(addP(S, { x: x0 + (rr % 2) * (d / 2) + k * d, y: y0 + rr * rh, r: zn ? 25 : r, col: zn ? 'Zn' : c.el, label: zn ? 'Zn' : c.el, metal: true, row: rr }));
+      }
+      grid.push(row);
+    }
+    const metals = S.parts.slice();
+    if (c.alloy === 'sub') {
+      // the bigger zinc atoms push their neighbours out of line, so the layers are no longer smooth
+      metals.filter(p => p.col === 'Zn').forEach(z => metals.forEach(p => {
+        if (p === z || p.col === 'Zn') return;
+        const dx = p.x - z.x, dy = p.y - z.y, dd = Math.hypot(dx, dy);
+        if (dd < d * 1.1) { p.x += (dx / dd) * 2.5; p.y += (dy / dd) * 2.5; }
+      }));
+      S.obstacles = metals.filter(p => p.col === 'Zn' && (p.row === 1 || p.row === 2)).map(p => p.i);
+    }
+    metals.forEach(p => solo(S, p.i));
+    if (c.alloy === 'int') {
+      // small carbon atoms sit in the gaps between three iron atoms; some right on the plane the layers would slide along
+      for (let rr = 0; rr < rows - 1; rr++) for (let k = 0; k < cols - 1; k++) {
+        const A = S.parts[grid[rr][k]], B = S.parts[grid[rr][k + 1]];
+        const ck = rr % 2 === 0 ? k : k + 1;
+        if (ck >= cols) continue;
+        const C = S.parts[grid[rr + 1][ck]];
+        const pick = rr === 1 ? k % 2 === 1 : R() < 0.22;
+        if (!pick) continue;
+        const i = addP(S, { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3, r: 9, col: 'C', label: 'C' });
+        solo(S, i);
+        if (rr === 1) S.obstacles.push(i);
+      }
+    }
+    const bx0 = x0 - r, bx1 = x0 + (cols - 1) * d + d / 2 + r, by0 = y0 - r, by1 = y0 + (rows - 1) * rh + r;
+    // the sea of electrons: each one wanders the whole crystal in a straight line, leaving one edge and coming back in
+    // at the other, over a yellow haze
+    S.eBox = { x0: bx0 + 3, x1: bx1 - 3, y0: by0 + 3, y1: by1 - 3 };
+    const ne = Math.round(cols * rows * 1.2);
+    for (let e = 0; e < ne; e++) {
+      const ang = R() * 6.283, sp = 22 + 26 * R();
+      S.electrons.push({ x: bx0 + R() * (bx1 - bx0), y: by0 + R() * (by1 - by0), vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ph: [R() * 6.3, R() * 6.3] });
+    }
+    S.haze = [];
+    for (let hy = by0 + 28; hy < by1 - 10; hy += 58) for (let hx = bx0 + 28; hx < bx1 - 10; hx += 58) S.haze.push({ x: hx, y: hy, ph: [R() * 6.3, R() * 6.3] });
+    S.d = d;
+    S.slipY = y0 + rh * 1.5;
+    S.meltW = d * 0.4;
+  }
+
+  function build(key, box, mini) {
+    const S = newScene(key, mini), t = S.cfg.type;
+    if (t === 'ionic') buildIonic(S, box);
+    else if (t === 'diamond') buildDiamond(S, box);
+    else if (t === 'graphite') buildGraphite(S, box);
+    else if (t === 'silica') buildSilica(S, box);
+    else if (t === 'molecular') buildMolecular(S, box);
+    else if (t === 'ice') buildIce(S, box);
+    else buildMetal(S, box);
+    const R = rng(key.length * 97 + 3);
+    S.bodies.forEach(B => {
+      B.ph = [0, 1, 2, 3, 4, 5].map(() => R() * 6.283);
+      B.jx = R() * 2 - 1; B.jy = R() * 2 - 1; B.jr = (R() * 2 - 1) * 0.9;
+      B.q = S.parts[B.ids[0]].q || 0;
+    });
+    // where each molecule drifts as a gas (sublimation): spread over the stage, one to a cell, so none land on another
+    const nb = S.bodies.length, gc = Math.ceil(Math.sqrt(nb * 1.5)), gr = Math.ceil(nb / gc);
+    const cells = S.bodies.map((B, i) => i).sort(() => R() - 0.5);
+    S.bodies.forEach((B, i) => {
+      const cell = cells[i], cx = cell % gc, cy = Math.floor(cell / gc);
+      B.gx = 50 + ((cx + 0.5) / gc) * 410 + (R() - 0.5) * 10;
+      B.gy = 70 + ((cy + 0.5) / gr) * 280 + (R() - 0.5) * 10;
+    });
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    S.parts.forEach(p => { x0 = Math.min(x0, p.x - p.r); y0 = Math.min(y0, p.y - p.r); x1 = Math.max(x1, p.x + p.r); y1 = Math.max(y1, p.y + p.r); });
+    S.bx = { x0, y0, x1, y1 };
+    S.pos = new Float32Array(S.parts.length * 2);
+    S.rest = S.bonds.map(([a, b]) => Math.hypot(S.parts[a].x - S.parts[b].x, S.parts[a].y - S.parts[b].y));
+    S.imfRest = S.imf.map(([a, b]) => Math.hypot(S.parts[a].x - S.parts[b].x, S.parts[a].y - S.parts[b].y));
+    if (S.c3) project3D(S);   // diamond and graphite: their own bounds and lengths (lines added after the first pass)
+    return S;
+  }
+
+  /* ---------- drawing a crystal ---------- */
+  function draw(S, parent) {
+    S.g = mk('g', { class: 'cr-crystal' }, parent);
+    if (S.haze) {
+      const gh = mk('g', { class: 'cr-haze' }, S.g);
+      S.hazeEls = S.haze.map(() => mk('circle', { r: 50, fill: 'url(#crg-haze)' }, gh));
+    }
+    const gi = mk('g', { class: 'cr-imfs' }, S.g), gb = mk('g', { class: 'cr-bonds' }, S.g), gs = mk('g', { class: 'cr-bonds' }, S.g);
+    // spheres, then the electrons, then the labels: an electron passing over a metal ion never hides its symbol
+    const gp = mk('g', null, S.g), ge = mk('g', { class: 'cr-electrons' }, S.g), gl = mk('g', null, S.g);
+    S.imfEls = S.imf.map(() => mk('line', { class: 'cr-imf' }, gi));
+    S.bondEls = S.bonds.map((bd, k) => mk('path', { class: S.order[k] === 2 ? 'cr-bond is-double' : 'cr-bond' }, gb));
+    S.stubEls = S.stubs.map(() => mk('line', { class: 'cr-bond cr-stub' }, gs));
+    S.partEls = S.parts.map(p => {
+      const g = mk('g', p.fade ? { opacity: p.fade.toFixed(2) } : null, gp);
+      mk('circle', { r: p.r, fill: 'url(#crg-' + p.col + ')', class: 'cr-ball' }, g);
+      return g;
+    });
+    S.labEls = S.mini ? [] : S.parts.map(p => {
+      const g = mk('g', p.fade ? { opacity: p.fade.toFixed(2) } : null, gl);
+      const fs = p.metal ? p.r * 0.6 : p.label.length > 2 || p.r < 12 ? Math.max(9, p.r * 0.72) : Math.max(10, p.r * 0.8);
+      const t = mk('text', { class: 'cr-lab', 'font-size': fs.toFixed(1), fill: COL[p.col][2], y: (p.metal ? fs * 0.36 - 4 : fs * 0.36).toFixed(1), 'text-anchor': 'middle' }, g);
+      if (p.label) setChem(t, p.label, fs);
+      if (p.metal) {
+        // a metal ion: its symbol, with the + under it (beside it, it would read as an ion's charge, Cu⁺)
+        const pl = mk('text', { class: 'cr-lab', 'font-size': 12, fill: COL[p.col][2], y: (p.r * 0.72).toFixed(1), 'text-anchor': 'middle' }, g);
+        pl.textContent = '+';
+      }
+      return g;
+    });
+    S.eEls = S.electrons.map(() => mk('circle', { r: S.mini ? 3 : 3.6, class: 'cr-e' }, ge));
+    if (S.focus != null) S.focusEl = mk('circle', { class: 'cr-focus' }, S.g);
+  }
+
+  /* Melted (or sublimed) particles each jiggle on their own path, so two of them could land on the same spot and hide
+     each other's labels. Push apart any particles of different bodies that overlap, moving whole bodies so molecules
+     stay whole, and keep every body inside its room (the crystal's box, or the stage for a gas). k: 0 to 1, how much */
+  function spread(S, k, room) {
+    const P = S.parts, pos = S.pos, nb = S.bodies.length, n = P.length;
+    const mx = new Float32Array(nb), my = new Float32Array(nb);
+    for (let it = 0; it < 5; it++) {
+      mx.fill(0); my.fill(0);
+      for (let a = 0; a < n; a++) {
+        const ba = P[a].b, ax = pos[a * 2], ay = pos[a * 2 + 1], ra = P[a].r;
+        for (let b = a + 1; b < n; b++) {
+          const bb = P[b].b;
+          if (ba === bb) continue;
+          const x = pos[b * 2] - ax, y = pos[b * 2 + 1] - ay, min = ra + P[b].r + 1;
+          const d2 = x * x + y * y;
+          if (d2 >= min * min) continue;
+          const d = Math.sqrt(d2) || 0.01, f = ((min - d) * 0.5 * k) / d;
+          mx[ba] -= x * f; my[ba] -= y * f; mx[bb] += x * f; my[bb] += y * f;
+        }
+      }
+      S.bodies.forEach((B, bi) => {
+        let dx = mx[bi], dy = my[bi], x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        B.ids.forEach(id => {
+          const x = pos[id * 2] + dx, y = pos[id * 2 + 1] + dy, r = P[id].r;
+          x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r);
+        });
+        if (x0 < room.x0) dx += room.x0 - x0; else if (x1 > room.x1) dx -= x1 - room.x1;
+        if (y0 < room.y0) dy += room.y0 - y0; else if (y1 > room.y1) dy -= y1 - room.y1;
+        B.ids.forEach(id => { pos[id * 2] += dx; pos[id * 2 + 1] += dy; });
+      });
+    }
+  }
+
+  /* A melted salt is a liquid: each ion keeps its own place and velocity (S.liq: x, y, vx, vy per ion), wanders,
+     turning a little at random, bounces off the walls, and slides past the ions it meets (place() feeds the overlap
+     push from spread() back into it). In the circuit, + ions drift toward the − electrode and − ions toward the +, while
+     still jostling. The picture blends from the lattice to these places as it melts */
+  const LIQ_V = 60;
+  function liquidRoom(S) {
+    const b = S.bx;
+    return { x0: b.x0 - 4, y0: b.y0 - 10, x1: b.x1 + 4, y1: b.y1 + 4 };
+  }
+  function liquidStep(S, st, room) {
+    const nb = S.bodies.length;
+    if (!S.liq) S.liq = new Float32Array(nb * 4);
+    const L = S.liq;
+    if (!S.liqOn) {
+      S.bodies.forEach((B, i) => {
+        const a = Math.random() * 6.283;
+        L[i * 4] = B.x; L[i * 4 + 1] = B.y; L[i * 4 + 2] = Math.cos(a) * LIQ_V; L[i * 4 + 3] = Math.sin(a) * LIQ_V;
+      });
+      S.liqOn = true;
+      S.liqT = st.t;
+    }
+    const dt = Math.min(0.05, Math.max(0, st.t - S.liqT));
+    S.liqT = st.t;
+    // like charges push apart and opposite charges pull together, at short range: the liquid stays mixed, each ion
+    // mostly beside ions of the other charge, as in the crystal
+    const ax = new Float32Array(nb), ay = new Float32Array(nb), RANGE = 90, K = 900;
+    for (let i = 0; i < nb; i++) for (let j = i + 1; j < nb; j++) {
+      const dx = L[j * 4] - L[i * 4], dy = L[j * 4 + 1] - L[i * 4 + 1], d = Math.hypot(dx, dy);
+      if (d > RANGE || d < 1) continue;
+      const f = (S.bodies[i].q * S.bodies[j].q * K * (1 - d / RANGE)) / d;    // > 0: like charges, apart
+      ax[i] -= dx * f; ay[i] -= dy * f; ax[j] += dx * f; ay[j] += dy * f;
+    }
+    S.bodies.forEach((B, i) => {
+      const r = S.parts[B.ids[0]].r, k = i * 4;
+      let vx = L[k + 2] + ax[i] * dt, vy = L[k + 3] + ay[i] * dt;
+      const turn = (Math.random() - 0.5) * 7 * dt, cs = Math.cos(turn), sn = Math.sin(turn);
+      const tx = vx * cs - vy * sn;
+      vy = vx * sn + vy * cs; vx = tx;
+      if (st.flow) vx -= B.q * 120 * st.flow * dt;            // + ions to the left (− electrode), − ions to the right
+      const sp = Math.hypot(vx, vy) || 1, f = 1 + (LIQ_V / sp - 1) * Math.min(1, dt * 2.5);
+      vx *= f; vy *= f;
+      let x = L[k] + vx * dt, y = L[k + 1] + vy * dt;
+      if (x < room.x0 + r) { x = room.x0 + r; vx = Math.abs(vx); } else if (x > room.x1 - r) { x = room.x1 - r; vx = -Math.abs(vx); }
+      if (y < room.y0 + r) { y = room.y0 + r; vy = Math.abs(vy); } else if (y > room.y1 - r) { y = room.y1 - r; vy = -Math.abs(vy); }
+      L[k] = x; L[k + 1] = y; L[k + 2] = vx; L[k + 3] = vy;
+    });
+  }
+
+  // where every particle is now (state: vib, m, hit, flow…)
+  function place(S, st) {
+    const tw = st.tw, pos = S.pos, m = st.m, c = S.cfg;
+    const wrapX = x => {
+      const x0 = S.bx.x0 + 6, w = S.bx.x1 - S.bx.x0 - 12;
+      return x0 + ((((x - x0) % w) + w) % w);
+    };
+    const flowing = S.liquid && m > 0 && !reduced();
+    if (flowing) liquidStep(S, st, liquidRoom(S));
+    else if (m === 0) S.liqOn = false;
+    S.bodies.forEach((B, bi) => {
+      let x = B.x, y = B.y, rot = 0;
+      const v = st.vib, ph = B.ph;
+      if (v) {
+        x += (v * (Math.sin(tw * 11.3 + ph[0]) + 0.6 * Math.sin(tw * 17.9 + ph[1]))) / 1.6;
+        y += (v * (Math.sin(tw * 12.1 + ph[2]) + 0.6 * Math.sin(tw * 16.3 + ph[3]))) / 1.6;
+      }
+      if (m > 0) {
+        if (flowing) {
+          x += m * (S.liq[bi * 4] - B.x);
+          y += m * (S.liq[bi * 4 + 1] - B.y);
+        } else if (c.sublime) {
+          x += m * (B.gx - B.x + 7 * Math.sin(tw * 0.7 + ph[4]));
+          y += m * (B.gy - B.y + 7 * Math.sin(tw * 0.8 + ph[5]));
+          rot += m * (B.jr * 3 + tw * 0.35 * (B.jr > 0 ? 1 : -1));
+        } else if (c.glass) {
+          // softening glass: the network stays joined but sags and spreads, slowly, like warm toffee
+          const b = S.bx, f = (B.y - b.y0) / (b.y1 - b.y0), cx = (b.x0 + b.x1) / 2;
+          y += m * 0.3 * (b.y1 - B.y);
+          x += m * 0.2 * (B.x - cx) * f;
+          x += m * 0.1 * S.d * Math.sin(tw * 0.9 + ph[4]);
+          y += m * 0.1 * S.d * Math.sin(tw * 1.1 + ph[5]);
+        } else {
+          const w = S.meltW;
+          x += m * (B.jx * w + 0.38 * w * Math.sin(tw * 1.1 + ph[4]));
+          y += m * (B.jy * w + 0.38 * w * Math.sin(tw * 1.3 + ph[5]));
+          rot += m * (S.spin || 1) * (B.jr + 0.5 * Math.sin(tw * 0.8 + ph[1]));
+        }
+      }
+      if (st.hit) {
+        const h = hitXf(S, st, bi, x, y);
+        x = h.x; y = h.y; rot += h.rot;
+      }
+      if (B.q && st.ionD && !flowing) x = wrapX(x - B.q * st.ionD);   // melted ions: + to the − electrode (left), − to the + electrode
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      B.ids.forEach((id, j) => {
+        const [ox, oy] = B.rel[j];
+        pos[id * 2] = x + ox * cs - oy * sn;
+        pos[id * 2 + 1] = y + ox * sn + oy * cs;
+      });
+    });
+    if (m > 0 && !c.glass && !st.hit) {
+      // a liquid takes a little more room than its solid; a gas fills the stage left of the thermometer
+      const room = c.sublime ? { x0: 34, y0: 64, x1: 500, y1: 392 } : liquidRoom(S);
+      const before = flowing && m > 0.5 ? Float32Array.from(pos) : null;
+      spread(S, m, room);
+      if (before) S.bodies.forEach((B, bi) => {
+        // the push that kept two ions apart becomes part of where they are going: they slide past each other
+        const id = B.ids[0], cx = (pos[id * 2] - before[id * 2]) / m, cy = (pos[id * 2 + 1] - before[id * 2 + 1]) / m, k = bi * 4;
+        S.liq[k] += cx; S.liq[k + 1] += cy;
+        S.liq[k + 2] += cx * 4; S.liq[k + 3] += cy * 4;
+      });
+    }
+    // electrons: a metal's wander the whole crystal; graphite's stay in their own sheet. Each fades out at the edge it
+    // leaves by and back in at the other, and drifts toward the + electrode while the circuit runs (st.eD)
+    const wrapR = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
+    const edge = (v, a, b) => clamp01(Math.min(v - a, b - v) / 10);
+    const so = slideOff(S, st), be = bendE(S, st), fo = flakeOff(S, st), eD = st.eD || 0;
+    S.eOp = [];
+    S.ePos = S.electrons.map((e, k) => {
+      if (S.sheet) {
+        const sh = S.sheet, zc = e.layer % 2 ? sh.zs : 0;
+        const ex = wrapR(e.x + e.vx * tw + eD, sh.x0, sh.x1), ez = wrapR(e.z + e.vz * tw, sh.z0, sh.z1);
+        const o = S.c3.off, v = sh.rot(ex - o[0], S.layerY[e.layer] - o[1], ez + zc - o[2]);
+        S.eOp[k] = edge(ex, sh.x0, sh.x1) * clamp01(Math.min(ez - sh.z0, sh.z1 - ez) / 6) * (1 - m);
+        return [S.c3.x + v[0] + (e.layer === 0 ? fo[0] : 0), S.c3.y + v[1] + (e.layer === 0 ? fo[1] : 0)];
+      }
+      const E = S.eBox;
+      const x = wrapR(e.x + e.vx * tw + 4 * Math.sin(tw * 2.3 + e.ph[0]) + eD, E.x0, E.x1);
+      const y = wrapR(e.y + e.vy * tw + 4 * Math.sin(tw * 2.7 + e.ph[1]), E.y0, E.y1);
+      S.eOp[k] = edge(x, E.x0, E.x1) * edge(y, E.y0, E.y1);
+      return bendXY(S, be, x + (so && y < S.slipY ? so : 0), y);   // the electrons move with the layers
+    });
+    if (S.haze) S.hPos = S.haze.map(hz => {
+      const y = hz.y + 12 * Math.sin(tw * 0.6 + hz.ph[1]);
+      return bendXY(S, be, hz.x + 16 * Math.sin(tw * 0.5 + hz.ph[0]) + (so && hz.y < S.slipY ? so : 0), y);
+    });
+  }
+
+  function render(S, st) {
+    const pos = S.pos, m = st.m;
+    S.partEls.forEach((g, i) => {
+      const tf = 'translate(' + pos[i * 2].toFixed(1) + ' ' + pos[i * 2 + 1].toFixed(1) + ')';
+      g.setAttribute('transform', tf);
+      if (S.labEls[i]) S.labEls[i].setAttribute('transform', tf);
+    });
+    if (S.focusEl) {
+      const i = S.focus;
+      S.focusEl.setAttribute('cx', pos[i * 2].toFixed(1)); S.focusEl.setAttribute('cy', pos[i * 2 + 1].toFixed(1));
+      S.focusEl.setAttribute('r', (S.parts[i].r + 4).toFixed(1));
+      S.focusEl.setAttribute('opacity', (1 - m).toFixed(2));
+    }
+    const line = (el, a, b, op) => {
+      el.setAttribute('x1', pos[a * 2].toFixed(1)); el.setAttribute('y1', pos[a * 2 + 1].toFixed(1));
+      el.setAttribute('x2', pos[b * 2].toFixed(1)); el.setAttribute('y2', pos[b * 2 + 1].toFixed(1));
+      el.setAttribute('opacity', op.toFixed(2));
+    };
+    const stretch = (a, b, rest) => Math.hypot(pos[a * 2] - pos[b * 2], pos[a * 2 + 1] - pos[b * 2 + 1]) / rest;
+    S.bondEls.forEach((el, k) => {
+      const [a, b] = S.bonds[k];
+      // a bond inside a molecule never breaks; a network bond breaks once it is pulled well past its length
+      const op = S.molecular ? 1 : S.cfg.glass ? (st.hit ? clamp01(1 - (stretch(a, b, S.rest[k]) - 1.15) * 5) : 1) * (1 - 0.25 * m)
+        : clamp01(1 - (stretch(a, b, S.rest[k]) - 1.15) * 5) * (1 - 0.85 * m);
+      const x1 = pos[a * 2], y1 = pos[a * 2 + 1], x2 = pos[b * 2], y2 = pos[b * 2 + 1];
+      let d;
+      if (S.order[k] === 2) {
+        // a double bond: two lines side by side
+        const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = (-(y2 - y1) / len) * 3.4, ny = ((x2 - x1) / len) * 3.4;
+        d = 'M' + (x1 + nx).toFixed(1) + ' ' + (y1 + ny).toFixed(1) + ' L' + (x2 + nx).toFixed(1) + ' ' + (y2 + ny).toFixed(1) +
+          ' M' + (x1 - nx).toFixed(1) + ' ' + (y1 - ny).toFixed(1) + ' L' + (x2 - nx).toFixed(1) + ' ' + (y2 - ny).toFixed(1);
+      } else d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+      el.setAttribute('d', d);
+      el.setAttribute('opacity', (op * (S.bondBase ? S.bondBase[k] : 1)).toFixed(2));
+    });
+    S.imfEls.forEach((el, k) => {
+      const [a, b] = S.imf[k];
+      line(el, a, b, clamp01(1 - (stretch(a, b, S.imfRest[k]) - 1.12) * 6) * (1 - m));
+    });
+    S.stubEls.forEach((el, k) => {
+      const s = S.stubs[k], x = pos[s.i * 2], y = pos[s.i * 2 + 1];
+      el.setAttribute('x1', x.toFixed(1)); el.setAttribute('y1', y.toFixed(1));
+      el.setAttribute('x2', (x + s.dx * s.len).toFixed(1)); el.setAttribute('y2', (y + s.dy * s.len).toFixed(1));
+      el.setAttribute('opacity', (1 - m).toFixed(2));
+    });
+    S.eEls.forEach((el, k) => {
+      el.setAttribute('cx', S.ePos[k][0].toFixed(1));
+      el.setAttribute('cy', S.ePos[k][1].toFixed(1));
+      el.setAttribute('opacity', S.eOp[k].toFixed(2));
+    });
+    if (S.hazeEls) S.hazeEls.forEach((el, k) => {
+      el.setAttribute('cx', S.hPos[k][0].toFixed(1));
+      el.setAttribute('cy', S.hPos[k][1].toFixed(1));
+    });
+  }
+
+  /* ---------- the hammer ---------- */
+  function startHit(S, st, t) {
+    const kind = hitKind(S.cfg), R = rng(S.key.length * 31 + 7);
+    // a pure metal is hit in the middle, so it bends evenly
+    const w = S.bx.x1 - S.bx.x0, ix = kind === 'slide' ? S.bx.x0 + 0.5 * w : S.hitX != null ? S.hitX : S.bx.x0 + 0.3 * w;
+    let top = Infinity;
+    S.parts.forEach(p => { if (Math.abs(p.x - ix) < 34) top = Math.min(top, p.y - p.r); });
+    if (!isFinite(top)) top = S.bx.y0;
+    const h = { kind, t0: t, ix, top, grp: new Int8Array(S.bodies.length), vec: [] };
+    if (kind === 'flake') S.bodies.forEach((B, bi) => { h.grp[bi] = S.parts[B.ids[0]].layer === 0 ? 1 : 0; });
+    if (kind === 'snag') {
+      S.bodies.forEach((B, bi) => { h.grp[bi] = B.y < S.slipY ? 1 : 0; });
+      h.px = S.bx.x1; h.py = S.slipY;
+    }
+    if (kind === 'shatter') {
+      // the block right of the crack drops by one ion: then each ion beside the crack faces an ion with the same charge
+      S.bodies.forEach((B, bi) => { h.grp[bi] = B.x > S.slipX ? 1 : 0; });
+      h.px = S.bx.x1; h.py = S.bx.y1 + S.d;
+      h.pairs = [];
+      S.parts.filter(p => p.ck === S.slipCol - 1).forEach(p => {
+        const q = S.parts.find(o => o.ck === S.slipCol && o.row === p.row - 1);
+        if (q) h.pairs.push([p.i, q.i]);
+      });
+    }
+    if (kind === 'crumble') {
+      const Rr = 100;
+      S.bodies.forEach((B, bi) => {
+        const dx = B.x - ix, dy = B.y - top, d = Math.hypot(dx, dy);
+        if (d > Rr) return;
+        const f = 1 - d / Rr;
+        h.vec[bi] = { x: (dx >= 0 ? 1 : -1) * (24 + 46 * f) + (R() - 0.5) * 16, y: -(36 + 34 * f) - R() * 16, r: (R() - 0.5) * 2.2 };
+      });
+    }
+    if (kind === 'crack') {
+      const pts = [[ix, top]], n = 7;
+      let x = ix;
+      for (let k = 1; k <= n; k++) {
+        x += (R() - 0.45) * 34;
+        pts.push([x, top + ((S.bx.y1 + 6 - top) * k) / n]);
+      }
+      h.crack = pts;
+      const xAt = y => {
+        for (let k = 1; k < pts.length; k++) if (y <= pts[k][1]) {
+          const s = (y - pts[k - 1][1]) / (pts[k][1] - pts[k - 1][1]);
+          return pts[k - 1][0] + s * (pts[k][0] - pts[k - 1][0]);
+        }
+        return pts[pts.length - 1][0];
+      };
+      S.bodies.forEach((B, bi) => { h.grp[bi] = B.x < xAt(B.y) ? -1 : 1; });
+      h.px = pts[pts.length - 1][0]; h.py = pts[pts.length - 1][1];
+    }
+    h.dur = { shatter: 1.7, hard: 1.3, crumble: 1.3, slide: 1.4, snag: 1.3, crack: 1.4, flake: 1.3 }[kind];
+    h.broken = kind === 'shatter' || kind === 'slide' || kind === 'crumble' || kind === 'crack' || kind === 'flake';
+    return h;
+  }
+  // how far an alloy's top layers have moved (snag: a little, and back), and graphite's top sheet (flake)
+  function slideOff(S, st) {
+    const h = st.hit;
+    if (!h || h.kind !== 'snag') return 0;
+    return 0.28 * S.d * Math.sin(Math.PI * seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.95));
+  }
+  /* A pure metal bends under the hammer: the crystal curves into an arc, middle down. Each layer keeps its spacing
+     along its own curve, so neighbouring layers slide a little past each other: the slip that lets a metal bend
+     without breaking. e: 0 (straight) to 1 (bent); everything in the metal, ions, electrons and haze, goes through it */
+  const BEND_R = 430;
+  function bendE(S, st) {
+    const h = st.hit;
+    if (!h || h.kind !== 'slide') return 0;
+    return ease(seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.9));
+  }
+  function bendXY(S, e, x, y) {
+    if (!e) return [x, y];
+    const b = S.bx, xc = (b.x0 + b.x1) / 2, yn = (b.y0 + b.y1) / 2, R = BEND_R / e;
+    const rho = R + (y - yn), th = (x - xc) / rho;
+    return [xc + rho * Math.sin(th), yn - R + rho * Math.cos(th) + 16 * e];
+  }
+  function flakeOff(S, st) {
+    const h = st.hit;
+    if (!h || h.kind !== 'flake') return [0, 0];
+    const e = ease(seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.9));
+    return [44 * e, -16 * e];
+  }
+  function rotAbout(x, y, px, py, a) {
+    const c = Math.cos(a), s = Math.sin(a), dx = x - px, dy = y - py;
+    return { x: px + dx * c - dy * s, y: py + dx * s + dy * c };
+  }
+  function hitXf(S, st, bi, x, y) {
+    const h = st.hit, tau = Math.min(st.t - h.t0, h.dur + 1), g = h.grp[bi];
+    let rot = 0;
+    if (h.kind === 'shatter' && g) {
+      // pushed down by one ion, then like charges push the block away and it tips off
+      y += S.d * ease(seg(tau, 0.33, 0.62));
+      const e = ease(seg(tau, 0.95, 1.55));
+      x += 30 * e;
+      const r = rotAbout(x, y, h.px, h.py, 0.07 * e);
+      x = r.x; y = r.y; rot = 0.07 * e;
+    } else if (h.kind === 'slide') {
+      [x, y] = bendXY(S, bendE(S, st), x, y);
+    } else if (h.kind === 'snag' && g) {
+      x += slideOff(S, st);
+    } else if (h.kind === 'flake' && g) {
+      const o = flakeOff(S, st);
+      x += o[0]; y += o[1];
+    } else if (h.kind === 'hard' && tau > 0.33) {
+      x += 2.6 * Math.sin((tau - 0.33) * 75) * Math.exp(-(tau - 0.33) * 8);
+    } else if (h.kind === 'crumble' && h.vec[bi]) {
+      const v = h.vec[bi], e = easeOut(seg(tau, 0.33, 0.95));
+      x += v.x * e; y += v.y * e; rot = v.r * e;
+    } else if (h.kind === 'crack') {
+      const e = ease(seg(tau, 0.45, 1.05));
+      x += g * 11 * e; y += 2 * e;
+      const r = rotAbout(x, y, h.px, h.py, g * 0.035 * e);
+      x = r.x; y = r.y; rot = g * 0.035 * e;
+    }
+    return { x, y, rot };
+  }
+
+  /* ---------- the stage ---------- */
+  function create(svg, opts) {
+    opts = opts || {};
+    ensureDefs();
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.classList.add('cr-svg');
+    const gTiles = mk('g', null, svg), gMain = mk('g', null, svg);
+    const gCell = mk('g', { class: 'cr-cell' }, svg);
+    const gCircuit = mk('g', { class: 'cr-circuit', opacity: 0 }, svg);
+    const gThermo = mk('g', { class: 'cr-thermo' }, svg);
+    const gFx = mk('g', null, svg);
+    const gHammer = mk('g', { class: 'cr-hammer', opacity: 0 }, svg);
+
+    // hammer: drawn at rest with its face on (0, 0); a wooden handle to the left
+    const hInner = mk('g', null, gHammer);
+    mk('rect', { x: -112, y: -24, width: 100, height: 9, rx: 4, class: 'cr-ham-handle' }, hInner);
+    mk('rect', { x: -16, y: -40, width: 32, height: 40, rx: 5, class: 'cr-ham-head' }, hInner);
+    mk('rect', { x: -16, y: -6, width: 32, height: 6, rx: 2, class: 'cr-ham-face' }, hInner);
+
+    // thermometer
+    const yOf = T => TH.bot - ((T - TH.lo) / (TH.hi - TH.lo)) * (TH.bot - TH.top);
+    mk('rect', { x: TH.x - 9, y: TH.top - 8, width: 18, height: TH.bot - TH.top + 20, rx: 9, class: 'cr-th-glass' }, gThermo);
+    mk('circle', { cx: TH.x, cy: TH.bot + 18, r: 17, class: 'cr-th-glass' }, gThermo);
+    mk('circle', { cx: TH.x, cy: TH.bot + 18, r: 11.5, class: 'cr-th-fill' }, gThermo);
+    const thFill = mk('rect', { x: TH.x - 4.5, width: 9, rx: 4.5, class: 'cr-th-fill' }, gThermo);
+    [0, 1000, 2000, 3000, 4000].forEach(T => {
+      mk('line', { x1: TH.x - 15, x2: TH.x - 9, y1: yOf(T), y2: yOf(T), class: 'cr-th-tick' }, gThermo);
+      const t = mk('text', { x: TH.x - 19, y: yOf(T) + 4, 'text-anchor': 'end', 'font-size': 11, class: 'cr-th-num' }, gThermo);
+      t.textContent = String(T);
+    });
+    const thUnit = mk('text', { x: TH.x, y: TH.top - 16, 'text-anchor': 'middle', 'font-size': 11, class: 'cr-th-num' }, gThermo);
+    thUnit.textContent = '°C';
+    const mpMark = mk('g', { opacity: 0 }, gThermo);
+    const mpLine = mk('line', { x1: TH.x - 12, x2: TH.x + 14, class: 'cr-th-mp' }, mpMark);
+    const mpText = mk('text', { x: TH.x + 17, 'text-anchor': 'start', 'font-size': 11, class: 'cr-th-mptext' }, mpMark);
+    const thRead = mk('text', { x: TH.x, y: H - 12, 'text-anchor': 'middle', 'font-size': 16, class: 'cr-th-read' }, gThermo);
+
+    // circuit: − electrode on the left, battery, bulb, + electrode on the right
+    const cWire = mk('path', { class: 'cr-wire' }, gCircuit);
+    const elL = mk('rect', { width: 9, rx: 2, class: 'cr-electrode' }, gCircuit), elR = mk('rect', { width: 9, rx: 2, class: 'cr-electrode' }, gCircuit);
+    const sgnL = mk('text', { 'text-anchor': 'middle', 'font-size': 17, class: 'cr-sign' }, gCircuit), sgnR = mk('text', { 'text-anchor': 'middle', 'font-size': 17, class: 'cr-sign' }, gCircuit);
+    sgnL.textContent = MINUS; sgnR.textContent = '+';
+    const batt = mk('g', null, gCircuit);
+    mk('rect', { x: -8, y: -14, width: 16, height: 28, class: 'cr-batt-gap' }, batt);
+    mk('line', { x1: -5, x2: -5, y1: -8, y2: 8, class: 'cr-batt-neg' }, batt);
+    mk('line', { x1: 5, x2: 5, y1: -15, y2: 15, class: 'cr-batt-pos' }, batt);
+    const bulb = mk('g', null, gCircuit);
+    const glow = mk('circle', { r: 26, class: 'cr-glow', opacity: 0 }, bulb);
+    const rays = mk('g', { class: 'cr-rays', opacity: 0 }, bulb);
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      mk('line', { x1: Math.cos(a) * 19, y1: Math.sin(a) * 19, x2: Math.cos(a) * 26, y2: Math.sin(a) * 26 }, rays);
+    }
+    const glass = mk('circle', { r: 13, class: 'cr-bulb' }, bulb);
+    mk('path', { d: 'M-5 6 L-5 -1 Q0 -8 5 -1 L5 6', class: 'cr-filament' }, bulb);
+
+    const fx = {
+      crack: mk('path', { class: 'cr-crack', opacity: 0 }, gFx),
+      arrows: mk('g', { class: 'cr-push', opacity: 0 }, gFx),
+      flash: mk('g', { class: 'cr-flash', opacity: 0 }, gFx),
+    };
+
+    let S = null, minis = [], view = 'none';
+
+    /* Diamond and graphite turn: drag them (mouse or pen; a finger turns them side to side, so the page still
+       scrolls), or the arrow keys once the picture has focus */
+    let turnDrag = null, turnDirty = false;
+    function turnBy(dax, day) {
+      S.view.ay += day;
+      S.view.ax = Math.max(-1.5, Math.min(1.5, S.view.ax + dax));
+      turnDirty = true;
+    }
+    svg.addEventListener('pointerdown', e => {
+      if (view !== 'one' || !S || !S.turnable) return;
+      turnDrag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
+      svg.classList.add('is-turning');
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!turnDrag || e.pointerId !== turnDrag.id || !S || !S.turnable) return;
+      const k = 3.4 / Math.max(240, svg.getBoundingClientRect().width);   // across the whole picture: about half a turn
+      turnBy(-(e.clientY - turnDrag.y) * k, (e.clientX - turnDrag.x) * k);
+      turnDrag.x = e.clientX; turnDrag.y = e.clientY;
+    });
+    const endTurn = e => {
+      if (!turnDrag || (e && e.pointerId !== turnDrag.id)) return;
+      turnDrag = null;
+      svg.classList.remove('is-turning');
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => svg.addEventListener(t, endTurn));
+    svg.addEventListener('keydown', e => {
+      if (view !== 'one' || !S || !S.turnable || e.altKey || e.ctrlKey || e.metaKey) return;
+      const d = 0.15, mv = { ArrowLeft: [0, -d], ArrowRight: [0, d], ArrowUp: [d, 0], ArrowDown: [-d, 0] }[e.key];
+      if (!mv) return;
+      e.preventDefault();
+      e.stopPropagation();   // in presentation view the arrows would otherwise change section
+      turnBy(mv[0], mv[1]);
+    });
+    function setTurnable(on) {
+      svg.classList.toggle('is-turnable', on);
+      if (on) svg.setAttribute('tabindex', '0'); else svg.removeAttribute('tabindex');
+      endTurn();
+    }
+    const cache = {};
+    let st = fresh();
+    let tw = 0, last = 0;
+
+    function fresh(start) {
+      return { T: start == null ? 25 : start, m: 0, heat: 0, conduct: false, cOn: 0, lit: 0, flow: 0, ionD: 0, eD: 0, hit: null, vib: 0.9, t: 0, tw: 0, heldOn: 0 };
+    }
+    function startT() { return S && S.cfg.start != null ? S.cfg.start : 25; }
+    function res() { return S ? (cache[S.key] = cache[S.key] || {}) : {}; }
+    function changed() { if (opts.onChange) opts.onChange(); }
+    function word() { return S && S.cfg.sublime ? 'Gas' : S && S.cfg.glass ? 'Softened' : 'Melted'; }
+
+    /* Diamond and graphite: a panel top right shows one carbon (ringed in the crystal) and the carbons bonded to it,
+       turned with the crystal, so the shape around every carbon shows: tetrahedral (sp³) or trigonal planar (sp²).
+       It starts from its own view (one bond straight up; the sheet seen from above), the one that shows the shape
+       best, and turns by as much as the crystal does */
+    const CELL = { x: 378, y: 10, w: 140, h: 182, len: 46 };
+    let cellEls = null, cellLeft = false;
+    function clearCell() {
+      while (gCell.firstChild) gCell.removeChild(gCell.firstChild);
+      gCell.removeAttribute('transform');
+      cellEls = null;
+      cellLeft = false;
+    }
+    // On a wide stage (presentation view, a big screen) the picture leaves empty bands left and right: the panel moves
+    // to the far left, half way down, and the crystal goes back to the middle of its box
+    function placeCell() {
+      if (!cellEls || !S || !S.c3) return;
+      const r = svg.getBoundingClientRect();
+      let left = false, x0 = 0;
+      if (r.width > 0 && r.height > 0) {
+        const vw = (r.width * H) / r.height;               // the width that shows, in picture units (meet: height fits)
+        x0 = -(vw - W) / 2;
+        // it may reach into the picture as far as x 84, the space left of the crystal's − electrode
+        left = x0 + 16 + CELL.w <= 84;
+      }
+      gCell.setAttribute('transform', left ? 'translate(' + (x0 + 16 - CELL.x).toFixed(1) + ' ' + ((H - CELL.h) / 2 - CELL.y).toFixed(1) + ')' : '');
+      if (left === cellLeft) return;
+      cellLeft = left;
+      S.c3.x = S.c3.x0 - (left ? 0 : 36);
+      project3D(S);
+      layoutCircuit();
+    }
+    function cellAtom(parent, r) {
+      const g = mk('g', null, parent);
+      mk('circle', { r, fill: 'url(#crg-C)', class: 'cr-ball' }, g);
+      const t = mk('text', { class: 'cr-lab', 'font-size': 11, y: 4, 'text-anchor': 'middle', fill: COL.C[2] }, g);
+      t.textContent = 'C';
+      return g;
+    }
+    function buildCell() {
+      clearCell();
+      if (!S || !S.cell) return;
+      const c = S.cell;
+      mk('rect', { x: CELL.x, y: CELL.y, width: CELL.w, height: CELL.h, rx: 12, class: 'cr-tile' }, gCell);
+      // the shape the outer carbons mark out: a flat triangle (graphite), or the edges of a tetrahedron (diamond)
+      const shape = mk(c.flat ? 'polygon' : 'g', { class: 'cr-cell-shape' }, gCell);
+      const edges = c.flat ? [] : [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].map(e => ({ e, el: mk('line', null, shape) }));
+      const arms = c.nb.map(() => {
+        const g = mk('g', null, gCell);
+        return { g, bond: mk('line', { class: 'cr-bond cr-cell-bond' }, g), atom: cellAtom(g, 9.5) };
+      });
+      const mid = cellAtom(gCell, 12);
+      const arc = mk('path', { class: 'cr-cell-arc' }, gCell);
+      const ang = mk('text', { class: 'cr-cell-angle', 'font-size': 12, 'text-anchor': 'middle' }, gCell);
+      ang.textContent = c.angle;
+      const px = svg.getBoundingClientRect().width / W || 1;
+      let fs = Math.min(16, Math.max(13, 9 / px));
+      const name = mk('text', { class: 'cr-cell-name', x: CELL.x + CELL.w / 2, y: CELL.y + CELL.h - 12, 'text-anchor': 'middle', 'font-size': fs }, gCell);
+      name.textContent = c.name;
+      const tw0 = name.getComputedTextLength ? name.getComputedTextLength() : 0;
+      if (tw0 > CELL.w - 14) name.setAttribute('font-size', (fs * (CELL.w - 14) / tw0).toFixed(1));
+      const k3 = Math.sqrt(8 / 9), turn = f => [0, 1, 2].map(n => f((n * 2 * Math.PI) / 3));
+      const u = c.flat ? turn(a => [Math.cos(a), 0, Math.sin(a)])
+        : [[0, -1, 0]].concat(turn(a => [k3 * Math.cos(a), 1 / 3, k3 * Math.sin(a)]));
+      cellEls = { shape, edges, arms, mid, arc, ang, u, pair: null };
+      paintCell();
+      placeCell();
+    }
+    function paintCell() {
+      if (!cellEls || !S || !S.cell) return;
+      const c = S.cell, E = cellEls;
+      const R = rotator(Math.max(-1.5, Math.min(1.5, c.view.ax + S.view.ax - S.view0.ax)), c.view.ay + S.view.ay - S.view0.ay, 0);
+      const cx = CELL.x + CELL.w / 2, cy = CELL.y + 84;
+      const w = E.u.map(v => R(v[0], v[1], v[2]));             // turned: [x, y, depth], length 1
+      const at = (v, s) => [cx + v[0] * s, cy + v[1] * s];
+      const P = w.map(v => at(v, CELL.len * (1 + 0.18 * v[2])));   // a little perspective: nearer bonds look longer
+      if (c.flat) E.shape.setAttribute('points', P.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+      E.edges.forEach(({ e, el }) => {
+        el.setAttribute('x1', P[e[0]][0].toFixed(1)); el.setAttribute('y1', P[e[0]][1].toFixed(1));
+        el.setAttribute('x2', P[e[1]][0].toFixed(1)); el.setAttribute('y2', P[e[1]][1].toFixed(1));
+      });
+      E.mid.setAttribute('transform', 'translate(' + cx + ' ' + cy + ')');
+      // back carbons first, then the middle one, then the front carbons (their bonds cross over it)
+      const order = w.map((v, k) => k).sort((a, b) => w[a][2] - w[b][2]);
+      order.forEach(k => {
+        const A = E.arms[k], z = w[k][2];
+        A.bond.setAttribute('x1', cx); A.bond.setAttribute('y1', cy);
+        A.bond.setAttribute('x2', P[k][0].toFixed(1)); A.bond.setAttribute('y2', P[k][1].toFixed(1));
+        A.atom.setAttribute('transform', 'translate(' + P[k][0].toFixed(1) + ' ' + P[k][1].toFixed(1) + ')');
+        A.atom.firstChild.setAttribute('r', (9.5 + 2.5 * z).toFixed(1));
+        A.g.setAttribute('opacity', (0.7 + 0.3 * z).toFixed(2));
+        gCell.appendChild(A.g);
+      });
+      // the middle carbon goes between the back and front ones
+      const front = order.filter(k => w[k][2] >= 0);
+      if (front.length) gCell.insertBefore(E.mid, E.arms[front[0]].g); else gCell.appendChild(E.mid);
+      gCell.appendChild(E.arc); gCell.appendChild(E.ang);
+      // the angle: between the two bonds lying flattest to the screen; kept until another pair shows it much better
+      const pairs = [];
+      for (let i = 0; i < w.length; i++) for (let j = i + 1; j < w.length; j++) pairs.push([i, j]);
+      const q = ([i, j]) => Math.sqrt(Math.max(0, (1 - w[i][2] * w[i][2]) * (1 - w[j][2] * w[j][2])));
+      const best = pairs.reduce((a, b) => (q(b) > q(a) ? b : a));
+      if (!E.pair || q(E.pair) < 0.75 * q(best)) E.pair = best;
+      const [i, j] = E.pair, a = E.u[i], b = E.u[j];
+      const th = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), sn = Math.sin(th);
+      const slerp = t => { const ka = Math.sin((1 - t) * th) / sn, kb = Math.sin(t * th) / sn; return R(a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb); };
+      let d = '';
+      for (let n = 0; n <= 16; n++) { const p = at(slerp(n / 16), 21); d += (n ? ' L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }
+      E.arc.setAttribute('d', d);
+      const m = slerp(0.5), ml = Math.hypot(m[0], m[1]) || 1, lp = [cx + (m[0] / ml) * 36, cy + (m[1] / ml) * 36];
+      E.ang.setAttribute('x', lp[0].toFixed(1)); E.ang.setAttribute('y', (lp[1] + 4).toFixed(1));
+      E.ang.setAttribute('opacity', (0.35 + 0.65 * q(E.pair)).toFixed(2));
+    }
+
+    function clearMain() {
+      clearCell();
+      while (gMain.firstChild) gMain.removeChild(gMain.firstChild);
+      while (gTiles.firstChild) gTiles.removeChild(gTiles.firstChild);
+      minis = [];
+      S = null;
+    }
+
+    function show(key) {
+      if (view === 'one' && S && S.key === key) return;
+      clearMain();
+      view = 'one';
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      S = build(key, BOX, false);
+      draw(S, gMain);
+      if (S.c3) project3D(S);
+      buildCell();
+      st = fresh(startT());
+      gThermo.style.display = '';
+      gCircuit.style.display = '';
+      layoutCircuit();
+      svg.setAttribute('aria-label', 'Crystal of ' + S.cfg.formula + '. Use the buttons to hit it, heat it, or test its conductivity.' +
+        (S.turnable ? ' Drag it, or use the arrow keys, to turn it.' : ''));
+      setTurnable(!!S.turnable);
+      frame(performance.now(), true);
+      changed();
+    }
+
+    // tiles fill the stage: on a tall stage the picture grows taller instead of leaving bands above and below
+    let tileItems = null, tileH = H, tileW = 0, retile = 0;
+    function tallH() {
+      const r = svg.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? Math.round(Math.min(W * 1.2, Math.max(H, (W * r.height) / r.width))) : H;
+    }
+    if (global.ResizeObserver) new ResizeObserver(() => {
+      if (view === 'one') placeCell();
+      if (view !== 'tiles') return;
+      clearTimeout(retile);
+      retile = setTimeout(() => {
+        if (view !== 'tiles') return;
+        const w = svg.getBoundingClientRect().width;
+        if (Math.abs(tallH() - tileH) > 12 || Math.abs(w - tileW) > 24) tiles(tileItems);
+      }, 120);
+    }).observe(svg);
+
+    function tiles(items) {
+      clearMain();
+      view = 'tiles';
+      tileItems = items;
+      tileH = tallH();
+      tileW = svg.getBoundingClientRect().width;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + tileH);
+      gThermo.style.display = 'none';
+      gCircuit.style.display = 'none';
+      setTurnable(false);
+      gHammer.setAttribute('opacity', 0);
+      Object.values(fx).forEach(n => n.setAttribute('opacity', 0));
+      // on a narrow stage (a phone) the picture is drawn small, so the text grows to stay readable: about 10 px on screen
+      const sr = svg.getBoundingClientRect(), px = sr.width > 0 ? sr.width / W : 1, narrow = px < 0.75;
+      const cols = items.length <= 4 || narrow ? 2 : 3, rows = Math.ceil(items.length / cols), pad = 10;
+      const tw2 = (W - pad * (cols + 1)) / cols, th2 = (tileH - pad * (rows + 1)) / rows;
+      const s0 = cols === 2 ? (narrow && items.length > 4 ? 0.36 : 0.5) : 0.4;
+      const lineParts = ln => { const i = ln.indexOf(': '); return i > 0 ? [[ln.slice(0, i + 2), true], [ln.slice(i + 2), false]] : ln; };
+      let fs = Math.min(20, Math.max(11.5, 10 / px));
+      const probe = mk('text', { 'font-size': fs, class: 'cr-tile-line' }, gTiles);
+      let widest = 0;
+      items.forEach(it => (it.lines || []).forEach(ln => { setChem(probe, lineParts(ln), fs); widest = Math.max(widest, probe.getComputedTextLength()); }));
+      gTiles.removeChild(probe);
+      if (widest > tw2 - 22) fs *= (tw2 - 22) / widest;
+      const fsT = Math.max(15, fs * 1.25), lh = fs * 1.3;
+      items.forEach((it, n) => {
+        const tx = pad + (n % cols) * (tw2 + pad), ty = pad + Math.floor(n / cols) * (th2 + pad);
+        const g = mk('g', { transform: 'translate(' + tx + ' ' + ty + ')' }, gTiles);
+        mk('rect', { width: tw2, height: th2, rx: 12, class: 'cr-tile' }, g);
+        const title = mk('text', { x: 12, y: 8 + fsT, 'font-size': fsT.toFixed(1), class: 'cr-tile-title' }, g);
+        title.textContent = it.title;
+        const lines = it.lines || [], foot = lines.length * lh + 8;
+        lines.forEach((ln, k) => {
+          const t2 = mk('text', { x: 12, y: (th2 - foot + 8 + (k + 0.75) * lh).toFixed(1), 'font-size': fs.toFixed(1), class: 'cr-tile-line' }, g);
+          setChem(t2, lineParts(ln), fs);
+        });
+        const ay = 16 + fsT, s = it.scale ? it.scale * (s0 / 0.4) : s0;
+        const ax = 8, aw = tw2 - 16, ah = th2 - ay - foot - 4;
+        const inner = mk('g', { transform: 'translate(' + ax + ' ' + ay + ') scale(' + s + ')' }, g);
+        const M = build(it.key, { x: 0, y: 0, w: aw / s, h: ah / s }, true);
+        draw(M, inner);
+        minis.push(M);
+      });
+      svg.setAttribute('aria-label', items.map(it => it.title + ': ' + (it.lines || []).join(', ')).join('. '));
+      frame(performance.now(), true);
+      changed();
+    }
+
+    function layoutCircuit() {
+      const b = S.bx, xl = b.x0 - 22, xr = b.x1 + 13, y0 = b.y0 - 4, y1 = b.y1 + 4, wy = 40;
+      elL.setAttribute('x', xl); elL.setAttribute('y', y0); elL.setAttribute('height', y1 - y0);
+      elR.setAttribute('x', xr); elR.setAttribute('y', y0); elR.setAttribute('height', y1 - y0);
+      sgnL.setAttribute('x', xl + 4.5 - 14); sgnL.setAttribute('y', y0 - 6);
+      sgnR.setAttribute('x', xr + 4.5 + 14); sgnR.setAttribute('y', y0 - 6);
+      const bx = xl + 4 + (xr - xl) * 0.25, ux = xl + 4 + (xr - xl) * 0.62;
+      batt.setAttribute('transform', 'translate(' + bx + ' ' + wy + ')');
+      bulb.setAttribute('transform', 'translate(' + ux + ' ' + wy + ')');
+      cWire.setAttribute('d', 'M' + (xl + 4.5) + ' ' + y0 + ' V' + wy + ' H' + (bx - 8) + ' M' + (bx + 8) + ' ' + wy + ' H' + (ux - 13) + ' M' + (ux + 13) + ' ' + wy + ' H' + (xr + 4.5) + ' V' + y0);
+    }
+
+    function clearHit() {
+      if (!st.hit) return;
+      st.hit = null;
+      fx.crack.setAttribute('opacity', 0);
+      fx.arrows.setAttribute('opacity', 0);
+      fx.flash.setAttribute('opacity', 0);
+      gHammer.setAttribute('opacity', 0);
+    }
+
+    function hit() {
+      if (view !== 'one' || st.heat !== 0 || st.m > 0) return;
+      clearHit();
+      st.conduct = false; st.cOn = 0; st.lit = 0; st.flow = 0;
+      st.hit = startHit(S, st, st.t);
+      st.hit.reported = false;
+      if (reduced()) st.hit.t0 = st.t - 10;
+      // the crack and the arrows are drawn once, then fade in and out with the timeline
+      if (st.hit.crack) fx.crack.setAttribute('d', 'M' + st.hit.crack.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L'));
+      while (fx.arrows.firstChild) fx.arrows.removeChild(fx.arrows.firstChild);
+      (st.hit.pairs || []).forEach(() => { mk('path', null, fx.arrows); mk('path', null, fx.arrows); });
+      while (fx.flash.firstChild) fx.flash.removeChild(fx.flash.firstChild);
+      if (st.hit.kind === 'snag') S.obstacles.forEach(i => mk('circle', { r: S.parts[i].r + 5 }, fx.flash));
+      changed();
+    }
+
+    function heat() {
+      if (view !== 'one') return;
+      if (st.heat === 0 && st.m === 0) { clearHit(); st.heat = 1; }
+      else if (st.heat === 2) st.heat = -1;
+      else return;
+      if (reduced()) {
+        if (st.heat === 1) finishHeat();
+        else coolDone();
+      }
+      changed();
+    }
+    function finishHeat() {
+      const c = S.cfg;
+      st.T = c.glass ? c.soften[1] + 50 : c.mp;
+      st.m = 1;
+      st.heat = 2;
+      res().heat = c.glass ? 'Softens gradually' : (c.sublime ? 'Sublimes at ' : 'Melts at ') + (c.about ? 'about ' : '') + fmtT(c.mp);
+      st.heldOn = 0;
+      changed();
+    }
+    function coolDone() {
+      st.m = 0; st.T = startT(); st.heat = 0; st.ionD = 0; st.heldOn = 0;
+      changed();
+    }
+
+    function conduct() {
+      if (view !== 'one') return;
+      if (!st.conduct) clearHit();
+      st.conduct = !st.conduct;
+      st.heldOn = 0;
+      if (reduced()) st.cOn = st.conduct ? 1 : 0;
+      changed();
+    }
+
+    function reset() {
+      if (view !== 'one') return;
+      clearHit();
+      st = fresh(startT());
+      delete cache[S.key];   // the results under the buttons and the melting point mark go too
+      if (S.liq) S.liqOn = false;
+      changed();
+    }
+
+    function mobile() {
+      if (!S) return false;
+      if (S.cfg.type === 'metal') return true;
+      if (S.graphite) return st.m < 0.02;
+      return S.cfg.type === 'ionic' && st.m > 0.98;
+    }
+
+    function step(dt) {
+      const c = S.cfg, red = reduced();
+      st.t += dt;
+      if (!red) st.tw += dt;
+      // heating and cooling
+      if (st.heat === 1) {
+        if (c.glass) {
+          st.T += RATE * dt;
+          st.m = seg(st.T, c.soften[0], c.soften[1]);
+          if (st.T >= c.soften[1] + 50) finishHeat();
+        } else if (st.T < c.mp) st.T = Math.min(c.mp, st.T + RATE * dt);
+        else {
+          st.m = Math.min(1, st.m + dt / 1.1);
+          if (st.m >= 1) finishHeat();
+        }
+      } else if (st.heat === -1) {
+        if (st.conduct) st.conduct = false;
+        if (st.ionD) {
+          // melted ions slide back to their own places before the crystal forms again
+          const w = S.bx.x1 - S.bx.x0 - 12, d = ((st.ionD % w) + w) % w, goal = d > w / 2 ? w : 0;
+          const nd = d + Math.sign(goal - d) * Math.min(Math.abs(goal - d), 600 * dt);
+          st.ionD = Math.abs(goal - nd) < 0.5 ? 0 : nd;
+        } else if (c.glass) {
+          st.T = Math.max(startT(), st.T - RATE * 1.6 * dt);
+          st.m = seg(st.T, c.soften[0], c.soften[1]);
+          if (st.T <= startT()) coolDone();
+        } else if (st.m > 0) st.m = Math.max(0, st.m - dt / 0.9);
+        else {
+          st.T = Math.max(startT(), st.T - RATE * 1.6 * dt);
+          if (st.T <= startT()) coolDone();
+        }
+      }
+      const top = c.glass ? c.soften[0] : c.mp, s0 = startT();
+      st.vib = red ? 0 : 0.9 + 3.4 * clamp01((st.T - s0) / Math.max(1, top - s0));
+      // conductivity
+      const k = red ? 1 : Math.min(1, dt * 5);
+      st.cOn += ((st.conduct ? 1 : 0) - st.cOn) * k;
+      const go = st.conduct && st.cOn > 0.9 && mobile();
+      st.lit += ((go ? 1 : 0) - st.lit) * k;
+      st.flow += ((go ? 1 : 0) - st.flow) * k;
+      if (!red && st.flow > 0.01) {
+        if (c.type === 'metal' || S.graphite) st.eD += 40 * st.flow * dt;
+        else if (!S.liquid) st.ionD += 24 * st.flow * dt;
+      }
+      if (st.conduct && st.cOn > 0.9 && st.heat !== 1 && st.heat !== -1) {
+        st.heldOn += dt;
+        if (st.heldOn > (red ? 0 : 0.7)) {
+          const r = res(), yes = mobile();
+          if (st.m < 0.02 && r.solid == null) { r.solid = yes; changed(); }
+          if (st.m > 0.98 && r.melted == null) { r.melted = yes; changed(); }
+        }
+      } else st.heldOn = 0;
+      // the hammer's result shows as it lands
+      if (st.hit && !st.hit.reported && st.t - st.hit.t0 >= 0.9) {
+        st.hit.reported = true;
+        res().hit = HIT_TEXT[st.hit.kind];
+        changed();
+      }
+      if (st.hit && !st.hit.done && st.t - st.hit.t0 >= st.hit.dur) {
+        st.hit.done = true;
+        if (!st.hit.broken) clearHit();
+        changed();
+      }
+    }
+
+    function paintOverlays() {
+      // thermometer
+      const T = st.T;
+      const y = Math.min(TH.bot + 8, yOf(T));
+      thFill.setAttribute('y', y.toFixed(1));
+      thFill.setAttribute('height', Math.max(0, TH.bot + 14 - y).toFixed(1));
+      thRead.textContent = fmtT(T);
+      const r = res(), c = S.cfg;
+      if (r.heat) {
+        const my = yOf(c.glass ? c.soften[0] : c.mp);
+        mpLine.setAttribute('y1', my); mpLine.setAttribute('y2', my);
+        mpText.setAttribute('y', my + 4);
+        mpText.textContent = c.glass ? 'softens' : fmtT(c.mp);
+        mpMark.setAttribute('opacity', 1);
+      } else mpMark.setAttribute('opacity', 0);
+      // circuit
+      gCircuit.setAttribute('opacity', st.cOn.toFixed(2));
+      glow.setAttribute('opacity', (st.lit * 0.9).toFixed(2));
+      rays.setAttribute('opacity', st.lit.toFixed(2));
+      glass.classList.toggle('is-lit', st.lit > 0.5);
+      // hammer
+      const h = st.hit;
+      if (h) {
+        const tau = st.t - h.t0;
+        let a;
+        if (tau < 0.33) a = -0.75 * (1 - ease(seg(tau, 0, 0.33)));
+        else a = -(h.kind === 'hard' ? 0.5 : 0.32) * Math.sin(Math.PI * 0.5 * seg(tau, 0.33, 0.7));
+        const op = tau < 0.08 ? tau / 0.08 : 1 - seg(tau, 0.85, 1.2);
+        gHammer.setAttribute('opacity', op.toFixed(2));
+        hInner.setAttribute('transform', 'translate(' + h.ix.toFixed(1) + ' ' + (h.top - 1).toFixed(1) + ') rotate(' + ((a * 180) / Math.PI).toFixed(1) + ' -112 -19)');
+        if (h.crack) fx.crack.setAttribute('opacity', seg(tau, 0.33, 0.45).toFixed(2));
+        if (h.pairs) {
+          fx.arrows.setAttribute('opacity', seg(tau, 0.6, 0.72).toFixed(2));
+          const pos = S.pos, kids = fx.arrows.childNodes;
+          h.pairs.forEach(([a1, b1], n) => {
+            const x1 = pos[a1 * 2], y1 = pos[a1 * 2 + 1], x2 = pos[b1 * 2], y2 = pos[b1 * 2 + 1];
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            // two arrows from the middle: like charges push apart
+            [[x1, y1], [x2, y2]].forEach(([px, py], j) => {
+              const dx = px - mx, dy = py - my, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+              const ex = mx + ux * 15, ey = my + uy * 15, sx = mx + ux * 3, sy = my + uy * 3;
+              kids[n * 2 + j].setAttribute('d', 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) +
+                ' M' + (ex - ux * 5 - uy * 4).toFixed(1) + ' ' + (ey - uy * 5 + ux * 4).toFixed(1) + ' L' + ex.toFixed(1) + ' ' + ey.toFixed(1) +
+                ' L' + (ex - ux * 5 + uy * 4).toFixed(1) + ' ' + (ey - uy * 5 - ux * 4).toFixed(1));
+            });
+          });
+        }
+        if (h.kind === 'snag') {
+          fx.flash.setAttribute('opacity', Math.sin(Math.PI * seg(tau, 0.45, 1.1)).toFixed(2));
+          const pos = S.pos;
+          S.obstacles.forEach((i, n) => {
+            const cEl = fx.flash.childNodes[n];
+            cEl.setAttribute('cx', pos[i * 2].toFixed(1)); cEl.setAttribute('cy', pos[i * 2 + 1].toFixed(1));
+          });
+        }
+      }
+    }
+
+    function frame(now, once) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (view === 'one' && S) {
+        if (turnDirty && S.turnable) { project3D(S); layoutCircuit(); paintCell(); }
+        turnDirty = false;
+        step(dt);
+        place(S, st);
+        render(S, st);
+        paintOverlays();
+      } else if (view === 'tiles') {
+        if (!reduced()) tw += dt;
+        const ms = { m: 0, vib: reduced() ? 0 : 0.8, tw, t: tw, hit: null, ionD: 0, eD: 0 };
+        minis.forEach(M => { place(M, ms); render(M, ms); });
+      }
+      if (!once) nextFrame(frame);
+    }
+    nextFrame(frame);
+
+    return {
+      show, tiles, hit, heat, conduct, reset,
+      status() {
+        const r = res();
+        return {
+          view, heat: st.heat, conduct: st.conduct, busy: !!(st.hit && !st.hit.done), melted: st.m > 0.5,
+          hitBlocked: st.heat !== 0 || st.m > 0, results: r, word: word(),
+        };
+      },
+    };
+  }
+
+  global.CrystalStage = { create, SCENES };
+})(window);

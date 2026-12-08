@@ -17,13 +17,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261204b">
+  <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 </head>
 <body>
-  <div class="module-wrap guide-wrap">
+  <div class="module-wrap guide-wrap imf-guide">
     <div class="top-nav">
       <a href="index.html" class="back-link">← IMF hub</a>
       <div class="top-nav-end">
@@ -31,7 +32,7 @@
         <div class="learn-controls">
           <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous section">‹</button>
           <button type="button" class="btn learn-step" id="learnNext" aria-label="Next section">›</button>
-          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false"><span class="learn-switch" aria-hidden="true"></span>Learn mode</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
         </div>
       </div>
     </div>
@@ -41,6 +42,7 @@
       <a href="guide.html" data-room="guide">Introduction</a>
       <a href="sandbox.html" data-room="sandbox">Sandbox</a>
       <a href="heat.html" data-room="heat">Lab</a>
+      <a href="crystals.html" data-room="crystals">Crystal Structures</a>
     </nav>
 
     <header class="guide-hero">
@@ -210,7 +212,7 @@
 
   <script src="assets/molecules.js?v=5"></script>
   <script src="assets/pairs.js?v=6"></script>
-  <script src="assets/imf-engine.js?v=20261128f"></script>
+  <script src="assets/imf-engine.js?v=20261204a"></script>
   <script src="../../assets/suite-chrome.js?v=1"></script>
   <script src="../../assets/section-jump.js?v=1"></script>
   <script src="../../assets/guide-inline.js?v=1"></script>
@@ -563,8 +565,15 @@
     stepBeat(1);
   });
 
-  // Arrow keys, Page Up/Down and presentation clickers step one beat at a time; Esc leaves
+  // P turns presentation view on and off (as in the other Guides). In it, arrow keys, Page Up/Down and
+  // presentation clickers step one beat at a time; Esc leaves
   document.addEventListener('keydown', function (e) {
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if ((e.key === 'p' || e.key === 'P') && !e.altKey && !e.ctrlKey && !e.metaKey && !typing) {
+      e.preventDefault();
+      setLearn(!document.body.classList.contains('learn-mode'));
+      return;
+    }
     if (!document.body.classList.contains('learn-mode') || e.altKey || e.ctrlKey || e.metaKey) return;
     var onControl = /^(BUTTON|SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName);
     var k = e.key;

@@ -243,7 +243,7 @@
       const part = (title, tb) => {
         const p = el('div', 'ab-part'), body = el('div', 'ab-part-body'); p.append(el('div', 'ab-part-title', title), body);
         const tw = el('div', 'ab-ice'); tw.appendChild(tb.el); body.appendChild(tw);   // presentation view: table left, working right
-        const box = el('div', 'ab-eqn ab-calc'); body.appendChild(box);
+        const box = el('div', 'ab-eqn ab-calc ua-hold'); body.appendChild(box);
         left.appendChild(p); return { p, tb, box };
       };
       // the table's head is the equation (H₂O, a liquid, left out of the moles table)
@@ -264,6 +264,7 @@
         { part: 1, show: ['E'], hl: 'E' },
         { part: 1, eqn: 'V<sub>total</sub> = 25.00 mL ' + h('CH₃COOH') + ' + 25.00 mL NaOH = 50.00 mL' },
         { part: 1, eqn: h('[CH₃COO⁻]') + ' = ' + U.chain(U.frac('2.50 × 10<sup>−3</sup> mol ' + h('CH₃COO⁻'), '50.00 ' + U.x('mL')), M1000) + ' = ' + fly },
+        { part: 1, check: true },   // the last step of Step 1 crosses out its units (teacher, 2026-12-03)
         { part: 2, show: ['I'], hl: 'I', fly: true },
         { part: 2, show: ['C'], hl: 'C' },
         { part: 2, show: ['E'], hl: 'E' },
@@ -290,6 +291,9 @@
         const newest = lines[i] && lines[i].part === n && lines[i].eqn;
         P.box.innerHTML = mine.map((e, k) => '<div class="ab-calc-line' + (k === mine.length - 1 && newest && fwd ? ' is-new' : '') + '">' + e + '</div>').join('');
         P.box.classList.toggle('is-empty', !mine.length);
+        // the crossing out is the last check: struck only from that part's check line on, after the lines are laid out
+        P.box.classList.remove('ua-checked');
+        if (lines.slice(0, i + 1).some(l => l.check && l.part === n)) { void P.box.offsetWidth; P.box.classList.add('ua-checked'); }
         if (fwd) { P.box.scrollTop = P.box.scrollHeight; requestAnimationFrame(() => { P.box.scrollTop = P.box.scrollHeight; }); }   // the newest line stays in view
       }
       function show(n) { P1.p.hidden = n !== 1; P2.p.hidden = n !== 2; P1.p.classList.remove('is-out'); P2.p.classList.remove('is-in'); showing = n; }

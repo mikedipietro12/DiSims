@@ -105,12 +105,18 @@
       return beats[beats.indexOf(b) + 1] || b;
     }
 
+    // Practice scenes keep the student's answers when they move on and come back, until the tab is closed
+    // (assets/answer-keep.js). Every click in the scene counts, so the molecule they were on comes back too.
+    var QUESTION_SCENES = { 'shape-practice': 1, 'what-if': 1, 'polarity-sort': 1, 'label-carbons': 1 };
+    var keep = global.AnswerKeep ? global.AnswerKeep.create() : null;
+
     function mountScene(b) {
       if (scene && scene.beat === b) return;   // already on the stage (preloaded by a brief)
       var name = b.dataset.scene || 'placeholder';
       if (!SCENES[name]) name = 'placeholder';
       var sameGroup = scene && scene.name === name && (b.dataset.group || b.id) === scene.group;
       if (sameGroup && scene.instance.update) { scene.instance.update(b); scene.beat = b; return; }
+      if (keep) keep.close();
       if (scene) {
         if (scene.instance.destroy) scene.instance.destroy();
         var old = scene.host;
@@ -121,6 +127,7 @@
       host.className = 'scene-host';
       stageBody.appendChild(host);
       scene = { name: name, group: b.dataset.group || b.id, beat: b, host: host, instance: SCENES[name](host, b, ctx) || {} };
+      if (keep && QUESTION_SCENES[name]) keep.open(name + '|' + scene.group, [host]);
       // dev: ?settle jumps every scene to its end state (headless screenshots)
       if (/[?&]settle/.test(location.search)) { var inst = scene.instance; setTimeout(function () { if (inst.settle) inst.settle(); }, 60); }
     }

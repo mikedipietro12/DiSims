@@ -36,6 +36,13 @@ with more specific build rules; those add to this file, they don't replace it.
   analysis: the given value, then conversion factors written as fractions with the **numerator stacked
   over the denominator**, units (and the substance, e.g. `g NaCl`, `mol OH⁻`) on every value, units that
   cancel struck through with a diagonal line (user, 2026-11-27: a line through the middle hides parts of letters), factors joined by ×. Long chains wrap before a ×, never after it.
+- **The crossing out is the last check** (user, 2026-12-03). While a calculation is built step by step, every unit
+  stays visible; the units that cancel are struck only on one extra step at the very end. This is automatic for any
+  stepper line holding a `SolUI.ua.chain` with struck units (`AbUI.stepper` in `ab-ui.js`, `SolUI.steps` in `sol-ui.js`:
+  `.ua-hold` / `.ua-checked` in `ice.css` and `sol.css`), and for "Show the answer" in `StKit.practice` (a last
+  "Cross out the units" click). Anything that draws its own working (Guide 3's limiting board, the two-part pH working
+  in `ab-guide-3.js`, canvas drawings) adds its own last check. Crossing out in a K expression (algebra, not units) is
+  not covered.
 - **No formula shortcuts for mole and concentration work.** Don't write `n = m ÷ M`, `c = n ÷ V` or
   `c₁V₁ = c₂V₂`, in worked steps or in body copy. Dilution is a volume ratio inside the chain
   (`0.100 mol KI / 1 L × 50.0 mL / 250.0 mL`).
@@ -73,6 +80,12 @@ with more specific build rules; those add to this file, they don't replace it.
   Guide: it moves the one stage into a slot under the section in view and leaves a still copy in the slot it left.
   A new Guide hooks into it the same way (see the comment at the top of the file); check it with
   `assets/dev/guide-inline-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
+- **Answers stay until the tab is closed** (user, 2026-12-07). A student who answers a question, moves to another
+  section and comes back (or refreshes) finds their answers, marks and "Show the answer" lines as they left them.
+  Questions only: worked-example steppers start from the first step again. `assets/answer-keep.js` does this with
+  sessionStorage, so the next student on a shared device starts fresh. A Guide that rebuilds its stage calls
+  `keep.close()` before clearing it and `keep.open(sectionKey, roots)` after building it (see the comment at the top
+  of the file); every Guide in the repo is hooked in. Check it with `assets/dev/answer-keep-check.html?t=<guide>`.
 - **No "AI-tell" eyebrow labels** (user, 2026-11-17; students noticed it). Don't put a small capitalised,
   letter-spaced or mono label directly above a regular heading (e.g. a `.beat-kicker` / `.mod-num` /
   `.briefing-num` line over an `h2`). Students read this as AI-generated. If the label carries information,
@@ -101,6 +114,9 @@ with more specific build rules; those add to this file, they don't replace it.
   - `volumetric-flask.png`: tall and slender. A teardrop bulb, widest near the flat base, that narrows smoothly into
     a long neck with no shoulder corner. One ring mark on the neck, a ground-glass collar at the top, a round
     stopper. (The reference has the volume printed on the bulb; ours doesn't, see below.)
+  - `dropper-bottle.png` (user, 2026-12-03): the class's plastic dropper bottles, used for the solutions in a lab. A
+    frosted white plastic cylinder with rounded shoulders, the solution showing through it, a white screw cap with fine
+    vertical ridges and a short tapered nozzle. Not glass and no rubber bulb. `StDraw4.bottles` (`st-draw-4.js`) draws it.
   - **No numbers on glassware** (user, 2026-12-02): graduation marks only, no printed volumes, so one drawing works in
     any sim. A volume the students need goes in a caption under the glassware.
   - The Unit 4 drawings follow these: `StDraw.beaker` and `StDraw.balance` (`chemistry-11h/stoichiometry/assets/st-draw.js`),
@@ -115,7 +131,7 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
 - `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
 - `other/` → sims outside a course (`bc-tides.html`).
 - `assets/` at the root holds files several suites share: `suite.css` and `suite-chrome.js` (the shared suite
-  chrome), `courses.css`, `home.css`, `section-jump.js`, `guide-inline.js` (Guides on narrow screens). A suite's own `assets/` holds only its own files.
+  chrome), `courses.css`, `home.css`, `section-jump.js`, `guide-inline.js` (Guides on narrow screens), `answer-keep.js` (answers that stay). A suite's own `assets/` holds only its own files.
 - `private/` is git-ignored and local only (e.g. `private/HEBDEN/`, the Hebden 12 textbook PDFs). Use it for
   reference while writing content (see "Grade 12 content: follow Hebden"), but never link to it, copy files out of it into the site, or un-ignore it.
 - A new unit or sim goes in its course folder, gets a card on that hub, and an entry in `sitemap.xml`.

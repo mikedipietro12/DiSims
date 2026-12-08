@@ -89,7 +89,8 @@
   function create(opts) {
     var canvas = opts.canvas;
     var ctx = canvas.getContext('2d');
-    var T = global.ImfEngine.THEME;
+    var T = global.ImfEngine.pageTheme();
+    var J = jarPalette();
     var GEOM = global.ImfEngine.GEOM;
     var reduced = global.ImfEngine.prefersReduced();
     var onUpdate = opts.onUpdate || null;
@@ -964,6 +965,30 @@
        Heating: the plate glows hot red-orange (an element colour, kept clear of the δ+ red) with
        ink shimmer rising beside the jar. Cooling: ice-blue frost on the front face. */
     var GLOW_RGB = '255,86,34';
+
+    /* Jar, plate and bench colours for the light tray, and for the dark one (assets/theme.js).
+       ink: plate shimmer; shade: shadows and the jar's darker back; glass: the jar's front pane. */
+    function jarPalette() {
+      var dark = global.document.documentElement.getAttribute('data-theme') === 'dark';
+      return dark
+        ? {
+            shade: '0,0,0', shadeK: 1.9,
+            plateTop: ['#5d677c', '#3a4354'], plateFront: ['#2f3747', '#232a37'],
+            ink: '255,255,255',
+            glass: 'rgba(36,42,55,0.96)', backWall: 'rgba(255,255,255,0.05)',
+            backEdge: 'rgba(255,255,255,0.2)', recede: 'rgba(255,255,255,0.13)',
+            outline: '#c9cfdb', shine: 'rgba(255,255,255,0.14)',
+          }
+        : {
+            shade: '29,36,51', shadeK: 1,
+            plateTop: ['#4a5366', '#2a3140'], plateFront: ['#1d2433', '#11151f'],
+            ink: '29,36,51',
+            glass: 'rgba(244,246,250,0.96)', backWall: 'rgba(255,255,255,0.45)',
+            backEdge: 'rgba(29,36,51,0.2)', recede: 'rgba(29,36,51,0.14)',
+            outline: '#1d2433', shine: 'rgba(255,255,255,0.35)',
+          };
+    }
+
     function drawPlate() {
       var vx = (jar.x0 + jar.x1) / 2;
       var vy = (jar.y0 + jar.y1) / 2;
@@ -981,8 +1006,8 @@
 
       // shadow on the bench
       var sh = ctx.createRadialGradient(vx, fy + thick, 0, vx, fy + thick, (rx - lx) * 0.55);
-      sh.addColorStop(0, 'rgba(29,36,51,0.16)');
-      sh.addColorStop(1, 'rgba(29,36,51,0)');
+      sh.addColorStop(0, 'rgba(' + J.shade + ',' + (0.16 * J.shadeK).toFixed(3) + ')');
+      sh.addColorStop(1, 'rgba(' + J.shade + ',0)');
       ctx.fillStyle = sh;
       ctx.beginPath();
       ctx.ellipse(vx, fy + thick + 3, (rx - lx) * 0.55, 9, 0, 0, Math.PI * 2);
@@ -990,8 +1015,8 @@
 
       // top face
       var top = ctx.createLinearGradient(0, fy, 0, bl.y);
-      top.addColorStop(0, '#4a5366');
-      top.addColorStop(1, '#2a3140');
+      top.addColorStop(0, J.plateTop[0]);
+      top.addColorStop(1, J.plateTop[1]);
       ctx.fillStyle = top;
       ctx.beginPath();
       ctx.moveTo(lx, fy);
@@ -1010,8 +1035,8 @@
 
       // front face, with a rounded lower edge and a pale top lip
       var front = ctx.createLinearGradient(0, fy, 0, fy + thick);
-      front.addColorStop(0, '#1d2433');
-      front.addColorStop(1, '#11151f');
+      front.addColorStop(0, J.plateFront[0]);
+      front.addColorStop(1, J.plateFront[1]);
       ctx.fillStyle = front;
       ctx.beginPath();
       ctx.moveTo(lx, fy);
@@ -1058,7 +1083,7 @@
 
       if (power > 0.01) {
         // shimmer rising off the exposed plate on each side of the jar
-        ctx.strokeStyle = 'rgba(29,36,51,' + (0.2 + 0.45 * power).toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + J.ink + ',' + (0.2 + 0.45 * power).toFixed(3) + ')';
         ctx.lineWidth = 1.8;
         ctx.lineCap = 'round';
         [lx + 6, lx + 14, rx - 14, rx - 6].forEach(function (x, i) {
@@ -1103,8 +1128,8 @@
       var by1 = vy + (jar.y1 - vy) * pb;
       function quad(pts, y0, y1, x0, x1, a0, a1) {
         var gr = ctx.createLinearGradient(x0, y0, x1, y1);
-        gr.addColorStop(0, 'rgba(29,36,51,' + a0 + ')');
-        gr.addColorStop(1, 'rgba(29,36,51,' + a1 + ')');
+        gr.addColorStop(0, 'rgba(' + J.shade + ',' + a0 * J.shadeK + ')');
+        gr.addColorStop(1, 'rgba(' + J.shade + ',' + a1 * J.shadeK + ')');
         ctx.fillStyle = gr;
         ctx.beginPath();
         ctx.moveTo(pts[0], pts[1]);
@@ -1117,9 +1142,9 @@
       quad([jar.x0, jar.y0, bx0, by0, bx0, by1, jar.x0, jar.y1], 0, 0, jar.x0, bx0, 0.01, 0.06);
       quad([jar.x1, jar.y0, bx1, by0, bx1, by1, jar.x1, jar.y1], 0, 0, jar.x1, bx1, 0.01, 0.06);
       roundRect(bx0, by0, bx1 - bx0, by1 - by0, 18 * pb);
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillStyle = J.backWall;
       ctx.fill();
-      ctx.strokeStyle = 'rgba(29,36,51,0.2)';
+      ctx.strokeStyle = J.backEdge;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       // receding edges, from just inside the front's rounded corners
@@ -1133,7 +1158,7 @@
       ctx.lineTo(bx0 + c * pb, by1 - c * pb);
       ctx.moveTo(jar.x1 - c, jar.y1 - c);
       ctx.lineTo(bx1 - c * pb, by1 - c * pb);
-      ctx.strokeStyle = 'rgba(29,36,51,0.14)';
+      ctx.strokeStyle = J.recede;
       ctx.stroke();
     }
 
@@ -1149,7 +1174,7 @@
         var fy = vy + (jar.y1 - 4 - vy) * k;
         var lift = clamp((jar.y1 - p.y) / jh, 0, 1);
         var r = cell.r * k * (1 + 0.5 * lift);
-        ctx.fillStyle = 'rgba(29,36,51,' + (0.09 * (1 - 0.9 * lift)).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + J.shade + ',' + (0.09 * J.shadeK * (1 - 0.9 * lift)).toFixed(3) + ')';
         ctx.beginPath();
         ctx.ellipse(fx, fy, r, r * 0.28, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -1168,7 +1193,7 @@
 
       var jw = jar.x1 - jar.x0;
       var jh = jar.y1 - jar.y0;
-      ctx.fillStyle = 'rgba(244,246,250,0.96)';
+      ctx.fillStyle = J.glass;
       roundRect(jar.x0, jar.y0, jw, jh, 18);
       ctx.fill();
 
@@ -1187,11 +1212,11 @@
       ctx.restore();
 
       // front glass: outline and a soft highlight
-      ctx.strokeStyle = '#1d2433';
+      ctx.strokeStyle = J.outline;
       ctx.lineWidth = 2.5;
       roundRect(jar.x0, jar.y0, jw, jh, 18);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillStyle = J.shine;
       roundRect(jar.x0 + 10, jar.y0 + 16, 7, jh * 0.55, 3.5);
       ctx.fill();
     }
@@ -1260,6 +1285,13 @@
     function stop() {
       running = false;
     }
+
+    // Follow the page's light / dark switch (assets/theme.js)
+    global.addEventListener('themechange', function () {
+      T = global.ImfEngine.pageTheme();
+      J = jarPalette();
+      draw();
+    });
 
     resize();
     if (global.ResizeObserver) new global.ResizeObserver(resize).observe(canvas);

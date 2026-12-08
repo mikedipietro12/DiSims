@@ -1,0 +1,32 @@
+/* Gas Chemistry Guide (guide.html): the few pieces the Unit 4 look (ab.css, st.css) doesn't already have.
+   The experiment control and its table of readings (Part 2), the add-gas buttons and live sums (Parts 6 and 7). */
+
+/* a slider the students move: the independent variable */
+.gas-ctl{display:grid;grid-template-columns:auto minmax(8rem,1fr) auto;align-items:center;gap:0.4rem 0.8rem;
+  padding:0.6rem 0.8rem;border:2px solid var(--accent, #4152d9);border-radius:var(--radius, 10px);}
+.gas-ctl-lab{font-family:var(--font-display);font-weight:700;}
+.gas-range{width:100%;accent-color:var(--accent, #4152d9);min-height:2rem;}
+.gas-ctl-val{font-weight:700;min-width:6.5em;text-align:right;font-variant-numeric:tabular-nums;}
+
+/* the readings fill in as each one is taken */
+.gas-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.gas-table caption{text-align:left;font-weight:700;padding-bottom:0.3rem;}
+.gas-table th,.gas-table td{padding:0.3rem 0.5rem;border-bottom:1px solid var(--line, #d7dce4);text-align:left;}
+.gas-table thead th{border-bottom:2px solid var(--line-strong, #9aa4b2);}
+.gas-table tr.is-now td,.gas-table tr.is-now th{background:color-mix(in srgb, var(--accent, #4152d9) 12%, transparent);}
+.gas-table tr.is-blank td{height:1.9em;}
+
+/* Part 6: add gases, then the sum */
+.gas-add{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.gas-sum{line-height:1.7;}
+.gas-given{text-align:left;font-size:0.95em;padding-top:0.35rem;}
+.gas-root{display:inline-block;border-top:2px solid currentColor;padding-left:0.1em;margin-left:-0.05em;}
+
+body.learn-mode .ab-stage .gas-ctl,body.learn-mode .ab-stage .gas-table,body.learn-mode .ab-stage .gas-sum{font-size:clamp(1rem,1.4vw,1.45rem);}
+
+/* Part 1's Mile High conversion: the picture on one half of the stage, the question and working on the other */
+body.learn-mode .ab-stage .ice-grid.is-side.gas-half{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+body.learn-mode .ab-stage .ice-grid.gas-half .ab-calc-q{font-size:clamp(1.1rem,1.7vw,1.8rem);}
+body.learn-mode .ab-stage .ice-grid.gas-half .ab-calc{font-size:clamp(1.15rem,1.8vw,2rem);}
+/* outside presentation view the stage is one column: keep the tall picture from pushing the working out of sight */
+body:not(.learn-mode) .ab-stage .ice-grid.gas-half .ab-canvas{width:auto;max-width:100%;max-height:min(26rem,55vh);margin:0 auto;display:block;}

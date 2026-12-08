@@ -132,6 +132,13 @@ select:focus-visible{
   gap:1.1rem;
 }
 .path li{display:flex;}
+/* IMF hub, four rooms (2026-12-07): four across on wide screens, two across below that; tiles sized by their content */
+.path.path-4{grid-template-columns:repeat(2,minmax(0,1fr));}
+.path.path-4 a{aspect-ratio:auto;min-height:20rem;}
+@media (min-width:1100px){
+  .path.path-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .path-4 .mod-title{font-size:1.6rem;}
+}
 /* square room tiles; the title and teaser sit at the bottom, like a label on a box */
 .path a{
   display:flex;
@@ -188,6 +195,11 @@ select:focus-visible{
 .hub-anim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
 .hub-anim .ga-delta{font-family:var(--font-mono);font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle;}
 .hub-anim .ga-e{fill:var(--ink);}
+.hub-anim .ga-orbit{stroke:var(--line);}
+.anim-lab .la-glass{fill:#f6f8fc;stroke:var(--line-strong);}
+.anim-lab .la-water{fill:var(--accent-soft);}
+.anim-lab .la-lid{fill:var(--line-strong);}
+:root[data-theme="dark"] .anim-lab .la-glass{fill:#232a37;}
 
 /* Guide: HCl, 12 s loop in three beats */
 .anim-guide .ga-p1{animation:ga-p1 12s infinite;}
@@ -207,6 +219,9 @@ select:focus-visible{
 @keyframes sa-spin{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 
 /* Lab: sealed jar of water, 10 s loop: warm plate → evaporate, cool plate → condense */
+/* Crystal Structures tile (2026-12-07): the top two layers of an ionic lattice shift over by one ion, then split off */
+.anim-crystal .ca-top{animation:ca-top 7s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 100%;}
+@keyframes ca-top{0%,18%{transform:translate(0,0)}32%,46%{transform:translate(24px,0)}58%,80%{transform:translate(30px,-12px) rotate(-5deg)}94%,100%{transform:translate(0,0)}}
 .anim-lab .la-plate{animation:la-plate 10s infinite;}
 .anim-lab .la-jig{animation:la-jig 0.9s ease-in-out infinite alternate;}
 .anim-lab .la-jig:nth-of-type(2n){animation-duration:1.1s;animation-delay:-0.4s;}
@@ -426,6 +441,15 @@ select:focus-visible{
   align-items:start;
 }
 .guide-rail{display:flex;flex-direction:column;gap:0;}
+/* IMF Guide (teacher, 2026-12-04): the stage takes the larger share of the page, as in the Acids and Bases and
+   ICE Guides, and grows as tall as the screen allows (up to 520 px) with the panel still fitting beside the text.
+   Wide screens only: at 860 px and under, guide-inline.js puts the stage under each section instead. */
+@media (min-width:861px){
+  .imf-guide .guide-layout{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);}
+  .imf-guide .guide-stage-panel{
+    --stage-h:max(min(46vh,360px), min(calc(100vh - 6.6rem - 8px - var(--controls-h,160px)), 520px));
+  }
+}
 .guide-beat{
   padding:2.8rem 0 3.2rem;
   border-top:1px solid var(--line);
@@ -676,7 +700,7 @@ body.learn-mode .jump-badge[aria-expanded="true"]{background:var(--accent-soft);
 body.learn-mode .guide-stage-panel .hud-quiet{visibility:hidden;}
 
 @media (max-width:860px){
-  .path{grid-template-columns:1fr;}
+  .path,.path.path-4{grid-template-columns:1fr;}
   .path a{aspect-ratio:auto;}
   .path .mod-go{margin-top:1rem;}
   .path .mod-anim{flex:none;height:150px;}
@@ -707,6 +731,7 @@ body.guide-inline .guide-stage-panel{position:relative;top:auto;order:0;z-index:
   .hub-anim *{animation:none !important;}
   .anim-guide .ga-p1,.anim-guide .ga-p2{opacity:0;}
   .anim-lab .la-plate{fill:#7fa3f5;}
+  .anim-crystal .ca-top{transform:none;}
 }
 
 /* -- Heat (sealed jar + gauges) -- */
@@ -739,6 +764,11 @@ body.guide-inline .guide-stage-panel{position:relative;top:auto;order:0;z-index:
 .thermo{height:10px;border-radius:5px;background:var(--field-2);margin-top:0.5rem;overflow:hidden;}
 .thermo-fill{height:100%;background:var(--ink);border-radius:5px;transition:width 0.1s linear;}
 .dial{display:block;width:100%;max-width:11rem;margin:0.1rem auto 0;}
+.dial .dial-track{stroke:var(--field-2);}
+.dial .dial-ink{stroke:var(--ink);}
+.dial .dial-hub{fill:var(--ink);}
+.dial .dial-num{fill:var(--dim);}
+:root[data-theme="dark"] .dial .dial-track{stroke:rgba(255,255,255,0.14);}
 .heat-curve canvas{display:block;width:100%;height:170px;}
 @media (max-width:860px){
   .heat-main{grid-template-columns:1fr;}

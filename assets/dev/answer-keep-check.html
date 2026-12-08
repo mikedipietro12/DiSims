@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Answer Keep Check | Dev</title>
+<style>body{margin:0;font:12px monospace;display:flex;gap:8px}iframe{border:0;flex:none;background:#fff;width:1280px;height:900px}#log{white-space:pre;padding:4px}</style>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head><body>
+<iframe id="f"></iframe><div id="log"></div>
+<script>
+// Dev-only check for assets/answer-keep.js (answers stay when a student leaves a section and comes back, and after a
+// refresh). Run one Guide at a time through .claude/scripts/run-page.sh:
+//   assets/dev/answer-keep-check.html?t=stoich   Stoichiometry Guide 1: typed answer, Check, Show the answer
+//   ?t=ab      Acids and Bases review: a prediction card and the conjugate matching game
+//   ?t=ice     ICE Tables: Your turn boxes, Check, answer lines shown, then Start over
+//   ?t=sol     Solubility Guide: the solubility rules cards, and Practice: concentration and dilution
+//   ?t=eq      Intro to Equilibrium: a sign prediction and Reveal, after a refresh
+//   ?t=bond    Bonding: shape practice and the polarity sort, after a refresh
+//   ?t=gas     Gas Chemistry Guide: an experiment's prediction card and a Your turn pick and typed answer, after a refresh
+const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
+const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
+const out = s => { log.textContent += s + '\n'; };
+const check = (ok, what) => out((ok ? OK : NO) + ' ' + what);
+const same = (a, b, what) => { const A = JSON.stringify(a), B = JSON.stringify(b); check(A === B, what + (A === B ? '' : ' | before ' + A.slice(0, 300) + ' | after ' + B.slice(0, 300))); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let w, d, loads = 0;
+function open(url, ms) {
+  return new Promise(res => {
+    f.onload = async () => {
+      w = f.contentWindow; d = f.contentDocument;
+      w.addEventListener('error', e => out(NO + ' error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+      if (w.AnswerKeep) w.AnswerKeep.untrusted = true;   // scripted clicks count, as a student's would
+      await wait(ms || 700); res();
+    };
+    f.src = url.replace(/(#|$)/, (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + (++loads) + '$1');   // always a real reload
+  });
+}
+const type = (inp, v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); };
+
+const TESTS = {
+  // Stoichiometry Guide 1: the first typed practice problem
+  async stoich() {
+    await open('/chemistry-11h/stoichiometry/moles-reactions.html');
+    const ab = w.__ab;
+    const find = () => ab.stage.querySelector('.st-prac .st-item:not(.st-pick) .st-in:not(.st-coef)');
+    let spot = null;
+    for (const b of ab.beats) {
+      ab.apply(b, true);
+      const sec = ab.cur().sec, tabs = sec && sec.tabs ? sec.tabs.map(t => t[0]) : [null];
+      for (const t of tabs) { if (t) ab.load(ab.cur().id, t); if (find()) { spot = { b, id: ab.cur().id, t }; break; } }
+      if (spot) break;
+    }
+    check(!!spot, 'found a typed practice problem' + (spot ? ' (' + spot.id + (spot.t ? ' / ' + spot.t : '') + ')' : ''));
+    if (!spot) return;
+    const go = () => { ab.apply(spot.b, true); if (spot.t) ab.load(spot.id, spot.t); };
+    const snap = () => {
+      const inp = find(), box = inp.closest('.st-item');
+      return { v: inp.value, cls: box.className, say: box.querySelector('.st-say').innerHTML, work: box.querySelector('.st-work').innerHTML, shown: !box.querySelector('.st-work').hidden };
+    };
+    const inp = find(), box = inp.closest('.st-item');
+    type(inp, '12.3');
+    box.querySelector('.btn.primary').click();
+    box.querySelector('.st-show').click(); box.querySelector('.st-show').click();
+    const before = snap();
+    check(before.cls !== 'st-item' && before.shown, 'the answer was checked and two answer lines are showing');
+    ab.apply(ab.beats[0], true); go();
+    same(before, snap(), 'after moving to another section and back');
+    await open('/chemistry-11h/stoichiometry/moles-reactions.html');
+    w.__ab.apply(w.__ab.beats.find(b => b.id === spot.b.id), true); if (spot.t) w.__ab.load(spot.id, spot.t);
+    same(before, snap.call(null), 'after a refresh');
+  },
+
+  // Gas Chemistry Guide (Chemistry 11H Unit 5): Experiment A's prediction card, then the first Your turn of Part 4
+  async gas() {
+    const url = '/chemistry-11h/gases/guide.html';
+    await open(url);
+    let ab = w.__ab;
+    const go = (id, t) => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); if (t) a.load(id, t); };
+    go('p2-expA', 'run');
+    ab.stage.querySelector('.ab-card .ab-opt').click();
+    const card = () => { const c = w.__ab.stage.querySelector('.ab-card'); return { cls: c.className, why: c.querySelector('.ab-card-why').innerHTML }; };
+    const c0 = card();
+    check(/is-correct/.test(c0.cls), 'Experiment A: the prediction was answered');
+    go('p2-expA', 'run'); same(c0, card(), 'Experiment A card: after moving to another section and back');
+    go('p4-turn');
+    const items = () => [...w.__ab.stage.querySelectorAll('.st-prac .st-item')];
+    const n = items()[0]; type(n.querySelector('.st-in'), '122'); n.querySelector('.btn.primary').click(); n.querySelector('.st-show').click();
+    items().find(i => i.classList.contains('st-pick')).querySelector('.st-pick-opt').click();
+    const snap = () => items().map(i => ({ cls: i.className, v: (i.querySelector('.st-in') || {}).value, say: i.querySelector('.st-say').innerHTML }));
+    const before = snap();
+    check(/is-right/.test(before[0].cls) && before.some(x => /st-pick/.test(x.cls) && /is-right/.test(x.cls)), 'Your turn: a typed answer and a pick are checked');
+    go('p4-turn'); same(before, snap(), 'Your turn: after moving to another section and back');
+    await open(url); go('p4-turn'); same(before, snap(), 'Your turn: after a refresh');
+  },
+
+  // Acids and Bases review: a prediction card, then the matching game
+  async ab() {
+    await open('/ap-chemistry-12/acids-bases/review.html');
+    const ab = w.__ab;
+    const seek = sel => { for (const b of ab.beats) { ab.apply(b, true); const sec = ab.cur().sec, tabs = sec && sec.tabs ? sec.tabs.map(t => t[0]) : [null];
+      for (const t of tabs) { if (t) ab.load(ab.cur().id, t); if (ab.stage.querySelector(sel)) return { b, id: ab.cur().id, t }; } } return null; };
+    const go = s => { ab.apply(ab.beats[0], true); ab.apply(s.b, true); if (s.t) ab.load(s.id, s.t); };
+    const card = seek('.ab-card .ab-opt');
+    check(!!card, 'found a prediction card');
+    if (card) {
+      ab.stage.querySelector('.ab-card .ab-opt:nth-child(2)').click();
+      const snap = () => { const c = ab.stage.querySelector('.ab-card'); return { cls: c.className, why: c.querySelector('.ab-card-why').innerHTML, pressed: [...c.querySelectorAll('.ab-opt')].map(b => b.getAttribute('aria-pressed')) }; };
+      const before = snap();
+      check(/is-(in)?correct/.test(before.cls), 'the card was answered');
+      go(card);
+      same(before, snap(), 'card: after moving to another section and back');
+    }
+    const match = seek('.ab-match .ab-tile');
+    check(!!match, 'found the matching game');
+    if (match) {
+      const tiles = () => [...ab.stage.querySelectorAll('.ab-match .ab-tile')];
+      // click every tile against every other until two pairs lock
+      const all = tiles();
+      for (let i = 0; i < all.length && tiles().filter(t => t.classList.contains('is-locked')).length < 4; i++)
+        for (let j = i + 1; j < all.length; j++) {
+          const a = tiles().find(t => t.dataset.i === all[i].dataset.i), b = tiles().find(t => t.dataset.i === all[j].dataset.i);
+          if (a.classList.contains('is-locked') || b.classList.contains('is-locked')) continue;
+          a.click(); b.click();
+          if (a.classList.contains('is-locked')) break;
+        }
+      const snap = () => ({ locked: tiles().filter(t => t.classList.contains('is-locked')).map(t => t.dataset.i).sort(), count: ab.stage.querySelector('.ab-match-count').textContent.replace(/^Not a pair.*?(\d+ of)/, '$1').replace(/^A pair.*?(\d+ of)/, '$1') });
+      const before = snap();
+      check(before.locked.length >= 4, 'two pairs found');
+      go(match);
+      same(before.locked, snap().locked, 'matching: the same pairs after moving away and back (tiles reshuffled)');
+    }
+  },
+
+  // ICE Tables: Your turn
+  async ice() {
+    await open('/ap-chemistry-12/equilibrium/ice-tables.html');
+    const beats = [...d.querySelectorAll('.guide-beat')];
+    const to = async id => { w.location.hash = '#' + id; await wait(60); };
+    let spot = null;
+    for (const b of beats) { await to(b.id); if (!d.getElementById('modes').hidden && d.querySelector('#modes [data-mode="you"]')) { d.querySelector('#modes [data-mode="you"]').click(); if (d.querySelector('#stage .ice-in')) { spot = b; break; } } }
+    check(!!spot, 'found a Your turn with boxes' + (spot ? ' (' + spot.id + ')' : ''));
+    if (!spot) return;
+    const other = beats.find(b => b !== spot && b.id !== beats[0].id) || beats[0];
+    const back = async () => { await to(other.id); await to(spot.id); d.querySelector('#modes [data-mode="you"]').click(); };
+    const snap = () => ({ vals: [...d.querySelectorAll('#stage .ice-in')].map(i => i.value), marks: [...d.querySelectorAll('#stage .is-right, #stage .is-wrong')].length,
+      fb: (d.querySelector('#stage .ice-feedback') || {}).textContent, ans: w.__ice.cur().ans ? w.__ice.cur().ans.index : 0 });
+    const ins = [...d.querySelectorAll('#stage .ice-in')];
+    type(ins[0], '0.80'); if (ins[1]) type(ins[1], '7');
+    d.querySelector('#footL .ice-bar .btn.primary').click();
+    [...d.querySelectorAll('#footL .ice-bar .btn')].find(b => /Show the answer/.test(b.textContent)).click();
+    d.querySelector('#footR .ws-next').click();
+    const before = snap();
+    check(before.fb && before.ans === 2, 'checked, and two answer lines shown');
+    await back();
+    same(before, snap(), 'after moving to another section and back');
+    [...d.querySelectorAll('#footL .ice-bar .btn')].find(b => /Start over/.test(b.textContent)).click();
+    await back();
+    const after = snap();
+    check(after.vals.every(v => v === '') && !after.fb && after.ans === 0, 'Start over clears the saved answers');
+  },
+
+  // Solubility Guide: the solubility rules cards
+  async sol() {
+    await open('/ap-chemistry-12/solubility/guide.html');
+    const G = w.__solGuide;
+    G.applyBeat('p1-rules');
+    const chips = () => [...d.querySelectorAll('.rules-chips .chip-card')];
+    chips()[0].querySelector('.chip-opt').click();
+    chips()[2].querySelectorAll('.chip-opt')[1].click();
+    const snap = () => chips().slice(0, 3).map(c => c.className + ' | ' + c.querySelector('.chip-out').innerHTML);
+    const before = snap();
+    check(/is-revealed/.test(before[0]) && /is-revealed/.test(before[2]), 'two cards answered');
+    G.applyBeat('p1-conc'); G.applyBeat('p1-rules');
+    same(before, snap(), 'after moving to another section and back');
+    // Practice: concentration and dilution (typed answers, StPractice). Every answer, typed to 3 s.f., turns green.
+    G.applyBeat('p1-conc-practice');
+    const items = () => [...d.querySelectorAll('.sg-practice .st-item')];
+    const want = ['0.0500', '0.00200', '0.200', '0.400', '0.100', '0.100', '0.0400', '0.120'];
+    check(items().length === want.length, 'practice: ' + items().length + ' answer boxes');
+    items().forEach((it, i) => { type(it.querySelector('.st-in'), want[i]); it.querySelector('.btn.primary').click(); });
+    check(items().every(it => /is-right/.test(it.className) && !/is-sig/.test(it.className)), 'practice: every answer is right at 3 s.f.');
+    type(items()[3].querySelector('.st-in'), '0.200'); items()[3].querySelector('.btn.primary').click();
+    check(/is-wrong/.test(items()[3].className), 'practice: [Na⁺] = 0.200 (the salt, not the ion) is marked wrong');
+    type(items()[3].querySelector('.st-in'), '0.4'); items()[3].querySelector('.btn.primary').click();
+    check(/is-sig/.test(items()[3].className), 'practice: 0.4 is the right value with a sig fig note');
+    const show = items()[0].querySelector('.st-show'); show.click();
+    check(show.textContent === 'Cross out the units' && !/ua-checked/.test(items()[0].querySelector('.st-work').className), 'practice: units stay until the last click');
+    show.click();
+    check(/ua-checked/.test(items()[0].querySelector('.st-work').className), 'practice: the last click crosses out the units');
+    const psnap = () => items().map(it => [it.querySelector('.st-in').value, it.className, it.querySelector('.st-say').innerHTML, it.querySelector('.st-work').className, it.querySelector('.st-work').hidden]);
+    const pb = psnap();
+    G.applyBeat('p1-rules'); G.applyBeat('p1-conc-practice');
+    same(pb, psnap(), 'practice: after moving to another section and back');
+    await open('/ap-chemistry-12/solubility/guide.html');
+    w.__solGuide.applyBeat('p1-conc-practice');
+    same(pb, psnap(), 'practice: after a refresh');
+  },
+
+  // Intro to Equilibrium: predictions were already kept in memory; now they survive a refresh
+  async eq() {
+    await open('/ap-chemistry-12/equilibrium/guide.html#beat-heat', 1200);
+    const body = () => d.getElementById('cardBody');
+    const b = body().querySelector('[data-pred][data-sign="−"]');
+    check(!!b, 'found a sign prediction');
+    if (!b) return;
+    b.click(); body().querySelector('#btnReveal').click();
+    const before = body().innerHTML;
+    check(/chip-answer/.test(before), 'revealed');
+    await open('/ap-chemistry-12/equilibrium/guide.html#beat-heat', 1200);
+    same(before, body().innerHTML, 'after a refresh');
+  },
+
+  // Bonding: shape practice and the polarity sort, after a refresh
+  async bond() {
+    await open('/chemistry-11h/bonding/guide.html#b22-practice-shape', 1500);
+    const host = () => d.querySelector('.scene-host:not(.is-leaving)');
+    const shape = () => ({ pressed: [...host().querySelectorAll('.shape-choice')].map(b => b.getAttribute('aria-pressed')), vals: [...host().querySelectorAll('.stepper-val')].map(v => v.textContent) });
+    const plus = host().querySelector('.stepper-btn[aria-label^="More"]');
+    check(!!plus, 'found the shape practice');
+    if (!plus) return;
+    plus.click(); host().querySelector('.stepper-btn[aria-label^="More"]').click();
+    host().querySelectorAll('.shape-choice')[2].click();
+    const before = shape();
+    await open('/chemistry-11h/bonding/guide.html#b22-practice-shape', 1500);
+    same(before, shape(), 'shape practice: after a refresh');
+    await open('/chemistry-11h/bonding/guide.html#b25-practice-polarity', 1500);
+    host().querySelector('.sort-btn').click();
+    const sorted = () => [...host().querySelectorAll('.sort-cols [data-keep="click"]')].length;
+    const n = sorted();
+    check(n === 1, 'one molecule sorted');
+    await open('/chemistry-11h/bonding/guide.html#b25-practice-polarity', 1500);
+    check(sorted() === n, 'polarity sort: after a refresh');
+  }
+};
+
+(async () => {
+  Object.keys(sessionStorage).filter(k => k.startsWith('answer-keep:')).forEach(k => sessionStorage.removeItem(k));
+  const t = q.get('t');
+  if (!TESTS[t]) { out(NO + ' pick a test: ?t=' + Object.keys(TESTS).join('|')); return; }
+  try { await TESTS[t](); } catch (e) { out(NO + ' threw: ' + e.message); }
+  out('done');
+})();
+</script>
+</body></html>

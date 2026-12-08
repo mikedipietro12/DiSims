@@ -4,7 +4,8 @@
    - scene / steps / stepper / cards / opt: a picture driven by Next step, and the stepper (the equation box keeps the
      height of its tallest line, so the picture never changes size as equations appear: teacher, 2026-12-02)
    - qty / molFrac / volFrac / concFrac / blue: unit analysis pieces (SolUI.ua): units and substance on every value, the
-     units that cancel struck through
+     units that cancel struck through. The crossing out is the last check (teacher, 2026-12-03): a worked calculation shows
+     every unit as it is built, and UI.stepper adds one last step that strikes the ones that cancel (see ab-ui.js)
    - calc(o): a worked calculation laid out top to bottom (teacher, 2026-12-02): the problem, its balanced equation, the
      unit analysis growing one factor per step, then the bridge (StDraw.bridge) following it. The mole ratio is blue in
      the chain, on the bridge, and on the coefficients it uses.
@@ -12,6 +13,93 @@
      right, with a note (teacher, 2026-12-01). "Show the answer" works through it one line at a time. */
 (function (global) {
   'use strict';
+  // ---------- practice: typed answers that check themselves ----------
+  // StPractice.render(host, items) needs only StChem (st-chem.js), so a Guide outside this unit can use it too (the
+  // Solubility Guide, after its concentration and dilution review). StKit's practice() calls it; balanceItem uses shower.
+  // item: { q (html), unit (html), answer, sig, work: [html lines], hint, sigNote (html: replaces the sig fig note) }
+  // Problems with parts (Guide 3): an item { lead: html } starts problem 1, 2, …; the items after it are its parts
+  // (a), (b), … A part can be a choice instead of a number: { pick: [labels], correct: index, q, why, hint }.
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+  function render(host, items) {
+    const list = el('div', 'st-prac'); host.appendChild(list);
+    if (items.some(it => it.lead)) {
+      let n = 0, part = 0, grp = null;
+      items.forEach(it => {
+        if (it.lead) { n++; part = 0; grp = el('div', 'st-group'); grp.appendChild(el('p', 'st-lead', n + '. ' + it.lead)); list.appendChild(grp); return; }
+        const lab = '(' + 'abcdefgh'[part++] + ')';
+        grp.appendChild(it.pick ? pickItem(it, lab) : numberItem(it, null, lab));
+      });
+      return list;
+    }
+    items.forEach((it, i) => list.appendChild(numberItem(it, i)));
+    return list;
+  }
+  // a choice that checks itself: green with the reason, or red with a hint
+  function pickItem(it, lab) {
+    const box = el('div', 'st-item st-pick');
+    box.appendChild(el('p', 'st-item-q', lab + ' ' + it.q));
+    const row = el('div', 'st-item-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', lab + ' ' + it.q.replace(/<[^>]+>/g, ''));
+    const say = el('p', 'st-say'); say.setAttribute('aria-live', 'polite');
+    it.pick.forEach((label, k) => {
+      const b = el('button', 'btn btn-sm st-pick-opt', label); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        row.querySelectorAll('.st-pick-opt').forEach(q => q.setAttribute('aria-pressed', q === b ? 'true' : 'false'));
+        const ok = k === it.correct;
+        box.classList.remove('is-right', 'is-wrong'); box.classList.add(ok ? 'is-right' : 'is-wrong');
+        say.innerHTML = ok ? '<b>✓ Correct.</b> ' + it.why : '<b>✗ Not quite.</b> ' + (it.hint || '');
+      });
+      row.appendChild(b);
+    });
+    box.append(row, say);
+    return box;
+  }
+  // the crossing out is the last check (teacher, 2026-12-03): the working shows every unit, and when it has unit
+  // analysis, one more click after the last line strikes the units that cancel
+  function shower(box, lines) {
+    const check = lines.some(l => /ua-step/.test(l) && /ua-x/.test(l));
+    const work = el('div', 'st-work ab-calc' + (check ? ' ua-hold' : '')); work.hidden = true;
+    const b = el('button', 'btn btn-sm st-show', 'Show the answer'); b.type = 'button';
+    let n = 0;
+    b.addEventListener('click', () => {
+      work.hidden = false; n++;
+      if (n > lines.length) { work.classList.add('ua-checked'); b.hidden = true; return; }
+      work.innerHTML = lines.slice(0, n).map(l => '<div class="ab-calc-line">' + l + '</div>').join('');
+      if (n < lines.length) b.textContent = 'Next line';
+      else if (check) b.textContent = 'Cross out the units';
+      else b.hidden = true;
+    });
+    return { button: b, work };
+  }
+  function numberItem(it, i, lab) {
+    const box = el('div', 'st-item');
+    lab = lab || (i + 1) + '.';
+    box.appendChild(el('p', 'st-item-q', lab + ' ' + it.q));
+    const row = el('div', 'st-item-row');
+    const id = 'st-in-' + Math.random().toString(36).slice(2, 8);
+    const inp = el('input', 'st-in'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.id = id;
+    inp.setAttribute('aria-label', 'Answer to question ' + lab.replace(/\.$/, '') + (it.unit ? ', in ' + it.unit.replace(/<[^>]+>/g, '') : '')); // Q and Ksp have no unit
+    const unit = el('span', 'st-unit', it.unit);
+    const bc = el('button', 'btn btn-sm primary', 'Check'); bc.type = 'button';
+    const say = el('p', 'st-say'); say.setAttribute('aria-live', 'polite');
+    const sh = shower(box, it.work);
+    row.append(inp, unit, bc, sh.button);
+    box.append(row, say, sh.work);
+    function run() {
+      const r = global.StChem.check(inp.value, { answer: it.answer, sig: it.sig, tol: it.tol });
+      box.classList.remove('is-right', 'is-wrong', 'is-sig');
+      if (r.state === 'blank') { say.innerHTML = 'Type a number first, e.g. 0.0556 or 6.47e3.'; return; }
+      if (r.state === 'right') { box.classList.add('is-right'); say.innerHTML = '<b>✓ Correct.</b>'; }
+      else if (r.state === 'sigfig') {
+        box.classList.add('is-right', 'is-sig');
+        say.innerHTML = '<b>✓ Correct value.</b> ' + (it.sigNote || 'Check your significant figures: the given data has ' + it.sig + ', so we write ' + global.StChem.fmt(it.answer, it.sig) + ' ' + it.unit + '.');
+      } else { box.classList.add('is-wrong'); say.innerHTML = '<b>✗ Not quite.</b> ' + (it.hint || ''); }
+    }
+    bc.addEventListener('click', run);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
+    return box;
+  }
+  global.StPractice = { render };
+
   global.StKit = function (K) {
     const CH = global.StChem, D = global.StDraw;
     const { UI, U, el, left, right, footR } = K;
@@ -26,9 +114,10 @@
     }
     const steps = (lines, a) => K.steps(lines, a, { reserve: true });
     // a stepper with its own onStep
-    function stepper(lines, onStep, host) {
+    // o: more UI.stepper options (e.g. { check: false }: the section strikes its own cancelled units)
+    function stepper(lines, onStep, host, o) {
       const c = K.cur(); c.lines = lines;
-      c.steps = UI.stepper(host || right, lines, { bar: footR, onStep });
+      c.steps = UI.stepper(host || right, lines, Object.assign({ bar: footR, onStep }, o));
       return c.steps;
     }
     const cards = (list, cols) => UI.cards(right, list.map(c => ({ prompt: c[0], options: c[1].map(o => ({ label: o[0], correct: !!o[1] })), why: c[2] })), { cols: cols || 1 });
@@ -55,7 +144,7 @@
     // ---------- a worked calculation: problem, equation, unit analysis, then the bridge ----------
     // o: { q: html, eqn: html (coefficients the ratio uses wrapped with co()), lines: [{ state, eqn }], ratioStep: the
     //      line index where the mole ratio appears (the coefficients turn blue), spec: StDraw.bridge spec, h: canvas height,
-    //      stack: keep every line on screen (a calculation in two lines), aria }
+    //      stack: keep every line on screen (a calculation in two lines), bridge: false for no bridge (the titration), aria }
     function calc(o) {
       const q = el('div', 'ab-calc-q st-calc-q', o.q + (o.eqn ? '<div class="ab-mini st-rxn">' + o.eqn + '</div>' : ''));
       left.appendChild(q);
@@ -67,90 +156,22 @@
         a.target = st;
         q.classList.toggle('is-ratio', o.ratioStep != null && i >= o.ratioStep);
       } });
-      K.canvas(o.h || 170, (g, W, H, t, dt) => { K.stepAnim(a, dt); D.bridge(g, W, H, o.spec, a.f); }, () => K.tap(a), o.aria);
+      if (o.bridge !== false) K.canvas(o.h || 170, (g, W, H, t, dt) => { K.stepAnim(a, dt); D.bridge(g, W, H, o.spec, a.f); }, () => K.tap(a), o.aria);
       return a;
     }
 
-    // ---------- practice: typed answers that check themselves ----------
-    // item: { q (html), unit (html), answer, sig, work: [html lines], hint, sigNote (html: replaces the sig fig note) }
-    // Problems with parts (Guide 3): an item { lead: html } starts problem 1, 2, …; the items after it are its parts
-    // (a), (b), … A part can be a choice instead of a number: { pick: [labels], correct: index, q, why, hint }.
+    // ---------- practice: typed answers that check themselves (StPractice, above; the Solubility Guide uses it too) ----------
     function practice(items, o) {
+      if (!(o && o.balance)) { global.StPractice.render(right, items); return; }
       const list = el('div', 'st-prac'); right.appendChild(list);
-      if (items.some(it => it.lead)) {
-        let n = 0, part = 0, grp = null;
-        items.forEach(it => {
-          if (it.lead) { n++; part = 0; grp = el('div', 'st-group'); grp.appendChild(el('p', 'st-lead', n + '. ' + it.lead)); list.appendChild(grp); return; }
-          const lab = '(' + 'abcdefgh'[part++] + ')';
-          grp.appendChild(it.pick ? pickItem(it, lab) : numberItem(it, null, lab));
-        });
-        return;
-      }
-      items.forEach((it, i) => list.appendChild(o && o.balance ? balanceItem(it, i) : numberItem(it, i)));
+      items.forEach((it, i) => list.appendChild(balanceItem(it, i)));
     }
-    // a choice that checks itself: green with the reason, or red with a hint
-    function pickItem(it, lab) {
-      const box = el('div', 'st-item st-pick');
-      box.appendChild(el('p', 'st-item-q', lab + ' ' + it.q));
-      const row = el('div', 'st-item-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', lab + ' ' + it.q.replace(/<[^>]+>/g, ''));
-      const say = el('p', 'st-say'); say.setAttribute('aria-live', 'polite');
-      it.pick.forEach((label, k) => {
-        const b = el('button', 'btn btn-sm st-pick-opt', label); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => {
-          row.querySelectorAll('.st-pick-opt').forEach(q => q.setAttribute('aria-pressed', q === b ? 'true' : 'false'));
-          const ok = k === it.correct;
-          box.classList.remove('is-right', 'is-wrong'); box.classList.add(ok ? 'is-right' : 'is-wrong');
-          say.innerHTML = ok ? '<b>✓ Correct.</b> ' + it.why : '<b>✗ Not quite.</b> ' + (it.hint || '');
-        });
-        row.appendChild(b);
-      });
-      box.append(row, say);
-      return box;
-    }
-    function shower(box, lines) {
-      const work = el('div', 'st-work ab-calc'); work.hidden = true;
-      const b = el('button', 'btn btn-sm st-show', 'Show the answer'); b.type = 'button';
-      let n = 0;
-      b.addEventListener('click', () => {
-        work.hidden = false; n++;
-        work.innerHTML = lines.slice(0, n).map(l => '<div class="ab-calc-line">' + l + '</div>').join('');
-        if (n >= lines.length) { b.hidden = true; } else b.textContent = 'Next line';
-      });
-      return { button: b, work };
-    }
-    function numberItem(it, i, lab) {
-      const box = el('div', 'st-item');
-      lab = lab || (i + 1) + '.';
-      box.appendChild(el('p', 'st-item-q', lab + ' ' + it.q));
-      const row = el('div', 'st-item-row');
-      const id = 'st-in-' + Math.random().toString(36).slice(2, 8);
-      const inp = el('input', 'st-in'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.id = id;
-      inp.setAttribute('aria-label', 'Answer to question ' + lab.replace(/\.$/, '') + ', in ' + it.unit.replace(/<[^>]+>/g, ''));
-      const unit = el('span', 'st-unit', it.unit);
-      const bc = el('button', 'btn btn-sm primary', 'Check'); bc.type = 'button';
-      const say = el('p', 'st-say'); say.setAttribute('aria-live', 'polite');
-      const sh = shower(box, it.work);
-      row.append(inp, unit, bc, sh.button);
-      box.append(row, say, sh.work);
-      function run() {
-        const r = CH.check(inp.value, { answer: it.answer, sig: it.sig, tol: it.tol });
-        box.classList.remove('is-right', 'is-wrong', 'is-sig');
-        if (r.state === 'blank') { say.innerHTML = 'Type a number first, e.g. 0.0556 or 6.47e3.'; return; }
-        if (r.state === 'right') { box.classList.add('is-right'); say.innerHTML = '<b>✓ Correct.</b>'; }
-        else if (r.state === 'sigfig') {
-          box.classList.add('is-right', 'is-sig');
-          say.innerHTML = '<b>✓ Correct value.</b> ' + (it.sigNote || 'Check your significant figures: the given data has ' + it.sig + ', so we write ' + fmtH(it.answer, it.sig) + ' ' + it.unit + '.');
-        } else { box.classList.add('is-wrong'); say.innerHTML = '<b>✗ Not quite.</b> ' + (it.hint || ''); }
-      }
-      bc.addEventListener('click', run);
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
-      return box;
-    }
-    // balance and classify: a box before each formula, and the type of reaction
+    // balance and classify: a box before each formula, and the type of reaction (an item with no type: balance only)
     const TYPE_NAMES = [['synth', 'Synthesis'], ['decomp', 'Decomposition'], ['single', 'Single replacement'], ['double', 'Double replacement'], ['comb', 'Combustion'], ['neut', 'Neutralization']];
     function balanceItem(it, i) {
       const box = el('div', 'st-item');
-      box.appendChild(el('p', 'st-item-q', (i + 1) + '. Balance, then name the type.'));
+      const typed = !!it.type;   // no type: balance only (Guide 5, where every reaction is a neutralization)
+      box.appendChild(el('p', 'st-item-q', (i + 1) + '. ' + (it.q || (typed ? 'Balance, then name the type.' : 'Balance it.'))));
       const eq = el('div', 'st-baleq'), ins = [];
       it.parts.forEach((f, k) => {
         if (k === it.split) eq.appendChild(el('span', 'st-op', '→'));
@@ -165,19 +186,20 @@
       const row = el('div', 'st-item-row');
       const bc = el('button', 'btn btn-sm primary', 'Check'); bc.type = 'button';
       const balanced = it.coefs.map((c, k) => (c === 1 ? '' : c + ' ') + h(it.parts[k])).reduce((s, t, k) => s + (k === 0 ? '' : k === it.split ? ' → ' : ' + ') + t, '');
-      const sh = shower(box, [balanced, TYPE_NAMES.find(t => t[0] === it.type)[1] + ': ' + it.why]);
-      row.append(sel, bc, sh.button);
+      const sh = shower(box, [balanced].concat(typed ? [TYPE_NAMES.find(t => t[0] === it.type)[1] + ': ' + it.why] : it.why ? [it.why] : []));
+      if (typed) row.appendChild(sel);
+      row.append(bc, sh.button);
       const say = el('p', 'st-say'); say.setAttribute('aria-live', 'polite');
       box.append(eq, row, say, sh.work);
       bc.addEventListener('click', () => {
         const got = ins.map(n => n.value.trim() === '' ? 1 : +n.value.trim());
         const coefOk = got.every((v, k) => v === it.coefs[k]);
         const multiple = !coefOk && got.every(v => v > 0 && Number.isInteger(v)) && (() => { const r = got[0] / it.coefs[0]; return r > 1 && got.every((v, k) => Math.abs(v / it.coefs[k] - r) < 1e-9); })();
-        const typeOk = sel.value === it.type;
+        const typeOk = !typed || sel.value === it.type;
         box.classList.remove('is-right', 'is-wrong', 'is-sig');
         box.classList.add(coefOk && typeOk ? 'is-right' : 'is-wrong');
         say.innerHTML = coefOk && typeOk ? '<b>✓ Correct.</b>'
-          : '<b>✗ Not quite.</b> ' + (coefOk ? 'The coefficients are right. Check the type.' : multiple ? 'It balances, but use the smallest whole numbers.' : 'Count each kind of atom on both sides.') + (coefOk || typeOk || !sel.value ? '' : ' Check the type too.');
+          : '<b>✗ Not quite.</b> ' + (coefOk ? 'The coefficients are right. Check the type.' : multiple ? 'It balances, but use the smallest whole numbers.' : (it.hint || 'Count each kind of atom on both sides.')) + (coefOk || typeOk || !sel.value ? '' : ' Check the type too.');
       });
       return box;
     }

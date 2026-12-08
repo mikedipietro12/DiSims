@@ -194,9 +194,13 @@
       // every line of working stays as the next one comes in (teacher, 2026-12-02: students see where each number came from)
       const st = AB.cur().steps; st.reset(); st.next(); st.next();
       const shown = document.querySelectorAll('#left .ab-eqn .ab-calc-line').length;
+      const grid = document.getElementById('grid'), held = grid.classList.contains('ua-hold') && !grid.classList.contains('ua-checked');
       st.all();
       const all = document.querySelectorAll('#left .ab-eqn .ab-calc-line').length;
-      ok(shown === 2 && all === st.length, id + ': each line stays on the page (' + shown + ' after 2 steps, ' + all + ' of ' + st.length + ' at the end)');
+      ok(shown === 2 && all === st.length - 1, id + ': each line stays on the page (' + shown + ' after 2 steps, ' + all + ' lines and the check of ' + st.length + ' steps at the end)');
+      // the crossing out is the last check (teacher, 2026-12-03)
+      const checked = grid.classList.contains('ua-checked'); st.back();
+      ok(held && checked && !grid.classList.contains('ua-checked'), id + ': the units are crossed out only on the last step (' + [held, checked, grid.className] + ')');
     });
     // the first two worked examples are unit analysis only (teacher, 2026-12-02): no boxes and arrows, one factor per step
     const txt = () => document.querySelector('#left .st-board').textContent.replace(/\s+/g, ' ');
@@ -205,9 +209,9 @@
     (function () {
       const cur = AB.cur(), st = cur.steps, kids = [...document.getElementById('left').children];
       const pic = kids[0].querySelector('.st-bd-pic'), qb = kids[0].querySelector('.st-calc-q');
-      ok(cur.canvases.length === 1 && qb && pic && kids[1].classList.contains('st-board') && st.length === 7 &&
+      ok(cur.canvases.length === 1 && qb && pic && kids[1].classList.contains('st-board') && st.length === 8 &&
         pic.getBoundingClientRect().left > qb.getBoundingClientRect().left && pic.getBoundingClientRect().width < kids[1].getBoundingClientRect().width * 0.45,
-        'thermite: the problem with a small scene beside it, then the unit analysis at full width; 7 steps (' + st.length + ')');
+        'thermite: the problem with a small scene beside it, then the unit analysis at full width; 8 steps (' + st.length + ')');
       const bd = document.querySelector('#left .st-board');
       st.reset(); st.all();
       const rows = bd.querySelector('.st-bd-rows');
@@ -229,11 +233,14 @@
       const lim = document.querySelector('#left .st-bd-res.is-limit');
       ok(lim && /105 g Fe/.test(lim.textContent) && /limiting: Fe/.test(lim.textContent) && /excess: Al/.test(document.querySelector('#left .st-bd-res.is-excess').textContent),
         'thermite step 7: 105 g Fe changes colour, limiting: Fe₂O₃; Al is excess');
+      ok(bd.classList.contains('ua-hold') && !bd.classList.contains('ua-checked'), 'thermite: no units crossed out before the last step');
+      st.next();
+      ok(bd.classList.contains('ua-checked') && bd.querySelectorAll('.ua-x').length > 0, 'thermite step 8: the last check crosses out the units that cancel');
     })();
     AB.apply(document.getElementById('p14-ex-three'), true);
     (function () {
       const cur = AB.cur(), st = cur.steps;
-      ok(!cur.canvases.length && document.querySelector('#left .st-board') && st.length === 10, 'three reactants: unit analysis only, no picture, 10 steps (' + st.length + ')');
+      ok(!cur.canvases.length && document.querySelector('#left .st-board') && st.length === 11, 'three reactants: unit analysis only, no picture, 11 steps (' + st.length + ')');
       st.reset(); st.all();
       const res = [...document.querySelectorAll('#left .st-bd-res')], lim = document.querySelectorAll('#left .st-bd-res.is-limit'), exc = document.querySelectorAll('#left .st-bd-res.is-excess');
       const col = res.length === 3 && res.every(r => Math.abs(r.offsetLeft - res[0].offsetLeft) < 1) && res[0].offsetTop < res[1].offsetTop && res[1].offsetTop < res[2].offsetTop;
@@ -243,18 +250,23 @@
     AB.apply(document.getElementById('p14-ex-excess'), true);
     (function () {
       const st = AB.cur().steps;
-      ok(st.length === 11, 'Mg + O₂: 11 steps (' + st.length + ')');
+      ok(st.length === 13, 'Mg + O₂: 13 steps (' + st.length + ')');
+      const bd = document.querySelector('#left .st-board');
       st.reset(); st.all(); ok(AB.cur().anim.target === 2, 'Mg + O₂: the scene rings the Mg left over at the last step'); st.reset();
       st.reset(); for (let i = 0; i < 7; i++) st.next();
-      ok(/limiting: O/.test(document.querySelector('#left .st-bd-res.is-limit').textContent), 'Mg + O₂ step 7: O₂ is limiting');
+      ok(/limiting: O/.test(document.querySelector('#left .st-bd-res.is-limit').textContent) && !bd.classList.contains('ua-checked'), 'Mg + O₂ step 7: O₂ is limiting, nothing crossed out yet');
+      st.next();
+      ok(bd.classList.contains('ua-checked') && document.querySelector('#left .st-bd-rows'), 'Mg + O₂ step 8: the last check of the two chains crosses out their units');
       st.next();
       const sub = document.querySelector('#left .st-bd-sub'), vals = sub ? [...sub.querySelectorAll('.st-bd-val')].map(v => v.textContent).join(' | ') : '';
-      ok(!document.querySelector('#left .st-bd-rows') && vals === '16.6 g MgO | 12.6 g MgO | 4.0 g MgO', 'Mg + O₂ step 8: the chains go; 16.6 g MgO − 12.6 g MgO = 4.0 g MgO (' + vals + ')');
+      ok(!document.querySelector('#left .st-bd-rows') && vals === '16.6 g MgO | 12.6 g MgO | 4.0 g MgO', 'Mg + O₂ step 9: the chains go; 16.6 g MgO − 12.6 g MgO = 4.0 g MgO (' + vals + ')');
       st.next(); st.next();
-      ok(coOn() === 'Mg,MgO', 'Mg + O₂ step 10: backwards, the mole ratio is MgO to Mg');
+      ok(coOn() === 'Mg,MgO', 'Mg + O₂ step 11: backwards, the mole ratio is MgO to Mg');
       st.next();
-      ok(/=\s?2\.4 g Mg\s?left over/.test(txt()), 'Mg + O₂ step 11: 4.0 g MgO backwards is 2.4 g Mg left over (' + txt().slice(-40) + ')');
-      st.reset(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.next(); st.back();
+      ok(/=\s?2\.4 g Mg\s?left over/.test(txt()) && !bd.classList.contains('ua-checked'), 'Mg + O₂ step 12: 4.0 g MgO backwards is 2.4 g Mg left over, its units not crossed out yet (' + txt().slice(-40) + ')');
+      st.next();
+      ok(bd.classList.contains('ua-checked'), 'Mg + O₂ step 13: the last check crosses out its units');
+      st.reset(); for (let i = 0; i < 9; i++) st.next(); st.back();
       ok(document.querySelector('#left .st-bd-rows') && document.querySelectorAll('#left .st-bd-chain').length === 2, 'Mg + O₂: Back from the subtraction brings both chains back');
     })();
     // the picture keeps its size as lines appear

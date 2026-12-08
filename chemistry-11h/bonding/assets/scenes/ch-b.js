@@ -903,6 +903,7 @@
           cap.appendChild(h('span', null, (Kit.get(id).polar || [])[1] || ''));
           card.appendChild(cap);
           card.title = 'Click to put it back';
+          card.setAttribute('data-keep', 'click');   // kept like a button (assets/answer-keep.js)
           card.addEventListener('click', function () { delete placed[id]; draw(); });
           colEls[placed[id]].appendChild(card);
         } else {

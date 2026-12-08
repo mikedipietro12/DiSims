@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Your Turn Check | Solubility Dev</title>
+<style>body{margin:0;font:12px monospace;display:flex;gap:8px}iframe{border:0;flex:none;background:#fff;width:1280px;height:900px}#log{white-space:pre;padding:4px}</style>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head><body>
+<iframe id="f"></iframe><div id="log"></div>
+<script>
+// Dev-only check for the Solubility Guide's practice sections (1.2 and the Your Turn at the end of each Part).
+// Run through .claude/scripts/run-page.sh ap-chemistry-12/solubility/dev/turn-check.html
+// For every typed answer: "Show the answer" to the end, then its last "= value" is typed into the box and must turn
+// green with no sig fig note (the shown working and the checker agree). A clearly wrong value must turn red.
+// For every choice: exactly one option turns the card green. Any page error fails.
+const SECTIONS = [['p1-conc-practice', 1], ['p1-turn', 2], ['p2-turn', 2], ['p3-turn', 2], ['p4-turn', 2]];
+const f = document.getElementById('f'), log = document.getElementById('log');
+const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
+const out = s => { log.textContent += s + '\n'; };
+const check = (ok, what) => out((ok ? OK : NO) + ' ' + what);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function open(url) {
+  return new Promise(res => {
+    f.onload = async () => {
+      f.contentWindow.addEventListener('error', e => out(NO + ' error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+      await wait(700); res(f.contentDocument);
+    };
+    f.src = url;
+  });
+}
+// the last "= …" of the working, as something a student would type: 7.3 × 10−7 → 7.3e-7
+function lastValue(work) {
+  const t = work.textContent.replace(/\s+/g, ' ');
+  const seg = t.slice(t.lastIndexOf('=') + 1);
+  const m = /([\d.]+)(?: × 10([−-]?\d+))?/.exec(seg);
+  return m ? m[1] + (m[2] ? 'e' + m[2].replace('−', '-') : '') : null;
+}
+(async () => {
+  sessionStorage.clear();
+  // ?shot=p1-turn,0  one tab in presentation view, in a tall frame, every answer shown: for a screenshot of the working
+  const shot = new URLSearchParams(location.search).get('shot');
+  if (shot) {
+    const [beat, tab] = shot.split(',');
+    f.style.width = '1280px'; f.style.height = '2600px'; log.remove();
+    const d = await open('../guide.html?beat=' + beat + '&tab=' + (tab || 0) + '&learn=1');
+    d.querySelectorAll('.sg-practice .st-show').forEach(b => { for (let k = 0; k < 12 && !b.hidden; k++) b.click(); });
+    return;
+  }
+  let typed = 0, picked = 0;
+  for (const [beat, tabs] of SECTIONS) {
+    for (let tab = 0; tab < tabs; tab++) {
+      const d = await open('../guide.html?beat=' + beat + '&tab=' + tab);
+      const where = beat + ' tab ' + tab;
+      const items = [...d.querySelectorAll('.sg-practice .st-item')];
+      check(items.length > 0, where + ': ' + items.length + ' questions on the stage');
+      for (const [i, box] of items.entries()) {
+        const q = box.querySelector('.st-item-q').textContent.slice(0, 60);
+        if (box.classList.contains('st-pick')) {
+          const opts = [...box.querySelectorAll('.st-pick-opt')];
+          const right = opts.filter(b => { b.click(); return box.classList.contains('is-right'); });
+          const say = box.querySelector('.st-say').textContent;
+          check(right.length === 1, where + ' #' + (i + 1) + ' choice "' + q + '": one right option (' + right.map(b => b.textContent).join(', ') + ')');
+          right[0] && right[0].click();
+          check(/Correct/.test(box.querySelector('.st-say').textContent) && box.querySelector('.st-say').textContent.length > 15, where + ' #' + (i + 1) + ': a reason shows');
+          picked++;
+          continue;
+        }
+        const show = box.querySelector('.st-show'), work = box.querySelector('.st-work');
+        for (let k = 0; k < 12 && !show.hidden; k++) show.click();
+        const v = lastValue(work), inp = box.querySelector('.st-in'), btn = box.querySelector('.st-item-row .primary');
+        inp.value = v; btn.click();
+        const good = box.classList.contains('is-right') && !box.classList.contains('is-sig');
+        check(good, where + ' #' + (i + 1) + ' "' + q + '": shown answer ' + v + ' checks green' + (good ? '' : ' (' + box.className + ': ' + box.querySelector('.st-say').textContent + ')'));
+        check(!/ua-x/.test(work.innerHTML) || work.classList.contains('ua-checked'), where + ' #' + (i + 1) + ': units crossed out on the last click');
+        inp.value = String(+v * 3.7); btn.click();
+        check(box.classList.contains('is-wrong'), where + ' #' + (i + 1) + ': a wrong value (' + inp.value + ') turns red');
+        typed++;
+      }
+    }
+  }
+  out('--- ' + typed + ' typed answers, ' + picked + ' choices');
+})();
+</script>
+</body></html>

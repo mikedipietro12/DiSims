@@ -1,10 +1,10 @@
-/* SolPictures: the Guide's drawn pictures (lab glassware, a balance, a calibration graph, test tubes).
+/* SolPictures: the Guide's drawn pictures (lab glassware, a balance, a burette, test tubes).
    All drawn in a 900 × 530 frame; the Guide scales that frame to fit its stage.
    marks: a Set of keys from the worked steps that light up one part of the picture.
 
    Animation (2026-11-18): every picture is a function of t, the seconds since its section opened.
    A short story plays once (a solid is weighed and dissolves, a solution is poured and diluted, a
-   residue is evaporated and weighed, a calibration line is built), then the picture holds with the
+   saturated solution is filtered and titrated), then the picture holds with the
    ions still drifting. Ions move in depth like the live beaker (SolScene): z 0 = back, 1 = front,
    drawn smaller and fainter at the back. Positions are stateless (a bounce in a unit box), so a
    picture can be redrawn at any t and skipping to the end is just a later t. END gives each story's
@@ -220,52 +220,6 @@
     const c = Math.cos(-0.5), s = Math.sin(-0.5);
     return [x + (-30) * c - (-64) * s, y + (-30) * s + (-64) * c];
   }
-  // a hot plate; glow 0 … 1
-  function hotPlate(g, cx, y, glow) {
-    g.save();
-    g.fillStyle = '#c5ccd8'; g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.roundRect(cx - 95, y, 190, 46, 9); g.fill(); g.stroke();
-    g.fillStyle = '#3a4252'; g.beginPath(); g.roundRect(cx - 82, y - 9, 164, 12, 4); g.fill(); g.stroke();
-    if (glow > 0) { g.fillStyle = `rgba(240,96,40,${0.85 * glow})`; g.beginPath(); g.roundRect(cx - 78, y - 7, 156, 8, 3); g.fill(); }
-    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx + 66, y + 23, 9, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(cx + 66, y + 23); g.lineTo(cx + 66 + 6 * Math.cos(-2.2 + glow * 2), y + 23 + 6 * Math.sin(-2.2 + glow * 2)); g.stroke();
-    g.fillStyle = glow > 0.05 ? '#f06028' : '#7f8ea6'; g.beginPath(); g.arc(cx - 70, y + 23, 4, 0, Math.PI * 2); g.fill();
-    g.restore();
-  }
-  // steam rising from x, y; k 0 … 1 for how much
-  function steam(g, x, y, t, k) {
-    if (k <= 0.01) return;
-    g.save(); g.lineCap = 'round';
-    for (let i = 0; i < 5; i++) {
-      const s = (t * 0.55 + i / 5) % 1, px = x + (i - 2) * 22, py = y - 10 - s * 110;
-      g.strokeStyle = `rgba(140,155,175,${(1 - s) * 0.55 * k})`; g.lineWidth = 3.2;
-      g.beginPath(); g.moveTo(px, py + 22);
-      g.bezierCurveTo(px + 10 * Math.sin(t * 2 + i), py + 14, px - 10 * Math.sin(t * 2 + i), py + 6, px + 4 * Math.sin(t * 3 + i), py);
-      g.stroke();
-    }
-    g.restore();
-  }
-  // a shallow porcelain evaporating dish; y = the rim's centre. liq / residue 0 … 1
-  function dish(g, x, y, s, liq, residue) {
-    const rx = 100 * s, ry = 24 * s, depth = 62 * s;
-    g.save(); g.strokeStyle = INK; g.lineWidth = 3;
-    const bowl = g.createLinearGradient(x - rx, 0, x + rx, 0); bowl.addColorStop(0, '#dcd5c6'); bowl.addColorStop(0.4, '#f3efe6'); bowl.addColorStop(1, '#d6cfbf');
-    g.fillStyle = bowl; g.beginPath(); g.ellipse(x, y, rx, depth, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
-    g.fillStyle = '#f7f4ee'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    if (residue > 0.01) {
-      g.globalAlpha = residue; g.fillStyle = '#ffffff'; g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 1.5;
-      g.beginPath(); g.ellipse(x, y + 5 * s, 40 * s, 10 * s, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-      scatter(10, 4).forEach(p => crystal(g, x - 30 * s + p[0] * 60 * s, y + 2 * s + p[1] * 7 * s, 4 * s, '#fbfbf8', p[1]));
-      g.globalAlpha = 1;
-    }
-    if (liq > 0.01) {
-      const k = Math.sqrt(liq);
-      g.fillStyle = 'rgba(205,229,246,0.92)'; g.strokeStyle = WATER_LINE; g.lineWidth = 1.6;
-      g.beginPath(); g.ellipse(x, y + 4 * s * (1 - k), rx * 0.86 * k, ry * 0.8 * k, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    }
-    g.restore();
-  }
-
   // ---------- Part 1 · 1.1 concentration: weigh the solid, dissolve it, fill to the line ----------
   const FLASK_R = 126;
   // st (optional) moves it one stage per worked step: 0 nothing yet; 1 weigh (to 1.5 s); 2 into the flask, dissolve and
@@ -448,47 +402,239 @@
     }
   }
 
-  // ---------- 1.7 strategy 1: pour into a dish, evaporate, weigh the residue ----------
-  function labMass(g, marks, t) {
-    t = t == null ? 1e4 : t;
-    const R = 10, keys = repeat('Mg2+', 3).concat(repeat('OH-', 6)), sw = swarm(keys, 21);
-    const pourP = phase(t, 0.8, 2.0), evap = phase(t, 2.2, 5.0), move = phase(t, 5.3, 6.4), weigh = phase(t, 6.5, 7.2);
-    const lvl = lerp(0.75, 0.02, pourP);
-    const G = Draw.beakerGeom({ x: 40, y: 170, w: 160, h: 220 }, { level: lvl, tilt: 0.2 });
-    const plateX = 440, plateY = 352, dishS = 0.8, onPlate = [plateX, plateY - 62 * dishS + 4], onPan = [770, 324 - 62 * dishS + 6];
-    const dx = lerp(onPlate[0], onPan[0], move), dy = lerp(onPlate[1], onPan[1], move) - Math.sin(Math.PI * move) * 70;
-    // beaker and its ions; ions ride the stream into the dish and fade there
-    const inB = beakerPlace(G, R), rim = [G.cx + G.rx - 4, G.topY - 4], ctrl = [(rim[0] + onPlate[0]) / 2, rim[1] - 60];
-    const sprites = sw.map((p, i) => {
-      const q = at(p, t), k = clamp01((t - 0.9 - i * 0.1) / 0.8);
-      if (k <= 0) return Object.assign(inB(q), { info: p.info, where: 'b' });
-      if (k >= 1) return null;
-      const xy = k < 0.3 ? [lerp(inB(q).x, rim[0], k / 0.3), lerp(inB(q).y, rim[1], k / 0.3)] : quad(rim, ctrl, [onPlate[0] + (i - 4) * 6, onPlate[1]], (k - 0.3) / 0.7);
-      return { x: xy[0], y: xy[1], z: 1, info: p.info, a: 1 - phase(k, 0.8, 1), where: 'air' };
-    });
-    Draw.beakerBack(g, G, { level: lvl });
-    drawSprites(g, sprites.filter(s => s && s.where === 'b'), R);
-    Draw.beakerSurface(g, G); Draw.beakerFront(g, G, { spout: false, grads: [] });
-    label(g, '250.0 mL saturated', 120, 440, { size: 15, mono: true });
-    label(g, 'Mg(OH)₂ solution', 120, 462, { size: 15, mono: true });
-    arrow(g, 222, 300, 330, 'evaporate');
-    hotPlate(g, plateX, plateY, Math.max(0, Math.min(evap * 3, 1 - move)) * (evap > 0 ? 1 : 0));
-    label(g, 'hot plate', plateX, plateY + 66, { size: 14, mono: true, weight: '400', color: DIM });
-    arrow(g, 560, 300, 650, 'weigh');
-    balance(g, 770, 330, 220, (1.63 * weigh).toFixed(2) + ' mg', null);
-    const liq = pourP * (1 - evap);
-    dish(g, dx, dy, dishS, liq, evap);
-    steam(g, dx, dy - 10, t, evap > 0 && evap < 1 ? Math.min(1, Math.min(evap, 1 - evap) * 4) : 0);
-    if (pourP > 0 && pourP < 1) stream(g, [rim, ctrl, onPlate], t, 6);
-    drawSprites(g, sprites.filter(s => s && s.where === 'air'), R);
-    label(g, 'white residue', dx, dy - 52, { size: 15, mono: true, weight: '400', color: DIM, alpha: phase(t, 4.2, 5.0) });
-    mark(g, dx - 90, dy - 32, 180, 80, marks.has('residue'));
-    mark(g, 650, 260, 240, 150, marks.has('balance'));
+  // ---------- 1.7 from a titration to Ksp: saturate, filter, pipette, titrate (teacher, 2026-12-04) ----------
+  // Replaces the mass, conductivity and pH probe strategies: a titration of saturated Ca(OH)₂ with standardized HCl
+  // is what works with school equipment. Mg(OH)₂ dissolves too little (25 mL needs about two drops of acid).
+  // Numbers (concentration based, not the activity-based value in tables): s = 0.0206 M, [OH⁻] = 0.0412 M,
+  // 25.00 mL takes 20.60 mL of 0.0500 M HCl (0.40 → 21.00 mL), Ksp = 3.50 × 10⁻⁵.
+  const PINK = '#f25aa8';                               // phenolphthalein (pink means phenolphthalein, nothing else)
+  const CAOH2 = { formula: 'Ca(OH)₂', cat: ['Ca2+', 1], an: ['OH-', 2] };
+  const TITR = { v0: 0.40, v: 20.60 };
+  // A beaker tipped about its spout, its liquid level under a level surface (the method mixSources uses).
+  // dir: +1 pours to the right (the spout is drawn mirrored), -1 to the left. frac: the share of the resting liquid left.
+  // o.pile: { frac, colour } a mound of the solid on the floor, which tips with the glass
+  function tippedBeaker(g, G, dir, lipHome, lip, ang, sz, frac, o) {
+    o = o || {};
+    const c = Math.cos(dir * ang), s = Math.sin(dir * ang), tipped = ang > 0.004 || Math.hypot(lip[0] - lipHome[0], lip[1] - lipHome[1]) > 0.5;
+    const toWorld = (x, y) => { const dx = (x - lipHome[0]) * sz, dy = (y - lipHome[1]) * sz; return [lip[0] + dx * c - dy * s, lip[1] + dx * s + dy * c]; };
+    const frame = () => { g.translate(lip[0], lip[1]); g.rotate(dir * ang); g.scale(sz, sz); g.translate(-lipHome[0], -lipHome[1]); if (dir > 0) { g.translate(G.cx, 0); g.scale(-1, 1); g.translate(-G.cx, 0); } };
+    const inner = [[G.cx - G.rx + 3, G.topY], [G.cx + G.rx - 3, G.topY], [G.cx + G.rx - 3, G.botY], [G.cx - G.rx + 3, G.botY]].map(q => toWorld(q[0], q[1]));
+    const want = (G.botY - G.surfY) * (2 * G.rx - 6) * frac * sz * sz;
+    let lo = Math.min(...inner.map(q => q[1])), hi = Math.max(...inner.map(q => q[1]));
+    for (let k = 0; k < 28; k++) { const mid = (lo + hi) / 2; if (polyArea(polyBelow(inner, mid)) > want) lo = mid; else hi = mid; }
+    const surf = want > 1 ? (lo + hi) / 2 : Infinity;
+    g.save(); frame(); Draw.beakerBack(g, G, { liquid: false, shadow: !tipped });
+    if (o.pile) Draw.pile(g, G, o.pile.frac, CAOH2, { cat: ionInfo('Ca2+'), an: ionInfo('OH-') }, o.pile.colour);
+    g.restore();
+    if (isFinite(surf)) {
+      const base = g.getTransform();
+      g.save(); frame();
+      g.beginPath(); g.moveTo(G.cx - G.rx + 2, G.topY); g.lineTo(G.cx + G.rx - 2, G.topY); g.lineTo(G.cx + G.rx - 2, G.botY);
+      g.ellipse(G.cx, G.botY, G.rx - 2, G.ry - 1, 0, 0, Math.PI); g.closePath(); g.clip();
+      g.setTransform(base);
+      const ch = chordAt(inner, surf) || [G.cx - G.rx, G.cx + G.rx];
+      const ry = Math.max(1.5, (ch[1] - ch[0]) / 2 * 0.2 * Math.max(0, 1 - ang / 1.3));
+      const lg = g.createLinearGradient(0, surf, 0, surf + 160); lg.addColorStop(0, WATER); lg.addColorStop(1, '#d5e7f5');
+      g.globalAlpha = 0.78; g.fillStyle = lg;
+      g.beginPath(); g.ellipse((ch[0] + ch[1]) / 2, surf, (ch[1] - ch[0]) / 2, ry, 0, Math.PI, 0, false); g.lineTo(ch[1] + 400, surf + 400); g.lineTo(ch[0] - 400, surf + 400); g.closePath(); g.fill();
+      g.globalAlpha = 1;
+      g.beginPath(); g.ellipse((ch[0] + ch[1]) / 2, surf, (ch[1] - ch[0]) / 2, ry, 0, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fill(); g.strokeStyle = WATER_LINE; g.lineWidth = 1.6; g.stroke();
+      g.restore();
+    }
+    g.save(); frame(); Draw.beakerFront(g, G, { grads: [] }); g.restore();
+  }
+  // An Erlenmeyer flask standing at (cx, B): a wide flat base, straight sloping sides, a short neck and a rim.
+  // f: 0 … 1, how far up the body the liquid comes. pink: 0 … 1 of phenolphthalein's colour. sw: a swirl angle.
+  const ERL = { body: 80, neck: 17, bodyH: 120, neckH: 30 };
+  function erlGeom(cx, B) {
+    const shoulder = B - ERL.bodyH, rim = shoulder - ERL.neckH;
+    const halfAt = y => y <= shoulder ? ERL.neck : ERL.neck + (ERL.body - ERL.neck) * Math.min(1, (y - shoulder) / (ERL.bodyH - 10));
+    return { cx, B, shoulder, rim, halfAt, levelY: f => B - 4 - f * (ERL.bodyH - 14) };
+  }
+  function erlPath(g, F, inset) {
+    const i = inset || 0, b = ERL.body - i, n = ERL.neck - i, sh = F.shoulder - F.B, top = F.rim - F.B + i;
+    g.beginPath(); g.moveTo(-n, top); g.lineTo(-n, sh);
+    g.lineTo(-b, -12 - i * 0.4); g.quadraticCurveTo(-b + 1, -i, -b + 12, -i);
+    g.lineTo(b - 12, -i); g.quadraticCurveTo(b - 1, -i, b, -12 - i * 0.4);
+    g.lineTo(n, sh); g.lineTo(n, top);
+  }
+  function erlenmeyer(g, F, f, pink, sw, sprites, R) {
+    g.save();
+    const sh = g.createRadialGradient(F.cx, F.B + 3, 0, F.cx, F.B + 3, ERL.body * 1.3);
+    sh.addColorStop(0, 'rgba(29,36,51,0.2)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+    g.fillStyle = sh; g.beginPath(); g.ellipse(F.cx, F.B + 4, ERL.body * 1.3, 10, 0, 0, Math.PI * 2); g.fill();
+    g.translate(F.cx, F.B); g.rotate(sw || 0);
+    erlPath(g, F, 0); g.closePath();
+    const body = g.createLinearGradient(-ERL.body, 0, ERL.body, 0);
+    body.addColorStop(0, 'rgba(214,224,238,0.6)'); body.addColorStop(0.5, 'rgba(246,249,253,0.35)'); body.addColorStop(1, 'rgba(206,218,234,0.65)');
+    g.fillStyle = body; g.fill();
+    if (f > 0.002) {
+      const ly = F.levelY(f) - F.B, tilt = (sw || 0) * 90;
+      g.save(); erlPath(g, F, 2.4); g.closePath(); g.clip();
+      g.beginPath(); g.moveTo(-ERL.body, ly + tilt); g.lineTo(ERL.body, ly - tilt); g.lineTo(ERL.body, 4); g.lineTo(-ERL.body, 4); g.closePath();
+      const lg = g.createLinearGradient(0, ly, 0, 0); lg.addColorStop(0, '#d9ecf9'); lg.addColorStop(1, '#b6d8f1');
+      g.globalAlpha = 0.9; g.fillStyle = lg; g.fill();
+      if (pink > 0.005) { g.globalAlpha = 0.85 * pink; g.fillStyle = PINK; g.fill(); }
+      g.globalAlpha = 1;
+      const hw = F.halfAt(F.levelY(f)) - 3;
+      g.beginPath(); g.ellipse(0, ly, hw, Math.max(2, hw * 0.12), -(sw || 0) * 1.6, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,255,255,0.3)'; g.fill(); g.strokeStyle = pink > 0.3 ? 'rgba(160,40,100,0.6)' : WATER_LINE; g.lineWidth = 1.6; g.stroke();
+      g.restore();
+    }
+    g.restore();
+    if (sprites && sprites.length) drawSprites(g, sprites, R);
+    g.save(); g.translate(F.cx, F.B); g.rotate(sw || 0);
+    erlPath(g, F, 0); g.strokeStyle = INK; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
+    g.beginPath(); g.moveTo(-ERL.body + 8, -3); g.lineTo(ERL.body - 8, -3); g.strokeStyle = 'rgba(29,36,51,0.18)'; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.roundRect(-ERL.neck - 4, F.rim - F.B - 5, 2 * ERL.neck + 8, 8, 3); g.fillStyle = 'rgba(240,245,251,0.95)'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-ERL.neck + 5, F.rim - F.B + 10); g.lineTo(-ERL.neck + 5, F.shoulder - F.B + 4); g.lineTo(-ERL.body + 22, -20); g.stroke();
+    g.restore();
+  }
+  // where a unit-box position lands in the flask's liquid
+  const erlPlace = (F, f, R) => q => {
+    const top = F.levelY(f) + R + 3, bot = F.B - R - 6, y = top + q.v * Math.max(0, bot - top);
+    return { x: F.cx + (2 * q.u - 1) * Math.max(0, F.halfAt(y) - R - 8), y, z: q.z };
+  };
+  // A burette on a stand, held by a clamp; graduation marks only (no printed numbers on glassware: the readings
+  // are captions beside it). reading: mL. The tip ends at tipY.
+  const BUR = { x: 720, top: 58, zero: 72, perML: 4.4, rod: 832 };
+  const burY = v => BUR.zero + v * BUR.perML;
+  function burette(g, reading) {
+    const x0 = BUR.x - 11, bw = 22, yBot = burY(50) + 8, lvl = burY(reading), tipY = yBot + 40;
+    g.save();
+    // the stand: a heavy base, a rod and a clamp arm holding the burette
+    g.fillStyle = '#3a404c'; g.beginPath(); g.roundRect(600, 493, 270, 13, 4); g.fill();
+    const rod = g.createLinearGradient(BUR.rod - 6, 0, BUR.rod + 6, 0); rod.addColorStop(0, '#8f9aab'); rod.addColorStop(0.5, '#eef1f5'); rod.addColorStop(1, '#9aa5b5');
+    g.fillStyle = rod; g.fillRect(BUR.rod - 6, 14, 12, 487);
+    g.fillStyle = '#9aa5b5'; g.fillRect(BUR.x + 12, 150, BUR.rod - BUR.x - 12, 9);
+    g.fillStyle = '#4a505c'; [-1, 1].forEach(sd => { g.beginPath(); g.roundRect(BUR.x + sd * 15 - 4, 140, 8, 30, 3); g.fill(); });
+    // the tube, the HCl in it, the graduations and the meniscus
+    const glass = g.createLinearGradient(x0, 0, x0 + bw, 0); glass.addColorStop(0, 'rgba(206,218,234,0.75)'); glass.addColorStop(0.5, 'rgba(255,255,255,0.4)'); glass.addColorStop(1, 'rgba(198,212,230,0.8)');
+    g.fillStyle = glass; g.fillRect(x0, BUR.top, bw, yBot - BUR.top);
+    g.fillStyle = '#d6eaf8'; g.fillRect(x0 + 2, lvl, bw - 4, yBot - lvl);
+    g.strokeStyle = INK; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x0, BUR.top); g.lineTo(x0, yBot); g.moveTo(x0 + bw, BUR.top); g.lineTo(x0 + bw, yBot); g.stroke();
+    g.beginPath(); g.ellipse(BUR.x, BUR.top, bw / 2, 3, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(240,245,251,0.95)'; g.fill(); g.stroke();
+    for (let r = 0; r <= 50; r++) {
+      const y = burY(r), long = r % 5 === 0;
+      g.strokeStyle = 'rgba(29,36,51,0.55)'; g.lineWidth = long ? 1.5 : 1;
+      g.beginPath(); g.moveTo(x0 + bw - 2, y); g.lineTo(x0 + bw - (long ? 11 : 6), y); g.stroke();
+    }
+    g.strokeStyle = '#4f86b0'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x0 + 2, lvl - 2.5); g.quadraticCurveTo(BUR.x, lvl + 4, x0 + bw - 2, lvl - 2.5); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x0 + 5, BUR.top + 8); g.lineTo(x0 + 5, yBot - 8); g.stroke();
+    // the taper, the stopcock and the tip
+    g.beginPath(); g.moveTo(x0, yBot); g.quadraticCurveTo(x0, yBot + 9, BUR.x - 4, yBot + 14); g.lineTo(BUR.x + 4, yBot + 14); g.quadraticCurveTo(x0 + bw, yBot + 9, x0 + bw, yBot); g.closePath();
+    g.fillStyle = '#d6eaf8'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#d6eaf8'; g.fillRect(BUR.x - 3.5, yBot + 14, 7, tipY - yBot - 18);
+    g.beginPath(); g.moveTo(BUR.x - 3.5, yBot + 14); g.lineTo(BUR.x - 3.5, tipY - 6); g.lineTo(BUR.x - 1.5, tipY); g.moveTo(BUR.x + 3.5, yBot + 14); g.lineTo(BUR.x + 3.5, tipY - 6); g.lineTo(BUR.x + 1.5, tipY); g.stroke();
+    const cy = yBot + 22;
+    g.fillStyle = '#f1f3f6'; g.beginPath(); g.roundRect(BUR.x - 16, cy - 6, 32, 12, 6); g.fill(); g.stroke();
+    g.fillStyle = '#4a7a8c'; g.beginPath(); g.roundRect(BUR.x + 16, cy - 3.5, 24, 7, 3); g.fill();
+    g.restore();
+    return tipY;
+  }
+  // st.shown: worked steps on show. 0 the saturated mixture (excess solid), the burette at 0.40 mL, an empty flask;
+  // 1 pour it through a filter (about 5 s); 2 a pipette moves 25.00 mL of the filtrate into the flask and two drops
+  // of phenolphthalein turn it pink (about 8.5 s); 3 the flask goes under the burette and the HCl goes in until the
+  // pink just disappears at 21.00 mL (about 8 s): each OH⁻ that reacts is gone from the flask, Cl⁻ comes in its place.
+  // Later steps hold the finished picture. st.k: seconds since that stage began (large = finished).
+  function labTitration(g, marks, t, st) {
+    t = t == null ? 1e4 : t; st = st || { shown: 3, k: 1e4 };
+    const n = st.shown, lt = isFinite(st.k) ? st.k : 1e4;
+    const at1 = n >= 2 ? 1e4 : n === 1 ? lt : -1, at2 = n >= 3 ? 1e4 : n === 2 ? lt : -1, at3 = n >= 4 ? 1e4 : n === 3 ? lt : -1;
+    const SOLID = '#fbfbf8', R = 10;
+    // ---- saturate, then filter ----
+    const GS = Draw.beakerGeom({ x: 22, y: 300, w: 120, h: 185 }, { level: 0.7, tilt: 0.2 });
+    const FX = 232, FTOP = 232;
+    const GF0 = { x: 167, y: 330, w: 130, h: 155 };
+    const go = phase(at1, 0, 0.9) * (1 - phase(at1, 4.0, 4.9)), drain = phase(at1, 1.3, 3.8);
+    const ang = (1.15 * phase(at1, 0.6, 1.4) + 0.55 * drain) * (1 - phase(at1, 3.9, 4.7));
+    const out = Math.max(10, GS.rx * 0.11), lipHome = [GS.cx + GS.rx + out, GS.topY - GS.ry * 0.12];
+    const lip = [lerp(lipHome[0], FX - 26, go), lerp(lipHome[1], FTOP - 26, go)];
+    tippedBeaker(g, GS, 1, lipHome, lip, ang, 1 - 0.18 * go, 1 - 0.8 * drain, { pile: { frac: 0.3, colour: SOLID } });
+    label(g, 'excess Ca(OH)₂', GS.cx, 508, { size: 15, weight: '700', alpha: 1 - go });
+    // the filtrate beaker fills from the funnel; the pipette later takes 25.00 mL out of it
+    const fill = phase(at1, 1.7, 4.7), draw = phase(at2, 1.5, 2.8);
+    const fLvl = Math.max(0.001, 0.62 * fill - 0.2 * draw);
+    const GF = Draw.beakerGeom(GF0, { level: fLvl, tilt: 0.2 });
+    const fIons = swarm(repeat('Ca2+', 3).concat(repeat('OH-', 6)), 31), inF = beakerPlace(GF, R);
+    Draw.beakerBack(g, GF, { level: fLvl });
+    drawSprites(g, fIons.map(p => Object.assign(inF(at(p, t)), { info: p.info, a: phase(at1, 2.4, 4.4) })), R);
+    Draw.beakerSurface(g, GF); Draw.beakerFront(g, GF, { spout: false, grads: [] });
+    const fA = 1 - phase(at2, 0, 0.5);
+    if (fA > 0) {
+      g.save(); g.globalAlpha = fA;
+      funnel(g, FX, FTOP, { w: 118, stemH: 66, liquid: 0.55 * phase(at1, 1.4, 2.0) * (1 - phase(at1, 3.8, 4.9)), solid: { colour: SOLID, mg: 3, t: drain }, drip: fill > 0 && fill < 1 ? t : null });
+      g.restore();
+    }
+    if (drain > 0.01 && drain < 0.99) stream(g, [lip, [lip[0] + 14, lip[1] + 10], [FX - 4, FTOP + 22]], t, 2.5 + 3.5 * Math.sqrt(Math.sin(Math.PI * drain)));
+    label(g, 'filtrate', GF.cx, 508, { size: 15, weight: '700', alpha: phase(at1, 4.2, 4.8) });
+    label(g, 'solid stays in the filter', FX, FTOP - 22, { size: 14, weight: '400', color: DIM, alpha: phase(at1, 3.6, 4.2) * fA });
+    mark(g, 10, 192, 300, 334, marks.has('filter'));
+
+    // ---- the flask: filled by the pipette on the bench, then moved under the burette ----
+    const slide = phase(at3, 0, 1.0), FLX = lerp(470, BUR.x, slide), F = erlGeom(FLX, 493);
+    const pin = phase(at2, 4.8, 6.2), fFlask = 0.38 * pin + 0.22 * phase(at3, 1.2, 7.2);
+    const u = clamp01((at3 - 1.2) / 6), vAdd = TITR.v * (1 - Math.pow(1 - u, 2.2)), reading = TITR.v0 + vAdd;
+    const ending = clamp01((u - 0.975) / 0.025);
+    const pink = phase(at2, 7.4, 8.3) * (1 - ending);
+    const swirl = at3 > 1.2 && u < 1 ? Math.sin(t * 9) * 0.035 : 0;
+    const place = erlPlace(F, Math.max(0.2, fFlask), 9);
+    const flaskIons = swarm(repeat('Ca2+', 2).concat(repeat('OH-', 4)), 43).map((p, i) => {
+      const q = place(at(p, t)); let a = pin;
+      if (i >= 2) a *= 1 - clamp01((vAdd - (i - 1) / 4 * TITR.v + 1.6) / 1.6); // each OH⁻ is used up in turn
+      return Object.assign(q, { info: p.info, a });
+    }).concat(swarm(repeat('Cl-', 4), 47).map((p, i) => Object.assign(place(at(p, t)), { info: p.info, a: clamp01((vAdd - (i + 1) / 4 * TITR.v + 1.6) / 1.6) })));
+    erlenmeyer(g, F, fFlask, pink, swirl, flaskIons.filter(s => s.a > 0.01), 9);
+    label(g, '25.00 mL filtrate', 470, 512, { size: 15, weight: '700', alpha: pin * (1 - slide) });
+    mark(g, FLX - ERL.body - 16, F.rim - 18, 2 * ERL.body + 32, F.B - F.rim + 32, marks.has('flask'));
+
+    // ---- the burette ----
+    const tipY = burette(g, reading);
+    label(g, '0.0500 M HCl', BUR.x, 36, { size: 16, weight: '700' });
+    const tick = (y, text, a) => {
+      if (a <= 0) return;
+      g.save(); g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(BUR.x - 34, y); g.lineTo(BUR.x - 14, y); g.stroke(); g.restore();
+      label(g, text, BUR.x - 40, y, { size: 15, weight: '700', align: 'right', alpha: a });
+    };
+    tick(burY(TITR.v0), 'initial: 0.40 mL', 1);
+    tick(burY(TITR.v0 + TITR.v), 'final: 21.00 mL', ending);
+    // HCl from the tip: a thin stream at first, then single drops near the end point
+    if (u > 0 && u < 1 && slide >= 1) {
+      const surf = F.levelY(fFlask);
+      g.save(); g.fillStyle = '#a9cbeb'; g.strokeStyle = '#4f86b0'; g.lineWidth = 1;
+      if (u < 0.72) { g.globalAlpha = 0.85; g.fillRect(BUR.x - 1.3, tipY, 2.6, surf - tipY); }
+      else {
+        const k = (t * 2.6) % 1, y = tipY + 6 + k * k * (surf - tipY - 6);
+        g.beginPath(); g.moveTo(BUR.x, y - 7); g.quadraticCurveTo(BUR.x + 4.5, y - 1, BUR.x, y + 3.5); g.quadraticCurveTo(BUR.x - 4.5, y - 1, BUR.x, y - 7); g.fill(); g.stroke();
+      }
+      g.restore();
+    }
+    label(g, 'the pink just disappears: the end point', BUR.x - 10, 524, { size: 14, weight: '400', color: DIM, alpha: ending });
+    mark(g, BUR.x - 190, 10, 226, 344, marks.has('burette'));
+
+    // ---- the pipette (stage 2): into the filtrate, draw up 25.00 mL, across, drain into the flask ----
+    const descend = phase(at2, 0.6, 1.4), lift = phase(at2, 2.9, 3.4), across = phase(at2, 3.4, 4.2), lower = phase(at2, 4.2, 4.7), away = phase(at2, 6.3, 7.0);
+    const dipY = GF.botY - 14, overY = 316, neckY = F.rim + 34;
+    const px = lerp(GF.cx + 18, 470, across);
+    const pTip = across < 1 ? lerp(lerp(dipY - 90, dipY, descend), overY, lift) : lerp(lerp(overY, neckY, lower), neckY - 70, away);
+    const pAlpha = phase(at2, 0.5, 0.9) * (1 - phase(at2, 6.5, 7.0));
+    pipette(g, px, pTip, draw * (1 - pin), pAlpha, null);
+    label(g, '25.00 mL pipette', px, pTip - PIP.top - 16, { size: 14, weight: '400', color: DIM, alpha: pAlpha * (1 - phase(at2, 3.3, 3.6)) });
+    // then two drops of phenolphthalein
+    const dA = phase(at2, 6.9, 7.2) * (1 - phase(at2, 8.2, 8.5));
+    if (dA > 0) {
+      g.save(); g.globalAlpha = dA; dropper(g, 470, F.rim - 14, clamp01((at2 - 7.1) / 0.5) < 1 ? clamp01((at2 - 7.1) / 0.5) : clamp01((at2 - 7.6) / 0.5), null); g.restore();
+      label(g, 'phenolphthalein', 470 + 22, F.rim - 98, { size: 14, weight: '400', color: DIM, align: 'left', alpha: dA });
+    }
   }
 
-  // ---------- 1.7 strategy 2: conductivity standards, the calibration line, then the sample ----------
-  const STANDARDS = [[0.5, 24.6], [1.0, 50.8], [1.5, 74.1], [2.0, 100.5]];
-  // A glass dropper over a beaker, k seconds into one addition: it comes in (0–0.25), the bulb squeezes and three
+  // A glass dropper over a beaker (the live beaker uses it when a reagent goes in), k seconds into one addition:
+  // it comes in (0–0.25), the bulb squeezes and three
   // drops fall to the surface with a ripple (0.35–1.1), then it goes (1.3–1.6). tipX/tipY: where the tip hangs.
   function standardDropper(g, tipX, tipY, surfY, k) {
     const a = phase(k, 0, 0.25) * (1 - phase(k, 1.3, 1.6));
@@ -519,214 +665,6 @@
     g.beginPath(); g.ellipse(tipX, top - 12, 11 * (1 - squeeze), 15, 0, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillRect(tipX - bw - 2, top - 3, 2 * bw + 4, 6); g.strokeRect(tipX - bw - 2, top - 3, 2 * bw + 4, 6);
     g.restore();
-  }
-
-  // The apparatus sits on the left, the graph on the right, so no label crosses a line.
-  // Timeline (s): standards one at a time from 0.4 s, 2.0 s each (a dropper adds it, its molarity shows under the
-  // beaker, the meter climbs, the point lands), the line 8.4–9.3; the saturated sample dropped in at 9.6, its
-  // reading across to the line 11.1–12.2; down to the concentration 12.4–13.3.
-  // st (optional) moves it one stage per worked step: 0 nothing measured; 1 the standards and the line;
-  // 2 the sample's reading, across to the line; 3 and on, down to the concentration.
-  const COND_STAGE = [0, 9.5, 12.3, 13.8];
-  function labConductivity(g, marks, t, st) {
-    t = t == null ? 1e4 : t;
-    if (st) { const n = Math.min(st.shown, 3), from = n ? COND_STAGE[n - 1] : 0, to = COND_STAGE[n];
-      t = from + Math.min(Math.max(isFinite(st.k) ? st.k : 1e4, 0), to - from); }
-    const x0 = 360, y0 = 440, w = 500, h = 360, xMax = 2.5, yMax = 130;
-    const X = c => x0 + w * c / xMax, Y = k => y0 - h * k / yMax;
-    // axes
-    g.save();
-    g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.moveTo(x0, y0 - h - 10); g.lineTo(x0, y0); g.lineTo(x0 + w + 10, y0); g.stroke();
-    g.font = '400 14px IBM Plex Sans, Helvetica, sans-serif'; g.fillStyle = DIM; g.textAlign = 'center'; g.textBaseline = 'top';
-    for (let c = 0; c <= 2.5; c += 0.5) { g.beginPath(); g.moveTo(X(c), y0); g.lineTo(X(c), y0 + 7); g.stroke(); g.fillText(c.toFixed(1), X(c), y0 + 11); }
-    g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (let k = 0; k <= 125; k += 25) { g.beginPath(); g.moveTo(x0 - 7, Y(k)); g.lineTo(x0, Y(k)); g.stroke(); g.fillText(String(k), x0 - 11, Y(k)); }
-    g.restore();
-    label(g, 'Concentration (× 10⁻⁴ mol/L)', x0 + w / 2, y0 + 48, { size: 16, weight: '700' });
-    g.save(); g.translate(x0 - 62, y0 - h / 2); g.rotate(-Math.PI / 2); label(g, 'Conductivity (µS/cm)', 0, 0, { size: 16 }); g.restore();
-
-    // which solution is under the probe: standard i (2.0 s each from 0.4 s), then the saturated sample from 9.6 s
-    const SAMPLE_T = 9.6, sampleOn = t >= SAMPLE_T, EACH = 2.0;
-    const si = sampleOn ? -1 : Math.max(0, Math.min(3, Math.floor((t - 0.4) / EACH)));
-    const st0 = sampleOn ? SAMPLE_T : 0.4 + si * EACH;
-    const target = sampleOn ? 56 : STANDARDS[si][1], nMg = sampleOn ? 2 : si + 1;
-    // the meter on top, the probe in a small beaker under it, that solution's ions drifting (more ions, more current)
-    const mx = 40, my = 34, mw = 190, mh = 84;
-    const G = Draw.beakerGeom({ x: 60, y: 214, w: 150, h: 150 }, { level: 0.72, tilt: 0.2 });
-    Draw.beakerBack(g, G, { level: 0.72 });
-    const inB = beakerPlace(G, 10);
-    drawSprites(g, swarm(repeat('Mg2+', nMg).concat(repeat('OH-', 2 * nMg)), sampleOn ? 41 : 30 + si).map(p => Object.assign(inB(at(p, t)), { info: p.info, a: phase(t, st0 + 0.45, st0 + 1.0) })), 10);
-    Draw.beakerSurface(g, G);
-    const px = G.cx + 22, pTop = G.topY - 44;
-    g.save(); g.fillStyle = '#9aa6b8'; g.strokeStyle = INK; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(px - 6, pTop, 12, G.botY - G.topY + 24, 5); g.fill(); g.stroke(); g.restore();
-    Draw.beakerFront(g, G, { spout: false, grads: [] });
-    if (t >= 0.4) standardDropper(g, G.cx - 28, G.topY - 8, G.surfY, t - st0);
-    g.save(); g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(px, pTop);
-    g.bezierCurveTo(px, pTop - 30, mx + mw - 30, my + mh + 30, mx + mw - 30, my + mh); g.stroke(); g.restore();
-    g.save(); g.fillStyle = '#e6eaf1'; g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill(); g.stroke();
-    g.fillStyle = '#20293a'; g.beginPath(); g.roundRect(mx + 14, my + 12, mw - 28, 40, 6); g.fill();
-    g.fillStyle = '#8ff0c4'; g.font = '700 23px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText((t < 0.4 ? 0 : target * phase(t, st0 + 0.6, st0 + 1.3)).toFixed(1), mx + mw / 2, my + 33); g.restore();
-    label(g, 'µS/cm', mx + mw / 2, my + 68, { size: 13, mono: true, weight: '400', color: DIM });
-    // what is going in, and its molarity, under the beaker as it is dropped in (the sample's is what we want to find)
-    const shown = t >= 0.4 ? phase(t, st0, st0 + 0.3) : 0;
-    label(g, sampleOn ? 'saturated Mg(OH)₂' : 'standard ' + (si + 1), G.cx, G.botY + 26, { size: 14, mono: true, weight: '400', color: DIM, alpha: shown });
-    label(g, sampleOn ? '? mol/L' : STANDARDS[si][0].toFixed(2) + ' × 10⁻⁴ mol/L', G.cx, G.botY + 50, { size: 16, mono: true, weight: '700', alpha: shown });
-
-    // standards pop onto the graph as each is measured, then the line through them
-    STANDARDS.forEach((p, i) => {
-      const k = phase(t, 0.4 + i * EACH + 1.4, 0.4 + i * EACH + 1.7);
-      if (k <= 0) return;
-      g.save(); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 8 * k, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
-    });
-    const ln = phase(t, 8.4, 9.3);
-    if (ln > 0) { g.save(); g.strokeStyle = ACCENT; g.lineWidth = 3; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(2.4 * ln), Y(120 * ln)); g.stroke(); g.restore(); }
-    label(g, 'standards', X(2.0) + 14, Y(100.5) + 30, { size: 14, mono: true, weight: '400', color: DIM, align: 'left', alpha: phase(t, 7.6, 8.1) });
-    mark(g, X(0.32), Y(110), X(2.2) - X(0.32), Y(14) - Y(110), marks.has('standards'));
-    // the sample's reading: across from the axis to the line, then down to the concentration
-    const k = 56, c = 1.12, across = phase(t, 11.1, 12.2), down = phase(t, 12.4, 13.3);
-    if (across > 0) {
-      const xr = lerp(x0, X(c), across), yr = lerp(Y(k), y0, down);
-      g.save(); g.strokeStyle = INK; g.lineWidth = 2; g.setLineDash([6, 5]);
-      g.beginPath(); g.moveTo(x0, Y(k)); g.lineTo(xr, Y(k)); if (down > 0) g.lineTo(X(c), yr); g.stroke(); g.restore();
-      g.save(); g.fillStyle = '#ffd257'; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.arc(xr, Y(k), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
-    }
-    // below the line, to the right of the point (clear of the line, the dashes and the standards)
-    label(g, 'saturated Mg(OH)₂: 56 µS/cm', X(c) + 22, Y(k) + 30, { size: 15, mono: true, align: 'left', alpha: phase(t, 11.8, 12.3) });
-    label(g, '1.12', X(c) + 10, y0 - 18, { size: 15, mono: true, align: 'left', alpha: phase(t, 13.1, 13.5) });
-    mark(g, X(c) - 24, Y(k) - 22, 300, 70, marks.has('reading'));
-    mark(g, X(c) - 14, y0 - 38, 70, 42, marks.has('conc'));
-  }
-
-  // ---------- 1.4 Strategy 3: a pH probe (a preview of next unit) ----------
-  // A pH probe sits in neutral water (pH 7.000). A spatula adds Mg(OH)₂ a scoop at a time, 3 s apart. In the
-  // beaker each scoop sits on the floor and shrinks as it dissolves; the pH climbs on a graph of pH against time.
-  // During the third scoop the water is saturated: later scoops stay on the floor and the pH levels off at
-  // 10.350. Below the beaker, the molecular view: ions leave the solid's surface while it dissolves, then leave
-  // and rejoin it at the same rate once it is saturated.
-  const PH_ADD = [1.5, 4.5, 7.5, 10.5, 13.5], PH_SAT = 10.35, PH_END = 17, PH_SCOOP = 0.42;
-  function phAt(t) {
-    let f = 0, added = 0;
-    PH_ADD.forEach(ta => { f += PH_SCOOP * ease(phase(t, ta + 0.8, ta + 3.2)); added += PH_SCOOP * phase(t, ta + 0.4, ta + 0.9); });
-    const oh = 2.24e-4 * Math.min(1, f);
-    return { f, added, undissolved: Math.max(0, added - Math.min(1, f)), pH: Math.min(PH_SAT, 14 + Math.log10(1e-7 + oh)) };
-  }
-  // when each formula unit in the molecular view comes off the solid (4 units: 4 Mg²⁺, 8 OH⁻), and when it saturates
-  const PH_N = 4, PH_REL = [], PH_SAT_T = (() => {
-    let tSat = PH_END;
-    for (let t = 0, u = 0; t <= PH_END; t += 0.02) {
-      const f = phAt(t).f;
-      while (u < PH_N && f >= (u + 0.6) / PH_N) PH_REL[u++] = t;
-      if (f >= 1 && tSat === PH_END) tSat = t;
-    }
-    return tSat;
-  })();
-  function labPH(g, marks, t) {
-    t = t == null ? 1e4 : Math.min(t, PH_END);
-    const now = phAt(t), D = global.SolData;
-    // ---- the meter, the beaker (solid only) and the probe ----
-    const mx = 26, my = 16, mw = 180, mh = 80;
-    const G = Draw.beakerGeom({ x: 46, y: 132, w: 152, h: 146 }, { level: 0.72, tilt: 0.2 });
-    Draw.beakerBack(g, G, { level: 0.72 });
-    const heap = now.undissolved;
-    if (heap > 0.01 && D) Draw.pile(g, G, Math.min(1, heap / 1.1) * 0.32, D.SALTS.MgOH2, { cat: ionInfo('Mg2+'), an: ionInfo('OH-') }, '#f4f4f0');
-    Draw.beakerSurface(g, G);
-    const px = G.cx + 42, pTop = G.topY - 40;
-    g.save(); g.fillStyle = 'rgba(236,243,250,0.95)'; g.strokeStyle = INK; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(px - 7, pTop, 14, G.botY - G.topY, 6); g.fill(); g.stroke();
-    g.beginPath(); g.arc(px, G.botY - G.topY + pTop, 9, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#9aa6b8'; g.fillRect(px - 7, pTop, 14, 20); g.strokeRect(px - 7, pTop, 14, 20); g.restore();
-    Draw.beakerFront(g, G, { spout: false, grads: [] });
-    g.save(); g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(px, pTop);
-    g.bezierCurveTo(px, pTop - 26, mx + mw - 26, my + mh + 26, mx + mw - 26, my + mh); g.stroke(); g.restore();
-    g.save(); g.fillStyle = '#e6eaf1'; g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.roundRect(mx, my, mw, mh, 10); g.fill(); g.stroke();
-    g.fillStyle = '#20293a'; g.beginPath(); g.roundRect(mx + 12, my + 10, mw - 24, 40, 6); g.fill();
-    g.fillStyle = '#8ff0c4'; g.font = '700 23px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(now.pH.toFixed(3), mx + mw / 2, my + 31); g.restore();
-    label(g, 'pH meter', mx + mw / 2, my + 65, { size: 13, mono: true, weight: '400', color: DIM });
-    // the spatula tips a scoop in, the grains fall to the floor
-    PH_ADD.forEach((ta, j) => {
-      const k = t - ta;
-      if (k < -0.4 || k > 1.6) return;
-      const a = phase(k, -0.4, 0) * (1 - phase(k, 1.2, 1.6)), tip = phase(k, 0, 0.45) * (1 - phase(k, 1.0, 1.3));
-      const sx = G.cx - 24, sy = G.topY - 26;
-      g.save(); g.globalAlpha = a; g.translate(sx, sy); g.rotate(-0.15 - 0.45 * tip);
-      g.fillStyle = '#c9d1dc'; g.strokeStyle = INK; g.lineWidth = 2;
-      g.beginPath(); g.roundRect(-100, -4, 72, 8, 3); g.fill(); g.stroke();
-      g.beginPath(); g.ellipse(-10, 0, 19, 8, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (k < 0.6) { g.fillStyle = '#f4f4f0'; g.beginPath(); g.ellipse(-8, -4, 12 * (1 - phase(k, 0.2, 0.6)), 5, 0, Math.PI, 0); g.fill(); g.stroke(); }
-      g.restore();
-      for (let i = 0; i < 6; i++) {
-        const d = clamp01((k - 0.25 - i * 0.06) / 0.6);
-        if (d > 0 && d < 1) crystal(g, sx - 4 + (i % 3) * 5, lerp(sy + 4, G.botY - 6, d * d), 4.5, '#f4f4f0', i + j);
-      }
-    });
-    mark(g, mx - 8, my - 8, mw + 16, mh + 16, marks.has('ph'));
-
-    // ---- the molecular view of the floor of the beaker ----
-    const W = { x: 126, y: 398, r: 106 }, R = 12, step = 2 * R * 0.92;
-    const rowY = k => W.y + W.r - R - 4 - k * step;
-    const KEYS = ['Mg2+', 'OH-', 'OH-'];
-    const slots = k => { const y = rowY(k), n = Math.max(1, Math.floor((2 * chord(W, y, 3)) / (2 * R))), out = [];
-      for (let i = 0; i < n; i++) out.push({ x: W.x + (i - (n - 1) / 2) * 2 * R, y, key: KEYS[(i + k) % 3] }); return out; };
-    const solidA = clamp01(heap * 5) || (now.f >= 1 ? 1 : 0);
-    lensOpen(g, W);
-    const sprites = [];
-    if (solidA > 0) [0, 1].forEach(k => slots(k).forEach(sl => sprites.push({ x: sl.x, y: sl.y, z: 1, info: ionInfo(sl.key), solidColour: '#f4f4f0', solid: 1, a: solidA })));
-    const top = slots(2).concat(slots(1)), place = inLens(W, W.y - W.r * 0.82, rowY(2) - R - 6, R, { top: true });
-    const ions = []; for (let u = 0; u < PH_N; u++) ions.push('Mg2+', 'OH-', 'OH-');
-    swarm(ions, 71).forEach((p, j) => {
-      const u = Math.floor(j / 3), rel = PH_REL[u];
-      if (rel == null || t < rel) return;
-      const q = at(p, t), free = place(q), src = top[(j * 5) % top.length];
-      let k = phase(t, rel, rel + 1.4), x = lerp(src.x, free.x, ease(k)), y = lerp(src.y, free.y, ease(k)), solid = 1 - phase(t, rel, rel + 0.4);
-      // saturated: one ion at a time goes back to the surface and another leaves it, at the same rate
-      if (t > PH_SAT_T + 1) {
-        const c = Math.floor((t - PH_SAT_T - 1) / 2.4), cyc = (t - PH_SAT_T - 1) % 2.4, who = (c * 4) % (3 * PH_N);
-        if (j === who) {
-          const land = top[(c * 7) % top.length], leave = top[(c * 7 + 5) % top.length];
-          if (cyc < 1.0) { const e = ease(cyc / 1.0); x = lerp(free.x, land.x, e); y = lerp(free.y, land.y - 2, e); solid = phase(cyc, 0.8, 1.0); }
-          else if (cyc < 1.3) { x = land.x; y = land.y; solid = 1; }
-          else { const e = ease(clamp01((cyc - 1.3) / 1.0)); x = lerp(leave.x, free.x, e); y = lerp(leave.y, free.y, e); solid = 1 - phase(cyc, 1.3, 1.6); }
-        }
-      }
-      sprites.push({ x, y, z: 1, info: p.info, solidColour: '#f4f4f0', solid });
-    });
-    drawSprites(g, sprites, R);
-    lensClose(g, W, [G.cx - 18, G.botY - 4]);
-    mark(g, W.x - W.r - 8, W.y - W.r - 8, 2 * W.r + 16, 2 * W.r + 16, marks.has('an') || marks.has('cat'));
-
-    // ---- pH against time ----
-    const x0 = 370, y0 = 440, w = 490, h = 350, tMax = PH_END, lo = 6.5, hi = 11;
-    const X = s2 => x0 + w * s2 / tMax, Y = v => y0 - h * (v - lo) / (hi - lo);
-    g.save(); g.strokeStyle = INK; g.lineWidth = 2.5;
-    g.beginPath(); g.moveTo(x0, y0 - h - 10); g.lineTo(x0, y0); g.lineTo(x0 + w + 10, y0); g.stroke();
-    g.font = '400 14px IBM Plex Sans, Helvetica, sans-serif'; g.fillStyle = DIM; g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (let v = 7; v <= 11; v++) { g.beginPath(); g.moveTo(x0 - 7, Y(v)); g.lineTo(x0, Y(v)); g.stroke(); g.fillText(String(v), x0 - 11, Y(v)); }
-    g.restore();
-    label(g, 'Time', x0 + w / 2, y0 + 26, { size: 16, weight: '700' });
-    g.save(); g.translate(x0 - 46, y0 - h / 2); g.rotate(-Math.PI / 2); label(g, 'pH', 0, 0, { size: 16 }); g.restore();
-    g.save(); g.strokeStyle = ACCENT; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
-    const tEnd = Math.min(t, tMax);
-    for (let s2 = 0; s2 <= tEnd + 1e-6; s2 += 0.05) { const v = phAt(s2).pH; s2 === 0 ? g.moveTo(X(s2), Y(v)) : g.lineTo(X(s2), Y(v)); }
-    g.stroke();
-    if (t > 0) { g.fillStyle = ACCENT; g.beginPath(); g.arc(X(tEnd), Y(now.pH), 5, 0, Math.PI * 2); g.fill(); }
-    g.restore();
-    PH_ADD.forEach(ta => { if (t >= ta) { g.save(); g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(ta), y0); g.lineTo(X(ta), y0 - 10); g.stroke(); g.restore(); } });
-    label(g, 'a scoop added', X(PH_ADD[0]) + 6, y0 - 18, { size: 12, mono: true, weight: '400', color: DIM, align: 'left', alpha: phase(t, 1.5, 2.0) });
-    label(g, 'neutral water: pH 7.000', X(0.2), Y(7) - 18, { size: 13, mono: true, weight: '400', color: DIM, align: 'left', alpha: 1 - phase(t, 1.8, 2.4) });
-    const sat = phase(t, 12.8, 13.6);
-    if (sat > 0) {
-      g.save(); g.globalAlpha = sat; g.strokeStyle = INK; g.lineWidth = 1.5; g.setLineDash([6, 5]);
-      g.beginPath(); g.moveTo(x0, Y(PH_SAT)); g.lineTo(x0 + w, Y(PH_SAT)); g.stroke(); g.restore();
-    }
-    label(g, 'pH stops rising: saturated', X(7.2), Y(PH_SAT) - 24, { size: 15, mono: true, align: 'left', alpha: sat });
-    label(g, 'pH 10.350', X(12.2), Y(PH_SAT) + 22, { size: 15, mono: true, weight: '700', align: 'left', alpha: sat });
-    mark(g, X(6.9), Y(PH_SAT) - 46, X(tMax) - X(6.9) + 8, 92, marks.has('ph'));
   }
 
   // ---------- Part 2 · two solutions poured into one beaker ----------
@@ -1640,8 +1578,8 @@
   }
 
   // story lengths (s): a tap during the story skips to its end; a tap after it replays
-  const END = { labPH: PH_END, cave: 9, kettle: 9, antacid: 9.8, labMass: 7.3, tubes: 3.0 };
+  const END = { cave: 9, kettle: 9, antacid: 9.8, tubes: 3.0 };
 
-  global.SolPictures = { labPH, concMass, concDilute, cave, kettle, antacid, labMass, labConductivity, mixSources, mixedEmpty, mixLevel, testTubes, MIXED, balance, label, arrow, mark,
+  global.SolPictures = { concMass, concDilute, labTitration, cave, kettle, antacid, mixSources, mixedEmpty, mixLevel, testTubes, MIXED, balance, label, arrow, mark,
     tube, dropper, standardDropper, unknown, isolate, silverOrder, scheme, SCHEME, tapTube, funnel, filterPaper, filtering, FILTER_S, CU_BLUE, drawSprites, MIX_R, END };
 })(typeof window !== 'undefined' ? window : globalThis);

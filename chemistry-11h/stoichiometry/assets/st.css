@@ -154,3 +154,262 @@ body.learn-mode .ab-stage .st-bd-head > .st-ex-pic{flex-basis:clamp(260px,30vw,4
 body.learn-mode .ab-stage .st-prac{font-size:clamp(1.05rem,1.55vw,1.55rem);}
 body.learn-mode .ab-stage .st-prac .st-in,body.learn-mode .ab-stage .st-prac .st-say,body.learn-mode .ab-stage .st-prac .btn-sm{font-size:0.95em;}
 body.learn-mode .ab-stage .st-prac .st-in{width:8em;}
+
+/* ---------- Guide 4: Solubility and Net Ionic Equations (st-guide-4.js) ---------- */
+.st-hl{color:var(--accent);}
+/* the spot plate: what the last well clicked made */
+.st-plate-say{margin:0.35rem 0 0;min-height:1.5em;text-align:center;font-weight:700;font-size:1.1rem;}
+body.learn-mode .ab-stage .st-plate-say{font-size:clamp(1.1rem,1.6vw,1.6rem);}
+/* reading the solubility table: the compound, its ions, the anion's row, then soluble or low solubility */
+.st-look{display:flex;flex-direction:column;align-items:center;gap:1.1rem;padding:0.9rem 0.4rem 1.1rem;font-size:1.1rem;}
+.st-look-f{font-size:2.3em;font-weight:700;line-height:1.2;}
+.st-look-step{opacity:0;transform:translateY(8px);transition:opacity 0.4s,transform 0.4s;}
+.st-look-step.is-on{opacity:1;transform:none;}
+.st-look-ions{display:flex;align-items:center;gap:0.7rem;font-size:1.35em;font-weight:700;}
+.st-look-ion{padding:0.2rem 0.8rem;border-radius:10px;border:2px solid #1d2433;color:#1d2433;}
+.st-look-ion.is-cat{background:#f06a84;}
+.st-look-ion.is-an{background:#ffd257;}
+.st-look-ion.is-oh{background:#5b5fd6;color:#ffffff;}
+.st-look-plus{color:var(--ink-soft);}
+.st-look-table{border-collapse:collapse;width:100%;max-width:42em;background:var(--tray);line-height:1.45;}
+:root[data-theme="dark"] .st-look-table{background:#0e1322;}
+.st-look-table th,.st-look-table td{border:2px solid var(--line-strong);padding:0.5rem 0.7rem;text-align:left;vertical-align:middle;}
+.st-look-table thead th{font-size:0.82em;color:var(--ink-soft);}
+.st-look-table tbody th{font-weight:700;}
+.st-look-table td{transition:background-color 0.4s,box-shadow 0.4s;}
+.st-look-tok{border-radius:6px;padding:0;transition:background-color 0.4s,box-shadow 0.4s,color 0.4s;}
+.st-look.is-found .st-look-tok.is-hit{background:var(--accent-soft);color:var(--accent);font-weight:700;text-decoration:underline 3px var(--accent);text-underline-offset:0.18em;}
+.st-look.is-found td:has(.is-hit){background:var(--accent-soft);}
+.st-look-chip{display:inline-block;margin-left:0.25em;padding:0 0.4em;border-radius:7px;background:#f06a84;color:#1d2433;border:1.5px solid #1d2433;visibility:hidden;}
+.st-look.is-found .st-look-chip{visibility:visible;}
+.st-look-verdict{font-size:1.5em;font-weight:700;padding:0.35rem 1.1rem;border:3px solid var(--accent);border-radius:12px;}
+.st-look-arrow{margin:0 0.5em;color:var(--ink-soft);}
+body.learn-mode .ab-stage .st-look{font-size:clamp(1.1rem,1.7vw,1.9rem);}
+@media (max-width:520px){ .st-look{font-size:0.95rem;} .st-look-table th,.st-look-table td{padding:0.4rem 0.45rem;} }
+/* three ways to write it: each equation under its name; the spectators struck through, then left out */
+.st-nie{container-type:inline-size;display:grid;gap:0.55rem;padding:0.5rem 0.6rem 0.7rem;font-size:1.12rem;}
+.st-nie-row{display:grid;grid-template-columns:8.6em minmax(0,1fr);align-items:baseline;gap:0.8rem;visibility:hidden;opacity:0;transition:opacity 0.35s;}
+.st-nie-row.is-on{visibility:visible;opacity:1;}
+.st-nie-lab{font-weight:700;color:var(--ink-soft);text-align:right;font-size:0.85em;}
+.st-nie-eq{font-weight:700;line-height:1.75;}
+.st-nie .st-spec{transition:color 0.3s;}
+.st-nie .st-spec.ua-x{color:var(--ink-soft);}
+@container (max-width:560px){ .st-nie-row{grid-template-columns:minmax(0,1fr);gap:0;} .st-nie-lab{text-align:left;} }
+body.learn-mode .ab-stage .st-nie{font-size:clamp(1.1rem,1.65vw,1.75rem);}
+/* net ionic practice: pick the spectator ions */
+.st-ion-opt{min-width:3.6rem;}
+.st-ion-opt[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);}
+.st-show-row{margin-top:0.1rem;}
+.st-plate-clear{white-space:nowrap;}
+.ice-foot:has(.st-plate-clear){flex-wrap:wrap;row-gap:0.5rem;}
+
+/* ---------- Guide 5: Acids and Bases ---------- */
+/* what we already know: each property with its picture; Next step shows acid, base or both under it */
+.st-props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.8rem;width:100%;}
+.st-prop{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:0.45rem;padding:0.8rem 0.7rem;border:2px solid var(--line-strong);border-radius:14px;background:var(--tray);text-align:center;}
+:root[data-theme="dark"] .st-prop{background:#0e1322;border-color:#2a3554;}
+.st-prop-pic{width:clamp(64px,7vw,104px);color:var(--ink);}
+.st-prop-pic svg{display:block;width:100%;height:auto;overflow:visible;}
+.st-prop-text{font-weight:600;line-height:1.35;}
+.st-prop-kind{padding:0.15rem 0.8rem;border-radius:999px;border:2px solid var(--line-strong);font-weight:700;visibility:hidden;}
+.st-prop.is-on .st-prop-kind{visibility:visible;}
+.st-prop-kind.is-acid{color:var(--st-acid);border-color:var(--st-acid);}
+.st-prop-kind.is-base{color:var(--st-base);border-color:var(--st-base);}
+:root{--st-acid:#d62828;--st-base:#5b5fd6;--st-pair1:#12808a;--st-pair2:#c26a0a;}
+:root[data-theme="dark"]{--st-acid:#ff6b6b;--st-base:#9a9dff;--st-pair1:#4fd1c5;--st-pair2:#f6ad55;}
+@media (prefers-reduced-motion: no-preference) {
+  .st-prop-pic .pp-bubbles circle{animation:pp-rise 2.4s ease-in infinite;}
+  .st-prop-pic .pp-bubbles circle:nth-child(2){animation-delay:-0.6s;}
+  .st-prop-pic .pp-bubbles circle:nth-child(3){animation-delay:-1.2s;}
+  .st-prop-pic .pp-bubbles circle:nth-child(4){animation-delay:-1.8s;}
+  .st-prop-pic .pp-glow{animation:pp-glow 1.8s ease-in-out infinite alternate;}
+  .st-prop-pic .pp-drop{animation:pp-drip 2.6s ease-in infinite;}
+}
+body.learn-mode .ab-stage .st-props{font-size:clamp(1.05rem,1.5vw,1.5rem);}
+body.learn-mode .ab-stage .st-prop-pic{width:clamp(80px,8vw,140px);}
+@media (max-width:600px){.st-props{grid-template-columns:repeat(2,minmax(0,1fr));}}
+/* conjugate pairs on an equation: the role under each formula, then a bracket in each pair's colour joining the pair
+   (pair 1 underneath, pair 2 over the top, dashed so the two differ without colour) */
+.st-cj{display:inline-grid;grid-template-columns:repeat(7,auto);align-items:start;justify-items:stretch;vertical-align:top;}
+.st-cj-sp{display:inline-flex;flex-direction:column;align-items:center;padding:0 0.2rem;}
+.st-cj-f{font-weight:700;line-height:1.35;}
+.st-cj-f sub,.st-cj-f sup{line-height:0;}   /* the role labels line up, ion or not */
+.st-cj-r{font-size:0.62em;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
+.st-cj-r.is-off,.st-cj-br.is-off{visibility:hidden;}
+.st-cj-op{font-weight:700;line-height:1.35;padding:0 0.45rem;text-align:center;}
+.st-cj-sp.p1 .st-cj-r{color:var(--st-pair1);}
+.st-cj-sp.p2 .st-cj-r{color:var(--st-pair2);}
+.st-cj-br{height:0.5em;border:0 solid transparent;}
+.st-cj-br.p1{border-color:var(--st-pair1);}
+.st-cj-br.p2{border-color:var(--st-pair2);border-style:dashed;}
+.st-cj-br.is-bot{margin-top:0.12em;}
+.st-cj-br.is-top{margin-bottom:0.12em;}
+.st-cj-br.is-bot.p1,.st-cj-br.is-bot.p2{border-bottom-width:3px;}
+.st-cj-br.is-top.p1,.st-cj-br.is-top.p2{border-top-width:3px;}
+.st-cj-br.is-a{margin-left:50%;border-left-width:3px;}
+.st-cj-br.is-b{margin-right:50%;border-right-width:3px;}
+.st-cj-list{display:grid;gap:1rem;width:100%;font-size:1.3rem;}
+.st-cj-row{text-align:center;padding:0.3rem 0.4rem;border-bottom:1.5px solid var(--line);}
+body.learn-mode .ab-stage .st-cj-list{font-size:clamp(1.3rem,2vw,2.1rem);}
+/* a narrow stage shrinks the equation to fit rather than letting it wrap (a wrapped equation breaks its brackets) */
+.st-cj-fit{display:block;width:100%;text-align:center;container-type:inline-size;}
+.st-cj-fit>.st-cj{font-size:min(1em,4.3cqi);}
+/* tables revealed one row at a time: a hidden row keeps its space, so the stage never changes size */
+.st-big-table tr.is-hidden{visibility:hidden;}
+.st-big-table{font-size:1.05rem;}
+/* presentation view: a table slide (Strong or concentrated?, Working safely, The strong acids) sits in the middle of the
+   stage, large, rather than at the top with empty space under it (teacher, 2026-12-03) */
+body.learn-mode .ab-stage .ice-grid.st-mid .ice-left{justify-content:safe center;}
+body.learn-mode .ab-stage .st-big-table{font-size:clamp(1.15rem,min(2.1vw,3.4vh),2.3rem);}
+body.learn-mode .ab-stage .st-big-table th,body.learn-mode .ab-stage .st-big-table td{padding:0.55em 0.6em;}
+body.learn-mode .ab-stage .st-big-table thead th{font-size:0.7em;}
+body.learn-mode .ab-stage .st-big-table.st-risk{font-size:clamp(1rem,min(1.75vw,2.8vh),2rem);}
+body.learn-mode .ab-stage .st-big-table.st-risk th,body.learn-mode .ab-stage .st-big-table.st-risk td{padding:0.5em 0.6em;}
+.st-risk td:nth-child(2),.st-risk td:nth-child(3){white-space:nowrap;}
+body.learn-mode .ab-stage .ice-grid.st-mid .ab-strong-eqs{font-size:clamp(1.3rem,min(2.5vw,4vh),2.6rem);}
+body.learn-mode .ab-stage .ice-grid.st-mid .st-bases{font-size:clamp(1.2rem,min(2vw,3.4vh),2.2rem);}
+/* presentation view: Your turn cards and the matching tiles fill the stage (teacher, 2026-12-03) */
+body.learn-mode .st-guide .ab-card-q{font-size:clamp(1.05rem,min(1.55vw,2.5vh),1.7rem);}
+body.learn-mode .st-guide .ab-opt{font-size:clamp(1rem,min(1.35vw,2.2vh),1.5rem);padding:0.5em 0.8em;}
+body.learn-mode .st-guide .ab-tile{font-size:clamp(1.4rem,min(2.8vw,4.6vh),2.9rem);min-height:clamp(4.4rem,16vh,10rem);}
+.st-risk td:last-child{min-width:14rem;}
+.st-bases{margin-top:1rem;text-align:center;font-size:1.1rem;}
+/* a titration's trials, under the problem; the rough trial is greyed out */
+.st-trials{margin:0.6rem auto 0;width:auto;}
+/* the titration calculation: the average, then the one unit analysis chain under it (no bridge boxes) */
+.st-ti-avg{padding-bottom:0.7rem;margin-bottom:0.8rem;border-bottom:1.5px solid var(--line);}
+.st-ti-avg>div+div{margin-top:0.3rem;}
+.st-nowrap{white-space:nowrap;}
+/* presentation view: the question, its lab data, the average and the chain all fit on one slide */
+body.learn-mode .ab-stage .ice-grid.st-ti-grid .ab-calc-q{font-size:clamp(1.05rem,min(1.5vw,2.5vh),1.6rem);padding-bottom:0.4rem;}
+body.learn-mode .ab-stage .ice-grid.st-ti-grid .ab-mini{font-size:clamp(0.95rem,min(1.3vw,2.2vh),1.4rem);}
+body.learn-mode .ab-stage .ice-grid.st-ti-grid .ab-mini th,body.learn-mode .ab-stage .ice-grid.st-ti-grid .ab-mini td{padding:0.15em 0.6em;}
+body.learn-mode .ab-stage .ice-grid.st-ti-grid .ab-calc{font-size:clamp(1.1rem,min(1.75vw,2.75vh),2.1rem);}
+body.learn-mode .ab-stage .ice-grid.st-ti-grid .st-ti-avg{padding-bottom:0.4rem;margin-bottom:0.5rem;}
+.st-trials td,.st-trials th{text-align:center;}
+
+/* ---------- Guide 6: redox ---------- */
+/* electrons yellow (a darker gold as text on a light stage); what is oxidized orange, what is reduced teal (always with the word too) */
+.st-guide{--st-e:#b88a00;--st-ox:#c2410c;--st-red:#0e7490;}
+:root[data-theme="dark"] .st-guide{--st-e:#ffe94a;--st-ox:#fb923c;--st-red:#22d3ee;}
+.st-e{color:var(--st-e);font-weight:700;}
+/* the half-reactions under the picture: one row each; a doubled one sits in the same place, so nothing moves */
+.st-half{container-type:inline-size;display:grid;gap:0.45rem;padding:0.5rem 0.6rem 0.7rem;font-size:1.12rem;}
+.st-half-row{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:baseline;gap:0.8rem;visibility:hidden;opacity:0;transition:opacity 0.35s;}
+.st-half-row.is-on{visibility:visible;opacity:1;}
+.st-half-lab{font-weight:700;text-align:right;font-size:0.85em;color:var(--ink-soft);}
+.st-half-row.is-ox .st-half-lab{color:var(--st-ox);}
+.st-half-row.is-red .st-half-lab{color:var(--st-red);}
+.st-half-row.is-all{border-top:1.5px solid var(--line);padding-top:0.35rem;}
+.st-half-eq{display:grid;font-weight:700;line-height:1.75;}
+.st-half-eq > span{grid-area:1 / 1;}
+.st-half-eq > .is-off{visibility:hidden;}
+.st-half-x2{display:inline-block;margin-left:0.5em;padding:0 0.45em;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:0.85em;line-height:1.5;}
+@container (max-width:520px){ .st-half-row{grid-template-columns:minmax(0,1fr);gap:0;} .st-half-lab{text-align:left;} }
+body.learn-mode .ab-stage .st-half{font-size:clamp(1.1rem,1.65vw,1.75rem);}
+/* oxidizing and reducing agents: the equation, an arc for the electrons, the roles under the reactants */
+.st-ag-wrap{position:relative;display:flex;justify-content:center;padding:3.4em 0.4rem 1rem;font-size:1.6rem;}
+.st-ag{display:inline-grid;grid-template-columns:repeat(7,auto);align-items:start;}
+.st-ag-sp{display:inline-flex;flex-direction:column;align-items:center;padding:0 0.15rem;}
+.st-ag-f{font-weight:700;line-height:1.35;white-space:nowrap;}
+.st-ag-f sub,.st-ag-f sup{line-height:0;}
+.st-ag-r{font-size:0.55em;font-weight:700;white-space:nowrap;line-height:1.55;}
+.st-ag-r.is-off{visibility:hidden;}
+.st-ag-r.is-ox{color:var(--st-ox);}
+.st-ag-r.is-red{color:var(--st-red);}
+.st-ag-r.is-agent{color:var(--ink-soft);}
+.st-ag-op{font-weight:700;line-height:1.35;padding:0 0.4rem;}
+.st-ag-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;transition:opacity 0.35s;}
+.st-ag-svg.is-on{opacity:1;}
+.st-ag-arc{fill:none;stroke:var(--st-e);stroke-width:3;stroke-linecap:round;}
+.st-ag-head{fill:var(--st-e);}
+.st-ag-arc-lab{fill:var(--st-e);font-weight:700;font-family:var(--font-body);}
+@media (max-width:600px){ .st-ag-wrap{font-size:1.05rem;} .st-ag-op{padding:0 0.2rem;} }
+body.learn-mode .ab-stage .st-ag-wrap{font-size:clamp(1.4rem,min(2.5vw,4.4vh),2.8rem);}
+/* oxidation numbers written over the elements: every piece is a column (number, then text) on one baseline */
+.st-on-line{display:inline-flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;row-gap:0.3em;}
+.st-on{display:inline-flex;flex-direction:column;align-items:center;}
+.st-on-term{display:inline-flex;align-items:flex-end;white-space:nowrap;}   /* a term never breaks; the line wraps at + and → */
+.st-on-n{font-size:0.6em;font-weight:700;line-height:1.2;color:var(--accent);white-space:nowrap;}
+/* over an element the number takes no width, so the formula keeps its normal spacing; a thin gap between elements keeps two numbers apart */
+.st-on.is-el .st-on-n{width:0;display:flex;justify-content:center;}
+.st-on.is-el + .st-on.is-el{margin-left:0.07em;}
+.st-on-n.is-blank,.st-on.is-hid .st-on-n{visibility:hidden;}
+.st-on-el{font-weight:700;line-height:1.35;white-space:nowrap;}
+.st-on-el sub,.st-on-el sup{line-height:0;}
+.st-on.is-op .st-on-el{padding:0 0.35em;}
+.st-on.is-co .st-on-el{padding-right:0.2em;}
+.st-on.is-st .st-on-el{font-size:0.7em;font-weight:600;color:var(--ink-soft);line-height:1.9;}
+.st-on.is-ox .st-on-n,.st-on.is-ox .st-on-el{color:var(--st-ox);}
+.st-on.is-red .st-on-n,.st-on.is-red .st-on-el{color:var(--st-red);}
+.st-on.is-found .st-on-n{color:var(--st-ox);}
+.st-on.is-found .st-on-n,.st-on.is-found .st-on-el{text-decoration:underline 3px;text-underline-offset:0.18em;}
+/* the rules, one at a time */
+.st-rules{list-style:none;margin:0;padding:0.3rem 0.2rem;display:grid;gap:0.5rem;font-size:1.02rem;}
+.st-rule{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0.4rem 0.9rem;align-items:center;padding:0.4rem 0.75rem;
+  border:2px solid var(--line-strong);border-radius:12px;background:var(--tray);visibility:hidden;opacity:0;transition:opacity 0.35s,border-color 0.35s;}
+:root[data-theme="dark"] .st-rule{background:#0e1322;border-color:#2a3554;}
+.st-rule.is-on{visibility:visible;opacity:1;}
+.st-rule.is-now{border-color:var(--accent);}
+.st-rule-t{line-height:1.4;}
+.st-rule-ex{display:flex;flex-wrap:wrap;gap:0.3em 1.1em;justify-content:flex-end;font-size:1.3em;}
+@media (max-width:600px){ .st-rule{grid-template-columns:minmax(0,1fr);} .st-rule-ex{justify-content:flex-start;} }
+body.learn-mode .ab-stage .st-rules{font-size:clamp(1rem,min(1.45vw,2.3vh),1.6rem);}
+/* a worked one: the formula large, the sum under it */
+.st-onw{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:0.8rem 0.4rem 1rem;font-size:1.2rem;}
+.st-onw-f{font-size:2.6em;}
+.st-onw-lines{display:grid;gap:0.35rem;justify-items:center;font-size:1.25em;font-weight:600;}
+.st-onw-line{visibility:hidden;opacity:0;transition:opacity 0.35s;}
+.st-onw-line.is-on{visibility:visible;opacity:1;}
+body.learn-mode .ab-stage .st-onw{font-size:clamp(1.15rem,min(1.9vw,3vh),2.1rem);}
+/* using them: an equation with every number, and what changed */
+.st-onu{display:flex;flex-direction:column;align-items:center;gap:1.1rem;padding:0.8rem 0.4rem 1rem;font-size:1.15rem;}
+.st-onu-eq{font-size:1.7em;}
+.st-onu-say{display:grid;gap:0.4rem;justify-items:center;visibility:hidden;opacity:0;transition:opacity 0.35s;}
+.st-onu-say.is-on{visibility:visible;opacity:1;}
+.st-onu-row{display:flex;gap:0.8em;align-items:baseline;font-size:1.15em;font-weight:700;}
+.st-onu-b{padding:0 0.5em;border-radius:7px;border:2px solid currentColor;font-size:0.85em;}
+.st-onu-row.is-ox{color:var(--st-ox);}
+.st-onu-row.is-red{color:var(--st-red);}
+.st-onu-row.is-same{color:var(--ink-soft);}
+@media (max-width:600px){ .st-onu-eq{font-size:1.15em;} .st-onw-f{font-size:2em;} }
+body.learn-mode .ab-stage .st-onu{font-size:clamp(1.1rem,min(1.7vw,2.8vh),1.9rem);}
+/* the ranking: the half-reactions in the Data Booklet's order, a "stronger" arrow down each side */
+.st-lad-wrap{position:relative;display:flex;justify-content:center;padding:0.5rem 0.4rem 0.8rem;font-size:1.2rem;}
+.st-lad{display:grid;grid-template-columns:auto auto auto;grid-auto-rows:auto;column-gap:0.9rem;row-gap:0.35rem;align-items:center;
+  position:relative;padding:0 3.2rem;}
+.st-lad-h{font-size:0.75em;font-weight:700;color:var(--ink-soft);text-align:center;padding-bottom:0.2rem;}
+.st-lad-c{font-weight:700;padding:0.2rem 0.6rem;border-radius:10px;border:2px solid transparent;transition:border-color 0.3s,background-color 0.3s;white-space:nowrap;}
+.st-lad-l{text-align:right;}
+.st-lad-op{font-weight:700;color:var(--ink-soft);}
+.st-lad-c.is-hi{border-color:var(--accent);background:var(--accent-soft);}
+.st-lad-arr{position:absolute;top:2rem;bottom:0.2rem;width:2.2rem;display:flex;flex-direction:column;align-items:center;opacity:0.25;transition:opacity 0.35s;}
+.st-lad-arr.is-lit{opacity:1;}
+.st-lad-arr::before{content:"";flex:1;width:3px;background:var(--accent);margin:0.6rem 0;}
+.st-lad-arr span{font-size:0.62em;font-weight:700;color:var(--accent);writing-mode:vertical-rl;transform:rotate(180deg);position:absolute;top:50%;translate:0 -50%;
+  background:var(--stage, var(--tray));padding:0.3em 0;}
+.st-lad-arr.is-up{left:0.3rem;}
+.st-lad-arr.is-down{right:0.3rem;}
+.st-lad-arr.is-up::after,.st-lad-arr.is-down::after{content:"";position:absolute;left:50%;translate:-50% 0;border:0.45rem solid transparent;}
+.st-lad-arr.is-up::after{top:0;border-bottom:0.65rem solid var(--accent);border-top:0;}
+.st-lad-arr.is-down::after{bottom:0;border-top:0.65rem solid var(--accent);border-bottom:0;}
+.st-lad-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+.st-lad-svg line{stroke-width:3.5;stroke-linecap:round;stroke:transparent;}
+.st-lad-svg line.is-yes{stroke:var(--ab-right);}
+.st-lad-svg line.is-no{stroke:var(--ab-wrong);stroke-dasharray:7 7;}
+@media (max-width:600px){ .st-lad-wrap{font-size:0.95rem;} .st-lad{padding:0 2.4rem;column-gap:0.4rem;} }
+body.learn-mode .ab-stage .st-lad-wrap{font-size:clamp(1.15rem,min(2vw,3.3vh),2.2rem);}
+/* the ranking game: a click puts a chip in the next place; a click on a place takes it out */
+.st-rank{border:2px solid var(--line-strong);border-radius:12px;padding:0.7rem 0.8rem;background:var(--tray);margin-bottom:0.7rem;}
+:root[data-theme="dark"] .st-rank{background:#0e1322;border-color:#2a3554;}
+.st-rank.is-right{border-color:var(--ab-right);}
+.st-rank.is-wrong{border-color:var(--ab-wrong);}
+.st-rank-q{margin:0 0 0.55rem;font-weight:700;}
+.st-rank-slots{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;margin-bottom:0.6rem;}
+.st-rank-end{font-size:0.8rem;font-weight:700;color:var(--ink-soft);}
+.st-rank-gt{color:var(--ink-soft);font-weight:700;}
+.st-rank-slot{font:inherit;font-weight:700;min-width:3.4rem;height:2.4rem;padding:0 0.5rem;border:2px dashed var(--line-strong);border-radius:9px;background:transparent;color:var(--ink-soft);}
+.st-rank-slot.is-full{border-style:solid;background:var(--field);color:var(--ink);cursor:pointer;}
+.st-rank-pool{display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.55rem;}
+.st-rank-chip:disabled{opacity:0.3;}
+body.learn-mode .ab-stage .st-rank{font-size:clamp(1rem,min(1.5vw,2.4vh),1.6rem);}

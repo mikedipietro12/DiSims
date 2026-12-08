@@ -282,10 +282,15 @@
   //   rhs only: a continuation ("= 4x³"); eq: the sign between them when it isn't "=" (e.g. "≈")
   //   note: plain-language reason beside the line; mark: a key the stage highlights (onStep)
   // opts: { onStep(index, line), labels: { next, back, all } }
+  // Unit analysis: the crossing out is the last check (teacher, 2026-12-03). When a line holds a chain (ua.chain) with
+  // units that cancel, every unit stays visible while the lines are shown, and one more step after the last line strikes
+  // the ones that cancel (.ua-hold / .ua-checked, sol.css). onStep sees the last line again on that step.
   function steps(host, lines, opts) {
     opts = opts || {};
     const L = Object.assign({ next: 'Next step', back: 'Back', all: 'Show all' }, opts.labels || {});
-    const root = el('div', 'ws');
+    const chainIn = v => typeof v === 'string' && v.indexOf('ua-step') >= 0 && v.indexOf('ua-x') >= 0;
+    const check = lines.some(ln => chainIn(ln.lhs) || chainIn(ln.rhs));
+    const root = el('div', 'ws' + (check ? ' ua-hold' : ''));
     const ol = el('ol', 'ws-lines');
     // opts.ice: an ICE table above the lines. A line with `ice` ('R' equation, 'I', 'C', 'E') and no lhs/rhs
     // fills that part of the table instead of adding a line; its note shows under the table. `useE` lights the E row.
@@ -316,33 +321,38 @@
     host.appendChild(root);
 
     let shown = 0;
+    const total = items.length + (check ? 1 : 0);
     const spoken = ln => ln.speech || [ln.lhs, ln.rhs != null ? (ln.lhs ? 'equals ' : 'equals ') + ln.rhs : '', ln.note ? '. ' + ln.note : '']
       .join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     function render(announce) {
+      const checked = check && shown === total, upto = Math.min(shown, items.length);
+      root.classList.remove('ua-checked');
       items.forEach((li, i) => {
-        li.hidden = i >= shown; // an ICE line (.ws-ice) only shows in presentation view; elsewhere its note sits under the table
-        li.classList.toggle('is-current', i === shown - 1);
+        li.hidden = i >= upto; // an ICE line (.ws-ice) only shows in presentation view; elsewhere its note sits under the table
+        li.classList.toggle('is-current', !checked && i === upto - 1);
       });
-      if (ice) ice.render(shown);
+      if (ice) ice.render(upto);
       // an empty box says what goes there (presentation view styles it); the newest line stays in view
       ol.classList.toggle('is-empty', !items.some(li => !li.hidden && li.offsetParent !== null));
-      const curLi = shown > 0 ? items[shown - 1] : null;
+      const curLi = upto > 0 ? items[upto - 1] : null;
       if (curLi && !curLi.hidden && ol.scrollHeight > ol.clientHeight) {
         const bottom = curLi.offsetTop + curLi.offsetHeight;
         if (bottom > ol.scrollTop + ol.clientHeight) ol.scrollTop = bottom - ol.clientHeight + 8;
         else if (curLi.offsetTop < ol.scrollTop) ol.scrollTop = curLi.offsetTop - 8;
       }
-      bBack.disabled = shown === 0; bNext.disabled = shown === items.length; bAll.disabled = shown === items.length;
-      count.textContent = shown + ' / ' + items.length;
-      if (announce && shown > 0) live.textContent = spoken(lines[shown - 1]);
-      if (opts.onStep) opts.onStep(shown - 1, shown > 0 ? lines[shown - 1] : null);
+      bBack.disabled = shown === 0; bNext.disabled = shown === total; bAll.disabled = shown === total;
+      count.textContent = shown + ' / ' + total;
+      if (announce && checked) live.textContent = 'The units that cancel are crossed out.';
+      else if (announce && shown > 0) live.textContent = spoken(lines[shown - 1]);
+      if (opts.onStep) opts.onStep(upto - 1, upto > 0 ? lines[upto - 1] : null);
+      if (checked) { void root.offsetWidth; root.classList.add('ua-checked'); }   // after layout, so the strokes draw in
     }
     const api = {
       el: root,
-      get index() { return shown; },
-      next() { if (shown < items.length) { shown++; render(true); } return shown; },
+      get index() { return shown; }, get length() { return total; },
+      next() { if (shown < total) { shown++; render(true); } return shown; },
       back() { if (shown > 0) { shown--; render(true); } return shown; },
-      all() { shown = items.length; render(false); return shown; },
+      all() { shown = total; render(false); return shown; },
       reset() { shown = 0; render(false); return shown; }
     };
     bNext.addEventListener('click', api.next); bBack.addEventListener('click', api.back); bAll.addEventListener('click', api.all);
@@ -506,7 +516,7 @@
 
   // ---------- Predict-then-reveal chip ----------
   // spec: { title (html, optional), prompt (html), options: [{ label (html), correct }] (may be empty), multi, reveal (html), compact, revealLabel }
-  // Pick (or don't), then Reveal. Nothing is saved or scored; Reset starts it again.
+  // Pick (or don't), then Reveal. Nothing is scored; Reset starts it again. A Guide keeps the answer until the tab is closed (assets/answer-keep.js).
   // spec.instant: picking an option reveals at once; the whole card turns green (right) or red (wrong), then Try again
   // Every card with choices marks itself (user, 2026-11-19): one choice reveals at once and the card turns green
   // or red; "choose all that apply" has a Check button instead of Reveal. A card with no choices keeps its button.

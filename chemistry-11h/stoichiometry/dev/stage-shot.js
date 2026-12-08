@@ -5,8 +5,12 @@
   'use strict';
   const q = new URLSearchParams(location.search);
   function run() {
+    // headless Chrome's virtual time leaves CSS fades part-way, so the shot would catch them half shown
+    const still = document.createElement('style'); still.textContent = '*{transition:none!important}'; document.head.appendChild(still);
     const AB = window.__ab, sec = document.getElementById(q.get('beat') || 'p14-ex-yield'), n = +(q.get('next') || 0);
     AB.apply(sec, true);
+    if (q.get('tab')) AB.load(sec.id, q.get('tab'));   // &tab=: a picture tab other than the first
+    if (q.has('dark')) document.documentElement.dataset.theme = 'dark';
     const cur = AB.cur(), st = cur.steps;
     if (st) { st.reset(); for (let i = 0; i < n; i++) st.next(); }
     if (cur.anim) cur.anim.f = cur.anim.target;

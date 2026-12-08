@@ -11,13 +11,13 @@
   const S = D.SALTS;
   const sAgCl = D.molarSolubility(S.AgCl), sPbI2 = D.molarSolubility(S.PbI2);
   const sci = { sci: 'always' }, mol = { sci: 'always', unit: 'mol/L' };
-  const ion = { Ag: 'Ag<sup>+</sup>', Cl: 'Cl<sup>−</sup>', Pb: 'Pb<sup>2+</sup>', I: 'I<sup>−</sup>', Mg: 'Mg<sup>2+</sup>', OH: 'OH<sup>−</sup>', CrO4: 'CrO<sub>4</sub><sup>2−</sup>' };
+  const ion = { Ag: 'Ag<sup>+</sup>', Cl: 'Cl<sup>−</sup>', Pb: 'Pb<sup>2+</sup>', I: 'I<sup>−</sup>', Mg: 'Mg<sup>2+</sup>', OH: 'OH<sup>−</sup>', Ca: 'Ca<sup>2+</sup>', H: 'H<sup>+</sup>', CrO4: 'CrO<sub>4</sub><sup>2−</sup>' };
   const KSP = 'K<sub>sp</sub>';
   const gmol = ' <span class="num-unit">g/mol</span>';
   // unit analysis for every calculation that isn't K or a substitution into an expression (AGENTS.md)
   const F = U.ua.frac, X = U.ua.x, CH = U.ua.chain;
   const unit = u => ' <span class="num-unit">' + u + '</span>';
-  const MgOH2f = 'Mg(OH)<sub>2</sub>';
+  const CaOH2f = 'Ca(OH)<sub>2</sub>';
   const EQ = (v, u) => ' <span class="ua-step">= ' + v + unit(u) + '</span>'; // the answer stays on the line with its = sign
 
   // ---------- worked steps (lhs = rhs, a reason under each line, marks light up the picture) ----------
@@ -107,50 +107,324 @@
         speech: 'The solubility equals ' + sp(sPbI2, sci) + ' moles of P b I 2 per litre, times ' + S.PbI2.molarMass.toFixed(1) + ' grams of P b I 2 per mole. Moles cancel, leaving grams per litre.' },
       { rhs: n(sPbI2 * S.PbI2.molarMass, { unit: 'g/L' }), mark: ['solid'], speech: 'equals ' + sp(sPbI2 * S.PbI2.molarMass, { unit: 'g/L' }) + '.' }
     ],
-    labMass: [
-      { lhs: 'Mass', rhs: CH('1.63 ' + X('mg'), F('1 g', '1000 ' + X('mg'))) + ' = 0.00163' + unit('g'), note: 'Convert mg to g first', mark: ['residue', 'balance'],
-        speech: 'The mass is 1.63 milligrams times 1 gram per 1000 milligrams, which is 0.00163 grams. Convert milligrams to grams first.' },
-      { lhs: 's', rhs: CH(F('0.00163 ' + X('g ' + MgOH2f), '0.2500 L'), F('1 mol ' + MgOH2f, '58.3 ' + X('g ' + MgOH2f))), note: 'Molar mass from the Data Booklet. Grams cancel',
-        speech: 's equals 0.00163 grams of magnesium hydroxide per 0.2500 litres, times 1 mole per 58.3 grams. Molar mass from the Data Booklet. Grams cancel.' },
-      { rhs: n(1.12e-4, mol), note: 'This is the molar solubility, s', speech: 'equals 1.12 times 10 to the minus 4 moles per litre. This is the molar solubility, s.' },
-      { lhs: '[' + ion.Mg + ']', rhs: 's = ' + n(1.12e-4, { sci: 'always', unit: 'M' }), speech: 'The magnesium ion concentration equals s, 1.12 times 10 to the minus 4 molar.' },
-      { lhs: '[' + ion.OH + ']', rhs: CH(F(n(1.12e-4, sci) + ' ' + X('mol ' + MgOH2f), '1 L'), F('2 mol ' + ion.OH, '1 ' + X('mol ' + MgOH2f))), note: 'Two ' + ion.OH + ' in the formula',
-        speech: 'The hydroxide concentration equals 1.12 times 10 to the minus 4 moles of magnesium hydroxide per litre, times 2 moles of O H minus per mole of magnesium hydroxide. There are two O H minus in the formula.' },
-      { rhs: n(2.24e-4, { sci: 'always', unit: 'M' }), speech: 'equals 2.24 times 10 to the minus 4 molar.' },
-      { lhs: KSP, rhs: '[' + ion.Mg + '][' + ion.OH + ']<sup>2</sup>', speech: 'K s p equals the magnesium ion concentration times the hydroxide concentration squared.' },
-      { rhs: '(' + n(1.12e-4, sci) + ')(' + n(2.24e-4, sci) + ')<sup>2</sup>', speech: 'equals 1.12 times 10 to the minus 4, times 2.24 times 10 to the minus 4 squared.' },
-      { rhs: n(5.6e-12, { sci: 'always', sig: 2 }), note: 'Matches the Data Booklet', speech: 'equals 5.6 times 10 to the minus 12. This matches the Data Booklet.' }
-    ],
-    labCond: [
-      { lhs: 'Measure the standards and draw the line', note: 'Known concentrations, measured conductivity', mark: ['standards'],
-        speech: 'Measure the standards and draw the calibration line: known concentrations, measured conductivity.' },
-      { lhs: 'The saturated solution reads 56 µS/cm', note: 'Find it on the conductivity axis', mark: ['reading'], speech: 'The saturated solution reads 56 microsiemens per centimetre. Find it on the conductivity axis.' },
-      { lhs: 's', rhs: n(1.12e-4, mol), note: 'Read across to the line, then down', mark: ['conc'],
-        speech: 's equals 1.12 times 10 to the minus 4 moles per litre. Read across to the line, then down.' },
-      { lhs: KSP, rhs: '(s)(2s)<sup>2</sup> = 4s<sup>3</sup> = 4(' + n(1.12e-4, sci) + ')<sup>3</sup>', speech: 'K s p equals s times 2 s squared, which is 4 s cubed, which is 4 times 1.12 times 10 to the minus 4, cubed.' },
-      { rhs: n(5.6e-12, { sci: 'always', sig: 2 }), note: 'The same K<sub>sp</sub> as strategy 1', speech: 'equals 5.6 times 10 to the minus 12, the same K s p as strategy 1.' }
-    ],
-    // a pH probe (a preview of next unit): pH to pOH, pOH to [OH⁻], then the same route to Ksp
-    labIon: [
-      { lhs: '<span class="ws-stack"><span>pH = 10.350</span><span>14.000 = pH + pOH</span><span>pOH = 14.000 − pH = 14.000 − 10.350 = 3.650</span></span>',
-        note: 'We read the pH once it stops rising (saturated). At 25 °C, pH + pOH = 14.000. A preview of next unit', mark: ['ph'],
-        speech: 'p H equals 10.350. 14.000 equals p H plus p O H, so p O H equals 14.000 minus p H, which is 14.000 minus 10.350, which is 3.650. We read the p H once it stops rising: the solution is saturated. A preview of next unit.' },
-      { lhs: '[' + ion.OH + ']', rhs: '10<sup>−3.650</sup> <span class="ua-step">= ' + n(2.24e-4, { sci: 'always', unit: 'mol/L' }) + '</span>', note: 'pOH to [' + ion.OH + ']: 10 to the power of −pOH', mark: ['an'],
-        speech: 'The hydroxide concentration equals 10 to the minus 3.650, which is 2.24 times 10 to the minus 4 moles per litre. To go from p O H to hydroxide concentration, take 10 to the power of minus p O H.' },
-      { lhs: '[' + ion.Mg + ']', rhs: CH(F(n(2.24e-4, sci) + ' ' + X('mol ' + ion.OH), '1 L'), F('1 mol ' + ion.Mg, '2 ' + X('mol ' + ion.OH))), note: 'Half as many ' + ion.Mg + ' as ' + ion.OH, mark: ['cat'],
-        speech: 'The magnesium ion concentration equals 2.24 times 10 to the minus 4 moles of O H minus per litre, times 1 mole of magnesium ion per 2 moles of O H minus. Half as many magnesium ions as hydroxide ions.' },
-      { rhs: n(1.12e-4, { sci: 'always', unit: 'M' }), mark: ['cat'], speech: 'equals 1.12 times 10 to the minus 4 molar.' },
-      { lhs: KSP, rhs: '(' + n(1.12e-4, sci) + ')(' + n(2.24e-4, sci) + ')<sup>2</sup>', speech: 'K s p equals 1.12 times 10 to the minus 4, times 2.24 times 10 to the minus 4 squared.' },
-      { rhs: n(5.6e-12, { sci: 'always', sig: 2 }), note: 'The same again', speech: 'equals 5.6 times 10 to the minus 12. The same again.' }
+    // a titration of saturated Ca(OH)₂ (teacher, 2026-12-04; a preview of next unit). One stage of the picture per step
+    // for the first three (filter, pipette, titrate), then the working: mL HCl to [OH⁻] in one chain (the teacher's
+    // titration layout), half of that is s, then Ksp. Concentration based, so bigger than the activity-based table value.
+    labTitr: [
+      { lhs: CaOH2f + '(s) ⇌ ' + ion.Ca + ' + 2 ' + ion.OH, note: 'We stir excess solid in water until no more dissolves, then filter at the same temperature', mark: ['filter'],
+        speech: 'Solid calcium hydroxide dissolves to give a calcium ion and two hydroxide ions. We stir excess solid in water until no more dissolves, then filter at the same temperature.' },
+      { lhs: '25.00 mL of the filtrate, with phenolphthalein', note: 'A pipette measures the sample. Phenolphthalein is pink in a base', mark: ['flask'],
+        speech: '25.00 millilitres of the filtrate, with phenolphthalein. A pipette measures the sample. Phenolphthalein is pink in a base.' },
+      { lhs: 'Volume of HCl', rhs: '21.00 mL − 0.40 mL = 20.60 mL', note: 'We add 0.0500 M HCl until the pink just disappears. Final reading minus initial reading', mark: ['burette'],
+        speech: 'The volume of H C l is 21.00 millilitres minus 0.40 millilitres, which is 20.60 millilitres. We add 0.0500 molar H C l until the pink just disappears. Final reading minus initial reading.' },
+      { lhs: ion.H + ' + ' + ion.OH + ' → H<sub>2</sub>O', note: 'Each H<sup>+</sup> from the HCl reacts with one ' + ion.OH, mark: ['flask'],
+        speech: 'H plus and O H minus make water. Each H plus from the H C l reacts with one O H minus.' },
+      { lhs: '[' + ion.OH + ']', rhs: CH('20.60 ' + X('mL HCl'), F('1 ' + X('L'), '1000 ' + X('mL')), F('0.0500 ' + X('mol HCl'), '1 ' + X('L')),
+          F('1 mol ' + ion.OH, '1 ' + X('mol HCl')), F('1', '25.00 ' + X('mL')), F('1000 ' + X('mL'), '1 L')) + EQ('0.0412', 'mol/L'),
+        note: 'mL of HCl to moles of HCl to moles of ' + ion.OH + ', then over the 25.00 mL sample', mark: ['burette', 'flask'],
+        speech: 'The hydroxide concentration equals 20.60 millilitres of H C l, times 1 litre per 1000 millilitres, times 0.0500 moles of H C l per litre, times 1 mole of O H minus per mole of H C l, over the 25.00 millilitre sample, times 1000 millilitres per litre. That is 0.0412 moles per litre.' },
+      { lhs: 's = [' + ion.Ca + ']', rhs: CH(F('0.0412 ' + X('mol ' + ion.OH), '1 L'), F('1 mol ' + ion.Ca, '2 ' + X('mol ' + ion.OH))) + EQ('0.0206', 'mol/L'),
+        note: 'Half as many ' + ion.Ca + ' as ' + ion.OH + '. This is the molar solubility, s', mark: ['flask'],
+        speech: 's, the calcium ion concentration, equals 0.0412 moles of O H minus per litre, times 1 mole of calcium ion per 2 moles of O H minus, which is 0.0206 moles per litre. Half as many calcium ions as hydroxide ions. This is the molar solubility, s.' },
+      { lhs: KSP, rhs: '[' + ion.Ca + '][' + ion.OH + ']<sup>2</sup>', speech: 'K s p equals the calcium ion concentration times the hydroxide concentration squared.' },
+      { rhs: '(0.0206)(0.0412)<sup>2</sup>', speech: 'equals 0.0206 times 0.0412 squared.' },
+      { rhs: n(0.0206 * 0.0412 * 0.0412, { sci: 'always', sig: 3 }), note: 'From concentrations. Tables list about 5 × 10<sup>−6</sup>: the text explains the difference',
+        speech: 'equals 3.50 times 10 to the minus 5. This comes from concentrations. Tables list about 5 times 10 to the minus 6: the text explains the difference.' }
     ]
   };
-
   // ---------- prediction chips ----------
   const CHIPS = {
     pbi2: { prompt: 'In saturated PbI<sub>2</sub>, if [' + ion.Pb + '] = x, then [' + ion.I + '] = …',
       options: [{ label: 'x' }, { label: '2x', correct: true }, { label: 'x<sup>2</sup>' }],
       reveal: '2x. Count the ions in the window: two ' + ion.I + ' for every ' + ion.Pb + '.' }
   };
+  // ---------- practice: concentration, then dilution (teacher, 2026-12-07) ----------
+  // Typed answers that check themselves (StPractice, chemistry-11h/stoichiometry/assets/st-kit.js; molar masses from
+  // StChem, the Data Booklet to one decimal). Each problem makes a solution from a mass, then dilutes it; problems 2 and 3
+  // ask for an ion that is not 1 : 1 with the salt (Hebden III.2). Concentrations are worked as unit analysis; dilutions
+  // with CᵢVᵢ = C_fV_f only, as the dilution practice answers are (AGENTS.md). Each answer sits in a .ua-step, so
+  // "Show the answer" keeps every unit until its last "Cross out the units" click.
+  const PRACTICE = (() => {
+    const C = window.StChem; if (!C) return {};
+    const fh = C.html, sig3 = v => C.fmt(v, 3);
+    const Na = 'Na<sup>+</sup>', Cl = 'Cl<sup>−</sup>', SO4 = 'SO<sub>4</sub><sup>2−</sup>', Al = 'Al<sup>3+</sup>';
+    const Vf = 'V<sub>f</sub>', Vi = 'V<sub>i</sub>', Cf = 'C<sub>f</sub>', Ci = 'C<sub>i</sub>';
+    const is = (v, u) => ' <span class="ua-step">= ' + v + ' ' + u + '</span>';
+    // the mass over the volume of solution, mL to L, then grams to moles
+    const conc = (g, f, mL) => {
+      const c = +g / C.molar(f) / (+mL / 1000);
+      return { c, line: CH(F(g + ' ' + X('g ' + fh(f)), mL + ' ' + X('mL')), F('1000 ' + X('mL'), '1 L'), F('1 mol ' + fh(f), C.molar(f).toFixed(1) + ' ' + X('g ' + fh(f)))) + is(sig3(c), 'M ' + fh(f)) };
+    };
+    // the salt's concentration to an ion's, with the ratio from the formula
+    const ionOf = (c, f, k, ionH) => CH(F(sig3(c) + ' ' + X('mol ' + fh(f)), '1 L'), F(k + ' mol ' + ionH, '1 ' + X('mol ' + fh(f)))) + is(sig3(c * k), 'M ' + ionH);
+    const dil = (ci, vi, vf) => [Ci + Vi + ' = ' + Cf + Vf + ', so ' + Cf + ' = ' + F(Ci + Vi, Vf),
+      Cf + ' = ' + F(sig3(ci) + ' M × ' + vi + ' ' + X('mL'), vf + ' ' + X('mL')) + is(sig3(ci * +vi / +vf), 'M')];
+    const hintConc = 'Write the mass over the volume of solution. Then change mL to L, and use the molar mass to change grams to moles.';
+    const hintDil = 'Rearrange ' + Ci + Vi + ' = ' + Cf + Vf + ' for ' + Cf + ', then put in the numbers with their units.';
+    const cu = conc('3.99', 'CuSO4', '500.0'), na = conc('7.11', 'Na2SO4', '250.0'), al = conc('3.34', 'AlCl3', '250.0');
+    const cuF = cu.c * 10.00 / 250.0, naI = na.c * 2, naF = naI * 25.00 / 100.0, alF = al.c * 20.0 / 50.0;
+    return { concDil: [
+      { lead: 'We dissolve 3.99 g of ' + fh('CuSO4') + ' and add water to make 500.0 mL of solution.' },
+      { q: 'What is the concentration of the ' + fh('CuSO4') + '?', unit: 'mol/L', answer: cu.c, sig: 3, hint: hintConc, work: [cu.line] },
+      { q: 'We pipette 10.00 mL of this solution into a flask and add water up to 250.0 mL. What is the new concentration?', unit: 'mol/L', answer: cuF, sig: 3,
+        hint: hintDil + ' ' + Ci + ' is the answer to (a).', work: dil(cu.c, '10.00', '250.0') },
+      { lead: 'We dissolve 7.11 g of ' + fh('Na2SO4') + ' and add water to make 250.0 mL of solution.' },
+      { q: 'What is the concentration of the ' + fh('Na2SO4') + '?', unit: 'mol/L', answer: na.c, sig: 3, hint: hintConc, work: [na.line] },
+      { q: 'What is the concentration of ' + Na + ' in this solution?', unit: 'mol/L', answer: naI, sig: 3,
+        hint: 'Look at the formula: each ' + fh('Na2SO4') + ' gives two ' + Na + ' ions. Use 2 mol ' + Na + ' per 1 mol ' + fh('Na2SO4') + '.',
+        work: [fh('Na2SO4') + '(s) → 2 ' + Na + '(aq) + ' + SO4 + '(aq)', ionOf(na.c, 'Na2SO4', 2, Na)] },
+      { q: 'We dilute 25.00 mL of this solution with water to 100.0 mL. What is the concentration of ' + Na + ' now?', unit: 'mol/L', answer: naF, sig: 3,
+        hint: hintDil + ' ' + Ci + ' is the ' + Na + ' concentration from (b).', work: dil(naI, '25.00', '100.0') },
+      { lead: 'We dissolve 3.34 g of ' + fh('AlCl3') + ' and add water to make 250.0 mL of solution. Then we add 30.0 mL of water to 20.0 mL of this solution.' },
+      { q: 'What is the concentration of the ' + fh('AlCl3') + ' before the water is added?', unit: 'mol/L', answer: al.c, sig: 3, hint: hintConc, work: [al.line] },
+      { q: 'What is the concentration of the ' + fh('AlCl3') + ' after the water is added?', unit: 'mol/L', answer: alF, sig: 3,
+        hint: Vf + ' is the volume after the water is added: 20.0 mL + 30.0 mL. Then rearrange ' + Ci + Vi + ' = ' + Cf + Vf + ' for ' + Cf + '.',
+        work: [Vf + ' = 20.0 mL + 30.0 mL = 50.0 mL'].concat(dil(al.c, '20.0', '50.0')) },
+      { q: 'What is the concentration of ' + Cl + ' after the water is added?', unit: 'mol/L', answer: alF * 3, sig: 3,
+        hint: 'Look at the formula: each ' + fh('AlCl3') + ' gives three ' + Cl + ' ions. Start from the diluted concentration in (b).',
+        work: [fh('AlCl3') + '(s) → ' + Al + '(aq) + 3 ' + Cl + '(aq)', ionOf(alF, 'AlCl3', 3, Cl)] }
+    ] };
+  })();
+  // ---------- Your Turn at the end of each Part (teacher, 2026-12-07) ----------
+  // Same widget as 1.2, two tabs per Part. Depth follows Hebden III.5–III.7 and III.10; Ksp values are the Data Booklet's,
+  // molar masses StChem's (one decimal). Our own problems, no textbook questions. "Show the answer" uses the Guide's
+  // layouts: an ICE table for Ksp to solubility (1.6, 1.7) and the common ion (3.2, with its "tiny next to" shortcut),
+  // a volume ratio for mixing (2.3), Q = Ksp solved for the ion (4.4). Other qualitative ions than the Guide's and the
+  // class labs' (DISCOVERY.md); no calcium oxalate or phosphate (kidney stones lab).
+  Object.assign(PRACTICE, (() => {
+    const C = window.StChem; if (!C) return {};
+    // under 10⁻³ in scientific notation, as the worked examples write Ksp-sized numbers (0.00014 → 1.4 × 10⁻⁴)
+    const sg = (v, n) => Math.abs(v) < 1e-3 ? C.fmt(v, n).replace(/^0\.0+(\d)(\d*)$/, (m0, a1, b1) => { const p = C.sigParts(v, n); return p.m + ' × 10<sup>−' + (-p.e) + '</sup>'; }) : C.fmt(v, n);
+    const fh = C.html, s2 = v => sg(v, 2), s3 = v => sg(v, 3);
+    const K = 'K<sub>sp</sub>';
+    const io = { Ag: 'Ag<sup>+</sup>', Br: 'Br<sup>−</sup>', I: 'I<sup>−</sup>', Cl: 'Cl<sup>−</sup>', F: 'F<sup>−</sup>', OH: 'OH<sup>−</sup>',
+      Pb: 'Pb<sup>2+</sup>', Sr: 'Sr<sup>2+</sup>', Ba: 'Ba<sup>2+</sup>', Mg: 'Mg<sup>2+</sup>', Ca: 'Ca<sup>2+</sup>', Zn: 'Zn<sup>2+</sup>',
+      SO4: 'SO<sub>4</sub><sup>2−</sup>', CO3: 'CO<sub>3</sub><sup>2−</sup>', CrO4: 'CrO<sub>4</sub><sup>2−</sup>', S: 'S<sup>2−</sup>' };
+    const KS = { AgBr: 5.4e-13, SrF2: 4.3e-9, Ag2CrO4: 1.1e-12, PbBr2: 6.6e-6, SrSO4: 3.4e-7, Ag2CO3: 8.5e-12, BaSO4: 1.1e-10,
+      MgOH2: 5.6e-12, PbCl2: 1.2e-5, PbI2: 8.5e-9, AgI: 8.5e-17, PbSO4: 1.8e-8 };
+    const is = (v, u) => ' <span class="ua-step">= ' + v + ' ' + u + '</span>';
+    const lt = '&lt;', gt = '&gt;';
+    // a small ICE table, styled like the worked examples' (the solid gets a dash)
+    const ice = (sp, rows) => '<div class="ice-wrap"><table class="ice"><thead><tr><th class="ice-unit">(mol/L)</th>' +
+      sp.map((s, i) => (i ? '<th class="ice-op">' + (i === 1 ? '⇌' : '+') + '</th>' : '') + '<th' + (i ? '' : ' class="ice-solid"') + '>' + s + '</th>').join('') +
+      '</tr></thead><tbody>' + ['I', 'C', 'E'].map((k, r) => '<tr><th class="ice-key">' + k + '</th>' +
+        [DASH].concat(rows[r]).map((v, i) => (i ? '<td class="ice-op"></td>' : '') + '<td' + (i ? '' : ' class="ice-solid"') + '>' + v + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table></div>';
+    const pure = [['0', '0'], ['+x', '+x'], ['x', 'x']];
+    const SAY = { more: 'More solid forms', less: 'More solid dissolves', none: 'No change' }, WAYS = [SAY.more, SAY.less, SAY.none];
+    const way = (q, k, why, hint) => ({ q, pick: WAYS, correct: WAYS.indexOf(SAY[k]), why, hint });
+    const hintKsp = 'Write the dissolving equation and the ' + K + ' expression. Then fill in x for each ion, using the counts in the formula.';
+    const hintMix = 'Each solution spreads into the total volume. Multiply its concentration by its own volume over the total volume.';
+    const hintQ = 'Write Q the same way as ' + K + ', then put in the concentrations after mixing.';
+
+    // Part 1: Ksp to solubility
+    const sAgBr = Math.sqrt(KS.AgBr), sSrF2 = Math.cbrt(KS.SrF2 / 4), sCr = Math.cbrt(KS.Ag2CrO4 / 4);
+    const mAgBr = C.molar('AgBr'), mCr = C.molar('Ag2CrO4');
+    // Part 1: solubility to Ksp
+    const mSr = C.molar('SrSO4'), sSr = 0.107 / mSr, mPbBr = C.molar('PbBr2'), sPbBr = 1.08 / mPbBr / 0.2500;
+    // Part 2: two solutions mixed, each ion spread into the total volume
+    const mix = (c, v, vt) => c * v / vt;
+    const m1 = { Sr: mix(2.0e-4, 40.0, 100.0), SO4: mix(5.0e-3, 60.0, 100.0) }, m2 = { Pb: mix(0.0050, 10.0, 50.0), I: 2 * mix(0.0025, 40.0, 50.0) },
+      m3 = { Ag: mix(4.0e-4, 25.0, 50.0), Br: mix(1.0e-5, 25.0, 50.0) };
+    const ratio = (c, sp, v, vt) => CH(F(s2(c) + ' mol ' + sp, '1 L'), F(v + ' ' + X('mL'), vt + ' ' + X('mL')));
+    const yesNo = (q, yes, why, hint) => ({ q, pick: ['Yes', 'No'], correct: yes ? 0 : 1, why, hint });
+    const picks = f => ({ q: 'Which solid could form?', pick: f, correct: 0,
+      why: 'Swap the partners: the other new compound has an alkali ion or NO<sub>3</sub><sup>−</sup>, so the solubility table says it stays dissolved.',
+      hint: 'Swap the partners and look up each new compound in the solubility table.' });
+
+    return {
+      turnKsp: [
+        { lead: 'A saturated solution of ' + fh('AgBr') + ' is made in pure water.' },
+        { q: 'What is the molar solubility of ' + fh('AgBr') + '?', unit: 'mol/L', answer: sAgBr, sig: 2, hint: hintKsp,
+          work: [ice(['AgBr(s)', io.Ag, io.Br], pure), K + ' = [' + io.Ag + '][' + io.Br + '] = x<sup>2</sup>',
+            'x = √' + K + ' = √(' + s2(KS.AgBr) + ')', 'x = ' + s2(sAgBr) + ' mol/L'] },
+        { q: 'What is its solubility in g/L?', unit: 'g/L', answer: sAgBr * mAgBr, sig: 2,
+          hint: 'Use the molar mass from your Data Booklet to change moles of ' + fh('AgBr') + ' to grams.',
+          work: [CH(F(s2(sAgBr) + ' ' + X('mol AgBr'), '1 L'), F(mAgBr.toFixed(1) + ' g AgBr', '1 ' + X('mol AgBr'))) + is(s2(sAgBr * mAgBr), 'g/L')] },
+        { lead: 'A saturated solution of ' + fh('SrF2') + ' is made in pure water.' },
+        { q: 'What is the molar solubility of ' + fh('SrF2') + '?', unit: 'mol/L', answer: sSrF2, sig: 2, tol: 0.01,
+          hint: 'Each ' + fh('SrF2') + ' gives two ' + io.F + ', so [' + io.F + '] = 2x, and it is squared in ' + K + '.',
+          work: [ice([fh('SrF2') + '(s)', io.Sr, '2 ' + io.F], [['0', '0'], ['+x', '+2x'], ['x', '2x']]),
+            K + ' = [' + io.Sr + '][' + io.F + ']<sup>2</sup> = (x)(2x)<sup>2</sup> = 4x<sup>3</sup>',
+            'x = ∛(' + K + ' ÷ 4) = ∛(' + s2(KS.SrF2) + ' ÷ 4)', 'x = ' + s2(sSrF2) + ' mol/L'] },
+        { q: 'What is [' + io.F + '] in this solution?', unit: 'mol/L', answer: 2 * sSrF2, sig: 2, tol: 0.01,
+          hint: 'Look at the formula: two ' + io.F + ' for every ' + fh('SrF2') + ' that dissolves.',
+          work: [CH(F(s2(sSrF2) + ' ' + X('mol ' + fh('SrF2')), '1 L'), F('2 mol ' + io.F, '1 ' + X('mol ' + fh('SrF2')))) + is(s2(2 * sSrF2), 'M ' + io.F)] },
+        { lead: 'A saturated solution of ' + fh('Ag2CrO4') + ' is made in pure water.' },
+        { q: 'What is the molar solubility of ' + fh('Ag2CrO4') + '?', unit: 'mol/L', answer: sCr, sig: 2, tol: 0.01,
+          hint: 'This time the cation has the 2: [' + io.Ag + '] = 2x and [' + io.CrO4 + '] = x.',
+          work: [ice([fh('Ag2CrO4') + '(s)', '2 ' + io.Ag, io.CrO4], [['0', '0'], ['+2x', '+x'], ['2x', 'x']]),
+            K + ' = [' + io.Ag + ']<sup>2</sup>[' + io.CrO4 + '] = (2x)<sup>2</sup>(x) = 4x<sup>3</sup>',
+            'x = ∛(' + K + ' ÷ 4) = ∛(' + s2(KS.Ag2CrO4) + ' ÷ 4)', 'x = ' + s2(sCr) + ' mol/L'] },
+        { q: 'What mass of ' + fh('Ag2CrO4') + ' is dissolved in 500.0 mL of the saturated solution?', unit: 'g', answer: sCr * 0.5 * mCr, sig: 2, tol: 0.01,
+          hint: 'Start from 500.0 mL. Change it to litres, then use the molar solubility and the molar mass.',
+          work: [CH('500.0 ' + X('mL'), F('1 ' + X('L'), '1000 ' + X('mL')), F(s2(sCr) + ' ' + X('mol ' + fh('Ag2CrO4')), '1 ' + X('L')),
+            F(mCr.toFixed(1) + ' g ' + fh('Ag2CrO4'), '1 ' + X('mol ' + fh('Ag2CrO4')))) + is(s2(sCr * 0.5 * mCr), 'g ' + fh('Ag2CrO4'))] }
+      ],
+      turnBack: [
+        { lead: 'We find that 1.00 L of saturated ' + fh('SrSO4') + ' solution has 0.107 g of ' + fh('SrSO4') + ' dissolved in it.' },
+        { q: 'What is the molar solubility of ' + fh('SrSO4') + '?', unit: 'mol/L', answer: sSr, sig: 3,
+          hint: 'Write the mass over the volume, then use the molar mass to change grams to moles.',
+          work: [CH(F('0.107 ' + X('g ' + fh('SrSO4')), '1.00 L'), F('1 mol ' + fh('SrSO4'), mSr.toFixed(1) + ' ' + X('g ' + fh('SrSO4')))) + is(s3(sSr), 'mol/L')] },
+        { q: 'What is ' + K + ' for ' + fh('SrSO4') + '?', unit: '', answer: sSr * sSr, sig: 3, tol: 0.01,
+          hint: 'One ' + io.Sr + ' and one ' + io.SO4 + ' per formula unit, so each ion concentration equals the molar solubility.',
+          work: [fh('SrSO4') + '(s) ⇌ ' + io.Sr + ' + ' + io.SO4, K + ' = [' + io.Sr + '][' + io.SO4 + ']',
+            '= (' + s3(sSr) + ')(' + s3(sSr) + ')', '= ' + s3(sSr * sSr)] },
+        { lead: 'We find that 250.0 mL of saturated ' + fh('PbBr2') + ' solution has 1.08 g of ' + fh('PbBr2') + ' dissolved in it.' },
+        { q: 'What is the molar solubility of ' + fh('PbBr2') + '?', unit: 'mol/L', answer: sPbBr, sig: 3,
+          hint: 'Write the mass over the volume of solution. Then change mL to L, and use the molar mass to change grams to moles.',
+          work: [CH(F('1.08 ' + X('g ' + fh('PbBr2')), '250.0 ' + X('mL')), F('1000 ' + X('mL'), '1 L'), F('1 mol ' + fh('PbBr2'), mPbBr.toFixed(1) + ' ' + X('g ' + fh('PbBr2')))) + is(s3(sPbBr), 'mol/L')] },
+        { q: 'What is [' + io.Br + '] in this solution?', unit: 'mol/L', answer: 2 * sPbBr, sig: 3,
+          hint: 'Look at the formula: two ' + io.Br + ' for every ' + fh('PbBr2') + ' that dissolves.',
+          work: [CH(F(s3(sPbBr) + ' ' + X('mol ' + fh('PbBr2')), '1 L'), F('2 mol ' + io.Br, '1 ' + X('mol ' + fh('PbBr2')))) + is(s3(2 * sPbBr), 'M ' + io.Br)] },
+        { q: 'What is ' + K + ' for ' + fh('PbBr2') + '?', unit: '', answer: sPbBr * Math.pow(2 * sPbBr, 2), sig: 3, tol: 0.015,
+          hint: 'Put [' + io.Pb + '] and [' + io.Br + '] into the ' + K + ' expression. Remember the square.',
+          work: [fh('PbBr2') + '(s) ⇌ ' + io.Pb + ' + 2 ' + io.Br, K + ' = [' + io.Pb + '][' + io.Br + ']<sup>2</sup>',
+            '= (' + s3(sPbBr) + ')(' + s3(2 * sPbBr) + ')<sup>2</sup>', '= ' + s3(sPbBr * Math.pow(2 * sPbBr, 2))] },
+        { lead: 'In a saturated solution of ' + fh('Ag2CO3') + ', we measure [' + io.Ag + '] = ' + s2(2.6e-4) + ' M.' },
+        { q: 'What is [' + io.CO3 + '] in this solution?', unit: 'mol/L', answer: 1.3e-4, sig: 2,
+          hint: 'Each ' + fh('Ag2CO3') + ' gives two ' + io.Ag + ' and one ' + io.CO3 + '. Use 1 mol ' + io.CO3 + ' per 2 mol ' + io.Ag + '.',
+          work: [fh('Ag2CO3') + '(s) ⇌ 2 ' + io.Ag + ' + ' + io.CO3,
+            CH(F(s2(2.6e-4) + ' ' + X('mol ' + io.Ag), '1 L'), F('1 mol ' + io.CO3, '2 ' + X('mol ' + io.Ag))) + is(s2(1.3e-4), 'M ' + io.CO3)] },
+        { q: 'What is ' + K + ' for ' + fh('Ag2CO3') + '?', unit: '', answer: Math.pow(2.6e-4, 2) * 1.3e-4, sig: 2,
+          hint: 'Put both measured concentrations into the ' + K + ' expression. [' + io.Ag + '] is squared.',
+          work: [K + ' = [' + io.Ag + ']<sup>2</sup>[' + io.CO3 + ']', '= (' + s2(2.6e-4) + ')<sup>2</sup>(' + s2(1.3e-4) + ')', '= ' + s2(Math.pow(2.6e-4, 2) * 1.3e-4)] }
+      ],
+      turnMix: [
+        { lead: 'We mix 40.0 mL of ' + s2(2.0e-4) + ' M ' + fh('Sr(NO3)2') + ' with 60.0 mL of ' + s2(5.0e-3) + ' M ' + fh('Na2SO4') + '.' },
+        picks([fh('SrSO4'), fh('NaNO3')]),
+        { q: 'What is [' + io.Sr + '] after mixing?', unit: 'mol/L', answer: m1.Sr, sig: 2, hint: hintMix,
+          work: ['V = 40.0 mL + 60.0 mL = 100.0 mL', ratio(2.0e-4, io.Sr, '40.0', '100.0') + is(s2(m1.Sr), 'M ' + io.Sr)] },
+        { q: 'What is [' + io.SO4 + '] after mixing?', unit: 'mol/L', answer: m1.SO4, sig: 2, hint: hintMix,
+          work: [ratio(5.0e-3, io.SO4, '60.0', '100.0') + is(s2(m1.SO4), 'M ' + io.SO4)] },
+        { q: 'What is Q?', unit: '', answer: m1.Sr * m1.SO4, sig: 2, hint: hintQ,
+          work: ['Q = [' + io.Sr + '][' + io.SO4 + ']', '= (' + s2(m1.Sr) + ')(' + s2(m1.SO4) + ')', '= ' + s2(m1.Sr * m1.SO4)] },
+        yesNo('Does a solid form?', false, 'Q = ' + s2(m1.Sr * m1.SO4) + ' ' + lt + ' ' + K + ' = ' + s2(KS.SrSO4) + '. The solution is unsaturated, so no solid forms. It is close, though.',
+          'Compare Q with ' + K + ' for ' + fh('SrSO4') + ' in your Data Booklet.'),
+        { lead: 'We mix 10.0 mL of 0.0050 M ' + fh('Pb(NO3)2') + ' with 40.0 mL of 0.0025 M ' + fh('CaI2') + '.' },
+        picks([fh('PbI2'), fh('Ca(NO3)2')]),
+        { q: 'What is [' + io.Pb + '] after mixing?', unit: 'mol/L', answer: m2.Pb, sig: 2, hint: hintMix,
+          work: ['V = 10.0 mL + 40.0 mL = 50.0 mL', ratio(0.0050, io.Pb, '10.0', '50.0') + is(s2(m2.Pb), 'M ' + io.Pb)] },
+        { q: 'What is [' + io.I + '] after mixing?', unit: 'mol/L', answer: m2.I, sig: 2,
+          hint: hintMix + ' Then look at the formula: each ' + fh('CaI2') + ' gives two ' + io.I + '.',
+          work: [CH(F('0.0025 ' + X('mol ' + fh('CaI2')), '1 L'), F('40.0 ' + X('mL'), '50.0 ' + X('mL')), F('2 mol ' + io.I, '1 ' + X('mol ' + fh('CaI2')))) + is(s2(m2.I), 'M ' + io.I)] },
+        { q: 'What is Q?', unit: '', answer: m2.Pb * m2.I * m2.I, sig: 2, hint: hintQ + ' [' + io.I + '] is squared.',
+          work: ['Q = [' + io.Pb + '][' + io.I + ']<sup>2</sup>', '= (' + s2(m2.Pb) + ')(' + s2(m2.I) + ')<sup>2</sup>', '= ' + s2(m2.Pb * m2.I * m2.I)] },
+        yesNo('Does a solid form?', true, 'Q = ' + s2(m2.Pb * m2.I * m2.I) + ' ' + gt + ' ' + K + ' = ' + s2(KS.PbI2) + ', so yellow ' + fh('PbI2') + ' precipitates. If we forget the 2 in ' + fh('CaI2') + ', Q comes out below ' + K + '.',
+          'Compare Q with ' + K + ' for ' + fh('PbI2') + ' in your Data Booklet.'),
+        { lead: 'We mix 25.0 mL of ' + s2(4.0e-4) + ' M ' + fh('AgNO3') + ' with 25.0 mL of ' + s2(1.0e-5) + ' M NaBr. Equal volumes, so each concentration halves.' },
+        { q: 'What is Q after mixing?', unit: '', answer: m3.Ag * m3.Br, sig: 2, hint: 'Halve each concentration first. Then Q = [' + io.Ag + '][' + io.Br + '].',
+          work: ['[' + io.Ag + '] = ' + s2(m3.Ag) + ' M and [' + io.Br + '] = ' + s2(m3.Br) + ' M', 'Q = [' + io.Ag + '][' + io.Br + ']',
+            '= (' + s2(m3.Ag) + ')(' + s2(m3.Br) + ')', '= ' + s2(m3.Ag * m3.Br)] },
+        yesNo('Does a solid form?', true, 'Q = ' + s2(m3.Ag * m3.Br) + ' is far above ' + K + ' = ' + s2(KS.AgBr) + ', so ' + fh('AgBr') + ' precipitates, even from a very dilute solution.',
+          'Compare Q with ' + K + ' for ' + fh('AgBr') + ' in your Data Booklet.')
+      ],
+      // a solid just starts to form when Q = Ksp (Hebden III.7)
+      turnStart: [
+        { q: 'A solution has [' + io.Ba + '] = 0.0020 M. We add ' + fh('Na2SO4') + ' slowly. What [' + io.SO4 + '] just starts to form solid ' + fh('BaSO4') + '?',
+          unit: 'mol/L', answer: KS.BaSO4 / 0.0020, sig: 2, hint: 'Set Q = ' + K + ' and solve for [' + io.SO4 + '].',
+          work: [fh('BaSO4') + '(s) ⇌ ' + io.Ba + ' + ' + io.SO4, 'A solid just starts to form when Q = ' + K,
+            '[' + io.Ba + '][' + io.SO4 + '] = ' + s2(KS.BaSO4), '[' + io.SO4 + '] = ' + F(s2(KS.BaSO4), '0.0020') + ' = ' + s2(KS.BaSO4 / 0.0020) + ' M'] },
+        { q: 'A solution has [' + io.Mg + '] = 0.010 M. We add NaOH slowly. What [' + io.OH + '] just starts to form solid ' + fh('Mg(OH)2') + '?',
+          unit: 'mol/L', answer: Math.sqrt(KS.MgOH2 / 0.010), sig: 2, tol: 0.01, hint: 'Set Q = ' + K + ' and solve for [' + io.OH + ']. It is squared, so take a square root at the end.',
+          work: [fh('Mg(OH)2') + '(s) ⇌ ' + io.Mg + ' + 2 ' + io.OH, 'A solid just starts to form when Q = ' + K,
+            '[' + io.Mg + '][' + io.OH + ']<sup>2</sup> = ' + s2(KS.MgOH2), '[' + io.OH + ']<sup>2</sup> = ' + F(s2(KS.MgOH2), '0.010') + ' = ' + s2(KS.MgOH2 / 0.010),
+            '[' + io.OH + '] = √(' + s2(KS.MgOH2 / 0.010) + ') = ' + s2(Math.sqrt(KS.MgOH2 / 0.010)) + ' M'] },
+        { q: 'A solution has [' + io.Cl + '] = 0.050 M. We add ' + fh('Pb(NO3)2') + ' slowly. What [' + io.Pb + '] just starts to form solid ' + fh('PbCl2') + '?',
+          unit: 'mol/L', answer: KS.PbCl2 / 0.0025, sig: 2, hint: 'Set Q = ' + K + ' and solve for [' + io.Pb + ']. [' + io.Cl + '] is squared.',
+          work: [fh('PbCl2') + '(s) ⇌ ' + io.Pb + ' + 2 ' + io.Cl, 'A solid just starts to form when Q = ' + K,
+            '[' + io.Pb + '][' + io.Cl + ']<sup>2</sup> = ' + s2(KS.PbCl2), '[' + io.Pb + '] = ' + F(s2(KS.PbCl2), '(0.050)<sup>2</sup>') + ' = ' + s2(KS.PbCl2 / 0.0025) + ' M'] }
+      ],
+      // Le Châtelier on a saturated solution (Hebden III.10): add an ion, remove an ion, temperature
+      turnShift: [
+        { lead: 'A saturated solution of AgCl has solid on the bottom: AgCl(s) ⇌ ' + io.Ag + ' + ' + io.Cl + '. What happens to the solid when we add each of these?' },
+        way('Solid NaCl', 'more', 'NaCl adds ' + io.Cl + ', a common ion. Q rises above ' + K + ', so the equilibrium shifts left and AgCl forms.', 'Is either ion of NaCl already in the equilibrium?'),
+        way('Solid ' + fh('AgNO3'), 'more', fh('AgNO3') + ' adds ' + io.Ag + ', a common ion. Q rises above ' + K + ', so the equilibrium shifts left.', 'Is either ion of ' + fh('AgNO3') + ' already in the equilibrium?'),
+        way('Solid ' + fh('KNO3'), 'none', 'Neither K<sup>+</sup> nor NO<sub>3</sub><sup>−</sup> is in the equilibrium, and both stay dissolved. Q doesn\'t change.', 'Is either ion in the equilibrium? Does either one form a solid with ' + io.Ag + ' or ' + io.Cl + '?'),
+        way('More solid AgCl', 'none', 'The solid is not in the ' + K + ' expression, so Q doesn\'t change. There is just more solid on the bottom.', 'Is the solid in the ' + K + ' expression?'),
+        way('Solid ' + fh('Na2S'), 'less', io.S + ' forms a solid with ' + io.Ag + ', which removes ' + io.Ag + '. Q drops below ' + K + ', so the equilibrium shifts right and more AgCl dissolves.',
+          'Look up ' + io.Ag + ' with ' + io.S + ' in the solubility table. What happens to [' + io.Ag + ']?'),
+        { lead: 'A saturated solution of ' + fh('Mg(OH)2') + ' has solid on the bottom: ' + fh('Mg(OH)2') + '(s) ⇌ ' + io.Mg + ' + 2 ' + io.OH + '. What happens to the solid when we add each of these?' },
+        way('HCl', 'less', 'H<sup>+</sup> and ' + io.OH + ' make water, which removes ' + io.OH + '. Q drops below ' + K + ', so more ' + fh('Mg(OH)2') + ' dissolves.', 'What does H<sup>+</sup> do to ' + io.OH + '?'),
+        way('NaOH', 'more', 'NaOH adds ' + io.OH + ', a common ion. Q rises above ' + K + ', so the equilibrium shifts left.', 'Is either ion of NaOH already in the equilibrium?'),
+        way(fh('MgCl2'), 'more', fh('MgCl2') + ' adds ' + io.Mg + ', a common ion. Q rises above ' + K + ', so the equilibrium shifts left.', 'Is either ion of ' + fh('MgCl2') + ' already in the equilibrium?'),
+        { lead: 'Dissolving ' + fh('PbI2') + ' takes in heat: heat + ' + fh('PbI2') + '(s) ⇌ ' + io.Pb + ' + 2 ' + io.I + '.' },
+        way('We cool a saturated solution. What happens to the solid?', 'more', 'Cooling removes heat, a “reactant”, so the equilibrium shifts left and ' + fh('PbI2') + ' crystals form.', 'Treat heat as a reactant. Which way does removing it shift the equilibrium?'),
+        { q: 'Which of these changes the value of ' + K + '?', pick: ['Adding KI', 'Adding acid', 'Heating'], correct: 2,
+          why: 'Only temperature changes ' + K + '. The other two change Q, and the equilibrium shifts until Q = ' + K + ' again.', hint: 'Which stress changes Q, and which changes ' + K + ' itself?' },
+        { lead: 'We add solid ' + fh('PbCl2') + ' to four beakers, until no more dissolves: ' + fh('PbCl2') + '(s) ⇌ ' + io.Pb + ' + 2 ' + io.Cl + '.' },
+        { q: 'In which solution does the LEAST ' + fh('PbCl2') + ' dissolve?', pick: ['0.10 M ' + fh('NaNO3'), '0.10 M NaCl', '0.10 M ' + fh('CaCl2'), '0.10 M ' + fh('Na2SO4')], correct: 2,
+          why: '0.10 M ' + fh('CaCl2') + ' gives 0.20 M ' + io.Cl + ': twice as much common ion as 0.10 M NaCl.', hint: 'Which solutions have a common ion? Which one has the most of it?' },
+        { q: 'In which solution does the MOST ' + fh('PbCl2') + ' dissolve?', pick: ['0.10 M ' + fh('NaNO3'), '0.10 M NaCl', '0.10 M ' + fh('CaCl2'), '0.10 M ' + fh('Na2SO4')], correct: 3,
+          why: io.SO4 + ' forms a solid with ' + io.Pb + ' (' + fh('PbSO4') + ' has low solubility), which removes ' + io.Pb + '. The equilibrium shifts right and more ' + fh('PbCl2') + ' dissolves.',
+          hint: 'Look for a solution that removes one of the ions. Check the solubility table.' }
+      ],
+      // the common ion in the I row; x is tiny next to it, so we leave it out (3.2's shortcut)
+      turnCommon: [
+        { q: 'What is the molar solubility of ' + fh('AgBr') + ' in 0.050 M NaBr?', unit: 'mol/L', answer: KS.AgBr / 0.050, sig: 2,
+          hint: 'Put 0.050 in the I row under ' + io.Br + '. Then x is tiny next to 0.050, so 0.050 + x ≈ 0.050.',
+          work: [ice(['AgBr(s)', io.Ag, io.Br], [['0', '0.050'], ['+x', '+x'], ['x', '0.050 + x']]),
+            K + ' = [' + io.Ag + '][' + io.Br + '] = (x)(0.050 + x) ≈ (x)(0.050)', 'x is tiny next to 0.050, so we leave it out',
+            'x = ' + F(s2(KS.AgBr), '0.050') + ' = ' + s2(KS.AgBr / 0.050) + ' mol/L'] },
+        { q: 'What is the molar solubility of ' + fh('PbI2') + ' in 0.050 M NaI?', unit: 'mol/L', answer: KS.PbI2 / 0.0025, sig: 2,
+          hint: 'Put 0.050 in the I row under ' + io.I + '. [' + io.I + '] is squared, and 2x is tiny next to 0.050.',
+          work: [ice([fh('PbI2') + '(s)', io.Pb, '2 ' + io.I], [['0', '0.050'], ['+x', '+2x'], ['x', '0.050 + 2x']]),
+            K + ' = [' + io.Pb + '][' + io.I + ']<sup>2</sup> = (x)(0.050 + 2x)<sup>2</sup> ≈ (x)(0.050)<sup>2</sup>', '2x is tiny next to 0.050, so we leave it out',
+            'x = ' + F(s2(KS.PbI2), '(0.050)<sup>2</sup>') + ' = ' + s2(KS.PbI2 / 0.0025) + ' mol/L'] },
+        { q: 'What is the molar solubility of ' + fh('Mg(OH)2') + ' in 0.020 M ' + fh('MgCl2') + '?', unit: 'mol/L', answer: Math.sqrt(KS.MgOH2 / 0.080), sig: 2, tol: 0.01,
+          hint: 'This time the common ion is ' + io.Mg + ': put 0.020 in its I row. [' + io.OH + '] = 2x, and x is tiny next to 0.020.',
+          work: [ice([fh('Mg(OH)2') + '(s)', io.Mg, '2 ' + io.OH], [['0.020', '0'], ['+x', '+2x'], ['0.020 + x', '2x']]),
+            K + ' = [' + io.Mg + '][' + io.OH + ']<sup>2</sup> = (0.020 + x)(2x)<sup>2</sup> ≈ (0.020)(4x<sup>2</sup>)', 'x is tiny next to 0.020, so we leave it out',
+            'x<sup>2</sup> = ' + F(s2(KS.MgOH2), '0.080') + ' = ' + s2(KS.MgOH2 / 0.080), 'x = ' + s2(Math.sqrt(KS.MgOH2 / 0.080)) + ' mol/L'] }
+      ],
+      // selective precipitation from the solubility table (Hebden III.5)
+      turnQual: [
+        { lead: 'A solution may contain ' + io.Pb + ', ' + io.Ca + ', or both. We test for one ion at a time.' },
+        { q: 'Which solution do we add first?', pick: [fh('Na2SO4'), 'NaCl', fh('Na2CO3')], correct: 1,
+          why: 'Only ' + io.Pb + ' forms a solid with ' + io.Cl + '. ' + fh('Na2SO4') + ' and ' + fh('Na2CO3') + ' form a solid with both ions, so a solid would not tell us which ion is there.',
+          hint: 'Look for an anion that forms a solid with only ONE of the two ions.' },
+        { q: 'We filter off any solid. Which solution tests the filtrate for ' + io.Ca + '?', pick: [fh('NaNO3'), 'NaCl', fh('Na2CO3')], correct: 2,
+          why: fh('CaCO3') + ' has low solubility. Any ' + io.Pb + ' is already on the filter paper, so a solid now can only mean ' + io.Ca + '.',
+          hint: 'Which anion forms a solid with ' + io.Ca + '?' },
+        { lead: 'A solution may contain any mix of ' + io.Zn + ', ' + io.Ca + ' and ' + io.Mg + '. We test for one ion at a time.' },
+        { q: 'Which solution do we add first?', pick: ['NaOH', fh('Na2S'), fh('Na2CO3')], correct: 1,
+          why: 'Only ' + io.Zn + ' forms a solid with ' + io.S + '. NaOH and ' + fh('Na2CO3') + ' form a solid with all three ions.',
+          hint: 'Find each anion\'s row in the solubility table. Which one forms a solid with only one of these three ions?' },
+        { q: 'We filter. Which solution do we add next?', pick: [fh('Na2SO4'), 'NaOH', fh('Na2CO3')], correct: 0,
+          why: 'Of the two ions left, only ' + io.Ca + ' forms a solid with ' + io.SO4 + '. NaOH and ' + fh('Na2CO3') + ' form a solid with both.',
+          hint: io.Zn + ' is gone. Which anion forms a solid with only one of ' + io.Ca + ' and ' + io.Mg + '?' },
+        { q: 'We filter again. Which solution tests for ' + io.Mg + '?', pick: ['NaCl', fh('Na2S'), 'NaOH'], correct: 2,
+          why: fh('Mg(OH)2') + ' has low solubility. ' + io.Mg + ' does not form a solid with ' + io.Cl + ' or ' + io.S + '.', hint: 'Which anion forms a solid with ' + io.Mg + '?' },
+        { lead: 'A solution has only one of these ions: ' + io.Pb + ', ' + io.Ca + ' or ' + io.Mg + '. We test separate samples of it.' },
+        { q: fh('Na2SO4') + ' gives a white solid, but NaCl gives no solid. Which ion is it?', pick: [io.Pb, io.Ca, io.Mg], correct: 1,
+          why: 'A solid with ' + io.SO4 + ' means ' + io.Pb + ' or ' + io.Ca + '. ' + io.Pb + ' would also form a solid with ' + io.Cl + ', so it is ' + io.Ca + '.',
+          hint: 'Which ions form a solid with ' + io.SO4 + '? Which of those would also form one with ' + io.Cl + '?' },
+        { q: fh('Na2SO4') + ' gives no solid, but NaOH gives a white solid. Which ion is it?', pick: [io.Pb, io.Ca, io.Mg], correct: 2,
+          why: io.Pb + ' and ' + io.Ca + ' would both form a solid with ' + io.SO4 + '. Only ' + io.Mg + ' stays dissolved, and ' + fh('Mg(OH)2') + ' has low solubility.',
+          hint: 'Which ion does NOT form a solid with ' + io.SO4 + '?' }
+      ],
+      // one reagent, two solids: Q = Ksp for each, solved for the ion we add (4.4)
+      turnFirst: [
+        { lead: io.Ag + ' is added slowly to a solution with 0.050 M ' + io.Br + ' and 0.050 M ' + io.I + '.' },
+        { q: 'At what [' + io.Ag + '] does ' + fh('AgI') + ' just start to form?', unit: 'mol/L', answer: KS.AgI / 0.050, sig: 2, hint: 'Set Q = ' + K + ' for AgI and solve for [' + io.Ag + '].',
+          work: ['Q = [' + io.Ag + '][' + io.I + '] = ' + K, '[' + io.Ag + '] = ' + F(s2(KS.AgI), '0.050') + ' = ' + s2(KS.AgI / 0.050) + ' M'] },
+        { q: 'At what [' + io.Ag + '] does ' + fh('AgBr') + ' just start to form?', unit: 'mol/L', answer: KS.AgBr / 0.050, sig: 2, hint: 'Set Q = ' + K + ' for AgBr and solve for [' + io.Ag + '].',
+          work: ['Q = [' + io.Ag + '][' + io.Br + '] = ' + K, '[' + io.Ag + '] = ' + F(s2(KS.AgBr), '0.050') + ' = ' + s2(KS.AgBr / 0.050) + ' M'] },
+        { q: 'Which solid forms first?', pick: ['AgI', 'AgBr'], correct: 0,
+          why: 'AgI starts at a much smaller [' + io.Ag + ']. As ' + io.Ag + ' is added, its concentration reaches ' + s2(KS.AgI / 0.050) + ' M long before ' + s2(KS.AgBr / 0.050) + ' M.',
+          hint: 'As ' + io.Ag + ' is added, [' + io.Ag + '] climbs from zero. Which value does it reach first?' },
+        { lead: io.Pb + ' is added slowly to a solution with 0.10 M ' + io.Cl + ' and 0.10 M ' + io.SO4 + '.' },
+        { q: 'At what [' + io.Pb + '] does ' + fh('PbSO4') + ' just start to form?', unit: 'mol/L', answer: KS.PbSO4 / 0.10, sig: 2, hint: 'Set Q = ' + K + ' for ' + fh('PbSO4') + ' and solve for [' + io.Pb + '].',
+          work: ['Q = [' + io.Pb + '][' + io.SO4 + '] = ' + K, '[' + io.Pb + '] = ' + F(s2(KS.PbSO4), '0.10') + ' = ' + s2(KS.PbSO4 / 0.10) + ' M'] },
+        { q: 'At what [' + io.Pb + '] does ' + fh('PbCl2') + ' just start to form?', unit: 'mol/L', answer: KS.PbCl2 / 0.010, sig: 2, hint: 'Set Q = ' + K + ' for ' + fh('PbCl2') + '. [' + io.Cl + '] is squared.',
+          work: ['Q = [' + io.Pb + '][' + io.Cl + ']<sup>2</sup> = ' + K, '[' + io.Pb + '] = ' + F(s2(KS.PbCl2), '(0.10)<sup>2</sup>') + ' = ' + s2(KS.PbCl2 / 0.010) + ' M'] },
+        { q: 'For which [' + io.Pb + '] does ' + fh('PbSO4') + ' precipitate, but not ' + fh('PbCl2') + '?',
+          pick: ['Less than ' + s2(KS.PbSO4 / 0.10) + ' M', 'Between ' + s2(KS.PbSO4 / 0.10) + ' M and ' + s2(KS.PbCl2 / 0.010) + ' M', 'More than ' + s2(KS.PbCl2 / 0.010) + ' M'], correct: 1,
+          why: 'Above ' + s2(KS.PbSO4 / 0.10) + ' M, Q is greater than ' + K + ' for ' + fh('PbSO4') + '. Below ' + s2(KS.PbCl2 / 0.010) + ' M, Q is still less than ' + K + ' for ' + fh('PbCl2') + '.',
+          hint: 'A solid forms once [' + io.Pb + '] is above its start value. Where is one above and the other still below?' }
+      ]
+    };
+  })());
   const sub = s => s.replace(/([A-Za-z)])([₀-₉]+)/g, (m, a, d) => a + '<sub>' + [...d].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>');
 
   // ---------- section presets ----------
@@ -160,6 +434,7 @@
     'p1-conc': { tabs: [
       { id: 'mass', label: 'Concentration', pic: 'concMass', steps: 'concMass', aria: 'A balance reads 2.00 g of sodium chloride; the solid is tipped into a volumetric flask, dissolved and made up to the 250.0 mL line.' },
       { id: 'dilute', label: 'Dilution', pic: 'concDilute', steps: 'concDilute', aria: 'A beaker holds 0.100 M potassium iodide. Step by step, a pipette moves 50.0 mL of it into a volumetric flask, water is added to the 250.0 mL line, and the concentration drops to 0.0200 M.' }] },
+    'p1-conc-practice': { kind: 'practice', items: 'concDil', aria: 'Three practice problems to type answers into: make a solution from a mass, find an ion concentration, then dilute it.' },
     'p1-rules': { kind: 'rules', aria: 'Twelve ionic compounds to sort as soluble or low solubility, using the Data Booklet.' },
     'p1-saturated': { scene: { salt: 'AgCl', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, hint: true,
       aria: 'A beaker of water with silver chloride added a scoop at a time, and a zoomed window of the ions.' },
@@ -173,12 +448,13 @@
       aria: 'Saturated silver chloride: the window shows equal numbers of silver and chloride ions.' },
     'p1-pbi2': { scene: { salt: 'PbI2', scoops: 3, settle: true }, chips: ['pbi2'], readout: ['s', 'cat', 'an', 'ksp'], steps: 'pbi2', readoutLast: true, iceScene: true, notes: true, hint: true,
       aria: 'Saturated lead(II) iodide: the window shows two iodide ions for every lead ion.' },
-    'p1-lab': { tabs: [
-      { id: 'mass', label: 'Mass', pic: 'labMass', steps: 'labMass', aria: '250.0 mL of saturated magnesium hydroxide is evaporated; the white residue weighs 1.63 mg.' },
-      { id: 'cond', label: 'Conductivity', pic: 'labCond', steps: 'labCond', aria: 'A calibration line of conductivity against concentration; the saturated solution reads 56 microsiemens per centimetre, which is 1.12 times 10 to the minus 4 moles per litre.' },
-      { id: 'ion', label: 'pH probe', pic: 'labPH', steps: 'labIon', aria: 'A pH probe in neutral water reads 7.000. Magnesium hydroxide is added a little at a time and the pH climbs on a graph of pH against time, then levels off at 10.350 once the solution is saturated and extra solid stays on the bottom.' }] },
+    'p1-lab': { pic: 'labTitr', steps: 'labTitr',
+      aria: 'Excess calcium hydroxide stirred in water is poured through a filter. A pipette moves 25.00 mL of the clear filtrate into a flask and phenolphthalein turns it pink. 0.0500 M hydrochloric acid from a burette goes in until the pink just disappears: the burette reads 0.40 mL at the start and 21.00 mL at the end.' },
     'p1-try': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, check: true, link: ['sandbox.html', 'Open the Sandbox'], hint: true,
-      aria: 'A beaker for lead(II) iodide; add scoops until solid stays on the bottom.' }
+      aria: 'A beaker for lead(II) iodide; add scoops until solid stays on the bottom.' },
+    'p1-turn': { kind: 'practice', tabs: [
+      { id: 'ksp', label: 'K<sub>sp</sub> to solubility', items: 'turnKsp', aria: 'Three practice problems to type answers into: from Ksp to molar solubility, an ion concentration, g/L and a mass.' },
+      { id: 'back', label: 'Solubility to K<sub>sp</sub>', items: 'turnBack', aria: 'Three practice problems to type answers into: from a measured solubility or ion concentration back to Ksp.' }] }
   };
 
   // ================= Part 2: Q vs Ksp =================
@@ -299,7 +575,10 @@
       { id: 'm4', label: 'Mix 4', mix: MIX.m4, chips: ['m4'], buttons: ['mix', 'reset'], aria: '20.0 mL of silver nitrate and 80.0 mL of potassium chromate.' }] },
     'p2-evidence': { kind: 'tubes', chips: ['e1', 'e2', 'e3'], aria: 'Three test tubes, each 50.0 mL of lead(II) nitrate mixed with 50.0 mL of potassium iodide. Tube 1, 0.0020 M with 0.0030 M, stays clear. Tube 2, 0.10 M with 0.10 M, has a yellow solid at the bottom. Tube 3, 0.0024 M with 0.0056 M, has a faint yellow haze.' },
     'p2-try': { mix: MIX.trap, buttons: ['mix', 'reset'], check: true, link: ['sandbox.html', 'Open the Sandbox'],
-      aria: 'Lead(II) nitrate and potassium iodide ready to mix.' }
+      aria: 'Lead(II) nitrate and potassium iodide ready to mix.' },
+    'p2-turn': { kind: 'practice', tabs: [
+      { id: 'mix', label: 'Will a solid form?', items: 'turnMix', aria: 'Three mixing problems: the concentrations after mixing, Q, and whether a solid forms.' },
+      { id: 'start', label: 'Just starts to form', items: 'turnStart', aria: 'Three problems: the ion concentration where a solid just starts to form, Q = Ksp.' }] }
   });
 
 
@@ -348,7 +627,10 @@
       aria: 'A saturated salt that follows the chosen prediction card. After the reveal, Run it makes that change.' },
     'p3-try': { scene: { scoops: 12, settle: true }, salts: ['PbI2', 'MgOH2', 'CaCO3'], buttons: ['common', 'acid', 'heat', 'reset'], check: true,
       readout: ['s', 'cat', 'an', 'solid'], link: ['sandbox.html', 'Open the Sandbox'],
-      aria: 'A saturated salt with three stresses: add a common ion, add acid, heat.' }
+      aria: 'A saturated salt with three stresses: add a common ion, add acid, heat.' },
+    'p3-turn': { kind: 'practice', tabs: [
+      { id: 'shift', label: 'Which way?', items: 'turnShift', aria: 'Questions with choices: what happens to the solid in a saturated solution when an ion is added or removed, or the temperature changes.' },
+      { id: 'common', label: 'Common ion', items: 'turnCommon', aria: 'Three practice problems to type answers into: the molar solubility of a salt in a solution with a common ion.' }] }
   });
 
 
@@ -459,7 +741,10 @@
       aria: 'An unknown that may contain lead, strontium and magnesium ions. The experiment as a flowchart beside a test tube that follows it: potassium iodide, filter, sodium sulphate, filter, then sodium hydroxide.' },
     'p4-careers': { kind: 'careers', aria: 'Four career tiles: water-quality technician, mining assayer, forensic chemist, environmental lab analyst.' },
     'p4-action': { pic: 'tap', steps: 'action', fixedChecks: 'action', chipsAfter: ['p4note'],
-      aria: 'A tap above a test tube. Potassium iodide is added and the tube stays clear; on the check, Q is just above Ksp.' }
+      aria: 'A tap above a test tube. Potassium iodide is added and the tube stays clear; on the check, Q is just above Ksp.' },
+    'p4-turn': { kind: 'practice', tabs: [
+      { id: 'qual', label: 'Which reagent?', items: 'turnQual', aria: 'Questions with choices: which solution to add, and in what order, to test for one ion at a time.' },
+      { id: 'first', label: 'One and not the other', items: 'turnFirst', aria: 'Two problems: the concentration where each solid just starts to form, which forms first, and the range where only one forms.' }] }
   });
   // 4.4: the example unknown (Pb²⁺ and Mg²⁺) at each line of the walk-through
   function walkData() {
@@ -569,7 +854,7 @@
     }
     if (!p.tabs) return;
     p.tabs.forEach((t, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t.label;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.innerHTML = t.label; // our own labels (K<sub>sp</sub>)
       b.setAttribute('aria-pressed', String(i === 0));
       b.addEventListener('click', () => { cur.tabIdx = i; syncTabs(); loadTab(); });
       host.appendChild(b);
@@ -579,18 +864,27 @@
     Array.from($('tabs').children).forEach((b, i) => b.setAttribute('aria-pressed', String(b.dataset.salt ? b.dataset.salt === cur.salt : i === cur.tabIdx)));
   }
 
-  // one tab (or the whole preset when there are no tabs)
+  // the prediction cards' answers stay when the student moves on and comes back, until the tab is closed
+  // (assets/answer-keep.js). "Run it" starts the simulation, so it is not played back.
+  const keep = window.AnswerKeep ? AnswerKeep.create({ questions: '.chip-card, .st-prac', skip: '.chip-run' }) : null;
   function loadTab() {
+    if (keep) keep.close();
+    buildTab();
+    if (keep && active) keep.open(active.id + '|' + cur.tabIdx, [tools, $('html')]);
+  }
+  // one tab (or the whole preset when there are no tabs)
+  function buildTab() {
     clearStage();
     const p = cur.preset, t = p.tabs ? p.tabs[cur.tabIdx] : p;
     cur.view = t; cur.scenes = []; cur.picMarks = new Set(); cur.readout = null; cur.check = null; cur.steps = null; cur.mix = null; cur.tubes = null;
     cur.salt = p.salts ? p.salts[0] : t.scene && t.scene.salt; cur.hot = false; cur.acted = new Set(); cur.run++; cur.tempTable = null; cur.readoutHost = null; cur.fixed = null; cur.walk = null; cur.pstage = null; cur.icePhase = null; cur.liveIce = null; cur.compare = null; cur.anim = 0; cur.drop = -1; cur.t0 = performance.now();
-    cur.stage = (t.pic === 'concDilute' || t.pic === 'concMass' || t.pic === 'labCond' || t.pic === 'isolate' || t.pic === 'silver') ? { shown: 0, at: performance.now() } : null; // a picture that moves one stage per worked step
+    cur.stage = (t.pic === 'concDilute' || t.pic === 'concMass' || t.pic === 'labTitr' || t.pic === 'isolate' || t.pic === 'silver') ? { shown: 0, at: performance.now() } : null; // a picture that moves one stage per worked step
     cv.setAttribute('aria-label', t.aria || p.aria || '');
     $('sgGrid').classList.toggle('no-tools', false);
     if (p.kind === 'brief') return loadBrief(p);
     if (p.kind === 'rules') return loadRules();
     if (p.kind === 'careers') return loadCareers();
+    if (p.kind === 'practice') return loadPractice(p);
     if (t.qual) cur.scenes = [makeQualScene()];
     if (t.pic === 'walk') cur.walk = walkData();
     if (t.scene) cur.scenes = [sceneNow()];
@@ -1072,6 +1366,15 @@
     $('html').appendChild(wrap);
     $('sgGrid').classList.add('no-tools');
   }
+  // typed practice problems fill the stage (StPractice: Check, a sig fig note, and "Show the answer" one line at a time)
+  function loadPractice(p) {
+    $('cvWrap').hidden = true; $('html').hidden = false;
+    const wrap = document.createElement('div'); wrap.className = 'sg-practice';
+    $('html').appendChild(wrap);
+    const key = (p.tabs ? p.tabs[cur.tabIdx] : p).items; // Your Turn: one problem set per tab
+    if (window.StPractice && PRACTICE[key]) StPractice.render(wrap, PRACTICE[key]);
+    $('sgGrid').classList.add('no-tools');
+  }
   // no table on the stage (teacher, 2026-11-18): students use the Data Booklet, and the cards fill the stage
   function loadRules() {
     $('cvWrap').hidden = true; $('html').hidden = false;
@@ -1125,9 +1428,7 @@
     else if (v.pic === 'concMass') Pic.concMass(g, cur.picMarks, T, { shown: cur.stage.shown, k: (performance.now() - cur.stage.at) / 1000 });
     else if (v.pic === 'cave' || v.pic === 'kettle' || v.pic === 'antacid') Pic[v.pic](g, cur.picMarks, T, (D.GUIDE.observations.find(o => o.id === v.id) || {}).line);
     else if (v.pic === 'concDilute') Pic.concDilute(g, cur.picMarks, T, { shown: cur.stage.shown, k: (performance.now() - cur.stage.at) / 1000 });
-    else if (v.pic === 'labMass') Pic.labMass(g, cur.picMarks, T);
-    else if (v.pic === 'labPH') Pic.labPH(g, cur.picMarks, cur.steps && cur.steps.index > 0 ? null : T); // the steps start from the finished reading
-    else if (v.pic === 'labCond') Pic.labConductivity(g, cur.picMarks, T, { shown: cur.stage.shown, k: (performance.now() - cur.stage.at) / 1000 });
+    else if (v.pic === 'labTitr') Pic.labTitration(g, cur.picMarks, T, { shown: cur.stage.shown, k: (performance.now() - cur.stage.at) / 1000 });
     else if (v.pic === 'unknown') Pic.unknown(g, cur.picMarks, T);
     else if (v.pic === 'isolate') Pic.isolate(g, cur.picMarks, T, picStage(), { yellow: tok('--ppt-pbi2'), white: tok('--ppt-white') });
     else if (v.pic === 'silver') Pic.silverOrder(g, cur.picMarks, T, picStage(), { agbr: tok('--ppt-agbr'), agcl: tok('--ppt-white') });
@@ -1163,7 +1464,7 @@
   // the drawn stories (SolPictures.END): which one this tab shows
   function storyEnd() {
     if (!cur) return null;
-    const key = cur.preset.kind === 'tubes' ? 'tubes' : cur.view && cur.view.pic === 'labCond' ? 'labCond' : cur.view && cur.view.pic;
+    const key = cur.preset.kind === 'tubes' ? 'tubes' : cur.view && cur.view.pic;
     return key && Pic.END[key] != null ? Pic.END[key] : null;
   }
   cv.addEventListener('click', () => {
@@ -1230,7 +1531,7 @@
     group: el => partTitle(el.dataset.part)
   });
   function next() {
-    if (cur && cur.steps && cur.steps.index < STEPS[(cur.view.steps || cur.preset.steps)].length) { cur.steps.next(); return; }
+    if (cur && cur.steps && cur.steps.index < cur.steps.length) { cur.steps.next(); return; }   // length: with the last check
     if (cur && cur.preset.tabs && cur.tabIdx < cur.preset.tabs.length - 1) { cur.tabIdx++; syncTabs(); loadTab(); return; }
     stepBeat(1);
   }

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Crystal Structures: screenshot harness (dev)</title>
+  <!-- Opens the Crystal Structures Guide at one section and presses its buttons in order, for screenshots:
+       .claude/scripts/run-page.sh "chemistry-11h/imf/dev/crystals-check.html?s=cr-ionic&do=tHit" --shot out.png
+       s     section id (default cr-what)
+       do    comma list of steps, each an id to click (tHit, tHeat, tConduct, tReset, learnToggle) or optN (Nth example
+             button), with an optional :ms wait after it (default 2500)
+       theme dark | light
+       fw    frame width in px (e.g. 390, for a phone, when printing instead of screenshotting)
+       page  another page to open instead (e.g. ../guide.html), for comparing
+       js    an expression run in the frame once the steps are done (d = its document, w = its window); its value is printed
+       probe a selector: its HTML is written under the frame once the steps are done (run without --shot to read it) -->
+  <style>html,body{margin:0;height:100%;}iframe{display:block;border:0;width:100%;height:100%;}</style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <iframe id="f" title="Crystal Structures Guide"></iframe>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const f = document.getElementById('f');
+    if (q.get('fw')) f.style.width = q.get('fw') + 'px';
+    f.src = (q.get('page') || '../crystals.html') + '?frames=timer' + (q.get('theme') ? '&theme=' + q.get('theme') : '') + '#' + (q.get('s') || 'cr-what');
+    f.addEventListener('load', () => {
+      const d = f.contentDocument;
+      let at = 700;
+      (q.get('do') || '').split(',').filter(Boolean).forEach(step => {
+        const [what, wait] = step.split(':');
+        setTimeout(() => {
+          if (/^opt\d+$/.test(what)) d.querySelectorAll('#altPairRow button')[+what.slice(3)].click();
+          else d.getElementById(what).click();
+        }, at);
+        at += +(wait || 2500);
+      });
+      if (q.get('js')) setTimeout(() => {
+        const w = f.contentWindow, out = document.createElement('pre');
+        let v;
+        try { v = new Function('d', 'w', 'return (' + q.get('js') + ')')(d, w); } catch (e) { v = 'error ' + e.message; }
+        out.textContent = 'PROBE ' + (typeof v === 'string' ? v : JSON.stringify(v));
+        document.body.appendChild(out);
+      }, at + 300);
+      if (q.get('probe')) setTimeout(() => {
+        const out = document.createElement('pre');
+        out.textContent = 'PROBE ' + Array.from(d.querySelectorAll(q.get('probe'))).map(n => n.outerHTML).join('\n');
+        document.body.appendChild(out);
+      }, at + 300);
+    });
+  </script>
+</body>
+</html>

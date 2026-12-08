@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Dev only until the teacher says to wire it: not linked from the hub, not in the sitemap. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gas Chemistry Guide: Gas Variables, the Gas Laws, Partial Pressures and KMT | Chemistry 11H</title>
+  <meta name="description" content="Guided lessons on gases: pressure, volume, temperature and amount, the gas laws as one equation (PV = nRT), gas stoichiometry, partial pressures, collecting a gas over water, and the kinetic molecular theory.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/chemistry-11h/gases/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Gas Chemistry Guide: Gas Variables, the Gas Laws, Partial Pressures and KMT | Chemistry 11H">
+  <meta property="og:description" content="Guided lessons on gases: pressure, volume, temperature and amount, the gas laws as one equation (PV = nRT), gas stoichiometry, partial pressures, collecting a gas over water, and the kinetic molecular theory.">
+  <meta property="og:url" content="https://atomicsimulations.ca/chemistry-11h/gases/guide.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Gas Chemistry Guide: Gas Variables, the Gas Laws, Partial Pressures and KMT | Chemistry 11H", "url": "https://atomicsimulations.ca/chemistry-11h/gases/guide.html", "description": "Guided lessons on gases: pressure, volume, temperature and amount, the gas laws as one equation (PV = nRT), gas stoichiometry, partial pressures, collecting a gas over water, and the kinetic molecular theory.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=8">
+  <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=48">
+  <link rel="stylesheet" href="../stoichiometry/assets/st.css?v=27">
+  <link rel="stylesheet" href="assets/gas.css?v=3">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide st-guide">
+    <div class="top-nav">
+      <a href="../index.html" class="back-link">← Chemistry 11H</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Unit 5 · Gas Chemistry</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Gas Chemistry</h1>
+      <p>A gas has no shape or volume of its own, but we can still describe it exactly with four measurements: pressure, volume, temperature and amount. In this guide, we will find out how those four are tied together, use one equation to predict what a gas will do, and see why gases behave the way they do.</p>
+      <p class="guide-hero-note">Each Part is one lesson, with practice questions at the end. Answers stay until this tab is closed.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p1-brief"><span class="pp-title">Part 5.1: States of Matter</span><span class="pp-teaser">Solids, liquids and gases, what we can measure, pressure and kelvin.</span></a>
+      <a href="#p2-brief"><span class="pp-title">Part 5.2: Gas Variables</span><span class="pp-teaser">Five experiments: what we change, what changes, and what stays constant.</span></a>
+      <a href="#p3-brief"><span class="pp-title">Part 5.3: The Gas Laws</span><span class="pp-teaser">Boyle’s, Charles’s, Gay-Lussac’s and Avogadro’s laws, then PV = nRT.</span></a>
+      <a href="#p4-brief"><span class="pp-title">Part 5.4: Using the Gas Laws</span><span class="pp-teaser">STP, finding R, and two situations with the equations stacked.</span></a>
+      <a href="#p5-brief"><span class="pp-title">Part 5.5: Gas Stoichiometry</span><span class="pp-teaser">The stoichiometry bridge, with litres of gas at the end.</span></a>
+      <a href="#p6-brief"><span class="pp-title">Part 5.6: Partial Pressures</span><span class="pp-teaser">Mixtures of gases, mole fractions, and real gases.</span></a>
+      <a href="#p7-brief"><span class="pp-title">Part 5.7: Collecting Gas over Water</span><span class="pp-teaser">Two gases in the tube, and how temperature changes the result.</span></a>
+      <a href="#p8-brief"><span class="pp-title">Part 5.8: KMT of Gases</span><span class="pp-teaser">Molecule speeds, u<sub>rms</sub>, and why real gases are not ideal.</span></a>
+    </nav>
+
+    <!-- Each Part: Before we begin runs the full page width, then its sections with the stage beside them.
+         The one stage moves into the dock of the Part being read (ab-guide.js). -->
+    <!-- ================= Part 5.1 ================= -->
+    <section class="guide-part" id="part-1" aria-labelledby="p1-title">
+    <article class="guide-beat brief-beat" id="p1-brief" data-nav="Part 5.1: Before we begin" data-badge="Part 5.1: Before we begin">
+      <h2 id="p1-title">Part 5.1: States of Matter</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will review KMT, IMF, and how to visualize the way atoms and molecules interact.</li>
+            <li>We will think about experimental variables of different states of matter.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Communicating:</strong> Formulate physical or mental theoretical models to describe a phenomenon.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p1-states" data-nav="Solids, liquids and gases" data-badge="Solids, liquids and gases">
+          <h2>Solids, Liquids and Gases</h2>
+          <p>Last year, we learned that all matter is made of particles that are always moving. Last unit, we learned that intermolecular forces (IMF) hold those particles close together.</p>
+          <p><strong>Solid:</strong> the particles are held in place and only vibrate. A solid keeps its own shape and volume.<br>
+          <strong>Liquid:</strong> the particles are still close, but slide past one another. A liquid keeps its volume, but takes the shape of its container.<br>
+          <strong>Gas:</strong> the particles are far apart and move fast in straight lines until they hit something. A gas fills its whole container, so it has no shape or volume of its own.</p>
+          <p>The simulation shows water as a solid, a liquid and a gas.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-measure" data-nav="What can we measure?" data-badge="What can we measure?">
+          <h2>What Can We Measure?</h2>
+          <p>In an experiment, we measure the things that describe our sample. These are our variables.</p>
+          <p><strong>Solids and liquids:</strong> we measure mass, volume and temperature. We can also describe their density, colour, smell and shape, how hard a solid is, how easily a liquid pours (viscosity), and the temperature where each one melts or boils.<br>
+          <strong>Gases:</strong> a gas spreads out to fill its container, so its volume is the volume of the container. That means we need four variables to describe a gas:</p>
+          <p><strong>P:</strong> pressure<br>
+          <strong>V:</strong> volume<br>
+          <strong>T:</strong> temperature<br>
+          <strong>n:</strong> amount of gas, in moles</p>
+          <p>We can still describe a gas’s density, colour and smell, but P, V, T and n are the four we will use all unit.</p>
+          <p>In the simulation, click the “Next step” button to see what we can measure for a solid, a liquid and then a gas.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-pressure" data-nav="Pressure" data-badge="Pressure">
+          <h2>Pressure</h2>
+          <p><strong>Pressure:</strong> the force of the gas particles hitting a surface, spread over its area: <strong><i>P</i> = <i>F</i>/<i>A</i></strong>. The more often and the harder they hit, the higher the pressure.</p>
+          <p>The air around us has pressure too. Air particles are always hitting everything around us, including us.</p>
+          <p><strong>Barometer:</strong> a tube of mercury standing upside down in a dish of mercury. There is no air at the top of the tube, so nothing pushes down on the column. The air particles hit the mercury in the dish and push it down, which holds the column up.<br>
+          <strong>Sea level:</strong> the air holds up a column of mercury 760 mm tall, so 760 mmHg = 1 atm.<br>
+          <strong>High on a mountain:</strong> there is less air above us, so fewer air particles hit the mercury. The pressure is lower and the column is shorter.</p>
+          <p><strong>Manometer:</strong> a U-tube of mercury that measures the pressure of a gas. One side is joined to the gas. The mercury sits lower on the side that pushes harder.<br>
+          <strong>Closed-end:</strong> the other side is sealed, with a vacuum above the mercury, so nothing pushes back. The difference in height, in mm, is the pressure of the gas, in mmHg.<br>
+          <strong>Open-end:</strong> the other side is open to the air. The difference in height, in mm, is the difference between the pressure of the gas and the air pressure, in mmHg.</p>
+          <p><strong>Units:</strong> 1 atm = 101.3 kPa = 760 mmHg. We change between them with unit analysis.</p>
+          <p>In the simulation, click the “Next step” button to see the hits on a wall, then two barometers, at sea level and high on a mountain, then a closed-end manometer and three open-end manometers. Then try the “atm, kPa, mmHg” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-kelvin" data-nav="Temperature in kelvin" data-badge="Temperature in kelvin">
+          <h2>Temperature in Kelvin</h2>
+          <p><strong>Temperature:</strong> tells us how fast the particles are moving on average. The colder the gas, the slower the particles.</p>
+          <p><strong>Absolute zero:</strong> 0 K, or −273 °C, the coldest anything can be. The kelvin scale starts there, so it never goes below zero.</p>
+          <p><strong>Kelvin:</strong> K = °C + 273. For every gas calculation, the temperature must be in kelvin.</p>
+          <p>In the simulation, click the “Next step” button to cool a gas down to absolute zero, where the particles stop moving, then heat it to 100 °C.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p1-practice" data-nav="Practice: pressure and temperature" data-badge="Practice: pressure and temperature">
+          <h2>Practice: Pressure and Temperature</h2>
+          <p>Now it is your turn. Use 1 atm = 101.3 kPa = 760 mmHg and K = °C + 273.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. If you get stuck, “Show the answer” works through it one line at a time.</p>
+          <p class="st-practice-note">A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.2 ================= -->
+    <section class="guide-part part-start" id="part-2" aria-labelledby="p2-title">
+    <article class="guide-beat brief-beat" id="p2-brief" data-nav="Part 5.2: Before we begin" data-badge="Part 5.2: Before we begin">
+      <h2 id="p2-title">Part 5.2: Gas Variables</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We uncover the relationship between different variables we use to experiment with gases and think about some practical uses for those relationships.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> Implement multiple strategies to solve problems in real-life, applied, and conceptual situations.</li>
+            <li><strong>Evaluating:</strong> Evaluate the validity and limitations of a model or analogy in relation to the phenomenon modelled.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p2-why" data-nav="How do gases behave?" data-badge="How do gases behave?">
+          <h2>How Do Gases Behave?</h2>
+          <p>A helium balloon looks different on a hot summer day than in a snowstorm. A latex balloon can stretch, but a foil balloon can’t.</p>
+          <p>Predict what will happen to each balloon, then click the “Next step” button in the simulation to take them outside.</p>
+          <p>In this Part, we will run five experiments to find out why. In each one, we change one variable and watch what happens to the others.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-expA" data-nav="Experiment A: adding gas to a rigid container" data-badge="Experiment A: adding gas to a rigid container">
+          <h2>Experiment A: Adding Gas to a Rigid Container</h2>
+          <p><strong>Model 1:</strong> a rigid flask. It can’t stretch, so its volume can’t change.</p>
+          <p><strong>Independent variable:</strong> what we change.<br>
+          <strong>Dependent variable:</strong> what changes because of it.<br>
+          <strong>Constant:</strong> what stays the same. Each constant variable shows a lock.</p>
+          <p>In the simulation, answer the prediction first. Then move the slider (or click the “Next step” button) to pump in more gas, and watch the readings fill in. Then name the variables in the “Name the variables” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-expB" data-nav="Experiment B: heating a gas in a rigid container" data-badge="Experiment B: heating a gas in a rigid container">
+          <h2>Experiment B: Heating a Gas in a Rigid Container</h2>
+          <p>Same rigid flask, same amount of gas. This time, we heat it.</p>
+          <p>In the simulation, answer the prediction, then move the slider to heat the gas. Compare the temperature and the pressure in each reading.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-pressure" data-nav="What makes pressure?" data-badge="What makes pressure?">
+          <h2>What Makes Pressure?</h2>
+          <p>Experiments A and B raised the pressure in two different ways.</p>
+          <p><strong>More particles:</strong> the walls are hit more often.<br>
+          <strong>Hotter particles:</strong> the walls are hit more often and harder.</p>
+          <p><strong>Inside and outside:</strong> a rigid container can hold a pressure inside that is different from the pressure outside. A flexible container, like a balloon, can’t. It stretches or shrinks until the pressure inside matches the pressure outside.</p>
+          <p>In the simulation, click the “Next step” button to add particles, then to heat them. Watch the count of hits.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-expC" data-nav="Experiment C: adding gas to a balloon" data-badge="Experiment C: adding gas to a balloon">
+          <h2>Experiment C: Adding Gas to a Balloon</h2>
+          <p><strong>Model 2:</strong> a balloon, a flexible container. The pressure inside always matches the 1 atm outside.</p>
+          <p>In the simulation, answer the prediction, then move the slider to pump in more gas. This time, watch the volume.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-expD" data-nav="Experiment D: heating a gas in a balloon" data-badge="Experiment D: heating a gas in a balloon">
+          <h2>Experiment D: Heating a Gas in a Balloon</h2>
+          <p>Same balloon, same amount of gas. This time, we heat it.</p>
+          <p>In the simulation, answer the prediction, then move the slider to heat the gas. Compare this with Experiment B: what changes now instead of the pressure?</p>
+        </article>
+
+        <article class="guide-beat" id="p2-expE" data-nav="Experiment E: lowering the pressure outside" data-badge="Experiment E: lowering the pressure outside">
+          <h2>Experiment E: Lowering the Pressure Outside</h2>
+          <p>We put the balloon inside a bell jar and pump the air out of the jar. The pressure on the outside of the balloon drops, and so does the pressure inside it.</p>
+          <p>In the simulation, answer the prediction, then move the slider to pump the air out. Watch what happens to the volume as the pressure goes down.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-five" data-nav="Directly or inversely proportional?" data-badge="Directly or inversely proportional?">
+          <h2>Directly or Inversely Proportional?</h2>
+          <p>Each experiment linked two variables. Each pair is one of two kinds.</p>
+          <p><strong>Directly proportional:</strong> both go up together. Double one, and the other doubles. The graph is a straight line going up.<br>
+          <strong>Inversely proportional:</strong> one goes up as the other goes down. Double one, and the other halves. The graph is a curve going down.</p>
+          <p>For example: in Experiment E, half the pressure gave twice the volume. Therefore pressure and volume are inversely proportional.</p>
+          <p>In the simulation, click the “Next step” button to graph each experiment.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-limits" data-nav="Where does the model break?" data-badge="Where does the model break?">
+          <h2>Where Does the Model Break?</h2>
+          <p>Our model treats gas particles as tiny, never attracting each other, in containers that never fail. Real life has limits.</p>
+          <p><strong>Containers:</strong> a balloon can only stretch so far before it pops, and a rigid tank can burst.<br>
+          <strong>Cold:</strong> cool a gas enough, and the IMF pull the particles together into a liquid.<br>
+          <strong>Squeezed:</strong> squeeze a gas hard enough, and the particles themselves take up a real share of the space.</p>
+          <p>In the simulation, click the “Next step” button to see each one.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p2-practice" data-nav="Practice: gas variables" data-badge="Practice: gas variables">
+          <h2>Practice: Gas Variables</h2>
+          <p>Now it is your turn. Click an answer for each question. The box turns green with a reason, or red with a hint.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.3 ================= -->
+    <section class="guide-part part-start" id="part-3" aria-labelledby="p3-title">
+    <article class="guide-beat brief-beat" id="p3-brief" data-nav="Part 5.3: Before we begin" data-badge="Part 5.3: Before we begin">
+      <h2 id="p3-title">Part 5.3: The Gas Laws</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We uncover the relationship between different variables we use to experiment with gases and think about some practical uses for those relationships.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> Implement multiple strategies to solve problems in real-life, applied, and conceptual situations.</li>
+            <li><strong>Evaluating:</strong> Evaluate the validity and limitations of a model or analogy in relation to the phenomenon modelled.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p3-boyle" data-nav="Boyle’s law" data-badge="Boyle’s law">
+          <h2>Boyle’s Law</h2>
+          <p><strong>Boyle’s law:</strong> at constant temperature and amount of gas, pressure and volume are inversely proportional.</p>
+          <p>Squeeze a gas into half the room, and the particles hit the walls twice as often. Therefore the pressure doubles.</p>
+          <p>In the simulation, guess the graph first. Then click the “Next step” button to push in the syringe and plot each reading.</p>
+        </article>
+
+        <article class="guide-beat" id="p3-charles" data-nav="Charles’s law" data-badge="Charles’s law">
+          <h2>Charles’s Law</h2>
+          <p><strong>Charles’s law:</strong> at constant pressure and amount of gas, volume and kelvin temperature are directly proportional.</p>
+          <p>If we follow the line back, the volume reaches zero at 0 K (−273 °C). That is why gas calculations always use kelvin.</p>
+          <p>In the simulation, guess the graph first. Then click the “Next step” button to heat the gas and plot each reading.</p>
+        </article>
+
+        <article class="guide-beat" id="p3-gay" data-nav="Gay-Lussac’s law" data-badge="Gay-Lussac’s law">
+          <h2>Gay-Lussac’s Law</h2>
+          <p><strong>Gay-Lussac’s law:</strong> at constant volume and amount of gas, pressure and kelvin temperature are directly proportional.</p>
+          <p>This is Experiment B with a name: a rigid container, heated.</p>
+          <p>In the simulation, guess the graph first. Then click the “Next step” button to heat the cylinder and plot each reading.</p>
+        </article>
+
+        <article class="guide-beat" id="p3-avogadro" data-nav="Avogadro’s law" data-badge="Avogadro’s law">
+          <h2>Avogadro’s Law</h2>
+          <p><strong>Avogadro’s law:</strong> at constant pressure and temperature, volume and the amount of gas are directly proportional.</p>
+          <p>Equal volumes of gases at the same pressure and temperature hold the same number of particles, whatever the gas.</p>
+          <p>In the simulation, guess the graph first. Then click the “Next step” button to add gas and plot each reading.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p3-ideal" data-nav="Putting them together: PV = nRT" data-badge="Putting them together: PV = nRT">
+          <h2>Putting Them Together: PV = nRT</h2>
+          <p>Each law holds two variables constant. Put them together, and one equation describes all four variables at once.</p>
+          <p><strong>Ideal gas law:</strong> <i>PV</i> = <i>nRT</i></p>
+          <p><strong>R:</strong> the ideal gas constant, 0.08206 L·atm/(mol·K). Because of its units, P must be in atm, V in L, n in mol and T in K whenever we use R.</p>
+          <p>In the simulation, click the “Next step” button to combine the laws one at a time.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.4 ================= -->
+    <section class="guide-part part-start" id="part-4" aria-labelledby="p4-title">
+    <article class="guide-beat brief-beat" id="p4-brief" data-nav="Part 5.4: Before we begin" data-badge="Part 5.4: Before we begin">
+      <h2 id="p4-title">Part 5.4: Using the Gas Laws</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We uncover the relationship between different variables we use to experiment with gases and think about some practical uses for those relationships.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> Implement multiple strategies to solve problems in real-life, applied, and conceptual situations.</li>
+            <li><strong>Evaluating:</strong> Evaluate the validity and limitations of a model or analogy in relation to the phenomenon modelled.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p4-stp" data-nav="STP and finding R" data-badge="STP and finding R">
+          <h2>STP and Finding R</h2>
+          <p><strong>STP:</strong> standard temperature and pressure, 0 °C (273 K) and 1 atm.</p>
+          <p><strong>Molar volume:</strong> at STP, 1 mol of any gas takes up 22.4 L.</p>
+          <p>We can use those values to find R. We rearrange <i>PV</i> = <i>nRT</i> to get R on its own, then substitute.</p>
+          <p>In the simulation, click the “Next step” button to rearrange and substitute.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-stack" data-nav="Two situations: stack the equations" data-badge="Two situations: stack the equations">
+          <h2>Two Situations: Stack the Equations</h2>
+          <p>Many problems give us a gas in one situation, then ask what happens in a second. Every one of them works the same way.</p>
+          <p><strong>Stack:</strong> write <i>PV</i> = <i>nRT</i> for each situation, one on top of the other.<br>
+          <strong>Cancel:</strong> R is the same in both, so it cancels. So does any variable the problem says stays the same.<br>
+          <strong>Rearrange and substitute:</strong> what is left is our equation.</p>
+          <p><strong>Recall:</strong> both situations use the same units, so we can keep kPa as kPa. Temperature still goes in kelvin.</p>
+          <p>In the simulation, click the “Next step” button to stack, cancel and simplify for a sealed bag taken to Mile High Stadium.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex-boyle" data-nav="Example: a rising bubble" data-badge="Example: a rising bubble">
+          <h2>Example: A Rising Bubble</h2>
+          <p>The temperature and the amount of gas stay the same, so we cancel n and T.</p>
+          <p>In the simulation, click the “Next step” button to stack the equations, cancel, and substitute.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex-charles" data-nav="Example: a balloon in the freezer" data-badge="Example: a balloon in the freezer">
+          <h2>Example: A Balloon in the Freezer</h2>
+          <p>The pressure and the amount of gas stay the same, so we cancel P and n. Both temperatures go into kelvin first.</p>
+          <p>In the simulation, click the “Next step” button to work through it.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex-gay" data-nav="Example: a can near a fire" data-badge="Example: a can near a fire">
+          <h2>Example: A Can near a Fire</h2>
+          <p>The can is rigid and sealed, so we cancel V and n. This is why aerosol cans warn us to keep them away from heat.</p>
+          <p>In the simulation, click the “Next step” button to work through it.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex-combined" data-nav="Example: a weather balloon" data-badge="Example: a weather balloon">
+          <h2>Example: A Weather Balloon</h2>
+          <p>This time the pressure and the temperature both change. Only the amount of gas stays the same, so only n and R cancel.</p>
+          <p>In the simulation, click the “Next step” button to work through it.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex-molar" data-nav="Example: finding a molar mass" data-badge="Example: finding a molar mass">
+          <h2>Example: Finding a Molar Mass</h2>
+          <p>One situation, so we use <i>PV</i> = <i>nRT</i> on its own. R is in L·atm/(mol·K), so the pressure goes into atm first.</p>
+          <p><strong>Molar mass:</strong> the grams of the sample divided by its moles, in g/mol.</p>
+          <p>In the simulation, click the “Next step” button to find the moles, then the molar mass.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p4-turn" data-nav="Your turn: the gas laws" data-badge="Your turn: the gas laws">
+          <h2>Your Turn: The Gas Laws</h2>
+          <p>Now it is your turn. For two situations, stack the equations and cancel what stays the same. For one situation, use <i>PV</i> = <i>nRT</i> with the pressure in atm.</p>
+          <p>Type each answer and click “Check”. If you get stuck, “Show the answer” works through it one line at a time.</p>
+          <p class="st-practice-note">A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.5 ================= -->
+    <section class="guide-part part-start" id="part-5" aria-labelledby="p5-title">
+    <article class="guide-beat brief-beat" id="p5-brief" data-nav="Part 5.5: Before we begin" data-badge="Part 5.5: Before we begin">
+      <h2 id="p5-title">Part 5.5: Gas Stoichiometry</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will use the ideal gas law with mole ratios to predict the volume of a gas made or used in a reaction.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> Implement multiple strategies to solve problems in real-life, applied, and conceptual situations.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p5-bridge" data-nav="The bridge, with litres of gas" data-badge="The bridge, with litres of gas">
+          <h2>The Bridge, with Litres of Gas</h2>
+          <p>Last unit, we crossed the stoichiometry bridge from grams of one substance to grams of another. A gas can get on or off the bridge in litres.</p>
+          <p><strong>At STP:</strong> 22.4 L/mol, written as a fraction in the unit analysis.<br>
+          <strong>At any other conditions:</strong> we find the moles with the bridge, then use <i>PV</i> = <i>nRT</i>.</p>
+          <p>In the simulation, click the “Next step” button to cross the bridge one step at a time.</p>
+        </article>
+
+        <article class="guide-beat" id="p5-ex-propane" data-nav="Example: burning propane" data-badge="Example: burning propane">
+          <h2>Example: Burning Propane</h2>
+          <p>The CO<sub>2</sub> is at STP, so 22.4 L/mol takes us off the bridge.</p>
+          <p>In the simulation, click the “Next step” button to build the unit analysis one factor at a time.</p>
+        </article>
+
+        <article class="guide-beat" id="p5-ex-airbag" data-nav="Example: an airbag" data-badge="Example: an airbag">
+          <h2>Example: An Airbag</h2>
+          <p>In a crash, a spark sets off the sodium azide in an airbag and it fills with N<sub>2</sub> in a fraction of a second. The N<sub>2</sub> is not at STP, so we find its moles with the bridge, then use <i>PV</i> = <i>nRT</i>.</p>
+          <p>In the simulation, click the “Next step” button to work through it.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p5-turn" data-nav="Your turn: gas stoichiometry" data-badge="Your turn: gas stoichiometry">
+          <h2>Your Turn: Gas Stoichiometry</h2>
+          <p>Now it is your turn. Use the atomic masses in your Chemistry Data Booklet, and write every value with its unit and substance.</p>
+          <p class="st-practice-note">A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.6 ================= -->
+    <section class="guide-part part-start" id="part-6" aria-labelledby="p6-title">
+    <article class="guide-beat brief-beat" id="p6-brief" data-nav="Part 5.6: Before we begin" data-badge="Part 5.6: Before we begin">
+      <h2 id="p6-title">Part 5.6: Partial Pressures</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will see how mixtures of gases affect the total pressure of a system.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and analyzing data and information:</strong> Analyze cause-and-effect relationships of a mixture of gases.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p6-add" data-nav="Adding gases to one container" data-badge="Adding gases to one container">
+          <h2>Adding Gases to One Container</h2>
+          <p>In an ideal gas, the particles don’t attract each other. Therefore each gas in a mixture hits the walls as if the others weren’t there.</p>
+          <p><strong>Partial pressure:</strong> the pressure of one gas in a mixture.<br>
+          <strong>Total pressure:</strong> the sum of the partial pressures. <i>P</i><sub>total</sub> = <i>P</i><sub>A</sub> + <i>P</i><sub>B</sub> + <i>P</i><sub>C</sub> + …</p>
+          <p>In the simulation, add gases to the box one at a time and watch the equation. Click the “Next step” button to make air.</p>
+        </article>
+
+        <article class="guide-beat" id="p6-fraction" data-nav="Partial pressure and mole fraction" data-badge="Partial pressure and mole fraction">
+          <h2>Partial Pressure and Mole Fraction</h2>
+          <p>Each gas pushes in proportion to how many of its particles are there.</p>
+          <p><strong>Mole fraction:</strong> the moles of one gas divided by the total moles.<br>
+          <strong>Partial pressure:</strong> <i>P</i><sub>A</sub> = (mole fraction of A) × <i>P</i><sub>total</sub></p>
+          <p>For example: O<sub>2</sub> is 30% of the particles in our box, so it makes 30% of the pressure.</p>
+          <p>In the simulation, click the “Next step” button to find the partial pressure of O<sub>2</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p6-real" data-nav="Extension: real gases in the mix" data-badge="Extension: real gases in the mix">
+          <h2>Extension: Real Gases in the Mix</h2>
+          <p>Real molecules do attract each other. Last unit, we learned that polar molecules like NH<sub>3</sub> have strong IMF.</p>
+          <p>A molecule about to hit the wall is pulled back by the molecules behind it, so it hits more softly. Therefore a real gas pushes with a little less pressure than our ideal sum predicts.</p>
+          <p>In the simulation, click the “Next step” button to put an ideal gas beside NH<sub>3</sub>.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p6-turn" data-nav="Your turn: partial pressures" data-badge="Your turn: partial pressures">
+          <h2>Your Turn: Partial Pressures</h2>
+          <p>Now it is your turn. Add partial pressures for the total, and use the mole fraction for one gas.</p>
+          <p class="st-practice-note">A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.7 ================= -->
+    <section class="guide-part part-start" id="part-7" aria-labelledby="p7-title">
+    <article class="guide-beat brief-beat" id="p7-brief" data-nav="Part 5.7: Before we begin" data-badge="Part 5.7: Before we begin">
+      <h2 id="p7-title">Part 5.7: Collecting Gas over Water</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will consider how collecting gas over water may change the results of the volumetric determination of a gas.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Planning and conducting:</strong> Collaboratively and individually plan, select, and use appropriate investigation methods, including field work and lab experiments, to collect reliable data (qualitative and quantitative).</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p7-collect" data-nav="Collecting a gas over water" data-badge="Collecting a gas over water">
+          <h2>Collecting a Gas over Water</h2>
+          <p>In our lab, we collected a gas by bubbling it into an upturned tube full of water. Here we use a different reaction: hydrogen peroxide breaking down into O<sub>2</sub> on a manganese(IV) oxide catalyst.</p>
+          <p><strong>Matching the levels:</strong> we move the tube until the water inside and outside are level. Then the gas in the tube is at room pressure.</p>
+          <p><strong>Two gases in the tube:</strong> some of the water evaporates into the tube, so the gas we collect is O<sub>2</sub> mixed with water vapour. <i>P</i><sub>room</sub> = <i>P</i><sub>O<sub>2</sub></sub> + <i>P</i><sub>H<sub>2</sub>O</sub></p>
+          <p>In the simulation, click the “Next step” button to collect the O<sub>2</sub>, match the levels, and zoom in.</p>
+        </article>
+
+        <article class="guide-beat" id="p7-temp" data-nav="Water vapour and temperature" data-badge="Water vapour and temperature">
+          <h2>Water Vapour and Temperature</h2>
+          <p><strong>Vapour pressure of water:</strong> the partial pressure of the water vapour. It depends only on the temperature of the water, and we look it up in a table.</p>
+          <p>The warmer the water, the more of it evaporates. That means the water vapour takes a bigger share of the room pressure, and the O<sub>2</sub> a smaller one.</p>
+          <p>In the simulation, move the slider to change the water temperature, or click the “Next step” button.</p>
+        </article>
+
+        <article class="guide-beat" id="p7-example" data-nav="Example: moles of oxygen collected" data-badge="Example: moles of oxygen collected">
+          <h2>Example: Moles of O<sub>2</sub> Collected</h2>
+          <p>First we take the water vapour away from the room pressure. Then we use <i>PV</i> = <i>nRT</i> with only the O<sub>2</sub>’s own pressure.</p>
+          <p>In the simulation, click the “Next step” button to work through it.</p>
+        </article>
+
+        <article class="guide-beat" id="p7-wrong" data-nav="What can go wrong?" data-badge="What can go wrong?">
+          <h2>What Can Go Wrong?</h2>
+          <p><strong>Levels not matched:</strong> if the water inside the tube is higher than outside, the gas is below room pressure.<br>
+          <strong>Water vapour not subtracted:</strong> the pressure we use is too high, so our moles of gas come out too high.<br>
+          <strong>Bubbles missed:</strong> gas that escapes around the tube is never measured, so our volume is too low.</p>
+          <p>In the simulation, click the “Next step” button to compare a tube with its levels matched and one without.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p7-turn" data-nav="Your turn: gas over water" data-badge="Your turn: gas over water">
+          <h2>Your Turn: Gas over Water</h2>
+          <p>Now it is your turn. Take the vapour pressure of water away first, then use <i>PV</i> = <i>nRT</i>.</p>
+          <p class="st-practice-note">A correct answer with the wrong number of significant figures still turns green, with a note.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.8 ================= -->
+    <section class="guide-part part-start" id="part-8" aria-labelledby="p8-title">
+    <article class="guide-beat brief-beat" id="p8-brief" data-nav="Part 5.8: Before we begin" data-badge="Part 5.8: Before we begin">
+      <h2 id="p8-title">Part 5.8: Kinetic Molecular Theory of Gases</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will use the kinetic molecular theory to explain the gas laws and why real gases are not ideal.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Communicating:</strong> Formulate physical or mental theoretical models to describe a phenomenon.</li>
+            <li><strong>Evaluating:</strong> Evaluate the validity and limitations of a model or analogy in relation to the phenomenon modelled.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p8-ideas" data-nav="The four ideas of KMT" data-badge="The four ideas of KMT">
+          <h2>The Four Ideas of KMT</h2>
+          <p>The kinetic molecular theory (KMT) is our model of an ideal gas. It rests on four ideas.</p>
+          <p><strong>1.</strong> Gas particles are tiny compared with the distances between them, so their own volume is too small to matter.<br>
+          <strong>2.</strong> They move constantly in random directions and collide often. No energy is lost in a collision.<br>
+          <strong>3.</strong> They neither attract nor repel each other.<br>
+          <strong>4.</strong> Their average kinetic energy is proportional to the kelvin temperature. Two gases at the same temperature have the same average kinetic energy. KE = ½<i>mv</i><sup>2</sup></p>
+          <p>In the simulation, click the “Next step” button to see each idea.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-temp" data-nav="One gas, two temperatures" data-badge="One gas, two temperatures">
+          <h2>One Gas, Two Temperatures</h2>
+          <p>Not every molecule in a gas moves at the same speed. A graph of the number of molecules against molecule speed shows the whole spread.</p>
+          <p><strong>Hotter:</strong> the curve shifts right (faster on average) and spreads out, so its peak is lower.</p>
+          <p>In the simulation, click the “Next step” button to draw N<sub>2</sub> at 300 K, then at 1200 K.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-gases" data-nav="Different gases, one temperature" data-badge="Different gases, one temperature">
+          <h2>Different Gases, One Temperature</h2>
+          <p>At the same temperature, every gas has the same average kinetic energy. KE = ½<i>mv</i><sup>2</sup>, so a lighter molecule must move faster to have the same energy.</p>
+          <p><strong>Lighter gas:</strong> faster on average, with a wider curve.</p>
+          <p>In the simulation, click the “Next step” button to draw CO<sub>2</sub>, N<sub>2</sub> and He at 300 K.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-urms" data-nav="The root mean square speed" data-badge="The root mean square speed">
+          <h2>The u<sub>rms</sub> Equation</h2>
+          <p><strong>u<sub>rms</sub>:</strong> the root mean square speed, a kind of average speed of the molecules in a gas.</p>
+          <p>u<sub>rms</sub> = √(3<i>RT</i> ÷ <i>M</i>), where T is in kelvin and M is the molar mass.</p>
+          <p><strong>Temperature:</strong> 4 × the kelvin temperature gives 2 × the speed.<br>
+          <strong>Molar mass:</strong> a gas 4 × lighter moves at 2 × the speed. For example: He (4.0 g/mol) moves twice as fast as CH<sub>4</sub> (16.0 g/mol).</p>
+          <p>In the simulation, click the “Next step” button to compare He and CH<sub>4</sub>.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-laws" data-nav="KMT explains the gas laws" data-badge="KMT explains the gas laws">
+          <h2>KMT Explains the Gas Laws</h2>
+          <p><strong>Boyle’s law:</strong> less room, so the particles reach the walls more often.<br>
+          <strong>Charles’s law:</strong> hotter particles hit harder, so the piston rises until the pressure matches the outside again.<br>
+          <strong>Gay-Lussac’s law:</strong> hotter particles hit more often and harder, and the walls can’t move.<br>
+          <strong>Avogadro’s law:</strong> more particles need more room to keep the same pressure.</p>
+          <p>In the simulation, click the “Next step” button to see each law in KMT terms.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-dev" data-nav="Deviations from ideal behaviour" data-badge="Deviations from ideal behaviour">
+          <h2>Deviations from Ideal Behaviour</h2>
+          <p>Real gases follow our model well at normal conditions, but not always.</p>
+          <p><strong>High pressure:</strong> the molecules are crowded, so their own volume is no longer small compared with the container (idea 1 fails).<br>
+          <strong>Low temperature:</strong> the molecules move slowly, so their IMF pull them together (idea 3 fails). Cool them enough and they condense.</p>
+          <p><strong>Closest to ideal:</strong> small, non-polar gases like He, at high temperature and low pressure.</p>
+          <p>In the simulation, click the “Next step” button to see each one.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p8-turn" data-nav="Your turn: KMT" data-badge="Your turn: KMT">
+          <h2>Your Turn: KMT</h2>
+          <p>Now it is your turn. Click an answer for each question. The box turns green with a reason, or red with a hint.</p>
+          <p>If you get stuck, the hint under a red answer points to the idea we need. Then look back at that section of this Part.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-chem.js?v=4"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-draw.js?v=20261203a"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-ui.js?v=20261207a"></script>
+  <script src="../../ap-chemistry-12/solubility/assets/sol-ui.js?v=26"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="../stoichiometry/assets/st-chem.js?v=2"></script>
+  <script src="../stoichiometry/assets/st-kit.js?v=7"></script>
+  <script src="../stoichiometry/assets/st-draw.js?v=13"></script>
+  <script src="assets/gas-draw.js?v=7"></script>
+  <script src="assets/gas-guide.js?v=6"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=20261207a"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

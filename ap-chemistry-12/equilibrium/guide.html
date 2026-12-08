@@ -150,7 +150,7 @@
     <header class="guide-hero">
       <h1 id="guideTitle" tabindex="-1">Guide</h1>
       <p>Some changes give off heat. Some spread things out. Many reactions run both ways at once. This guide names each idea, shows how temperature decides which way a reaction goes, and ends by building the equilibrium constant, K, from rates.</p>
-      <p class="guide-hero-note">Scroll to move through the ideas. On example cards, make your prediction first, then press Reveal. Nothing is saved.</p>
+      <p class="guide-hero-note">Scroll to move through the ideas. On example cards, make your prediction first, then press Reveal. Answers stay until this tab is closed.</p>
     </header>
 
     <nav class="guide-toc" aria-label="Guide beats">
@@ -585,6 +585,7 @@
 
   <script src="../../assets/suite-chrome.js"></script>
   <script src="../../assets/section-jump.js?v=1"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
   <script src="../../assets/guide-inline.js?v=1"></script>
   <script src="assets/reactions.js?v=13"></script>
   <script src="assets/vessel-engine.js?v=3"></script>
@@ -618,7 +619,9 @@
       presenting: function () { return document.body.classList.contains('learn-mode'); }
     });
     var cardIdx = 0;       // selected card within the beat
-    var predictions = {};  // beatId:cardId → { H, S, revealed } (memory only)
+    // beatId:cardId → { H, S, revealed }; kept until the tab is closed (assets/answer-keep.js)
+    var predictions = (window.AnswerKeep && AnswerKeep.load('predictions')) || {};
+    function savePredictions() { if (window.AnswerKeep) AnswerKeep.save('predictions', predictions); }
     var signs = { dH: '+', dS: '+' };
 
     // ---------- vessel side ----------
@@ -933,9 +936,9 @@
       var c = cardList(active)[cardIdx]; if (!c) return;
       var st = cardState(c);
       var p = e.target.closest('[data-pred]');
-      if (p) { st[p.dataset.pred] = p.dataset.sign; renderCards(); return; }
+      if (p) { st[p.dataset.pred] = p.dataset.sign; savePredictions(); renderCards(); return; }
       if (e.target.closest('#btnReveal')) {
-        st.revealed = true; renderCards(); drawPic();
+        st.revealed = true; savePredictions(); renderCards(); drawPic();
         $('live').textContent = c.ex.title + ': ' + (c.askH ? 'ΔH ' + c.ex.dH + '. ' : '') + (c.askS ? 'ΔS ' + c.ex.dS + '.' : '');
         var again = $('btnReveal'); if (again) again.focus();
       }

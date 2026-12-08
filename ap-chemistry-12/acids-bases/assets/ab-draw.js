@@ -644,18 +644,32 @@
     g.save(); g.translate(Cp.x, Cp.y); g.scale(Z, Z); g.translate(-hp.x, -hp.y);
     transfer(g, W, H, spec, 0, model, t, { fR: brk, fL: travel, hp });
     g.restore();
-    // close up: one proton, and the dashed outline where hydrogen's electron would be
+    // close up: the nucleus, one proton vibrating inside it (¹H has no neutron, teacher 2026-12-03), and the dashed
+    // outline where hydrogen's electron would be. Sizes scaled: a real nucleus is far smaller than the atom.
     const k = clamp((zoom - 0.55) / 0.45, 0, 1);
     if (k <= 0.01) return;
     g.save(); g.globalAlpha = k;
     g.fillStyle = P.stage; g.fillRect(0, 0, W, H);
-    const r = pr * Z, R = r * 1.85;
+    const r = pr * Z, R = r * 1.85, rn = r, rp = r * 0.6;
     g.save(); g.setLineDash([7, 7]); g.strokeStyle = P.dim; g.lineWidth = 2; g.beginPath(); g.arc(Cp.x, Cp.y, R, 0, Math.PI * 2); g.stroke(); g.restore();
     text(g, 'no electron', Cp.x + R + 12, Cp.y, P.dim, 16, 700, 'left', 'middle');
-    if (P.dark) { g.save(); g.shadowColor = C.acid; g.shadowBlur = 30; ball(g, Cp.x, Cp.y, r, C.acid, false); g.restore(); }
-    else { ball(g, Cp.x, Cp.y, r, C.acid, false); ring(g, Cp.x, Cp.y, r, P.ink, 2); }
-    text(g, 'p⁺', Cp.x, Cp.y + 2, '#ffffff', 40, 700, 'center', 'middle');
+    // the nucleus: a soft glow with a thin edge, labelled
+    g.save();
+    const glow = g.createRadialGradient(Cp.x, Cp.y, rp * 0.6, Cp.x, Cp.y, rn);
+    glow.addColorStop(0, hexA(C.acid, P.dark ? 0.32 : 0.18)); glow.addColorStop(1, hexA(C.acid, P.dark ? 0.06 : 0.04));
+    g.fillStyle = glow; g.beginPath(); g.arc(Cp.x, Cp.y, rn, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = hexA(P.dark ? shade(C.acid, 0.35) : C.acid, 0.7); g.lineWidth = 1.5; g.stroke();
+    g.restore();
+    text(g, 'nucleus', Cp.x, Cp.y - rn - 14, P.dark ? shade(C.acid, 0.35) : C.acid, 16, 700, 'center', 'middle');
+    // the proton vibrates inside it: small, quick, never a regular orbit
+    const tv = t || 0, still = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches, amp = still ? 0 : rn - rp - 6;
+    const px = Cp.x + amp * (0.55 * Math.sin(tv * 23.1) + 0.3 * Math.sin(tv * 37.7 + 1.3) + 0.15 * Math.sin(tv * 51.3 + 2.1));
+    const py = Cp.y + amp * (0.55 * Math.cos(tv * 26.3 + 0.4) + 0.3 * Math.sin(tv * 41.9 + 2.7) + 0.15 * Math.cos(tv * 57.1));
+    if (P.dark) { g.save(); g.shadowColor = C.acid; g.shadowBlur = 24; ball(g, px, py, rp, C.acid, false); g.restore(); }
+    else { ball(g, px, py, rp, C.acid, false); ring(g, px, py, rp, P.ink, 2); }
+    text(g, 'p⁺', px, py + 2, '#ffffff', 28, 700, 'center', 'middle');
     text(g, 'H⁺ = 1 proton', Cp.x, Cp.y + R + 30, P.dark ? shade(C.acid, 0.35) : C.acid, 22, 700);
+    text(g, 'scaled', W - 14, H - 4, P.dim, 11, 500, 'right');
     g.restore();
   }
 

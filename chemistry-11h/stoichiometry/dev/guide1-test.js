@@ -121,6 +121,10 @@
     ok(item.classList.contains('is-wrong'), 'practice: 25.0 g H₂SO₄ is red');
     const show = item.querySelector('.st-show'); show.click(); show.click();
     ok(!item.querySelector('.st-work').hidden && item.querySelectorAll('.st-work .ab-calc-line').length === 2, 'practice: Show the answer, one line at a time');
+    // the crossing out is the last check (teacher, 2026-12-03): one more click strikes the units that cancel
+    const work = item.querySelector('.st-work'), before = !work.classList.contains('ua-checked') && /Cross out/.test(show.textContent) && !show.hidden;
+    show.click();
+    ok(before && work.classList.contains('ua-hold') && work.classList.contains('ua-checked') && show.hidden, 'practice: the units are crossed out only on the last click');
     AB.load('p12-practice', 'bal');
     const bal = document.querySelector('#right .st-item');
     const ins = bal.querySelectorAll('.st-coef'); ['2', '3', '2'].forEach((v, i) => { ins[i].value = v; });

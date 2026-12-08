@@ -301,27 +301,30 @@
   // CᵢVᵢ = C_fV_f sits top left, and each letter gives way to its number as the picture shows it (the number flies up
   // from its label). Nothing is worked under the picture: every value is on the stage, with its unit.
   // f: 0 the equation alone · 1 the stock beaker (Cᵢ = 0.500 M) · 2 the pipette draws 25.00 mL (Vᵢ) ·
-  //    3 the pipette stops between the glassware: Cᵢ × Vᵢ = 0.0125 mol CuSO₄, and the left side becomes those moles ·
+  //    3 the pipette stops between the glassware: Cᵢ × Vᵢ = 0.0125 mol CuSO₄, then the litres are crossed out (the last
+  //      check of that working, teacher 2026-12-03), and the left side becomes those moles ·
   //    4 into the flask, and the moles go under it · 5 the wash bottle fills it to the line and it is swirled
   //    (V_f = 250.0 mL) · 6 V_f in litres; the moles over it give C_f (worked under the equation, not yet in it) ·
   //    7 C_f goes in, the left side is Cᵢ × Vᵢ again, and a brace under each side shows the same 0.0125 mol CuSO₄:
   //    crowded in 25.00 mL, spread through 250.0 mL.
   const FONT = A.FONT, SUB = 0.7;
   const setF = (g, size, weight) => { g.font = (weight || 700) + ' ' + size + 'px ' + FONT; };
-  // a run of text: parts [[text, flags]]; flag 's' a subscript, 'x' struck corner to corner (a unit that cancels)
+  // a run of text: parts [[text, flags]]; flag 's' a subscript, 'x' struck corner to corner (a unit that cancels).
+  // xk: 0 … 1, how far those strokes have drawn in (default 1): the crossing out is the last check (teacher, 2026-12-03)
   function runW(g, parts, size) {
     let w = 0;
     parts.forEach(([s, fl]) => { setF(g, fl && fl.includes('s') ? size * SUB : size); w += g.measureText(s).width; });
     return w;
   }
-  function run(g, p, parts, x, y, size, col) {          // left end at x, baseline at y
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; let cx = x;
+  function run(g, p, parts, x, y, size, col, xk) {      // left end at x, baseline at y
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; let cx = x; const k = xk == null ? 1 : xk;
     parts.forEach(([s, fl]) => {
       const sub = fl && fl.includes('s'); setF(g, sub ? size * SUB : size); g.fillStyle = col;
       const w = g.measureText(s).width; g.fillText(s, cx, sub ? y + size * 0.24 : y);
-      if (fl && fl.includes('x')) {
+      if (fl && fl.includes('x') && k > 0) {
+        const x0 = cx - 1, y0 = y + size * 0.14, x1 = cx + w + 1, y1 = y - size * 0.8;
         g.save(); g.strokeStyle = p.accent; g.lineWidth = 2; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(cx - 1, y + size * 0.14); g.lineTo(cx + w + 1, y - size * 0.8); g.stroke(); g.restore();
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke(); g.restore();
       }
       cx += w;
     });
@@ -329,10 +332,10 @@
   }
   // a fraction with its bar at y: numerator over denominator (runs)
   const fracW = (g, top, bot, size) => Math.max(runW(g, top, size), runW(g, bot, size)) + 12;
-  function frac(g, p, top, bot, x, y, size, col, show) {   // show: { top, bar, bot } alphas (default 1)
+  function frac(g, p, top, bot, x, y, size, col, show) {   // show: { top, bar, bot } alphas (default 1), xk: the strokes
     const s = show || {}, w = fracW(g, top, bot, size), a = g.globalAlpha;
-    g.globalAlpha = a * (s.top == null ? 1 : s.top); run(g, p, top, x + (w - runW(g, top, size)) / 2, y - size * 0.34, size, col);
-    g.globalAlpha = a * (s.bot == null ? 1 : s.bot); run(g, p, bot, x + (w - runW(g, bot, size)) / 2, y + size * 1.04, size, col);
+    g.globalAlpha = a * (s.top == null ? 1 : s.top); run(g, p, top, x + (w - runW(g, top, size)) / 2, y - size * 0.34, size, col, s.xk);
+    g.globalAlpha = a * (s.bot == null ? 1 : s.bot); run(g, p, bot, x + (w - runW(g, bot, size)) / 2, y + size * 1.04, size, col, s.xk);
     g.globalAlpha = a * (s.bar == null ? 1 : s.bar); g.strokeStyle = col; g.lineWidth = 2;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke();
     g.globalAlpha = a;
@@ -407,7 +410,7 @@
     // the moments, step by step
     const showB = ease(seg(f, 0, 0.4)), showF = ease(seg(f, 0.15, 0.55)), onCi = seg(f, 0.55, 1);
     const pipIn = ease(seg(f, 1, 1.15)), dip = ease(seg(f, 1.05, 1.4)), draw = ease(seg(f, 1.4, 1.75)), vLab = ease(seg(f, 1.68, 1.78)), onVi = seg(f, 1.76, 2);
-    const lift = ease(seg(f, 2, 2.25)), toMid = ease(seg(f, 2.2, 2.55)), tag1 = ease(seg(f, 2.5, 2.65)), tag2 = ease(seg(f, 2.65, 2.78)), merge = seg(f, 2.78, 3);
+    const lift = ease(seg(f, 2, 2.25)), toMid = ease(seg(f, 2.2, 2.55)), tag1 = ease(seg(f, 2.5, 2.65)), tag2 = ease(seg(f, 2.65, 2.78)), strike = ease(seg(f, 2.76, 2.88)), merge = seg(f, 2.86, 3);
     const toF = ease(seg(f, 3, 3.4)), rise = ease(seg(f, 3.04, 3.3)), lower = ease(seg(f, 3.4, 3.55)), drain = ease(seg(f, 3.55, 3.85));
     const tag1Off = ease(seg(f, 3, 3.15)), fly = ease(seg(f, 3.55, 3.95));
     const out = ease(seg(f, 4, 4.15)), wb = seg(f, 4.08, 4.16) * (1 - seg(f, 4.66, 4.74)), fill = ease(seg(f, 4.16, 4.66));
@@ -457,8 +460,8 @@
       const top = [['0.500 mol CuSO₄']], bot = [['1 '], ['L', 'x']], fw = fracW(g, top, bot, S2);
       const times = runW(g, [[' × ']], S2), vol = [['0.02500 '], ['L', 'x']], w = fw + times + runW(g, vol, S2), x0 = MID - w / 2;
       g.save(); g.globalAlpha = tag1 * (1 - tag1Off);
-      frac(g, p, top, bot, x0, t1y, S2, p.ink);
-      run(g, p, [[' × ']].concat(vol), x0 + fw, t1y + S2 * 0.36, S2, p.ink);
+      frac(g, p, top, bot, x0, t1y, S2, p.ink, { xk: strike });
+      run(g, p, [[' × ']].concat(vol), x0 + fw, t1y + S2 * 0.36, S2, p.ink, strike);
       g.restore();
     }
     // the moles: under the pipette, then into the flask with it (they stay the same)

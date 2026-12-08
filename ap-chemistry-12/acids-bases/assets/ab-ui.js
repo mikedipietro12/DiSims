@@ -1,6 +1,7 @@
 /* AbUI: stage components for the Acids and Bases Guides.
    - card(host, spec):   a prediction card that checks itself. Pick an answer: it turns green or red at once and
-                         a one-line reason appears (strategy principle 4). Try again clears it. Nothing is saved.
+                         a one-line reason appears (strategy principle 4). Try again clears it. The Guide
+                         keeps the answer until the tab is closed (assets/answer-keep.js).
    - cards(host, list):  a set of cards in a grid (sort them, label each species)
    - match(host, spec):  the conjugate matching game. Click a species, then its partner (one H⁺ apart).
                          A correct pair locks with "conjugate acid" / "conjugate base"; a wrong one shakes back.
@@ -12,7 +13,12 @@
                          { stack: true }: a worked problem. Every equation so far stays, one per line, newest last
                          (calculation, then its result where it belongs: memory presenting-tool).
                          { reserve: true }: the equation box is as tall as its tallest line from the start, so the
-                         picture never changes size as equations appear (teacher, 2026-12-02; Chemistry 11H Unit 4). */
+                         picture never changes size as equations appear (teacher, 2026-12-02; Chemistry 11H Unit 4).
+                         Unit analysis: the crossing out is the last check (teacher, 2026-12-03). When the lines hold a
+                         unit-analysis chain (SolUI.ua.chain) with units that cancel, every unit stays visible while it is
+                         built and one more step at the end strikes the ones that cancel: the stage (.ab-grid) is
+                         .ua-hold, and .ua-checked on that last step. onStep sees the last line again on it.
+                         { check: false } leaves that step out (a section that runs its own, e.g. the limiting board). */
 (function (global) {
   'use strict';
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
@@ -86,7 +92,7 @@
       order.forEach(i => {
         const it = spec.items[i];
         const b = el('button', 'btn ab-tile', '<span class="ab-tile-f">' + it.html + '</span><span class="ab-tile-role" aria-hidden="true"></span>');
-        b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+        b.type = 'button'; b.dataset.i = i; b.dataset.keepId = i; b.setAttribute('aria-pressed', 'false'); // keepId: found again after a shuffle
         b.addEventListener('click', () => pick(b));
         grid.appendChild(b);
       });
@@ -132,11 +138,20 @@
   const modelSwitch = (host, value, onChange) => seg(host, MODELS, value, onChange, 'Model');
   const tabs = (host, list, value, onChange) => seg(host, list, value, onChange, 'Choose a picture');
 
+  // a line with a unit-analysis chain in which something cancels
+  const unitChain = l => !!l && ['eqn', 'html'].some(k => typeof l[k] === 'string' && l[k].indexOf('ua-step') >= 0 && l[k].indexOf('ua-x') >= 0);
   function stepper(host, lines, o) {
     o = o || {};
     const box = el('div', 'ab-eqn' + (o.stack ? ' ab-calc' : '')); box.setAttribute('aria-live', 'polite');
     const has = lines.some(l => l.eqn);
     if (has) host.appendChild(box);
+    // the last check: one more step after the lines, where the units that cancel are struck
+    const check = o.check !== false && lines.some(unitChain);
+    const total = lines.length + (check ? 1 : 0);
+    const hold = check ? (host.closest('.ab-grid') || host) : null;
+    if (hold) hold.classList.add('ua-hold');
+    const say = el('p', 'sr-only'); say.setAttribute('aria-live', 'polite');
+    if (check) host.appendChild(say);
     const bar = el('div', 'ws-bar');
     const count = el('span', 'ws-count'); count.setAttribute('aria-hidden', 'true');
     const bAll = el('button', 'btn btn-sm', 'Show all'); bAll.type = 'button';
@@ -147,28 +162,34 @@
     let shown = 0;
     function render(forward) {
       let eqn = null;
+      const checked = check && shown === total, upto = Math.min(shown, lines.length);
+      if (checked) forward = false;   // the last check changes no line: it only strikes the units that cancel
+      if (hold) hold.classList.remove('ua-checked');
+      if (check) say.textContent = checked ? 'The units that cancel are crossed out.' : '';
       if (o.stack) {
         const all = [];
-        for (let k = 0; k < shown; k++) if (lines[k].eqn) all.push(lines[k].eqn);
+        for (let k = 0; k < upto; k++) if (lines[k].eqn) all.push(lines[k].eqn);
         box.innerHTML = all.map((h, k) => '<div class="ab-calc-line' + (k === all.length - 1 && forward ? ' is-new' : '') + '">' + h + '</div>').join('');
         eqn = all.length ? all[all.length - 1] : null;
         const sc = forward && box.closest('.ice-grid');   // keep the newest line in view inside the stage only
         if (sc && sc.scrollHeight > sc.clientHeight) sc.scrollTop = sc.scrollHeight;
         if (forward && box.scrollHeight > box.clientHeight) box.scrollTop = box.scrollHeight;   // presentation view: the list scrolls in place
       } else {
-        for (let k = 0; k < shown; k++) if (lines[k].eqn) eqn = lines[k].eqn;
+        for (let k = 0; k < upto; k++) if (lines[k].eqn) eqn = lines[k].eqn;
         box.innerHTML = eqn || '';
       }
       box.classList.toggle('is-empty', !eqn);
-      bBack.disabled = shown === 0; bNext.disabled = shown === lines.length; bAll.disabled = shown === lines.length;
-      count.textContent = shown + ' / ' + lines.length;
-      if (o.onStep) o.onStep(shown - 1, shown > 0 ? lines[shown - 1] : null, !!forward);
+      bBack.disabled = shown === 0; bNext.disabled = shown === total; bAll.disabled = shown === total;
+      count.textContent = shown + ' / ' + total;
+      if (o.onStep) o.onStep(upto - 1, upto > 0 ? lines[upto - 1] : null, !!forward);
+      // after the lines are drawn (here or in onStep), so the strokes draw in rather than appear
+      if (checked) { void hold.offsetWidth; hold.classList.add('ua-checked'); }
     }
     const api = {
-      get index() { return shown; }, get length() { return lines.length; },
-      next() { if (shown < lines.length) { shown++; render(true); } return shown; },
+      get index() { return shown; }, get length() { return total; }, get checked() { return check && shown === total; },
+      next() { if (shown < total) { shown++; render(true); } return shown; },
       back() { if (shown > 0) { shown--; render(false); } return shown; },
-      all() { shown = lines.length; render(false); return shown; },
+      all() { shown = total; render(false); return shown; },
       reset() { shown = 0; render(false); return shown; }
     };
     bNext.addEventListener('click', api.next); bBack.addEventListener('click', api.back); bAll.addEventListener('click', api.all);

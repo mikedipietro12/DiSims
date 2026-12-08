@@ -109,7 +109,45 @@
     pullGlowRgb: '255,255,255',
     pushRgb: '29,36,51',
     ionText: '#ffffff',
+    inkRgb: '29,36,51',       // electrons, EN pills and arrow
+    paperRgb: '255,255,255',  // text on an ink fill
   };
+
+  /* Dark mode (assets/theme.js sets <html data-theme="dark">): a dark tray and white ink.
+     Atom and charge colours never change; a pale rim keeps dark atoms (C) apart from the tray. */
+  function darkTray(ctx, w, h) {
+    ctx.fillStyle = '#1a1f29';
+    ctx.fillRect(0, 0, w, h);
+    var g = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.7);
+    g.addColorStop(0, 'rgba(26,31,41,0)');
+    g.addColorStop(1, 'rgba(8,10,14,0.6)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  var DARK_THEME = {
+    bg: ['#1a1f29', '#0f1218'],
+    paintBg: darkTray,
+    text: '#ffffff',
+    halo: 'rgba(15,18,24,0.96)',
+    badge: { pos: '#ffffff', neg: '#1d2433', edge: 'rgba(11,13,18,0.9)' },
+    rim: 'rgba(168,178,200,0.6)',
+    shadow: { rgb: '0,0,0', alpha: 0.45, dy: 9 },
+    pullRgb: '255,255,255',
+    pullGlowRgb: '11,13,18',
+    pushRgb: '255,255,255',
+    inkRgb: '255,255,255',
+    paperRgb: '11,13,18',
+  };
+
+  function pageIsDark() {
+    return global.document && global.document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+
+  /** The theme that matches the page right now: the default, or the default with the dark overrides. */
+  function pageTheme() {
+    return mergeTheme(pageIsDark() ? DARK_THEME : null);
+  }
 
   function mergeTheme(over) {
     var t = {};
@@ -608,7 +646,14 @@
     var holdUntilDrag = !!opts.holdUntilDrag;
     var waiting = false;
     var sceneStart = 0;
-    var T = mergeTheme(opts.theme);
+    // A page's own theme wins; otherwise the stage follows the page's light / dark setting
+    var T = opts.theme ? mergeTheme(opts.theme) : pageTheme();
+    function onPageTheme() {
+      if (opts.theme) return;
+      T = pageTheme();
+      draw();
+    }
+    global.addEventListener('themechange', onPageTheme);
     var onStatus = typeof opts.onStatus === 'function' ? opts.onStatus : null;
     var status = '';
     var outcome = null;
@@ -1626,7 +1671,7 @@
         blob(mx, my, 8 * pulse, T.neutralRgb, 0.22);
         var dotR = 2.4;
         [[x0, y0], [x1, y1]].forEach(function (pt) {
-          ctx.fillStyle = 'rgba(29,36,51,0.92)';
+          ctx.fillStyle = 'rgba(' + T.inkRgb + ',0.92)';
           ctx.beginPath();
           ctx.arc(pt[0], pt[1], dotR, 0, Math.PI * 2);
           ctx.fill();
@@ -1756,7 +1801,7 @@
         for (var i = 1; i <= trail; i++) {
           var q = electronAt(p, t - i * 0.018);
           var fadeK = 1 - i / (trail + 1);
-          ctx.strokeStyle = 'rgba(29,36,51,' + a * 0.5 * fadeK + ')';
+          ctx.strokeStyle = 'rgba(' + T.inkRgb + ',' + a * 0.5 * fadeK + ')';
           ctx.lineWidth = r * 1.6 * fadeK;
           ctx.beginPath();
           ctx.moveTo(prev.x, prev.y);
@@ -1764,7 +1809,7 @@
           ctx.stroke();
           prev = q;
         }
-        ctx.fillStyle = 'rgba(29,36,51,' + 0.92 * a + ')';
+        ctx.fillStyle = 'rgba(' + T.inkRgb + ',' + 0.92 * a + ')';
         ctx.beginPath();
         ctx.arc(head.x, head.y, r, 0, Math.PI * 2);
         ctx.fill();
@@ -1806,9 +1851,9 @@
         ctx.arcTo(tx - bw / 2, ty + bh / 2, tx - bw / 2, ty - bh / 2, rr);
         ctx.arcTo(tx - bw / 2, ty - bh / 2, tx + bw / 2, ty - bh / 2, rr);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(29,36,51,0.92)';
+        ctx.fillStyle = 'rgba(' + T.inkRgb + ',0.92)';
         ctx.fill();
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = 'rgb(' + T.paperRgb + ')';
         ctx.fillText(label, tx, ty + 0.5);
       });
 
@@ -1824,8 +1869,8 @@
           midY = Math.min(midY, cssH - 22);
           var ax0 = lo.x * S;
           var ax1 = hi.x * S;
-          ctx.strokeStyle = 'rgba(29,36,51,0.75)';
-          ctx.fillStyle = 'rgba(29,36,51,0.75)';
+          ctx.strokeStyle = 'rgba(' + T.inkRgb + ',0.75)';
+          ctx.fillStyle = 'rgba(' + T.inkRgb + ',0.75)';
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(ax0, midY);
@@ -2649,6 +2694,7 @@
         canvas.removeEventListener('touchstart', onDown);
         canvas.removeEventListener('touchmove', onMove);
         global.removeEventListener('touchend', onUp);
+        global.removeEventListener('themechange', onPageTheme);
         if (ro) ro.disconnect();
       },
     };
@@ -2659,6 +2705,8 @@
     prefersReduced: prefersReduced,
     GEOM: GEOM,
     THEME: DEFAULT_THEME,
+    DARK_THEME: DARK_THEME,
+    pageTheme: pageTheme,
     cloudLobes: cloudLobes,
     lobedRadii: lobedRadii,
   };

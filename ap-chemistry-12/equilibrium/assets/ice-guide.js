@@ -42,7 +42,11 @@
     $('badge').innerHTML = b.dataset.badge || '';
     load(b.id, 'ex');
   }
+  // Your turn's answers stay when the student moves on and comes back, until the tab is closed (assets/answer-keep.js).
+  // The examples' steps start over. "Show the answer" is kept as how many answer lines are shown.
+  const keep = window.AnswerKeep ? AnswerKeep.create() : null;
   function load(id, mode) {
+    if (keep) keep.close();
     clear();
     const sec = D[id];
     cur = { id, sec, mode };
@@ -53,6 +57,10 @@
     if (!sec) return loadStatic(id);
     if (mode === 'you') loadYou(sec.you); else loadExample(sec);
     markGrid();
+    if (keep && mode === 'you') {
+      keep.open(id + '|you', [top, left, right, footL]);
+      for (let i = keep.get('ans') || 0; i > 0; i--) showAnswer();
+    }
   }
   function setMode(mode, allSteps) {
     if (!cur || cur.mode === mode) return;
@@ -98,8 +106,8 @@
     if (you.hint) top.appendChild(el('p', 'ice-hint', you.hint));
     const fillable = !!(you.table || you.boxes || you.parts); // Example A: nothing to type, worked on paper
     right.appendChild(el('p', 'ice-howto ws-full', !fillable ? 'Work it out on paper first. Then press “Show the answer” to check it one step at a time.'
-      : you.parts ? 'For each mixture, type its Q value and choose which way the reaction shifts. Press “Check” to see which answers are right. Nothing is saved.'
-      : 'Type each answer into its box. You can write expressions such as <b>0.80 − x</b> or <b>+2x</b>. Press “Check” to see which boxes are right. Nothing is saved.'));
+      : you.parts ? 'For each mixture, type its Q value and choose which way the reaction shifts. Press “Check” to see which answers are right.'
+      : 'Type each answer into its box. You can write expressions such as <b>0.80 − x</b> or <b>+2x</b>. Press “Check” to see which boxes are right.'));
     if (you.table) { cur.table = U.table(you.table, 'input'); left.appendChild(cur.table.el); }
     const work = el('div', 'ice-work');
     if (you.boxes) { cur.boxes = U.boxes(you.boxes); work.appendChild(cur.boxes.el); }
@@ -109,6 +117,8 @@
     const bCheck = el('button', 'btn primary', 'Check'); bCheck.type = 'button';
     const bShow = el('button', fillable ? 'btn' : 'btn primary', 'Show the answer'); bShow.type = 'button';
     const bAgain = el('button', 'btn btn-sm', 'Start over'); bAgain.type = 'button';
+    bShow.dataset.keep = 'skip';    // kept as a count instead (keep.put('ans') below)
+    bAgain.dataset.keep = 'reset';  // the saved answers go too
     if (fillable) bar.append(bCheck, bShow, bAgain); else bar.append(bShow);
     const fb = el('p', 'ice-feedback'); fb.setAttribute('aria-live', 'polite');
     const ans = el('div', 'ice-answer'); ans.hidden = true;
@@ -136,6 +146,7 @@
       cur.ansHost.appendChild(el('p', 'ice-answer-head', 'The answer, one step at a time'));
       cur.ans = U.steps(cur.ansHost, you.steps, { table: cur.table, bar: footR, onStep: i => {
         const done = i === you.steps.length - 1;
+        if (keep) keep.put('ans', i + 1);
         if (cur.boxes) cur.boxes.showAnswers(done);
         if (cur.parts) cur.parts.showAnswers(done);
       } });
@@ -143,7 +154,7 @@
     }
     cur.ans.next();
   }
-  function hideAnswer() { load(cur.id, 'you'); }
+  function hideAnswer() { if (keep) keep.put('ans', 0); load(cur.id, 'you'); }
 
   // Example D's Your turn: a Q box and a shift choice for each mixture
   const SHIFT = [['products', 'Shifts to products'], ['reactants', 'Shifts to reactants'], ['none', 'At equilibrium']];

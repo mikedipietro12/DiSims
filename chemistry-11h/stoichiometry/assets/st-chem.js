@@ -106,7 +106,8 @@
     const tol = spec.tol != null ? spec.tol : 0.006;
     // within the rounding of the data, or (one significant figure short at most) within the rounding of what was typed
     const typed = spec.sig && r.sig >= spec.sig - 1 ? 0.5 * r.ulp * 1.001 : 0;
-    const ok = Math.abs(r.v - spec.answer) <= Math.max(Math.abs(spec.answer) * tol, typed) + 1e-12;
+    // float slack scales with the answer: a fixed 1e-12 marked any tiny number right for a Ksp-sized answer (AgI, 1.7e-15)
+    const ok = Math.abs(r.v - spec.answer) <= Math.max(Math.abs(spec.answer) * tol, typed) + Math.abs(spec.answer) * 1e-9;
     if (!ok) return { state: 'wrong', v: r.v };
     const sigOk = !spec.sig || r.sig === spec.sig || (spec.sigAlt && spec.sigAlt.indexOf(r.sig) >= 0);
     return { state: sigOk ? 'right' : 'sigfig', v: r.v, sig: r.sig };

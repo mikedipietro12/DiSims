@@ -54,6 +54,9 @@ body:not(.learn-mode) .ab-guide .brief-beat{background:var(--tray);border:2px so
    the picture instead of at the bottom of an empty panel; taller content scrolls inside it as before */
 body:not(.learn-mode) .ab-stage{height:auto;max-height:calc(100vh - 2rem);}
 @supports (height:100dvh){ body:not(.learn-mode) .ab-stage{max-height:calc(100dvh - 2rem);} }
+/* narrow screens (guide-inline.js): the stage sits in the page under its section, so it grows with what it holds
+   (a long practice set) instead of spilling over the next section's text */
+body.guide-inline:not(.learn-mode) .ab-stage{max-height:none;}
 body:not(.learn-mode) .ab-stage .ice-grid{flex:0 1 auto;}
 .ab-tab-row,.ab-switch-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;}
 .ab-seg{display:flex;flex-wrap:wrap;gap:0.4rem;}
@@ -256,6 +259,10 @@ body.learn-mode .ab-stage .ab-live .ice th,body.learn-mode .ab-stage .ab-live .i
 .ab-mini{width:auto;font-size:0.95rem;}
 .ab-mini th,.ab-mini td{padding:0.25rem 0.6rem;text-align:center;}
 .ab-mini td.is-out{color:var(--dim);text-decoration:line-through;}
+/* titration trials as written in the lab (also .st-trials, Chemistry 11H): the readings plain, the volume added in bold */
+.ab-trials tr>th:first-child,.st-trials tr>th:first-child{text-align:left;}
+.ab-trials td,.st-trials td{font-weight:400;}
+.ab-trials tr.is-vol>*,.st-trials tr.is-vol>*{font-weight:700;}
 /* mixing: the working in three columns under the three beakers; moles boxed, and the boxes travel to the mixture */
 .ab-mixrig{display:flex;flex-direction:column;gap:0.3rem;width:100%;}
 .ab-mixcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;}
@@ -385,6 +392,14 @@ body.learn-mode .ab-stage .ice-grid.is-calc .ab-calc{max-height:none;overflow:vi
 body.learn-mode .ab-stage .ice-grid.is-calc .ab-calc-line{padding:0.25rem 0.4rem;}
 body.learn-mode .ab-stage .ice-grid.is-calc .ab-calc-q{font-size:clamp(1.25rem,2vw,2.05rem);padding:0 0.4rem 0.8rem;}
 body.learn-mode .ab-stage .ice-grid.is-calc .ab-mini{font-size:clamp(1.1rem,1.7vw,1.7rem);}
+/* presentation view: a titration question puts its trial table beside the question (and the equation, Chemistry 11H),
+   not under it, so the working below has the height it needs */
+body.learn-mode .ab-stage .ab-calc-q:has(> .ab-trials, > .st-trials){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:2rem;align-items:center;}
+body.learn-mode .ab-stage .ab-calc-q > .ab-trials,body.learn-mode .ab-stage .ab-calc-q > .st-trials{grid-column:2;grid-row:1 / span 2;margin:0;}
+/* the lab's trial table (three rows of readings) stays compact, so the working fits under it */
+body.learn-mode .ab-stage .ice-grid.is-calc:has(.ab-trials) .ab-calc{font-size:clamp(1.15rem,min(2vw,3.1vh),2.2rem);gap:0.5rem;}
+body.learn-mode .ab-stage .ice-grid.is-calc .ab-trials{font-size:clamp(0.95rem,min(1.3vw,2.2vh),1.4rem);}
+body.learn-mode .ab-stage .ice-grid.is-calc .ab-trials th,body.learn-mode .ab-stage .ice-grid.is-calc .ab-trials td{padding:0.15em 0.6em;}
 body.learn-mode .ab-stage .ice-grid.is-mix .ice-left{justify-content:flex-start;overflow:auto;}
 body.learn-mode .ab-stage .ice-grid.is-mix .ab-mixrig .ab-canvas-wrap{flex:none;display:block;}
 body.learn-mode .ab-stage .ice-grid.is-mix .ab-mixrig .ab-canvas{width:100%;height:auto;max-height:none;}

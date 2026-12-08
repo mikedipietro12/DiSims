@@ -1,6 +1,6 @@
 # Design State: Stoichiometry and Solutions (Chemistry 11H, Unit 4)
 
-_Last updated: 2026-12-02 (Guides 1 and 2 wired into the hubs and sitemap)_
+_Last updated: 2026-12-03 (Guide 6 built and wired in: all six Guides built)_
 
 ## Brief
 - **Problem:** use the mole as a tool: balanced equations as mole ratios (not grams), concentration as moles per litre
@@ -38,6 +38,46 @@ _Last updated: 2026-12-02 (Guides 1 and 2 wired into the hubs and sitemap)_
    Fe₂O₃) · how much is left over (Mg + O₂) · three reactants (KMnO₄ + KI + H₂SO₄) · percent yield (Cu + AgNO₃) ·
    percent purity (limestone) · putting it together (marble chips + HCl on a balance). One method throughout: every
    reactant crosses the bridge to the product. Practice problems our own. **Waiting for the teacher's review.**
+7. **Guide 4 built** (`solubility-net-ionic.html`, Part 2.1). Self-test:
+   `dev/run.html?page=solubility-net-ionic.html&test=guide4-test.js&selftest`. Scenes in `st-draw-4.js`, sections in
+   `st-guide-4.js`. Sections: What is a precipitate? (Pb(NO₃)₂ + KI, yellow PbI₂) · Why does a solid form? (ions in two
+   beakers, the divider lifts; Pb(NO₃)₂ + KI against NaCl + KNO₃) · Finding the rules ourselves (spot plate, 6 cations ×
+   5 anions; click a well or step through the patterns) · Reading the solubility table (one booklet row on the stage:
+   PbI₂, CuSO₄, Mg(OH)₂, (NH₄)₂CO₃) · Your turn: soluble or low solubility? (14 compounds) · Will a solid form? (the ions
+   swap partners) · Three ways to write it (molecular, complete ionic, net ionic, matched to the particles; spectators
+   struck) · Your turn: net ionic equations (6 pairs: the solid, the spectators, the net ionic equation) · One ion at a
+   time (Ag⁺ and Ba²⁺: Cl⁻ first works, SO₄²⁻ first takes both) · Weighing the solid (Cl⁻ in seawater from 1.96 g AgCl,
+   unit analysis with the bridge) · Your turn: gravimetric analysis (4). Practice problems our own.
+   **Waiting for the teacher's review.**
+8. **Guide 5 built** (`acids-bases.html`, Part 2.2). Self-test:
+   `dev/run.html?page=acids-bases.html&test=guide5-test.js&selftest`. Sections in `st-guide-5.js` (no new scene file:
+   the plan asks to borrow the Acids and Bases visuals, so most stages are that suite's own sections, reused through
+   `K.preset`). Sections: What do we already know? (six properties with their pictures; Next step shows acid, base or
+   both) · The Arrhenius theory (HCl and NaOH in water, three models) · Neutralization (2 HNO₃ + Sr(OH)₂ as ions) · Your
+   turn: acids, bases and salts (sort cards, which salt?, balance it) · What is H⁺, really? · The Brønsted-Lowry theory
+   (NH₃ and HF with water; Arrhenius's limit with NH₃ for the Evaluating competency) · Conjugate pairs (HF and NH₃ with
+   the proton moving, then four more equations; each pair underlined in its own colour) · Your turn: conjugate pairs
+   (matching game, name the conjugate) · Strong and weak (0.10 M HCl beside 0.10 M HF, strong or concentrated?, the six
+   strong acids) · Working safely (strength, concentration, the substance: a table one row at a time) · Your turn:
+   strong, weak and safe · The glassware · Doing a titration (the Part 1.3 classic titration: NaOH 0.1052 M into HCl or
+   H₂SO₄ with phenolphthalein, no graph) · The titration calculation (HCl 1 : 1 and H₂SO₄ 1 : 2: the average, then one unit analysis
+   chain one factor per step, no bridge) · Your turn: titrations (4 calculations, sources of error). Practice problems our own.
+   **Waiting for the teacher's review.**
+9. **Guide 6 built** (`redox.html`, Part 2.3). Self-test:
+   `dev/run.html?page=redox.html&test=guide6-test.js&selftest`. Scenes in `st-draw-6.js`, sections in `st-guide-6.js`.
+   Sections: What happens when we put zinc in copper(II) sulphate? (the strip coats with copper, the blue fades) · Where
+   did the copper come from? (the same reaction as particles: two electrons move from a Zn atom to each Cu²⁺; molecular →
+   complete ionic → net ionic) · How is redox different? (precipitation, acid-base, redox side by side) · Oxidation and
+   reduction (LEO GER, half-reactions, electrons cancel) · What if the electrons don't match? (copper wire in AgNO₃, the
+   reduction doubled) · Oxidizing and reducing agents (Zn + Cu²⁺, Cu + Ag⁺, Cl₂ + Br⁻: an electron arc, then the roles) ·
+   Your turn: oxidized or reduced? (5) · Oxidation numbers (six rules; H₂SO₄ and Cr₂O₇²⁻ worked) · Using oxidation
+   numbers (Mg + O₂, CH₄ combustion, AgNO₃ + NaCl as not redox) · Your turn: oxidation numbers (8 typed, 8 redox or not)
+   · Which metals and ions react? (the oxidizing agent game: materials, a 4 × 5 spot plate to click or step through,
+   counts by row and column, then the ranking in the Data Booklet's order) · Your turn: rank and predict (two rankers,
+   8 predictions) · Redox in real life (rust, sacrificial zinc on a hull) · Redox in our environment (Britannia Mine on
+   Howe Sound: pyrite oxidized to sulphuric acid, then the lime treatment plant: acid-base and precipitation clean it
+   up). Practice problems our own. **Waiting for the teacher's review**, in particular the local example and the
+   three drafted competencies.
 
 ## Hard rules (from discovery)
 1. Content and depth from the plan; no textbook check for grade 11
@@ -81,3 +121,9 @@ _Last updated: 2026-12-02 (Guides 1 and 2 wired into the hubs and sitemap)_
 | 2026-12-02 | user | No counters beside the reaction: the tally is gone and the beaker is wider (640 px), centred on the stage | Teacher asked |
 | 2026-12-02 | user | Practice: dilution answers use CᵢVᵢ = C_fV_f only (rearrange, then substitute with units), no moles route; a third problem, "how much water did we add?" (25.0 mL of 1.20 M NaCl to 0.400 M: V_f = 75.0 mL, so 50.0 mL added, V_f − Vᵢ); section copy says so. The end-of-guide Dilution tab is unchanged | Teacher asked |
 | 2026-12-02 | build | Guide 3 (`excess-limiting.html`) built and wired in: Unit 4 hub tile opens it, `sitemap.xml` entry, no noindex. `st-kit.js` practice gains grouped multi-part problems and pick-one items; `StChem.readNumber` accepts a trailing % | Teacher: build Guide 3 |
+| 2026-12-02 | build | Guide 4 (`solubility-net-ionic.html`) built and wired in: hub tile opens it, `sitemap.xml` entry, no noindex. Learning intentions and success criteria from the plan, with "double displacement" written as "double replacement"; "sulphate" spelled as in the Data Booklet. Spot plate uses Ca²⁺ (not Ba²⁺, which the booklet lists as low solubility with OH⁻); AgOH shown as a brown solid. White solids drawn light grey on a light stage, and the spot plate is white porcelain in both themes. `ab.css`: on narrow screens the stage is no longer capped at one screen height, so a long practice set no longer spills over the next section (all Guides on `ab.css`) | Teacher: build Guide 4 |
+| 2026-12-03 | build | Guide 5 (`acids-bases.html`) built and wired in: hub tile opens it, `sitemap.xml` entry, no noindex. The titration on the stage is the Acids and Bases Part 1.3 classic titration (`AbTitration.demo`), not a copy of `titration.html`: that simulator is a weak-acid pH-curve tool with its own colours and fonts, and the demo is already the basic version decided in discovery (HCl or H₂SO₄ with NaOH and phenolphthalein, no graph, the class lab's glassware). Shared changes: `ab-guide.js` hands `preset(id)` and `propPic` to `AbGuideMore` (additive; Acids and Bases self-tests pass); `st-kit.js` balance items with no `type` skip the type menu (Guides 1 to 4 self-tests pass). Question cards from the grade 12 sections (sort, properties, which is strong, sources of error) moved into the Your turn sections. The four Chemistry 12 titration competencies written as "I can", like the rest of the column | Teacher: build Guide 5 |
+| 2026-12-03 | user | Titration data: not every problem has a trial to leave out. HCl averages three trials; H₂SO₄ has trial 2 past the end point and a fourth trial (also in AP Acids and Bases Part 1.3). Guide 5's titration calculation drops the bridge boxes: the average, then one long unit analysis chain, a factor per click | Guide 5 review |
+| 2026-12-03 | build | Guide 6 (`redox.html`) built and wired in: hub tile opens it, `sitemap.xml` entry, no noindex. Electrons drawn cyan (`--st-e`, light #0a93cf, dark #62d8ff: no ion, acid or base uses it); what is oxidized orange (`--st-ox`) and what is reduced teal (`--st-red`), always with the word as well. The ranking uses Mg, Zn, Pb, Cu and their nitrates plus AgNO₃, in the Data Booklet's reduction-table order. Local example: Britannia Mine on Howe Sound (dates left out of the copy). The plan's two competencies written as "I can" plus the three drafted in discovery (half-reactions, oxidation numbers, ranking). Shared: `st-draw-4.js` exports `bottle` (Guide 4 loads it at `?v=7`); `dev/stage-shot.js` turns off CSS fades, which headless Chrome leaves half done | Teacher: build the last Guide |
+| 2026-12-03 | user | Electrons are yellow: spheres lemon yellow (#ffe14d light, #ffe94a dark) with a dark minus sign, smaller and brighter than the anion yellow (#ffd257); electron text and arrows (`--st-e`) a darker gold (#b88a00) on a light stage so they stay readable | Teacher asked |
+| 2026-12-07 | build | Wiring check for Guides 4 to 6: hub tiles, sitemap, back links, head tags and shared scripts were already in place. Fixed the hub's leftover "6 Guides · 3 open" counter (now "6 Guides") and its meta / Open Graph / JSON-LD description, which only covered Guides 1 and 2; sitemap hub date bumped. Self-tests 4 to 6 (134, 146, 170) and the narrow-screen check pass | Teacher: wire in Guides 4 to 6 |

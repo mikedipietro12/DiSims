@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Scene shot</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>body { margin: 0; background: #fff; } canvas { display: block; width: 760px; }</style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <!-- dev: one GasDraw scene at a fixed step after a few seconds of motion.
+       scene-shot.html?scene=measureScene&f=3&h=450[&dark=1][&s=4] -->
+  <script src="../../../ap-chemistry-12/acids-bases/assets/ab-draw.js"></script>
+  <script src="../../stoichiometry/assets/st-draw.js"></script>
+  <script src="../assets/gas-draw.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get('dark')) document.documentElement.dataset.theme = 'dark';
+    document.fonts.load('700 14px "IBM Plex Sans"').then(() => {
+      const h = +(q.get('h') || 350), f = +(q.get('f') || 0), secs = +(q.get('s') || 4);
+      const cv = document.createElement('canvas'); cv.width = 1520; cv.height = h * 2; document.body.appendChild(cv);
+      const g = cv.getContext('2d'), st = GasDraw.state();
+      for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); GasDraw[q.get('scene')](g, 760, h, f, i / 60, st, q.get('pic') ? { pic: q.get('pic'), consts: ['n', 'T'], result: 'P₁V₁ = P₂V₂', s1: 'sea level', s2: 'Mile High' } : q.get('arg')); }
+    });
+  </script>
+</body>
+</html>

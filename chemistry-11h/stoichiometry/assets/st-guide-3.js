@@ -54,9 +54,10 @@
 
     // ---------- a limiting reactant problem worked as unit analysis only (teacher, 2026-12-02) ----------
     // No picture. Each Next step adds one factor: each reactant's chain ends at grams of the product, the two results one
-    // above the other. Then the smaller one changes colour: limiting. With o.left, the chains slide away, the two results
+    // above the other. Then the smaller one changes colour: limiting. Every unit stays visible while the chains are built;
+    // the next step crosses out the ones that cancel, the last check (teacher, 2026-12-03). With o.left, the chains slide away, the two results
     // slide into a subtraction (the product the excess reactant could have made but didn't), and that difference crosses
-    // the bridge backwards to grams of the excess reactant left over.
+    // the bridge backwards to grams of the excess reactant left over, and a last step crosses out its units.
     // o: { q, terms (balanced equation [[coef, formula]]), split, rows: [[g, formula, coef]], prod: [formula, coef], sig,
     //      left: true for the left-over part, pic: { draw, at: [[step, state]], aria } a small scene under it that runs
     //      when the limiting reactant is found }
@@ -69,7 +70,7 @@
       // the problem with the small scene beside it, then the unit analysis below at full width
       const head = el('div', 'st-bd-head'); head.appendChild(q); left.appendChild(head);
       K.grid.classList.add('is-calc');
-      const box = el('div', 'st-board'); box.setAttribute('aria-live', 'polite'); left.appendChild(box);
+      const box = el('div', 'st-board ua-hold'); box.setAttribute('aria-live', 'polite'); left.appendChild(box);
       // the small scene: its state follows the step (a tap replays the last change)
       let a = null;
       if (o.pic) {
@@ -81,7 +82,7 @@
       // the steps
       const lines = [];
       rows.forEach((r, i) => { for (let n = 1; n <= 3; n++) lines.push({ row: i, n, blue: n >= 2 ? [r[1], fP] : [] }); });
-      lines.push({ limit: true });
+      lines.push({ limit: true }, { check: 1 });
       // the left-over part: the difference in product, backwards to the excess reactant
       const madeT = made.map(v => F(v, sig)), D = {};
       if (o.left) {
@@ -90,6 +91,7 @@
         D.left = +D.txt / M(fP) * D.a / b * M(D.f);
         lines.push({ slide: true });
         for (let n = 1; n <= 3; n++) lines.push({ back: n, blue: n >= 2 ? [fP, D.f] : [] });
+        lines.push({ check: 2 });
       }
       // a chain with its first n factors: grams → moles → moles of the other substance (blue) → grams
       const across = (start, fA, a, fB, bb, n) => chain(start, molFrac(fA, false, n >= 2, true),
@@ -124,11 +126,16 @@
       }
       // show step s; going forward, what stays slides to its new place, what goes slides away (FLIP)
       const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // the units that cancel are struck from the check step on: the first chains' until they slide away, the left-over
+      // chain's at its own check
+      const checkedAt = s => { const L = lines.slice(0, s); return L.some(l => l.check === (L.some(l => l.slide) ? 2 : 1)); };
       function show(s, fwd) {
-        const old = {}, nodes = {}, base = box.getBoundingClientRect();
+        const old = {}, nodes = {}, base = box.getBoundingClientRect(), was = box.classList.contains('ua-checked');
         box.querySelectorAll('.st-bd-ghost').forEach(n => n.remove());
         if (fwd) box.querySelectorAll('[data-k]').forEach(n => { old[n.dataset.k] = n.getBoundingClientRect(); nodes[n.dataset.k] = n; });
+        box.classList.remove('ua-checked');
         box.innerHTML = html(s, fwd);
+        if (checkedAt(s)) { void box.offsetWidth; box.classList.add('ua-checked'); }
         const on = i => { const l = lines[s - 1]; return l && l.blue ? l.blue.indexOf(i) >= 0 : false; };
         q.querySelectorAll('[data-co]').forEach(c => c.classList.toggle('is-on', on(c.dataset.co)));
         if (a) a.target = picAt(s);
@@ -147,7 +154,7 @@
         Object.keys(old).forEach(key => {
           if (now[key]) return;
           const g = nodes[key], r = old[key];
-          g.classList.add('st-bd-ghost'); g.style.left = (r.left - base.left) + 'px'; g.style.top = (r.top - base.top) + 'px'; g.style.width = r.width + 'px';
+          g.classList.add('st-bd-ghost'); if (was) g.classList.add('ua-checked'); g.style.left = (r.left - base.left) + 'px'; g.style.top = (r.top - base.top) + 'px'; g.style.width = r.width + 'px';
           box.appendChild(g);
           requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('is-out')));
           setTimeout(() => g.remove(), 900);
@@ -163,7 +170,7 @@
       };
       const c = K.cur();
       if (a) c.anim = a;
-      c.steps = S.stepper(lines, (i, l, fwd) => { shown = i + 1; show(shown, fwd); });
+      c.steps = S.stepper(lines, (i, l, fwd) => { shown = i + 1; show(shown, fwd); }, null, { check: false });
       reserve();
       let lastW = -1;
       if (window.ResizeObserver) new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== lastW) { lastW = w; reserve(); } }).observe(box);
@@ -499,7 +506,7 @@
             q: '10.00 g of Mg burns in 5.00 g of O<sub>2</sub>. What mass of MgO forms, and how much of the excess reactant is left over?',
             terms: [[2, 'Mg'], [1, 'O2'], [2, 'MgO']], split: 2,
             rows: [['10.00', 'Mg', 2], ['5.00', 'O2', 1]], prod: ['MgO', 2], left: true,
-            pic: { draw: D3.mgJar, at: [[7, 1], [11, 2]],
+            pic: { draw: D3.mgJar, at: [[7, 1], [12, 2]],
               aria: 'A strip of magnesium ribbon hangs from a clip inside a closed glass jar of oxygen. When the limiting reactant is found, the ribbon burns from the bottom with a bright white light ' +
                 'and white MgO settles on the bottom, until the O₂ is used up. About a quarter of the ribbon is left: the Mg left over.' }
           });

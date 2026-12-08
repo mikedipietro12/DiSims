@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
-  <link rel="stylesheet" href="assets/sol.css?v=63">
+  <link rel="stylesheet" href="assets/sol.css?v=66">
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -116,6 +116,15 @@
           <p>In the simulation, we will see a quick review of making a solution in the lab, as we did last year, as well as diluting a solution. Click the “Next step” button to see how the calculations occur as we go from grams, to moles, to concentration.</p>
         </article>
 
+        <article class="guide-beat practice-beat" id="p1-conc-practice" data-nav="Practice: concentration and dilution" data-part="1" data-badge="Practice: concentration and dilution">
+          <h2>Practice: concentration and dilution</h2>
+          <p>Now it is your turn. Each problem makes a solution from a mass, then dilutes it.</p>
+          <p><strong>Concentration:</strong> use unit analysis, as in the worked example: the mass over the volume of solution, then mL to L, then grams to moles. Use the molar masses from your Chemistry Data Booklet.</p>
+          <p><strong>Ion concentration:</strong> look at the chemical formula. In CaCl<sub>2</sub>, each formula unit gives two Cl<sup>−</sup>, so [Cl<sup>−</sup>] is twice the concentration of the CaCl<sub>2</sub>.</p>
+          <p><strong>Dilution:</strong> use C<sub>i</sub>V<sub>i</sub> = C<sub>f</sub>V<sub>f</sub>. V<sub>f</sub> is the volume after the water is added.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. If you get stuck, “Show the answer” works through it one line at a time.</p>
+        </article>
+
         <article class="guide-beat" id="p1-rules" data-nav="Solubility rules review" data-part="1" data-badge="Solubility rules review">
           <h2>Solubility rules review</h2>
           <p>The Data Booklet's solubility table sorts ionic compounds into two groups. <strong>Soluble</strong> means more than 0.1 mol/L dissolves at 25 °C. Everything else has <strong>low solubility</strong>.</p>
@@ -178,14 +187,23 @@
 
         <article class="guide-beat" id="p1-lab" data-nav="From the lab" data-part="1" data-badge="From a measurement to Ksp">
           <h2>Working backwards: from a measurement to K<sub>sp</sub></h2>
-          <p>In the lab, we measure something and work back to K<sub>sp</sub>. There is more than one way to do it.</p>
-          <p><strong>Strategy 1: mass.</strong> Evaporate a known volume of saturated solution and weigh what is left. 250.0 mL of saturated Mg(OH)<sub>2</sub> leaves 1.63 mg of solid.</p>
-          <p><strong>Strategy 2: conductivity.</strong> Dissolved ions let a solution carry an electric current. The more ions, the higher the <strong>conductivity</strong>. A conductivity probe can't name the ions, but it can tell us how many there are. First, measure standards of known concentration and plot a <strong>calibration line</strong>: conductivity against concentration. Then measure the saturated solution and read its concentration off the line.</p>
-          <p><strong>Strategy 3: a pH probe.</strong> We add Mg(OH)<sub>2</sub> to neutral water a little at a time and watch the pH. Once the pH stops rising, the solution is saturated. From the pH we find [OH<sup>−</sup>], and [Mg<sup>2+</sup>] is half of that. (pH and pOH are next unit. This is a preview.)</p>
-          <p>Every strategy depends on careful measurement. Record the volume in litres, keep the mass in grams, use distilled water (other ions would add to the conductivity), and keep the right number of significant figures. A small error in s grows in K<sub>sp</sub>, because s is cubed.</p>
+          <p>In the lab, we measure the concentration of one ion in a saturated solution and work back to K<sub>sp</sub>. With our lab equipment, a <strong>titration</strong> does this well: we measure how much acid it takes to react with all the OH<sup>−</sup> in a saturated solution of a hydroxide. (Titration is next unit. This is a preview.)</p>
+          <p><strong>Our solid:</strong> Ca(OH)<sub>2</sub>. It dissolves just enough to measure, about 0.02 mol/L. Mg(OH)<sub>2</sub> would not work: 25 mL of its saturated solution needs only about two drops of acid.</p>
+          <p><strong>Saturate:</strong> stir excess Ca(OH)<sub>2</sub> in distilled water until no more dissolves. Solid stays on the bottom.<br>
+            <strong>Filter:</strong> at the same temperature, so no solid gets into the sample.<br>
+            <strong>Sample:</strong> pipette 25.00 mL of the filtrate into a flask and add phenolphthalein.<br>
+            <strong>Titrate:</strong> add 0.0500 M HCl from a burette until the pink just disappears. Record the initial and final burette readings.</p>
+          <p><strong>What can go wrong:</strong> because s is cubed, a small error in s grows in K<sub>sp</sub>.<br>
+            Not stirred long enough: the solution isn't saturated yet, so K<sub>sp</sub> comes out too low.<br>
+            Solid gets through the filter: the HCl reacts with that solid too, so K<sub>sp</sub> comes out too high.<br>
+            The temperature changes before filtering: s depends on temperature. Ca(OH)<sub>2</sub> is unusual, as it dissolves less in warm water.<br>
+            Left open to the air: CO<sub>2</sub> from the air reacts with the OH<sup>−</sup> and forms solid CaCO<sub>3</sub>, so K<sub>sp</sub> comes out too low.<br>
+            The HCl isn't exactly 0.0500 M (not standardized): every result is off by the same factor.</p>
+          <p><strong>Why our K<sub>sp</sub> is bigger than the published one:</strong> tables list K<sub>sp</sub> for Ca(OH)<sub>2</sub> as about 5 × 10<sup>−6</sup>, but a careful titration gives about 3.5 × 10<sup>−5</sup>. Neither one is a mistake. A saturated Ca(OH)<sub>2</sub> solution holds a lot of ions, and each ion is attracted by the oppositely charged ions around it, so the solution behaves as if it held fewer ions. Published values correct for this (they use each ion's <strong>activity</strong>, an “effective concentration”). A titration counts every ion. For salts that dissolve very little, like AgCl, there are so few ions that the two values agree.</p>
+          <p>Click the “Next step” button to follow the experiment and the calculation.</p>
           <ul class="beat-drivers">
             <li><strong>Notice:</strong> working backwards uses the same arrows as before, in the other direction.</li>
-            <li><strong>Notice:</strong> three different measurements, one K<sub>sp</sub>. If two strategies disagree, check the measurements before the algebra.</li>
+            <li><strong>Notice:</strong> the titration gives [OH<sup>−</sup>]. Everything else, s and K<sub>sp</sub>, comes from the formula.</li>
           </ul>
         </article>
 
@@ -193,6 +211,15 @@
           <h2>Try it in the Sandbox</h2>
           <p>Open the <a href="sandbox.html">Sandbox</a>. Dissolve AgCl, then PbI<sub>2</sub>, until solid stays on the bottom. Check that the readouts match the answers we worked out here.</p>
           <p>Our K<sub>sp</sub> lab starts next. Bring the arrows from the K<sub>sp</sub> section: g/L ⇄ mol/L ⇄ [ions] ⇄ K<sub>sp</sub>.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p1-turn" data-nav="Your turn: molar solubility and Ksp" data-part="1" data-badge="Your turn: molar solubility and Ksp">
+          <h2>Your Turn: Molar Solubility and K<sub>sp</sub></h2>
+          <p>Now it is your turn. In “K<sub>sp</sub> to solubility”, start from the K<sub>sp</sub> in your Data Booklet. Then try “Solubility to K<sub>sp</sub>”, where we work backwards from a measurement.</p>
+          <p><strong>First:</strong> write the dissolving equation and the K<sub>sp</sub> expression.<br>
+          <strong>Then:</strong> look at the formula. Two of an ion means 2x, and that term is squared.<br>
+          <strong>Last:</strong> use the arrows g/L ⇄ mol/L ⇄ [ions] ⇄ K<sub>sp</sub>, in whichever direction the question needs.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. Type small numbers like 7.3e-7 or 7.3 x 10^-7. If you get stuck, “Show the answer” works through it one line at a time.</p>
         </article>
 
           </div>
@@ -265,6 +292,13 @@
           <h2>Try it in the Sandbox</h2>
           <p>Open the <a href="sandbox.html">Sandbox</a> and mix two solutions. Change one concentration at a time, and find the point where a solid just starts to form. Then check it with Q = K<sub>sp</sub>.</p>
           <p>Our Q vs K<sub>sp</sub> lab starts next. Remember to dilute first.</p>
+        </article>
+
+        <article class="guide-beat practice-beat" id="p2-turn" data-nav="Your turn: Q vs Ksp" data-part="2" data-badge="Your turn: Q vs Ksp">
+          <h2>Your Turn: Q vs K<sub>sp</sub></h2>
+          <p>Now it is your turn. In “Will a solid form?”, we mix two solutions, so we dilute first: each ion's concentration in the total volume, then Q, then compare Q with K<sub>sp</sub>.</p>
+          <p><strong>Just starts to form:</strong> a solid just starts to form when Q = K<sub>sp</sub>. In “Just starts to form”, we set Q equal to K<sub>sp</sub> and solve for the ion being added.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. Type small numbers like 7.3e-7 or 7.3 x 10^-7. If you get stuck, “Show the answer” works through it one line at a time.</p>
         </article>
 
           </div>
@@ -374,6 +408,13 @@
           <p>Bring these three stresses into our Kidney Stones Lab.</p>
         </article>
 
+        <article class="guide-beat practice-beat" id="p3-turn" data-nav="Your turn: changing solubility" data-part="3" data-badge="Your turn: changing solubility">
+          <h2>Your Turn: Changing Solubility</h2>
+          <p>Now it is your turn. In “Which way?”, choose what happens to the solid. The card turns green for a correct answer and red for an incorrect one. Every answer comes from one question: does the change raise Q, lower Q, or change K<sub>sp</sub>?</p>
+          <p><strong>Common ion:</strong> use an ICE table, as in The Common Ion Effect. The common ion goes in the I row. x is tiny next to the common ion, so we leave it out of the sum.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. Type small numbers like 7.3e-7 or 7.3 x 10^-7. If you get stuck, “Show the answer” works through it one line at a time.</p>
+        </article>
+
           </div>
           <div class="stage-dock"></div>
           </div>
@@ -472,7 +513,7 @@
           <p>Pick one career. What would they need to know about solubility? What question would you ask them?</p>
         </article>
 
-        <article class="guide-beat guide-beat-end" id="p4-action" data-nav="Lead in water" data-part="4" data-badge="This water may contain lead">
+        <article class="guide-beat" id="p4-action" data-nav="Lead in water" data-part="4" data-badge="This water may contain lead">
           <h2>This water may contain lead</h2>
           <p>An older school building has lead pipes in one wing. Someone asks whether we could test the tap water for Pb<sup>2+</sup> with KI, the way the experiment does. Step through it: is a precipitation test enough?</p>
           <p>So a clear tube does not prove the water is safe. Water at the limit would still look clear. The KI test can show a big problem, but it can't show the water meets the limit.</p>
@@ -485,6 +526,13 @@
           <ul class="beat-drivers">
             <li><strong>Notice:</strong> a good recommendation says what the evidence can and can't support.</li>
           </ul>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p4-turn" data-nav="Your turn: qualitative analysis" data-part="4" data-badge="Your turn: qualitative analysis">
+          <h2>Your Turn: Qualitative Analysis</h2>
+          <p>Now it is your turn. In “Which reagent?”, use the solubility table in your Chemistry Data Booklet on page 4. Choose a solution that forms a solid with only ONE of the ions still in the tube. The card turns green for a correct answer and red for an incorrect one.</p>
+          <p>In “One and not the other”, find the concentration where each solid just starts to form (Q = K<sub>sp</sub>), then compare the two, as we did with AgCl and AgBr.</p>
+          <p>Type each answer and click “Check”. The box turns green for a correct answer. Type small numbers like 7.3e-7 or 7.3 x 10^-7. If you get stuck, “Show the answer” works through it one line at a time.</p>
         </article>
 
           </div>
@@ -590,12 +638,15 @@
   <script src="assets/salts.js?v=5"></script>
   <script src="assets/sol-engine.js?v=21"></script>
   <script src="assets/sol-draw.js?v=20261128f"></script>
-  <script src="assets/sol-ui.js?v=25"></script>
+  <script src="assets/sol-ui.js?v=26"></script>
   <script src="assets/sol-scene.js?v=20261128f"></script>
-  <script src="assets/sol-pictures.js?v=20261128f"></script>
+  <script src="assets/sol-pictures.js?v=20261204a"></script>
   <script src="assets/sol-qual.js?v=2"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-chem.js?v=3"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-kit.js?v=8"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
   <script src="../../assets/guide-inline.js?v=1"></script>
-  <script src="assets/guide.js?v=71"></script>
+  <script src="assets/guide.js?v=20261207d"></script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

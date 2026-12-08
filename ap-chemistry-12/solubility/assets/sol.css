@@ -190,7 +190,14 @@
 .ua-step{white-space:nowrap;}
 .ua-x{text-decoration:none;padding:0 0.05em;background-repeat:no-repeat;   /* a diagonal stroke, corner to corner: a line
   through the middle hid parts of some letters (teacher, 2026-11-27) */
-  background-image:linear-gradient(to top right,transparent calc(50% - 1.3px),var(--accent) calc(50% - 1.3px),var(--accent) calc(50% + 1.3px),transparent calc(50% + 1.3px));}
+  background-image:linear-gradient(to top right,transparent calc(50% - 1.3px),var(--accent) calc(50% - 1.3px),var(--accent) calc(50% + 1.3px),transparent calc(50% + 1.3px));
+  background-position:left bottom;background-size:100% 100%;}
+/* The crossing out is the last check (teacher, 2026-12-03): in a worked calculation (.ua-hold) every unit stays
+   visible while it is built, and the units that cancel are struck only on the final step (.ua-checked). The stroke
+   draws in from the bottom-left corner. */
+.ua-hold .ua-x{background-size:0 0;}
+.ua-hold.ua-checked .ua-x,.ua-hold .ua-checked .ua-x{background-size:100% 100%;transition:background-size 0.45s ease-out;}
+@media (prefers-reduced-motion:reduce){ .ua-hold .ua-x{transition:none !important;} }
 .ws-line.is-current{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent);}
 .ws-line.is-current .ws-note{color:var(--ink-soft);}
 /* ICE table above the worked steps: cells stay laid out but blank until their step */
@@ -441,6 +448,44 @@ body.learn-mode .sg-brief-pic{height:min(46vh,420px);}
 @container (max-width:20rem){.rules-chips{grid-template-columns:minmax(0,1fr);}}
 .rules-chips .chip-card{min-width:0;}
 .rules-chips .chip-title{overflow-wrap:anywhere;}
+/* Practice: concentration and dilution. The widget is StPractice (chemistry-11h/stoichiometry/assets/st-kit.js); these
+   are the st.css / ab.css rules it needs, since this page loads neither. Green and red are the Acids and Bases tokens. */
+.sg-practice{--prac-right:#1f8a5b;--prac-wrong:#c8233f;}
+.sg-practice .st-prac{display:grid;grid-template-columns:minmax(0,1fr);gap:0.8rem;}
+.sg-practice .st-group{display:grid;gap:0.5rem;padding:0.7rem 0.8rem;border:2px solid var(--line-strong);border-radius:14px;}
+.sg-practice .st-lead{margin:0;font-weight:700;line-height:1.45;}
+.sg-practice .st-item{border:2px solid var(--line-strong);border-radius:12px;padding:0.65rem 0.8rem;background:var(--tray);}
+.sg-practice .st-item.is-right{border-color:var(--prac-right);}
+.sg-practice .st-item.is-wrong{border-color:var(--prac-wrong);}
+.sg-practice .st-item-q{margin:0 0 0.5rem;font-weight:700;line-height:1.4;}
+.sg-practice .st-item-row{display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;}
+.sg-practice .st-in{font:inherit;font-family:var(--font-body);font-size:1rem;width:9rem;padding:0.38rem 0.55rem;border:2px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink);}
+.sg-practice .st-in:focus-visible{outline:3px solid var(--accent);outline-offset:1px;}
+.sg-practice .st-unit{font-weight:600;color:var(--ink-soft);margin-right:0.3rem;}
+.sg-practice .st-say{margin:0.45rem 0 0;font-size:0.92rem;line-height:1.45;color:var(--ink-soft);}
+.sg-practice .st-say:empty{display:none;}
+.sg-practice .st-item.is-right .st-say b{color:var(--prac-right);}
+.sg-practice .st-item.is-wrong .st-say b{color:var(--prac-wrong);}
+.sg-practice .st-work{margin-top:0.5rem;display:flex;flex-direction:column;gap:0.35rem;font-size:1.02rem;line-height:1.5;}
+.sg-practice .st-work[hidden]{display:none;}
+.sg-practice .ab-calc-line{padding:0.2rem 0.5rem;}
+.sg-practice .ua-frac{font-size:0.85em;}
+.sg-practice .st-pick-opt{min-width:3.2rem;}
+.sg-practice .st-pick-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+.sg-practice .st-item.is-right .st-pick-opt[aria-pressed="true"]{border-color:var(--prac-right);}
+.sg-practice .st-item.is-wrong .st-pick-opt[aria-pressed="true"]{border-color:var(--prac-wrong);}
+/* Your Turn answers: the worked examples' ICE table, a size smaller */
+.sg-practice .ice-wrap{margin:0.1rem 0 0.2rem;}
+.sg-practice .ice{font-size:1rem;}
+.sg-practice .ice th,.sg-practice .ice td{padding:0.25rem 0.55rem;}
+@media (max-width:520px){
+  .sg-practice .st-group{padding:0.55rem 0.45rem;}
+  .sg-practice .st-item{padding:0.55rem 0.55rem;}
+  .sg-practice .st-in{width:6.5rem;}
+}
+body.learn-mode .sg-practice .st-prac{font-size:clamp(1.05rem,1.45vw,1.45rem);}
+body.learn-mode .sg-practice .st-in,body.learn-mode .sg-practice .st-say,body.learn-mode .sg-practice .btn-sm{font-size:0.95em;}
+body.learn-mode .sg-practice .st-in{width:8em;}
 .chip-title sub{line-height:0;} /* a subscript doesn't make its card's title row taller */
 .rules-chips .chip-card + .chip-card{margin-top:0;}
 .notice-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.7rem;}

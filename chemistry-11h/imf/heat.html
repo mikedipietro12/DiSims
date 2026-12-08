@@ -17,7 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261204b">
+  <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -34,6 +35,7 @@
       <a href="guide.html" data-room="guide">Introduction</a>
       <a href="sandbox.html" data-room="sandbox">Sandbox</a>
       <a href="heat.html" data-room="heat">Lab</a>
+      <a href="crystals.html" data-room="crystals">Crystal Structures</a>
     </nav>
 
     <div class="sandbox-layout">
@@ -75,10 +77,10 @@
           <section class="gauge" aria-labelledby="gPresLabel">
             <h2 class="gauge-label" id="gPresLabel">Pressure in jar</h2>
             <svg class="dial" viewBox="0 0 120 70" aria-hidden="true">
-              <path d="M18 62 A42 42 0 0 1 102 62" fill="none" stroke="#e6eaf1" stroke-width="8" stroke-linecap="round"/>
+              <path class="dial-track" d="M18 62 A42 42 0 0 1 102 62" fill="none" stroke-width="8" stroke-linecap="round"/>
               <g id="dialTicks"></g>
-              <line id="needle" x1="60" y1="62" x2="60" y2="26" stroke="#1d2433" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="60" cy="62" r="5" fill="#1d2433"/>
+              <line id="needle" class="dial-ink" x1="60" y1="62" x2="60" y2="26" stroke-width="3" stroke-linecap="round"/>
+              <circle class="dial-hub" cx="60" cy="62" r="5"/>
             </svg>
             <div class="gauge-read"><span id="pres">0.04</span><small> atm</small></div>
           </section>
@@ -94,8 +96,8 @@
   </div>
   <script src="assets/molecules.js?v=5"></script>
   <script src="assets/pairs.js?v=6"></script>
-  <script src="assets/imf-engine.js?v=20261128f"></script>
-  <script src="assets/heat-engine.js?v=16"></script>
+  <script src="assets/imf-engine.js?v=20261204a"></script>
+  <script src="assets/heat-engine.js?v=17"></script>
   <script src="../../assets/suite-chrome.js?v=1"></script>
   <script>
 (function () {
@@ -124,8 +126,8 @@
     var x2 = 60 + Math.cos(a) * 38, y2 = 62 - Math.sin(a) * 38;
     var tx = 60 + Math.cos(a) * 54, ty = 62 - Math.sin(a) * 54 + 3;
     ticks.insertAdjacentHTML('beforeend',
-      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#1d2433" stroke-width="1.5"/>' +
-      '<text x="' + tx + '" y="' + ty + '" font-size="8" font-family="IBM Plex Sans, Helvetica, sans-serif" text-anchor="middle" fill="#5b6474">' + i + '</text>');
+      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="dial-ink" stroke-width="1.5"/>' +
+      '<text x="' + tx + '" y="' + ty + '" font-size="8" font-family="IBM Plex Sans, Helvetica, sans-serif" text-anchor="middle" class="dial-num">' + i + '</text>');
   }
 
   /* ---------- heating curve ---------- */
@@ -143,6 +145,11 @@
       curve.height = Math.round(r.height * dpr);
     }
     var w = r.width, h = r.height;
+    // Page colours, so the graph follows light / dark mode (../../assets/theme.js)
+    var css = getComputedStyle(document.documentElement);
+    var dim = css.getPropertyValue('--dim').trim() || '#5b6474';
+    var accent = css.getPropertyValue('--accent').trim() || '#4152d9';
+    var grid = document.documentElement.getAttribute('data-theme') === 'dark' ? '255,255,255' : '29,36,51';
     cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cctx.clearRect(0, 0, w, h);
     var L = 52, R = 10, Tp = 8, B = 22;
@@ -152,13 +159,13 @@
     cctx.textBaseline = 'middle';
     [-200, -100, 0, 100, 200].forEach(function (c) {
       var y = yOf(c + 273.15);
-      cctx.strokeStyle = c === 0 ? 'rgba(29,36,51,0.25)' : 'rgba(29,36,51,0.08)';
+      cctx.strokeStyle = 'rgba(' + grid + ',' + (c === 0 ? 0.25 : 0.08) + ')';
       cctx.lineWidth = 1;
       cctx.beginPath();
       cctx.moveTo(L, y);
       cctx.lineTo(w - R, y);
       cctx.stroke();
-      cctx.fillStyle = '#5b6474';
+      cctx.fillStyle = dim;
       cctx.fillText(c + ' °C', L - 6, y);
     });
     var now = history.length ? history[history.length - 1].t : 0;
@@ -166,9 +173,9 @@
     function xOf(t) { return L + ((t - t0) / WINDOW) * (w - L - R); }
     cctx.textAlign = 'center';
     cctx.textBaseline = 'top';
-    cctx.fillStyle = '#5b6474';
+    cctx.fillStyle = dim;
     cctx.fillText('time →', (L + w - R) / 2, h - B + 7);
-    cctx.strokeStyle = '#4152d9';
+    cctx.strokeStyle = accent;
     cctx.lineWidth = 2.5;
     cctx.lineJoin = 'round';
     cctx.beginPath();
@@ -243,6 +250,7 @@
     heat.reset();
   });
   window.addEventListener('resize', drawCurve);
+  window.addEventListener('themechange', drawCurve);
 })();
   </script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>

@@ -337,39 +337,43 @@
 
   // ---------- unit analysis drawn on a canvas (the stage's .ua-* look: fractions stacked, cancelled units struck
   // with a diagonal line, corner to corner). items: 'text', { x: 'mol Ca' } struck through, { f: [top], b: [bottom] }
+  // xk: 0 … 1, how far the strokes have drawn in (the crossing out is the last check, teacher 2026-12-03); default 1
   function uaPiece(g, it, size) {
     if (typeof it === 'string' || it.x != null) { g.font = '600 ' + size + 'px ' + FONT; return g.measureText(typeof it === 'string' ? it : it.x).width; }
     const fs = size * 0.9, pad = size * 0.3;
     return Math.max(uaWidth(g, it.f, fs), uaWidth(g, it.b, fs)) + pad * 2;
   }
   function uaWidth(g, items, size) { return items.reduce((s, it) => s + uaPiece(g, it, size), 0); }
-  function uaRun(g, p, items, x, y, size, col) {   // x: left edge, y: baseline
+  function uaRun(g, p, items, x, y, size, col, xk) {   // x: left edge, y: baseline
+    const k = xk == null ? 1 : xk;
     items.forEach(it => {
       const w = uaPiece(g, it, size);
       if (typeof it === 'string' || it.x != null) {
         text(g, typeof it === 'string' ? it : it.x, x, y, col, size, 600, 'left');
-        if (it.x != null) {
+        if (it.x != null && k > 0) {
+          const y0 = y + size * 0.16, y1 = y - size * 0.74;
           g.save(); g.strokeStyle = p.accent; g.lineWidth = Math.max(1.6, size * 0.11); g.lineCap = 'round';
-          g.beginPath(); g.moveTo(x, y + size * 0.16); g.lineTo(x + w, y - size * 0.74); g.stroke(); g.restore();
+          g.beginPath(); g.moveTo(x, y0); g.lineTo(x + w * k, y0 + (y1 - y0) * k); g.stroke(); g.restore();
         }
       } else {
         const fs = size * 0.9, mid = y - size * 0.33, tw = uaWidth(g, it.f, fs), bw = uaWidth(g, it.b, fs);
-        uaRun(g, p, it.f, x + (w - tw) / 2, mid - size * 0.22, fs, col);
-        uaRun(g, p, it.b, x + (w - bw) / 2, mid + size * 0.88, fs, col);
+        uaRun(g, p, it.f, x + (w - tw) / 2, mid - size * 0.22, fs, col, k);
+        uaRun(g, p, it.b, x + (w - bw) / 2, mid + size * 0.88, fs, col, k);
         g.save(); g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x + size * 0.12, mid); g.lineTo(x + w - size * 0.12, mid); g.stroke(); g.restore();
       }
       x += w;
     });
   }
   // centred on cx; shrinks to fit maxW
-  function ua(g, p, items, cx, y, size, maxW, col) {
+  function ua(g, p, items, cx, y, size, maxW, col, xk) {
     let w = uaWidth(g, items, size);
     if (maxW && w > maxW) { size *= maxW / w; w = uaWidth(g, items, size); }
-    uaRun(g, p, items, cx - w / 2, y, size, col || p.ink);
+    uaRun(g, p, items, cx - w / 2, y, size, col || p.ink, xk);
   }
 
   // ---------- 1.1 Molar mass: Ca₃(PO₄)₂ breaks into its atoms ----------
-  // f: 0 the formula · 1 3 Ca · 2 2 P · 3 8 O (brackets multiplied out) · 4 all counted.
+  // f: 0 the formula · 1 3 Ca · 2 2 P · 3 8 O (brackets multiplied out) · 4 all counted · 5 the units that cancel are
+  // crossed out, the last check (teacher, 2026-12-03).
   // Under each group, its unit analysis (3 mol Ca × 40.1 g Ca / 1 mol Ca = 120.3 g Ca); at 4 they add to the molar mass.
   // rows: StChem.tally() rows ({ el, n, m, sub }); total: the molar mass
   function molarTally(g, W, H, f, t, rows, total) {
@@ -387,7 +391,7 @@
       }
       const c = seg(f, gi + 0.45, gi + 1); if (c <= 0) return;
       g.save(); g.globalAlpha = c;
-      ua(g, p, [r.n + ' ', { x: 'mol ' + r.el }, ' × ', { f: [r.m.toFixed(1) + ' g ' + r.el], b: ['1 ', { x: 'mol ' + r.el }] }], gx, CY, 18, colW - 24);
+      ua(g, p, [r.n + ' ', { x: 'mol ' + r.el }, ' × ', { f: [r.m.toFixed(1) + ' g ' + r.el], b: ['1 ', { x: 'mol ' + r.el }] }], gx, CY, 18, colW - 24, null, ease(seg(f, 4, 4.7)));
       text(g, '= ' + r.sub.toFixed(1) + ' g ' + r.el, gx, RY, p.ink, 19, 700);
       g.restore();
     });

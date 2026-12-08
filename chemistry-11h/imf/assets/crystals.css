@@ -1,0 +1,120 @@
+/* Crystal Structures Guide (chemistry-11h/imf/crystals.html): the SVG stage (assets/crystals.js) and the test buttons.
+   The page shell (sections, sticky stage, presentation view) is the IMF Guide's, from assets/suite.css. */
+
+/* The stage: same fixed height as the IMF Guide's canvas, so the sticky panel never jumps */
+.guide-stage-wrap svg.cr-svg{display:block;width:100%;height:var(--stage-h);transition:height 0.3s ease;}
+.guide-stage-panel.is-intro .guide-stage-wrap svg.cr-svg{
+  height:calc(var(--stage-h) + 0.75rem + var(--controls-h,160px));
+  transition:height 0.3s ease 0.15s;
+}
+.cr-svg text{font-family:'IBM Plex Sans',Helvetica,sans-serif;}
+
+/* Wide screens: room under the last sections, so each one can reach the reading line (the page bottom would
+   otherwise hand the stage to the last section while Glass is still being read) */
+@media (min-width:861px){ body:not(.learn-mode) .cr-guide .guide-rail{padding-bottom:38vh;} }
+
+/* Presentation view: the shared sizing (suite.css) leaves out the section menu above the stage, so the stage ran about
+   30 px past the bottom of the screen; take that row's height off too */
+body.learn-mode .cr-guide .guide-stage-panel{
+  --stage-h:calc(100vh - 4.35rem - 1.8rem - 8px - 0.75rem - var(--controls-h,160px) - 2.7rem);
+}
+@supports (height:100dvh){
+  body.learn-mode .cr-guide .guide-stage-panel{
+    --stage-h:calc(100dvh - 4.35rem - 1.8rem - 8px - 0.75rem - var(--controls-h,160px) - 2.7rem);
+  }
+}
+/* Narrow screens: the stage is as tall as the picture (640 × 400), not a tall box with bands above and below it */
+@media (max-width:860px){
+  .cr-guide .guide-stage-panel{--stage-h:calc((100vw - 2.8rem - 1.8rem - 8px) * 0.625);}
+}
+
+/* particles: atom and ion colours come from the drawing code and never change with the theme */
+.cr-ball{stroke:rgba(29,36,51,0.45);stroke-width:1.2;}
+.cr-lab{font-weight:700;}
+.cr-bond{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;}
+.cr-bond.is-double{stroke-width:2.6;}
+.cr-imf{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 5;stroke-opacity:0.55;}
+.cr-e{fill:#ffd257;stroke:rgba(29,36,51,0.75);stroke-width:1;}   /* electrons: yellow, as for negative charge; the dark rim keeps them visible on any sphere */
+
+/* thermometer */
+.cr-th-glass{fill:var(--tray);stroke:var(--line-strong);stroke-width:2;}
+.cr-th-fill{fill:var(--ink);}
+.cr-th-tick{stroke:var(--line-strong);stroke-width:1.5;}
+.cr-th-num{fill:var(--dim);}
+.cr-th-read{fill:var(--ink);font-weight:700;}
+.cr-th-mp{stroke:var(--accent);stroke-width:2.5;}
+.cr-th-mptext{fill:var(--accent);font-weight:700;}
+
+/* conductivity circuit */
+.cr-wire{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;}
+.cr-electrode{fill:#aab2c0;stroke:var(--ink);stroke-width:1.5;}
+.cr-sign{fill:var(--ink);font-weight:700;}
+.cr-batt-gap{fill:var(--tray);}
+.cr-batt-neg{stroke:var(--ink);stroke-width:5;}
+.cr-batt-pos{stroke:var(--ink);stroke-width:2.5;}
+.cr-bulb{fill:var(--tray);stroke:var(--ink);stroke-width:2;}
+.cr-bulb.is-lit{fill:#fff3c9;}
+.cr-glow{fill:#ffe9ad;}
+.cr-rays line{stroke:var(--ink);stroke-width:2;stroke-linecap:round;}
+.cr-filament{fill:none;stroke:var(--ink);stroke-width:1.5;}
+
+/* hammer, crack, push arrows, snag rings */
+.cr-ham-handle{fill:#c8955a;stroke:#1d2433;stroke-width:1.5;}
+.cr-ham-head{fill:#6b7385;stroke:#1d2433;stroke-width:1.5;}
+.cr-ham-face{fill:#474e5e;}
+.cr-crack{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;}
+.cr-push path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.cr-flash circle{fill:none;stroke:var(--accent);stroke-width:3;}
+
+/* overview and summary tiles */
+.cr-tile{fill:var(--field);stroke:var(--line-strong);stroke-width:1.5;}
+.cr-tile-title{fill:var(--ink);font-weight:700;}
+.cr-tile-line{fill:var(--ink-soft);}
+
+/* the three tests: name on top, the result under it */
+.cr-tests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.55rem;}
+.cr-test{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0.15rem;
+  text-align:left;padding:0.5rem 0.75rem;min-width:0;
+}
+.cr-test-name{font-family:var(--font-display);font-weight:700;line-height:1.2;}
+.cr-test-out{font-family:var(--font-body);font-size:0.82rem;font-weight:600;line-height:1.25;min-height:2.5em;}
+.cr-test:disabled,.cr-reset:disabled{opacity:0.5;cursor:default;}
+.cr-test:disabled:active,.cr-reset:disabled:active{transform:none;box-shadow:var(--key-drop);}
+.cr-row2{display:flex;align-items:center;gap:0.55rem;margin-top:0.55rem;flex-wrap:wrap;}
+.cr-row2 .alt-pair-row{margin-top:0;}
+.cr-reset{margin-left:auto;}
+.cr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+/* Phones: one test per row, its result on the right */
+@media (max-width:520px){
+  .cr-tests{grid-template-columns:1fr;gap:0.45rem;}
+  .cr-test{flex-direction:row;align-items:baseline;justify-content:space-between;gap:0.6rem;padding:0.45rem 0.7rem;}
+  .cr-test-name{font-size:0.88rem;white-space:nowrap;}
+  .cr-test-out{min-height:0;font-size:0.78rem;text-align:right;}
+}
+
+/* dark mode (assets/theme.js): a pale rim keeps dark atoms (C, I) apart from the tray */
+:root[data-theme="dark"] .cr-ball{stroke:rgba(200,208,222,0.6);}
+:root[data-theme="dark"] .cr-electrode{fill:#6b7385;}
+:root[data-theme="dark"] .cr-bulb.is-lit{fill:#fff3c9;stroke:#fff3c9;}
+:root[data-theme="dark"] .cr-tile{fill:var(--field);}
+
+@media (prefers-reduced-motion: reduce){
+  .guide-stage-wrap svg.cr-svg{transition:none !important;}
+}
+
+/* diamond and graphite turn when dragged (assets/crystals.js: turnable); a finger turns them side to side, so the
+   page still scrolls up and down */
+.cr-svg.is-turnable{cursor:grab;touch-action:pan-y;}
+.cr-svg.is-turnable.is-turning{cursor:grabbing;}
+.cr-svg.is-turnable:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:12px;}
+/* diamond and graphite: the panel showing one carbon and the carbons bonded to it */
+.cr-focus{fill:none;stroke:var(--accent);stroke-width:2.5;pointer-events:none;}
+.cr-cell{pointer-events:none;}
+.cr-cell-bond{stroke-width:3.5;}
+.cr-cell-shape line{stroke:var(--line-strong);stroke-width:1.4;}
+polygon.cr-cell-shape{fill:var(--accent);fill-opacity:0.12;stroke:var(--accent);stroke-opacity:0.5;stroke-width:1.4;stroke-linejoin:round;}
+.cr-cell-arc{fill:none;stroke:var(--accent);stroke-width:2;}
+.cr-cell-angle{fill:var(--accent);font-weight:700;paint-order:stroke;stroke:var(--field);stroke-width:3.5px;stroke-linejoin:round;}
+.cr-cell-name{fill:var(--ink);font-weight:700;}

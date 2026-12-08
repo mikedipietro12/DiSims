@@ -92,7 +92,7 @@
           const a = scene(350, (g, W, H, f, t) => D.molarTally(g, W, H, f, t, T.rows, T.total),
             'The formula Ca₃(PO₄)₂ breaks into its atoms. ' + T.rows.map(r => r.n + ' mol ' + r.el + ' × ' + r.m.toFixed(1) + ' g ' + r.el + ' / 1 mol ' + r.el + ' = ' + r.sub.toFixed(1) + ' g ' + r.el).join('; ') +
             '. Ca₃(PO₄)₂ = ' + T.rows.map(r => r.sub.toFixed(1)).join(' + ') + ' = ' + T.total.toFixed(1) + ' g/mol.');
-          steps([1, 2, 3, 4].map(s => ({ state: s })), a);
+          steps([1, 2, 3, 4, 5].map(s => ({ state: s })), a);   // 5: the units that cancel are crossed out
         }
       },
       'p11-convert': {

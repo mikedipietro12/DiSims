@@ -4,20 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Intermolecular Forces Simulations | Chemistry 11</title>
-  <meta name="description" content="Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, and a heating lab with temperature and pressure gauges.">
+  <meta name="description" content="Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, a heating lab with temperature and pressure gauges, and crystal structures.">
   <meta name="author" content="M DiPietro">
   <link rel="canonical" href="https://atomicsimulations.ca/chemistry-11h/imf/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Atomic Simulations">
   <meta property="og:title" content="Intermolecular Forces Simulations | Chemistry 11">
-  <meta property="og:description" content="Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, and a heating lab with temperature and pressure gauges.">
+  <meta property="og:description" content="Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, a heating lab with temperature and pressure gauges, and crystal structures.">
   <meta property="og:url" content="https://atomicsimulations.ca/chemistry-11h/imf/">
   <meta name="twitter:card" content="summary">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Intermolecular Forces Simulations | Chemistry 11", "url": "https://atomicsimulations.ca/chemistry-11h/imf/", "description": "Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, and a heating lab with temperature and pressure gauges.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Intermolecular Forces Simulations | Chemistry 11", "url": "https://atomicsimulations.ca/chemistry-11h/imf/", "description": "Intermolecular forces simulations for Chemistry 11: a guided tour of each IMF, a molecule sandbox, a heating lab with temperature and pressure gauges, and crystal structures.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261207a">
+  <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -30,6 +31,8 @@
       <radialGradient id="haCl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#bce673"/><stop offset="1" stop-color="#69a42b"/></radialGradient>
       <radialGradient id="haC" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#545b6e"/><stop offset="1" stop-color="#23272f"/></radialGradient>
       <radialGradient id="haO" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a6a"/><stop offset="1" stop-color="#e0503a"/></radialGradient>
+      <radialGradient id="haCat" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffb4c2"/><stop offset="1" stop-color="#f06a84"/></radialGradient>
+      <radialGradient id="haAn" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffeeb5"/><stop offset="1" stop-color="#ffd257"/></radialGradient>
       <radialGradient id="haCloudN"><stop offset="0.55" stop-color="#8f9cc4" stop-opacity="0.3"/><stop offset="1" stop-color="#8f9cc4" stop-opacity="0.06"/></radialGradient>
       <linearGradient id="haCloudHCl" x1="0" x2="1" y1="0" y2="0">
         <stop offset="0" stop-color="#e8264f" stop-opacity="0.38"/>
@@ -60,10 +63,10 @@
 
     <header class="hub-header">
       <h1>Intermolecular Forces</h1>
-      <p class="suggest">Suggested order · Introduction → Sandbox → Lab · Jump freely anytime</p>
+      <p class="suggest">Suggested order · Introduction → Sandbox → Lab → Crystal Structures · Jump freely anytime</p>
     </header>
 
-    <ol class="path">
+    <ol class="path path-4">
       <li>
         <a href="guide.html">
           <span class="mod-title">Introduction</span>
@@ -81,7 +84,7 @@
                 <circle cx="109" cy="78" r="3.2" class="ga-e"/>
               </g>
               <g class="ga-p2">
-                <path id="haOrbit" d="M109,72 C104,48 70,48 70,72 C70,96 104,96 109,72 C114,40 172,38 172,72 C172,106 114,104 109,72 Z" fill="none" stroke="rgba(29,36,51,0.12)" stroke-dasharray="2 4"/>
+                <path id="haOrbit" d="M109,72 C104,48 70,48 70,72 C70,96 104,96 109,72 C114,40 172,38 172,72 C172,106 114,104 109,72 Z" class="ga-orbit" fill="none" stroke-dasharray="2 4"/>
                 <circle r="3.2" class="ga-e"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#haOrbit"/></animateMotion></circle>
                 <circle r="3.2" class="ga-e"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite"><mpath href="#haOrbit"/></animateMotion></circle>
               </g>
@@ -115,9 +118,9 @@
           <span class="mod-anim" aria-hidden="true">
             <!-- sealed jar of water: heat → molecules leave the liquid; cool → they return -->
             <svg class="hub-anim anim-lab" viewBox="20 4 200 130" focusable="false">
-              <rect x="40" y="14" width="160" height="104" rx="10" fill="#f6f8fc" stroke="#1d2433" stroke-width="2"/>
-              <rect x="42" y="86" width="156" height="30" rx="2" fill="#e7eaff"/>
-              <rect x="34" y="7" width="172" height="8" rx="3" fill="#1d2433"/>
+              <rect class="la-glass" x="40" y="14" width="160" height="104" rx="10" stroke-width="2"/>
+              <rect class="la-water" x="42" y="86" width="156" height="30" rx="2"/>
+              <rect class="la-lid" x="34" y="7" width="172" height="8" rx="3"/>
               <rect class="la-plate" x="30" y="122" width="180" height="9" rx="3"/>
                 <g class="la-jig"><use href="#haWater" transform="translate(56 110) rotate(-10)"/></g>
                 <g class="la-jig"><use href="#haWater" transform="translate(80 110) rotate(15)"/></g>
@@ -131,6 +134,48 @@
               <g class="la-up la-up-1"><use href="#haWater" transform="translate(92 95) rotate(-5)"/></g>
               <g class="la-up la-up-2"><use href="#haWater" transform="translate(140 95) rotate(25)"/></g>
               <g class="la-up la-up-3"><use href="#haWater" transform="translate(186 96) rotate(-30)"/></g>
+            </svg>
+          </span>
+          <span class="mod-go" aria-hidden="true">Open →</span>
+        </a>
+      </li>
+      <li>
+        <a href="crystals.html">
+          <span class="mod-title">Crystal Structures</span>
+          <span class="mod-teaser">Ionic, covalent, molecular and metallic crystals, alloys and glass: hit them, heat them and test them.</span>
+          <span class="mod-anim" aria-hidden="true">
+            <!-- NaCl-style lattice: the top layers shift by one ion, like charges line up, and the crystal splits -->
+            <svg class="hub-anim anim-crystal" viewBox="20 8 200 116" focusable="false">
+              <circle cx="48" cy="78" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="72" cy="78" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="96" cy="78" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="120" cy="78" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="144" cy="78" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="168" cy="78" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="192" cy="78" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="48" cy="100" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="72" cy="100" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="96" cy="100" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="120" cy="100" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="144" cy="100" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="168" cy="100" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+              <circle cx="192" cy="100" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              <g class="ca-top">
+                <circle cx="48" cy="34" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="72" cy="34" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="96" cy="34" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="120" cy="34" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="144" cy="34" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="168" cy="34" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="192" cy="34" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="48" cy="56" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="72" cy="56" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="96" cy="56" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="120" cy="56" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="144" cy="56" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="168" cy="56" r="7" fill="url(#haCat)" stroke="rgba(29,36,51,0.35)"/>
+                <circle cx="192" cy="56" r="10" fill="url(#haAn)" stroke="rgba(29,36,51,0.35)"/>
+              </g>
             </svg>
           </span>
           <span class="mod-go" aria-hidden="true">Open →</span>

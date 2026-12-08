@@ -286,3 +286,20 @@ After (teacher):
 
 An exception to rule 1 ("we"), like "Your turn" on the practice tabs: when students do the work on their own (predict,
 write it down), the teacher says "your". Explaining stays "we".
+
+### 2026-12-03 · Chem 11H Unit 4 Guide 4, "Finding the rules ourselves"
+
+The teacher asked for the section to open with the lab question, so the class does the spot plate lab first and the
+sim's results come after. Teacher's line (kept close to word for word, as a labelled line):
+> **Our question:** given these solutions, are there any patterns and trends we can find with solubility?
+
+Pattern: **the question before the answer.** When the class does a lab, the section poses the question and shows the
+materials (full names, e.g. silver nitrate) first; the results and patterns sit on a later tab.
+
+### 2026-12-04 · Solubility Guide 1.8, the titration (my wording, not yet reviewed)
+
+Replaced the three strategy paragraphs with labelled lines in the patterns above: **Our solid:**, then
+**Saturate:** / **Filter:** / **Sample:** / **Titrate:** as one line each, **What can go wrong:** with one cause and
+its effect on Ksp per line, and **Why our Ksp is bigger than the published one:** (activities, in plain words, no
+particle agency: "each ion is attracted by the oppositely charged ions around it, so the solution behaves as if it
+held fewer ions"). Closes by pointing at the “Next step” button.

@@ -11,6 +11,8 @@ Booklet contents: 1 Periodic table · 2 Atomic masses · 3 Common ions · 4 Solu
 
 H 1.0 · C 12.0 · N 14.0 · O 16.0 · F 19.0 · Na 23.0 · Mg 24.3 · S 32.1 · Cl 35.5 · K 39.1 · Ca 40.1 · Cr 52.0 · Fe 55.8 · Ni 58.7 · Cu 63.5 · Zn 65.4 · Br 79.9 · Sr 87.6 · Ag 107.9 · I 126.9 · Ba 137.3 · Pb 207.2
 
+Added for Chemistry 11H Unit 5 (gases, 2026-12-07): He 4.0 · Ne 20.2 · Ar 39.9
+
 ---
 
 ## Solubility of common compounds in water (p. 4)

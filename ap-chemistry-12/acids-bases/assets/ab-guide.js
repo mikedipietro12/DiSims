@@ -303,7 +303,7 @@
         const sw = el('div', 'ab-switch-row'); top.appendChild(sw);
         UI.modelSwitch(sw, model, m => { model = m; });
         canvas(330, (g, W, H, t, dt) => { stepAnim(a, dt); A.protonStory(g, W, H, T.h3o, a.f, model, t); }, () => tap(a),
-          'HCl beside a water molecule. The H–Cl bond breaks and its electron pair stays on Cl. Close up, the H⁺ is a single proton with no electron. The same proton then bonds to a lone pair on water, making H₃O⁺.');
+          'HCl beside a water molecule. The H–Cl bond breaks and its electron pair stays on Cl. Close up, the H⁺ is only a nucleus: a single proton, vibrating, with no electron around it. The same proton then bonds to a lone pair on water, making H₃O⁺.');
         steps([
           { state: 0, eqn: 'HCl(g) + H<sub>2</sub>O(l)' },
           { state: 1, eqn: 'HCl(g) → H<sup>+</sup>(aq) + Cl<sup>−</sup>(aq)' },
@@ -773,21 +773,27 @@
     'p13-calc': {
       tabs: [['hcl', 'HCl (1 : 1)'], ['h2so4', 'H₂SO₄ (1 : 2)']],
       load(tab) {
-        const trials = (v, out) => '<table class="ab-table ab-mini"><tr><th>Trial</th>' + v.map((_, i) => '<th>' + (i + 1) + '</th>').join('') + '</tr><tr><th>NaOH (mL)</th>' +
-          v.map((x, i) => '<td' + (out.indexOf(i) >= 0 ? ' class="is-out"' : '') + '>' + x + '</td>').join('') + '</tr></table>';
+        // the trials as written in the lab: the burette's initial and final readings, then the volume added (final − initial)
+        const trials = (start, v, out) => {
+          const row = (label, vals, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th>' + label + '</th>' +
+            vals.map((x, i) => '<td' + (out.indexOf(i) >= 0 ? ' class="is-out"' : '') + '>' + x + '</td>').join('') + '</tr>';
+          return '<table class="ab-table ab-mini ab-trials"><tr><th>Trial</th>' + v.map((_, i) => '<th>' + (i + 1) + '</th>').join('') + '</tr>' +
+            row('Initial burette reading (mL)', start.map(x => x.toFixed(2))) + row('Final burette reading (mL)', start.map((x, i) => (x + +v[i]).toFixed(2))) +
+            row('Volume of NaOH added (mL)', v, 'is-vol') + '</table>';
+        };
         const L1 = U.frac('1 ' + U.x('L'), '1000 ' + U.x('mL')), NA = U.frac('0.1052 ' + U.x('mol NaOH'), '1 ' + U.x('L'));
         if (tab === 'hcl') work([
-          { eqn: 'average of trials 2 and 3 = 21.44 mL' },
+          { eqn: 'average of trials 1, 2 and 3 = ' + U.frac('21.42 mL + 21.46 mL + 21.44 mL', '3') + ' = 21.44 mL' },
           { eqn: 'HCl + NaOH → NaCl + H<sub>2</sub>O' },
           { eqn: 'moles HCl = ' + U.chain('21.44 ' + U.x('mL'), L1, NA, U.frac('1 mol HCl', '1 ' + U.x('mol NaOH'))) + ' = 2.2555 × 10<sup>−3</sup> mol HCl' },
           { eqn: '[HCl] = ' + U.chain(U.frac('2.2555 × 10<sup>−3</sup> mol HCl', '25.00 ' + U.x('mL')), U.frac('1000 ' + U.x('mL'), '1 L')) + ' = 0.09022 M' }
-        ], null, '25.00 mL samples of HCl are titrated with 0.1052 M NaOH. What is [HCl]?' + trials(['21.85', '21.42', '21.46'], []));
+        ], null, '<span class="ab-q-text">25.00 mL samples of HCl are titrated with 0.1052 M NaOH. What is [HCl]?</span>' + trials([0.35, 1.10, 0.62], ['21.42', '21.46', '21.44'], []));
         else work([
-          { eqn: 'average of trials 2 and 3 = 18.73 mL' },
+          { eqn: 'Trial 2 went past the end point, so we leave it out.<br>average of trials 1, 3 and 4 = ' + U.frac('18.71 mL + 18.75 mL + 18.73 mL', '3') + ' = 18.73 mL' },
           { eqn: 'H<sub>2</sub>SO<sub>4</sub> + 2 NaOH → Na<sub>2</sub>SO<sub>4</sub> + 2 H<sub>2</sub>O' },
           { eqn: 'moles H<sub>2</sub>SO<sub>4</sub> = ' + U.chain('18.73 ' + U.x('mL'), L1, NA, U.frac('1 mol H<sub>2</sub>SO<sub>4</sub>', '2 ' + U.x('mol NaOH'))) + ' = 9.852 × 10<sup>−4</sup> mol H<sub>2</sub>SO<sub>4</sub>' },
           { eqn: '[H<sub>2</sub>SO<sub>4</sub>] = ' + U.chain(U.frac('9.852 × 10<sup>−4</sup> mol H<sub>2</sub>SO<sub>4</sub>', '25.00 ' + U.x('mL')), U.frac('1000 ' + U.x('mL'), '1 L')) + ' = 0.03941 M' }
-        ], null, '25.00 mL samples of H<sub>2</sub>SO<sub>4</sub> are titrated with 0.1052 M NaOH. What is [H<sub>2</sub>SO<sub>4</sub>]?' + trials(['19.05', '18.71', '18.75'], []));
+        ], null, '<span class="ab-q-text">25.00 mL samples of H<sub>2</sub>SO<sub>4</sub> are titrated with 0.1052 M NaOH. What is [H<sub>2</sub>SO<sub>4</sub>]?</span>' + trials([0.35, 1.10, 0.62, 0.18], ['18.71', '19.36', '18.75', '18.73'], [1]));
       }
     },
     'p13-error': {
@@ -807,10 +813,13 @@
   };
 
   // ---------- another Guide's sections (Guide 2: assets/ab-guide-2.js) ----------
+  // preset(id): one of this Guide's sections, so another Guide can show it under its own id (Chemistry 11H Unit 4,
+  // Guide 5 reuses Parts 1.1 and 1.3). propPic: the small property pictures.
   if (typeof window.AbGuideMore === 'function') Object.assign(SECTIONS, window.AbGuideMore({
     A, CH, UI, U, el, top, left, right, grid, footL, footR,
     cur: () => cur, model: m => { if (m) model = m; return model; },
     anim, stepAnim, tap, steps, work, canvas, transferScene, T, sub, sciHTML, W,
+    preset: id => SECTIONS[id], propPic: PROP_PIC,
     presenting: () => document.body.classList.contains('learn-mode')
   }));
 
@@ -846,7 +855,10 @@
     const sec = SECTIONS[sb.id];
     load(sb.id, sec && sec.tabs ? sec.tabs[0][0] : null);
   }
+  // answers stay when the student moves on and comes back, until the tab is closed (assets/answer-keep.js)
+  const keep = window.AnswerKeep ? AnswerKeep.create({ questions: '.ab-card, .ab-match, .st-prac, .st-rank' }) : null;
   function load(id, tab) {
+    if (keep) keep.close();
     clear();
     const sec = SECTIONS[id];
     cur = { id, sec, tab, canvases: [], steps: null, anim: null, lines: null, tags: false };
@@ -858,6 +870,7 @@
     }
     sec.load(tab);
     markGrid();
+    if (keep) keep.open(id + (tab ? '|' + tab : ''), [top, left, right, footL, footR]);
   }
   // Before we begin: the lesson's learning intentions and competencies, shown on the stage as the first slide
   function loadStatic(id) {

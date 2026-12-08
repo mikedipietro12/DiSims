@@ -76,7 +76,14 @@
 .ua-step{white-space:nowrap;}
 .ua-x{text-decoration:none;padding:0 0.05em;background-repeat:no-repeat;   /* a diagonal stroke, corner to corner: a line
   through the middle hid parts of some letters (teacher, 2026-11-27) */
-  background-image:linear-gradient(to top right,transparent calc(50% - 1.3px),var(--accent) calc(50% - 1.3px),var(--accent) calc(50% + 1.3px),transparent calc(50% + 1.3px));}
+  background-image:linear-gradient(to top right,transparent calc(50% - 1.3px),var(--accent) calc(50% - 1.3px),var(--accent) calc(50% + 1.3px),transparent calc(50% + 1.3px));
+  background-position:left bottom;background-size:100% 100%;}
+/* The crossing out is the last check (teacher, 2026-12-03): in a worked calculation (.ua-hold) every unit stays
+   visible while it is built, and the units that cancel are struck only on the final step (.ua-checked). The stroke
+   draws in from the bottom-left corner. */
+.ua-hold .ua-x{background-size:0 0;}
+.ua-hold.ua-checked .ua-x,.ua-hold .ua-checked .ua-x{background-size:100% 100%;transition:background-size 0.45s ease-out;}
+@media (prefers-reduced-motion:reduce){ .ua-hold .ua-x{transition:none !important;} }
 
 /* ---------- ICE table ---------- */
 .ice-wrap{max-width:100%;overflow-x:auto;}
