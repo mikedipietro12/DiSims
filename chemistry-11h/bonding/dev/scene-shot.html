@@ -6,7 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Scene screenshot harness</title>
   <!-- Dev only: mounts one Guide scene in a stage-sized box, for headless screenshots (the full Guide captures blank).
-       scene-shot.html?scene=paper&mols=pcl3 hcn …&click=ch3oh&w=1180&h=700 -->
+       scene-shot.html?scene=paper&mols=pcl3 hcn …&click=ch3oh&w=1180&h=700
+       scene-shot.html?scene=hybrid&hyb=sp3&step=2&settle (Chapter C: the nth step chip; settle = its end state) -->
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../assets/suite.css?v=20261128a">
   <link rel="stylesheet" href="../assets/bonding.css">
@@ -34,6 +35,7 @@
   <script src="../assets/shape-lift.js"></script>
   <script src="../assets/scenes/scene-kit.js"></script>
   <script src="../assets/scenes/ch-b.js"></script>
+  <script src="../assets/scenes/ch-c.js"></script>
   <script src="../../../assets/chem-text.js?v=20261128a"></script>
   <script>
     var q = new URLSearchParams(location.search);
@@ -42,7 +44,11 @@
     panel.style.height = (q.get('h') || 700) + 'px';
     var beat = document.createElement('article');
     beat.dataset.mols = q.get('mols') || 'pcl3 hcn chcl3 c2h2 ocn so2 sf4 xef2 clf3 nh3 ccl4 bf3 brf5 h2co ch3oh cs2 nf3 scn i3 icl4';
-    SCENES[q.get('scene') || 'paper'](document.getElementById('host'), beat, {});
+    if (q.get('hyb')) beat.dataset.hyb = q.get('hyb');
+    var sc = SCENES[q.get('scene') || 'paper'](document.getElementById('host'), beat, {});
+    var step = q.get('step');   // hybrid etc.: click the nth step chip (1-based)
+    if (step) document.querySelectorAll('.scene-chip')[+step - 1].click();
+    if (q.has('settle') && sc && sc.settle) sc.settle();   // jump to the end of the animation
     var click = q.get('click');
     if (click) {
       var f = BondingKit.get(click).formula;

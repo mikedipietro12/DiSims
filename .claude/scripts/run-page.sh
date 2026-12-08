@@ -6,7 +6,13 @@
 #       prints the PASS / FAIL lines (or, if there are none, the page text)
 #   .claude/scripts/run-page.sh chemistry-11h/bonding/lab.html --shot out.png [WIDTHxHEIGHT]
 #       saves a screenshot instead (default 1280x900)
+#   add --gl at the end to turn on WebGL (software rendering), for pages that draw in 3D
 set -euo pipefail
+
+GL=0
+ARGS=()
+for a in "$@"; do if [ "$a" = "--gl" ]; then GL=1; else ARGS+=("$a"); fi; done
+set -- "${ARGS[@]}"
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PAGE="${1:?usage: run-page.sh <path-in-repo[?query]> [--shot file.png [WxH]]}"
@@ -21,7 +27,8 @@ trap 'kill "$SERVER" 2>/dev/null; wait "$SERVER" 2>/dev/null || true; rm -rf "$P
 for _ in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.1; done
 
 URL="http://127.0.0.1:$PORT/$PAGE"
-FLAGS=(--headless=new --disable-gpu --no-first-run --user-data-dir="$PROFILE" --virtual-time-budget=15000)
+FLAGS=(--headless=new --no-first-run --user-data-dir="$PROFILE" --virtual-time-budget=15000)
+if [ "$GL" = 1 ]; then FLAGS+=(--use-angle=swiftshader --enable-unsafe-swiftshader); else FLAGS+=(--disable-gpu); fi
 
 if [ "${2:-}" = "--shot" ]; then
   OUT="${3:?--shot needs a file name}"

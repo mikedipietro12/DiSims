@@ -95,39 +95,150 @@
   }
 
   /**
-   * One carbon's orbital boxes as its bonds form: cells = [{ lab, hyb, f (0..1 partner electron arriving), tag }].
-   * Its own electron is the blue ↑; the partner atom's ↓ fades in; hybrid boxes yellow, p boxes faded blue.
+   * Ethane, ethene and ethyne in orbital boxes (the teacher's layout): both carbons' four boxes along the top.
+   * The hybrid box that faces the other carbon curves down into the σ overlap box in the middle, where the two
+   * electrons pair: the C–C σ bond. Ethene and ethyne also have unhybridized p boxes (blue): each pair curves round
+   * into a π overlap box (blue) under it, where its two electrons pair: a π bond. Then each carbon's boxes left for
+   * hydrogen move down into rows, an H 1s box beside each, and each H electron curves into its carbon box to pair
+   * with it: the C–H σ bonds. A box whose electron has moved on is left as a dashed outline.
+   *   st = { show (boxes appear), cc (C–C σ: arrows, then electrons travel), pi (π: the same), mv (boxes move down),
+   *          hv (H boxes and arrows appear), hp (H electrons travel and pair) }, each 0..1.
+   * Carbon electrons are blue, H electrons ink, as in the 3D view.
    */
-  function pairBoxes(svg, title, sub, cells) {
+  var BOND_LAYOUT = {
+    // slots: carbon 1's boxes left to right (h: bonds to H, p: unhybridized, s: the C–C σ); carbon 2 mirrors them.
+    // Each p sits outside the σ box so its arrow runs round the σ arrows; the H rows sit outside the p arrows.
+    sp3: { W: 400, slots: 'hhhs', ovY: 250, piY: [], rows: [180, 246, 312], cBox: [104, 262], hBox: [30, 325], key: 408 },
+    sp2: { W: 440, slots: 'hhps', ovY: 186, piY: [322], rows: [180, 246], cBox: [72, 334], hBox: [16, 394] },
+    sp:  { W: 440, slots: 'hpps', ovY: 186, piY: [322, 370], rows: [180], cBox: [52, 354], hBox: [8, 402] },
+  };
+  function bondBoxes(svg, kind, st, title) {
+    var LY = BOND_LAYOUT[kind], HK = HYB[kind], W = LY.W, mx = W / 2;
+    var FONT = 'IBM Plex Sans, Helvetica, sans-serif', INK = '#1d2433', DIM = '#5b6474', CE = '#4152d9', PI = '#5d6de0';
+    var B = 34, BH = 30, BO = 46, OW = 74, gap = 6, topY = 64, rows = LY.rows, nh = rows.length;
+    var ov = { x: mx - BO / 2, y: LY.ovY, w: BO, h: 40 };   // the orbital box inside the σ overlap box
+    var piEnd = LY.piY.length ? LY.piY[LY.piY.length - 1] + 50 : 0;
+    var keyY = LY.key || piEnd + 66;
     K.clear(svg);
-    svg.setAttribute('viewBox', '0 0 340 340');
-    var B = 44, gap = 18, x0 = 170 - (cells.length * B + (cells.length - 1) * gap) / 2, y = 132;
-    K.text(svg, 170, 22, title, { 'font-size': 15, fill: '#4152d9' });
-    K.text(svg, 170, 62, sub, { 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#5b6474' });
-    function arrow(x, yy, up, colour, op) {
-      var y1 = yy + B - 7, y2 = yy + 7;
-      if (!up) { var tmp = y1; y1 = y2; y2 = tmp; }
-      var hy = y2 + (up ? 8 : -8);
-      s('path', { d: 'M' + x + ' ' + y1 + ' L' + x + ' ' + y2 + ' M' + (x - 5.5) + ' ' + hy + ' L' + x + ' ' + y2 + ' L' + (x + 5.5) + ' ' + hy, stroke: colour, 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: op }, svg);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + (keyY + 16));
+    var show = st.show == null ? 1 : st.show, cc = st.cc || 0, pi = st.pi || 0, mv = K.ease(st.mv || 0), hv = st.hv || 0, hp = st.hp || 0;
+    function lab(x, y, str, a) {
+      var o = { 'font-size': 13, 'font-family': FONT, fill: DIM, 'font-weight': 600 };
+      for (var k in a || {}) o[k] = a[k];
+      return K.text(svg, x, y, str, o);
     }
-    cells.forEach(function (c, i) {
-      var x = x0 + i * (B + gap), f = c.f || 0;
-      s('rect', { x: x, y: y, width: B, height: B, rx: 6, fill: c.hyb ? (f >= 1 ? '#ffdf80' : BOX_HYB) : (f >= 1 ? '#c9d0ff' : BOX_UNH), stroke: '#1d2433', 'stroke-width': 2 }, svg);
-      K.text(svg, x + B / 2, y + B + 16, c.lab, { 'font-size': 14 });
-      arrow(x + (f > 0 ? B * 0.33 : B / 2), y, true, '#4152d9', 1);
-      if (f > 0) {
-        arrow(x + B * 0.67, y, false, '#1d2433', f);
-        K.text(svg, x + B / 2, y - 14, c.tag, { 'font-size': 12, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', opacity: f });
+    function rect(x, y, w, hh, fill, op, ghost) {
+      return s('rect', ghost
+        ? { x: x, y: y, width: w, height: hh, rx: 6, fill: 'none', stroke: '#9aa3b5', 'stroke-width': 1.6, 'stroke-dasharray': '4 4', opacity: op }
+        : { x: x, y: y, width: w, height: hh, rx: 6, fill: fill, stroke: INK, 'stroke-width': 2, opacity: op }, svg);
+    }
+    /** An electron arrow centred on (x, y): rot 0 points up, 180 down. */
+    function el(x, y, len, colour, rot, op) {
+      var g = s('g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')', opacity: op == null ? 1 : op }, svg);
+      var hl = len / 2;
+      s('path', { d: 'M0 ' + hl + ' L0 ' + -hl + ' M-5 ' + (-hl + 7) + ' L0 ' + -hl + ' L5 ' + (-hl + 7), stroke: colour, 'stroke-width': 2.6, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    }
+    function bez(P, t) {
+      var u = 1 - t;
+      return [0, 1].map(function (i) { return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i]; });
+    }
+    /** A curved arrow along cubic P, drawn up to fraction f, with its head once it arrives. */
+    function curve(P, f, op, colour) {
+      if (f <= 0) return;
+      var c = colour || INK, ff = Math.min(1, f), m = Math.max(2, Math.round(40 * ff)), pts = [];
+      for (var i = 0; i <= m; i++) pts.push(bez(P, (i / m) * ff));
+      s('path', { d: 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'), stroke: c, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', opacity: op }, svg);
+      if (f >= 1) {
+        var a = bez(P, 0.94), b = P[3], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), hl = 8;
+        s('path', { d: 'M' + (b[0] - hl * Math.cos(ang - 0.45)) + ' ' + (b[1] - hl * Math.sin(ang - 0.45)) + ' L' + b[0] + ' ' + b[1] + ' L' + (b[0] - hl * Math.cos(ang + 0.45)) + ' ' + (b[1] - hl * Math.sin(ang + 0.45)), stroke: c, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: op }, svg);
+      }
+    }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    /** An overlap box: outer frame labelled 'overlap', the inner orbital boxes, then ↓ and what it makes. */
+    function overlap(f, ys, colour, fill, fillPaired, result) {
+      if (f <= 0) return;
+      var oa = win(f, 0.3, 0.5), sg = win(f, 0.9, 1), y0 = ys[0], y1 = ys[ys.length - 1];
+      s('rect', { x: mx - OW / 2, y: y0 - 30, width: OW, height: y1 - y0 + 80, rx: 8, fill: '#ffffff', stroke: colour, 'stroke-width': colour === INK ? 1.8 : 2.4, opacity: oa }, svg);
+      lab(mx, y0 - 15, 'overlap', { fill: colour, opacity: oa });
+      ys.forEach(function (y) { rect(ov.x, y, ov.w, ov.h, f >= 1 ? fillPaired : fill, oa); });
+      if (sg > 0) {
+        var oy = y1 + ov.h + 10;
+        s('path', { d: 'M' + mx + ' ' + (oy + 4) + ' L' + mx + ' ' + (oy + 22) + ' M' + (mx - 5) + ' ' + (oy + 16) + ' L' + mx + ' ' + (oy + 22) + ' L' + (mx + 5) + ' ' + (oy + 16), stroke: colour, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: sg }, svg);
+        lab(mx, oy + 36, result, { fill: colour, opacity: sg, 'font-size': colour === INK ? 13 : 14 });
+      }
+    }
+
+    K.text(svg, mx, 20, title, { 'font-size': 15, fill: CE });
+    overlap(cc, [ov.y], INK, BOX_HYB, '#ffdf80', 'C–C σ bond');
+    if (LY.piY.length) overlap(pi, LY.piY, PI, BOX_UNH, '#c9d0ff', LY.piY.length > 1 ? '2 π bonds' : 'π bond');
+    // arrows draw over the first half, then the electrons travel
+    var ccA = win(cc, 0, 0.45), ccE = K.ease(win(cc, 0.5, 1)), piA = win(pi, 0, 0.45), piE = K.ease(win(pi, 0.5, 1));
+    var y0 = topY + B + 26, cy = topY + B / 2, gx = mx - 24 - 154;
+    [0, 1].forEach(function (k) {
+      var gmid = k ? W - gx - 77 : gx + 77, side = k ? 1 : -1;
+      lab(gmid, 46, k ? 'carbon 2' : 'carbon 1', { fill: INK, 'font-size': 14, opacity: show });
+      if (kind === 'sp3') lab(gmid, topY + B + 16, 'sp³', { opacity: show });
+      for (var i = 0; i < 4; i++) {
+        var kindOf = LY.slots[i], x = k ? W - (gx + i * (B + gap)) - B : gx + i * (B + gap), cx = x + B / 2;
+        var after = LY.slots.slice(i + 1);            // nearest the middle goes first (row 0, the upper π box)
+        if (kind !== 'sp3') lab(cx, topY + B + 14, kindOf === 'p' ? 'p' : HK.label, { 'font-size': 12, opacity: show });
+        if (kindOf === 's' || kindOf === 'p') {
+          var isS = kindOf === 's', A = isS ? ccA : piA, Ef = isS ? ccE : piE;
+          rect(x, topY, B, B, isS ? BOX_HYB : BOX_UNH, show, Ef > 0);
+          var ty, tx, P, E2;
+          if (isS) {                                  // straight down into the top of the σ box
+            var ex = mx + side * 12, y3 = ov.y - 34;
+            P = [[cx, y0], [cx, y0 + (y3 - y0) * 0.6], [ex, y3 - (y3 - y0) * 0.4], [ex, y3]];
+            tx = ov.x + BO * (k ? 0.67 : 0.33); ty = ov.y + ov.h / 2;
+            E2 = [[cx, cy], P[1], [tx, P[2][1]], [tx, ty]];
+          } else {                                    // down the outside, then in through the side of its π box
+            var n = after.split('p').length - 1, yE = LY.piY[n] + ov.h / 2, xE = mx + side * (OW / 2 + 4);
+            P = [[cx, y0], [cx, y0 + (yE - y0) * 0.8], [cx + (xE - cx) * 0.15, yE], [xE, yE]];
+            tx = ov.x + BO * (k ? 0.67 : 0.33); ty = yE;
+            E2 = [[cx, cy], P[1], P[2], [tx, ty]];
+          }
+          curve(P, A, 0.85, isS ? INK : PI);
+          if (Ef > 0) { var q = bez(E2, Ef); el(q[0], q[1], B - 12, CE, k ? 180 * Ef : 0); }
+          else el(cx, cy, B - 12, CE, 0, show);
+          continue;
+        }
+        // a box for hydrogen: moves down beside its H atom (on the left for carbon 1, on the right for carbon 2)
+        var j = after.split('h').length - 1, rx = LY.cBox[k], ry = rows[j];
+        if (mv > 0) rect(x, topY, B, B, null, 0.8, true);
+        var bx = lerp(x, rx, mv), by = lerp(topY, ry, mv);
+        var pf = K.ease(win(hp, j * 0.12, 0.76 + j * 0.12));   // this pair forms
+        rect(bx, by, B, B, pf >= 1 ? '#ffdf80' : BOX_HYB, show);
+        el(bx + B * lerp(0.5, 0.33, pf), by + B / 2, B - 12, CE, 0, show);
+        // the H atom on the outside: its 1s box, the arrow, then its electron curves in
+        if (hv <= 0) continue;
+        var hx = LY.hBox[k], hy = ry + (B - BH) / 2;
+        var hcx = hx + BH / 2, hcy = hy + BH / 2, slot = bx + B * 0.67;
+        rect(hx, hy, BH, BH, '#eceef3', hv, pf > 0);
+        curve([[hcx, hy - 4], [hcx, hy - 30], [slot, ry - 30], [slot, ry - 4]], win(hv, 0.3, 1), 0.85);
+        if (pf > 0) {
+          var hq = bez([[hcx, hcy], [hcx, hy - 34], [slot, ry - 34], [slot, ry + B / 2]], pf);
+          el(hq[0], hq[1], pf >= 1 ? B - 12 : BH - 12, INK, 180 * pf);
+        } else el(hcx, hcy, BH - 12, INK, 0, hv);
       }
     });
-    arrow(70, 236, true, '#4152d9', 1);
-    s('text', { x: 92, y: 258, 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'this carbon’s electron';
-    arrow(70, 280, false, '#1d2433', 1);
-    s('text', { x: 92, y: 302, 'font-size': 13, 'font-family': 'IBM Plex Sans, Helvetica, sans-serif', fill: '#1d2433', 'dominant-baseline': 'central' }, svg).textContent = 'the partner atom’s electron';
-  }
-  /** One ethane carbon's four sp³ boxes: its own electron in each (blue ↑); the partner's electron (↓) arrives as each σ bond forms. */
-  function shareBoxes(svg, cc, ch, title) {
-    pairBoxes(svg, title, 'one carbon in ethane', [{ lab: 'sp³', hyb: true, f: cc, tag: 'C–C' }, { lab: 'sp³', hyb: true, f: ch, tag: 'C–H' }, { lab: 'sp³', hyb: true, f: ch, tag: 'C–H' }, { lab: 'sp³', hyb: true, f: ch, tag: 'C–H' }]);
+    // column heads over the rows (each row's arc rises into the gap above it, so no labels under the boxes)
+    [0, 1].forEach(function (k) {
+      if (mv > 0) lab(LY.cBox[k] + B / 2, rows[0] - 42, HK.label, { opacity: win(mv, 0.7, 1) });
+      if (hv > 0) lab(LY.hBox[k] + BH / 2, rows[0] - 42, 'H 1s', { opacity: hv });
+    });
+    var done = win(hp, 0.9, 1);
+    if (done > 0) [0, 1].forEach(function (k) {
+      var x = kind === 'sp3' ? (k ? 300 : 100) : (LY.cBox[k] + B / 2 + LY.hBox[k] + BH / 2) / 2;
+      lab(x, rows[nh - 1] + B + 22, nh > 1 ? nh + ' C–H σ bonds' : 'C–H σ bond', { fill: INK, opacity: done });
+    });
+    // key
+    var kx = mx - 130;
+    el(kx, keyY, 20, CE, 0);
+    lab(kx + 10, keyY, 'carbon electron', { 'text-anchor': 'start', fill: INK });
+    if (hv > 0) {
+      el(kx + 160, keyY, 20, INK, 0, hv);
+      lab(kx + 170, keyY, 'hydrogen electron', { 'text-anchor': 'start', fill: INK, opacity: hv });
+    }
   }
   function win(t, a, b) { return Math.max(0, Math.min(1, (t - a) / (b - a))); }
   /** Remove (and free) everything a scene added to the turntable's content group. */
@@ -329,9 +440,10 @@
   }
 
   /**
-   * Ethene / ethyne from two pieces (CH₂ + CH₂, CH + CH) whose C–H σ bonds are already made:
-   * st = { a (pieces close in), p (the facing hybrids' electrons pair: σ), tilt (the p orbitals lean together and
-   * overlap side by side), m (they merge into the π bond above and below the σ bond; their electrons pair there) }.
+   * Ethene / ethyne from two sp² / sp carbons, then their H atoms (the same order as ethane):
+   * st = { a (carbons close in), p (the facing hybrids' electrons pair: σ), tilt (the p orbitals lean together and
+   * overlap side by side), m (they merge into the π bond above and below the σ bond; their electrons pair there),
+   * hv, hA (H atoms close in), hP (C–H pairs form) }. Each hybrid lobe holds one electron (blue) until it pairs.
    * Ethene is turned so its plane lies flat and the p orbital points up: the π bond really is above and below.
    */
   function piBuild(tt, kind) {
@@ -361,32 +473,16 @@
       var core = ball(T, m.atoms[ci].r * 0.82, 0x2a3142);
       g.add(core);
       tt.label('a' + ci, 'C', [0, 0, 0], { obj: core, cls: 'is-dark' });
-      var piece = { g: g, k: k, toward: toward, fin: rel(m.atoms[ci].p), ps: [] };
+      var piece = { g: g, k: k, toward: toward, fin: rel(m.atoms[ci].p), ps: [], lobes: [] };
       piece.far = V.sub(piece.fin, V.mul(toward, 1.0));
       neigh(ci).forEach(function (j) {
         var Pj = R(m.atoms[j].p), d = V.norm(V.sub(Pj, Cp)), L = V.len(V.sub(Pj, Cp)), isC = m.atoms[j].el === 'C';
         var len = isC ? L * 0.64 : L * 0.8;
         g.add(hybridLobe(T, d, len));
-        if (isC) {   // the C–C hybrid: one electron, waiting for the partner's
-          piece.cc = { e: ball(T, 0.075, BLUE), own: V.mul(d, len * 0.62) };
-          g.add(piece.cc.e);
-          return;
-        }
-        // the H, already bonded: its 1s overlaps this lobe, the pair sits in the overlap, the σ glows
-        var hc = ball(T, m.atoms[j].r * 0.82, 0xf4f6fb);
-        put(hc, V.sub(Pj, Cp));
-        g.add(hc);
-        var s1 = orbTag(ball(T, 0.46, GREY, 0.28), 'unh');   // H 1s: unhybridized too
-        put(s1, V.sub(Pj, Cp));
-        g.add(s1);
-        tt.label('a' + j, 'H', [0, 0, 0], { obj: hc });
-        var pr = V.mul(d, L * 0.7), sd = perp(d);
-        [[BLUE, 0.08], [0x1d2433, -0.08]].forEach(function (c) { var e = ball(T, 0.075, c[0]); if (c[0] !== BLUE) tt.track(e.material, 0x1d2433, 0xffffff); put(e, V.add(pr, V.mul(sd, c[1]))); g.add(e); });
-        var sg = glow(L * 0.2, d, HYB_DEEP);
-        sg.material.opacity = 0.3;
-        orbTag(sg, 'hyb');
-        put(sg, pr);
-        g.add(sg);
+        var e = ball(T, 0.075, BLUE), own = V.mul(d, len * 0.62);   // one electron, waiting for the partner's
+        g.add(e);
+        if (isC) piece.cc = { e: e, own: own };
+        else piece.lobes.push({ j: j, e: e, own: own });
       });
       // the unhybridized p orbital(s): two lobes each (faded blue) and one electron
       pDirs.forEach(function (pd) {
@@ -397,6 +493,25 @@
         piece.ps.push({ pd: pd, up: up, dn: dn, e: e });
       });
       return piece;
+    });
+    // the H atoms: each 1s orbital (grey) with one electron (ink) closes in on its lobe; the pair glows as the σ
+    var hs = {};
+    Hs.forEach(function (hi, n) {
+      var ci = neigh(hi)[0], C0 = R(m.atoms[ci].p), Ph = R(m.atoms[hi].p);
+      var d = V.norm(V.sub(Ph, C0)), L = V.len(V.sub(Ph, C0));
+      var g = new T.Group();
+      tt.content.add(g);
+      var core = ball(T, m.atoms[hi].r * 0.82, 0xf4f6fb);
+      g.add(core);
+      g.add(orbTag(ball(T, 0.46, GREY, 0.28), 'unh'));   // H 1s: unhybridized too
+      var e = ball(T, 0.075, 0x1d2433);
+      tt.track(e.material, 0x1d2433, 0xffffff);
+      g.add(e);
+      var sg = orbTag(glow(L * 0.2, d, HYB_DEEP), 'hyb');
+      tt.content.add(sg);
+      var fin = rel(m.atoms[hi].p);
+      hs[hi] = { g: g, e: e, core: core, hi: hi, n: n, fin: fin, far: V.add(fin, V.mul(d, 1.9)), own: V.mul(d, -0.26),
+        pair: V.add(V.sub(C0, mid), V.mul(d, L * 0.7)), side: perp(d), sig: sg };
     });
     var sigCC = orbTag(glow(Lcc * 0.2, ax, HYB_DEEP), 'hyb'), sideCC = perp(ax);
     tt.content.add(sigCC);
@@ -428,9 +543,25 @@
       });
       orbOp(tt, sigCC, 0.32 * p);
       pis.forEach(function (pair) { pair.forEach(function (b) { var g2 = 0.6 + 0.4 * mm; b.scale.set(Lcc * 0.5 * g2, 0.3 * g2, 0.3 * g2); orbOp(tt, b, 0.42 * mm); }); });
+      Object.keys(hs).forEach(function (key) {
+        var H = hs[key], t0 = H.n * 0.07, ha = K.ease(win(st.hA || 0, t0, t0 + 0.58));
+        H.pf = K.ease(win(st.hP || 0, 0, 1));
+        H.g.visible = !!st.hv;
+        if (st.hv && !H.named) { H.named = true; tt.label('a' + H.hi, 'H', [0, 0, 0], { obj: H.core }); }   // labelled once in view
+        var pos = lerp3(H.far, H.fin, ha);
+        put(H.g, pos);
+        put(H.e, lerp3(H.own, V.sub(V.add(H.pair, V.mul(H.side, -0.08)), pos), H.pf));
+        put(H.sig, H.pair);
+        orbOp(tt, H.sig, 0.3 * H.pf);
+      });
+      // each carbon's C–H electrons move into the overlap as their pair forms
+      pieces.forEach(function (P) {
+        var pos = lerp3(P.far, P.fin, a);
+        P.lobes.forEach(function (lb) { var H = hs[lb.j]; put(lb.e, lerp3(lb.own, V.sub(V.add(H.pair, V.mul(H.side, 0.08)), pos), H.pf || 0)); });
+      });
       tt.render();
     }
-    return { set: set, pDirs: pDirs, Lcc: Lcc };
+    return { set: set, pDirs: pDirs, Lcc: Lcc, hs: hs };
   }
 
   /**
@@ -552,10 +683,10 @@
     mount.appendChild(root);
     var tt = Turntable.create(view, {});
     var T = tt.THREE;
-    if (tt.content) orbitalKey(view, kind === 'sp3' ? [KEY_HYB, KEY_H] : [KEY_HYB, KEY_UNH]);
+    if (tt.content) orbitalKey(view, kind === 'sp3' ? [KEY_HYB, KEY_H] : [KEY_HYB, KEY_UNH, KEY_H]);
     var STEPS = kind === 'sp3'
       ? [{ id: 'two', label: '1 · Two sp³ carbons' }, { id: 'cc', label: '2 · C–C overlap' }, { id: 'ch', label: '3 · C–H overlap' }]
-      : [{ id: 'sp', label: '1 · s and p' }, { id: 'mix', label: '2 · Combine' }, { id: 'mol', label: '3 · Build ' + H.name }];
+      : [{ id: 'sp', label: '1 · s and p' }, { id: 'mix', label: '2 · Combine' }, { id: 'mol', label: '3 · ' + (kind === 'sp2' ? 'C=C' : 'C≡C') + ' overlap' }, { id: 'ch', label: '4 · C–H overlap' }];
     var c = K.chips(STEPS, go, { label: 'Step' });
     head.appendChild(c.el);
     var anim = null;
@@ -580,15 +711,19 @@
 
     function clearContent() { if (tt.content) { while (tt.content.children.length) tt.content.remove(tt.content.children[0]); } tt.clearLabels(); }
     function ethaneStep(id) {
-      var TITLE = { two: 'sp³: one electron in each orbital', cc: 'C–C σ bond: sp³ + sp³', ch: 'C–H σ bonds: sp³ + H 1s' };
+      var TITLE = { two: 'Two sp³ carbons: one electron in each orbital', cc: 'C–C σ bond: sp³ + sp³', ch: 'C–H σ bonds: sp³ + H 1s' };
       foot.textContent = {
         two: 'Each carbon in ethane is sp³: four identical orbitals, 109.5° apart, each holding one electron. Drag the model to turn it.',
         cc: 'The carbons move together until one sp³ orbital from each overlaps the other head on. The two electrons, one from each carbon, pair up in the overlap: the C–C σ bond.',
         ch: 'Each H has a 1s orbital with one electron. It overlaps head on with a carbon sp³ orbital, and the two electrons pair up: six C–H σ bonds. Every bond in ethane is a σ bond, and each carbon stays tetrahedral (109.5°).',
       }[id];
       var ms = { two: 700, cc: 1900, ch: 2300 }[id];
+      // in step with the 3D: step 2 closes in over 0–0.58 and pairs over 0.62–1; step 3 brings the H atoms in over
+      // 0–0.62 and pairs over 0.66–1
       anim = K.tween(ms, function (t) {
-        shareBoxes(bx, id === 'cc' ? win(t, 0.62, 1) : id === 'ch' ? 1 : 0, id === 'ch' ? win(t, 0.66, 1) : 0, TITLE[id]);
+        bondBoxes(bx, 'sp3', id === 'two' ? { show: t }
+          : id === 'cc' ? { cc: win(t, 0.08, 1) }
+          : { cc: 1, mv: win(t, 0, 0.3), hv: win(t, 0.32, 0.62), hp: win(t, 0.66, 1) }, TITLE[id]);
       });
       if (!tt.content) return;
       clearContent();
@@ -628,6 +763,7 @@
         tt.__focus = null;
         Object.keys(hlBtns).forEach(function (k) { hlBtns[k].setAttribute('aria-pressed', 'false'); });
       }
+      if (id === 'mol' || id === 'ch') { buildStep(id); return; }
       if (!tt.content) { boxes(bx, kind, id === 'sp' ? 'promote' : 'hybrid', 1); return; }
       var D = hybridDirs(kind);
       if (id === 'sp' || id === 'mix') {
@@ -670,47 +806,65 @@
           (H.p ? '. ' + H.p + ' p orbital' + (H.p > 1 ? 's stay' : ' stays') + ' unmixed, at right angles to them.' : '.');
         return;
       }
-      // Build: two pieces close in, σ forms, the p orbitals overlap side by side, then merge into the π bond
+    }
+    /** Steps 3 and 4 of ethene / ethyne: the C–C σ and π bonds, then the C–H σ bonds (boxes beside the 3D). */
+    function buildStep(id) {
+      var np = H.p, bond = kind === 'sp2' ? 'C=C' : 'C≡C';
+      var MS = id === 'mol' ? 4400 : 2300;
+      var TITLE = id === 'mol' ? bond + ': one σ + ' + (np > 1 ? 'two π' : 'one π') : 'C–H σ bonds: ' + H.label + ' + H 1s';
+      var nH = kind === 'sp2' ? 'four' : 'two';
+      foot.textContent = {
+        sp2: { mol: 'The two carbons close in. One sp² orbital (yellow) from each carbon overlaps the other head on, and their two electrons pair: the σ bond. Then the unhybridized p orbitals (blue), one on each carbon, lean together and overlap side by side, above and below the σ bond. They merge into the π bond, and their two electrons pair there. Double bond = σ + π.',
+               ch: 'Each H 1s orbital overlaps head on with one of the remaining sp² orbitals, and the two electrons pair: four C–H σ bonds. Ethene has five σ bonds and one π bond, and each carbon is trigonal planar (120°).' },
+        sp: { mol: 'The two carbons close in. One sp orbital (yellow) from each carbon overlaps the other head on: the σ bond. Each carbon still has two unhybridized p orbitals (blue) at right angles. Each pair leans together and overlaps side by side, one above and below the σ bond, one in front and behind, making two π bonds. Triple bond = σ + 2π.',
+              ch: 'Each H 1s orbital overlaps head on with the remaining sp orbital on its carbon, and the two electrons pair: two C–H σ bonds. Ethyne has three σ bonds and two π bonds, and the molecule is linear (180°).' },
+      }[kind][id];
+      // in step with the 3D: σ pairs over 0.3–0.42 and π over 0.72–0.96; the H atoms close in, then pair over 0.66–1
+      anim = K.tween(MS, function (t) {
+        bondBoxes(bx, kind, id === 'mol' ? { cc: win(t, 0.18, 0.42), pi: win(t, 0.48, 0.96) }
+          : { cc: 1, pi: 1, mv: win(t, 0, 0.3), hv: win(t, 0.32, 0.62), hp: win(t, 0.66, 1) }, TITLE);
+      });
+      if (!tt.content) return;
       clearContent();
       tt.clear();
       tt.setRadius(2.5);
       // ethyne's second π lies front to back: look from a little higher so it shows below the axis, not over the atoms
       tt.preset(kind === 'sp' ? { yaw: -0.45, tilt: 0.6 } : 'start');
-      var E = piBuild(tt, kind), np = E.pDirs.length, piece = kind === 'sp2' ? 'CH₂' : 'CH';
-      var MS = 4400, phaseNow = null;
-      var PH = [[0.28, piece + ' + ' + piece + ': the two pieces close in'], [0.46, H.label + ' + ' + H.label + ' overlap head on → σ'],
+      var E = piBuild(tt, kind);
+      function bondLabels() {
+        tt.label('sig', 'σ', [0, -0.3, 0.32], { cls: 'is-small is-amber' });
+        E.pDirs.forEach(function (pd, k) { tt.label('pi' + k, 'π', [pd[0] * 1.02, pd[1] * 1.02, pd[2] * 1.02], { cls: 'is-small' }); });
+      }
+      if (id === 'ch') {
+        var DONE = { a: 1, p: 1, tilt: 1, m: 1, hv: 1 };
+        E.set(Object.assign({ hA: 0, hP: 0 }, DONE));
+        applyFocus(tt);
+        bondLabels();
+        tt.label('info', H.label + ' + H 1s overlap → C–H σ bonds', [0, 0, 0], { cls: 'is-fixed-tl', fixed: true });
+        tt.animate(MS, function (t) { E.set(Object.assign({ hA: win(t, 0, 0.62), hP: win(t, 0.66, 1) }, DONE)); }, function () {
+          var seen = {};
+          Object.keys(E.hs).forEach(function (key) {   // one σ label on a C–H bond of each carbon
+            var Hh = E.hs[key], side = Hh.pair[0] < 0 ? 'l' : 'r';
+            if (seen[side]) return;
+            seen[side] = true;
+            tt.label('sh' + key, 'σ', V3add(Hh.pair, Hh.side, 0.3), { cls: 'is-small is-amber' });
+          });
+          tt.label('ang', kind === 'sp2' ? 'H–C–H 120°' : 'H–C≡C 180°', [0, 0, 0], { cls: 'is-fixed-bc', fixed: true });
+        });
+        return;
+      }
+      // the carbons close in, σ forms, the p orbitals overlap side by side, then merge into the π bond
+      var phaseNow = null;
+      var PH = [[0.28, 'two ' + H.label + ' carbons close in'], [0.46, H.label + ' + ' + H.label + ' overlap head on → σ'],
         [0.7, 'the p orbitals overlap side by side'], [1.01, np > 1 ? 'two π bonds around the σ bond' : 'π: above and below the σ bond']];
-      function phaseLabel(t) {
+      function frame(t) {
+        E.set({ a: win(t, 0, 0.26), p: win(t, 0.3, 0.42), tilt: win(t, 0.48, 0.66), m: win(t, 0.72, 0.96) });
         var txt = PH.filter(function (x) { return t < x[0]; })[0][1];
         if (txt !== phaseNow) { phaseNow = txt; tt.label('info', txt, [0, 0, 0], { cls: 'is-fixed-tl', fixed: true }); }
       }
-      function frame(t) {
-        var st = { a: win(t, 0, 0.26), p: win(t, 0.3, 0.42), tilt: win(t, 0.48, 0.66), m: win(t, 0.72, 0.96) };
-        E.set(st);
-        phaseLabel(t);
-        return st;
-      }
-      var cells = function (st) {
-        return kind === 'sp2'
-          ? [{ lab: 'sp²', hyb: true, f: 1, tag: 'C–H' }, { lab: 'sp²', hyb: true, f: 1, tag: 'C–H' }, { lab: 'sp²', hyb: true, f: st.p, tag: 'σ' }, { lab: 'p', f: st.m, tag: 'π' }]
-          : [{ lab: 'sp', hyb: true, f: 1, tag: 'C–H' }, { lab: 'sp', hyb: true, f: st.p, tag: 'σ' }, { lab: 'p', f: st.m, tag: 'π' }, { lab: 'p', f: st.m, tag: 'π' }];
-      };
-      var TITLE = kind === 'sp2' ? 'C=C: one σ + one π' : 'C≡C: one σ + two π';
-      anim = K.tween(MS, function (t) {
-        var st = { p: win(t, 0.3, 0.42), m: win(t, 0.72, 0.96) };
-        pairBoxes(bx, TITLE, 'one carbon in ' + H.name, cells(st));
-      });
       frame(0);
       applyFocus(tt);
-      tt.animate(MS, frame, function () {
-        tt.label('sig', 'σ', [0, -0.3, 0.32], { cls: 'is-small is-amber' });
-        E.pDirs.forEach(function (pd, k) { tt.label('pi' + k, 'π', [pd[0] * 1.02, pd[1] * 1.02, pd[2] * 1.02], { cls: 'is-small' }); });
-        tt.label('ang', kind === 'sp2' ? 'H–C–H 120°' : 'H–C≡C 180°', [0, 0, 0], { cls: 'is-fixed-bc', fixed: true });
-      });
-      foot.textContent = {
-        sp2: 'Two CH₂ pieces close in. One sp² orbital (yellow) from each carbon overlaps the other head on, and their two electrons pair: the σ bond. Then the unhybridized p orbitals (blue), one on each carbon, lean together and overlap side by side, above and below the σ bond. They merge into the π bond, and their two electrons pair there. Double bond = σ + π.',
-        sp: 'Two CH pieces close in. One sp orbital (yellow) from each carbon overlaps the other head on: the σ bond. Each carbon still has two unhybridized p orbitals (blue) at right angles. Each pair leans together and overlaps side by side, one above and below the σ bond, one in front and behind, making two π bonds. Triple bond = σ + 2π.',
-      }[kind];
+      tt.animate(MS, frame, bondLabels);
     }
     go(STEPS[0].id);
     return { settle: function () { if (anim) anim.settle(); tt.settle(); }, destroy: function () { if (anim) anim.cancel(); tt.destroy(); } };

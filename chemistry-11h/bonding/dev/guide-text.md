@@ -290,7 +290,7 @@ Title: Ethene: sp²
 
 In ethene, each carbon combines 2s with two 2p orbitals: three sp² orbitals, 120° apart in a plane. The leftover p orbitals overlap side by side to make the second bond, a π bond. You drew H₂CCH₂ in practice.
 
-Try: Step through the same three steps for ethene. Look for the π bond in step 3.
+Try: Step through the four steps for ethene. Look for the π bond in step 3; the hydrogens join in step 4.
 
 ### [b29-sp] Ethyne: sp
 
