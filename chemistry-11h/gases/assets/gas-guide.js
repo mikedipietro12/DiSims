@@ -34,34 +34,62 @@
       return a;
     }
 
-    // ---------- Part 2: an experiment the students run (predict, run, name) ----------
-    // o: { h, draw (GasDraw scene), predict: [prompt, options, why], control, unit: [3 labels], rows: [[P, V, T, n] × 3], aria }
-    function experiment(o) {
-      const st = GD.state(), a = K.anim(); K.cur().anim = a;
-      K.grid.classList.add('is-side');   // presentation view: the picture beside the prediction, the control and the readings
-      K.canvas(o.h, (g, W, H, t, dt) => { K.stepAnim(a, dt); o.draw(g, W, H, a.f, t, st); }, () => K.tap(a), o.aria);
-      cards([o.predict]);
+    // ---------- Part 2: an experiment the students run with their own hands (GasLab, gas-lab.js) ----------
+    // Teacher, 2026-12-07: no prediction question here, just the simulation. The students pump the pump or turn the
+    // hot plate knob on the picture; the slider and Next step drive the same rig, which then works its own pump or knob.
+    // Each of the worksheet's readings fills in the table as the rig passes it; Next step follows where the rig is.
+    function experiment(k) {
+      const E = EXP[k], R = window.GasLab.rig(k);
+      K.grid.classList.add('is-side');   // presentation view: the picture beside the control and the readings
+      let prev = R.level(), seen = 0, last = 0, now = -2, drawn = '', sync = false, built = false, sliding = false, steps = null;
+      const c = K.canvas(window.GasLab.H, (g, W, H, t, dt) => { R.draw(g, W, H, t, dt); watch(); }, () => {}, R.aria());
+      const cv = c.cv; cv.style.touchAction = 'none'; cv.style.cursor = 'default';
+      const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
+      cv.addEventListener('pointerdown', e => {
+        if (!R.down(...at(e))) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+        e.preventDefault(); cv.style.cursor = R.move(...at(e));
+      });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = R.move(...at(e)); });
+      const up = () => { R.up(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('pointerleave', () => R.leave());
       const ctl = el('div', 'gas-ctl'); right.appendChild(ctl);
       const id = 'gas-rng-' + Math.random().toString(36).slice(2, 7);
-      const lab = el('label', 'gas-ctl-lab', o.control); lab.htmlFor = id;
-      const rng = el('input', 'gas-range'); rng.type = 'range'; rng.min = 0; rng.max = 2; rng.step = 1; rng.value = 0; rng.id = id;
-      const out = el('output', 'gas-ctl-val'); out.setAttribute('aria-live', 'polite'); out.htmlFor = id;
+      const lab = el('label', 'gas-ctl-lab', E.control); lab.htmlFor = id;
+      const rng = el('input', 'gas-range'); rng.type = 'range'; rng.id = id;
+      rng.min = R.range.min; rng.max = R.range.max; rng.step = R.range.step; rng.value = R.value();
+      const out = el('output', 'gas-ctl-val'); out.setAttribute('aria-live', 'off'); out.htmlFor = id;
       ctl.append(lab, rng, out);
+      rng.addEventListener('pointerdown', () => { sliding = true; });
+      ['pointerup', 'pointercancel', 'change', 'blur'].forEach(ev => rng.addEventListener(ev, () => { sliding = false; }));
+      rng.addEventListener('input', () => { R.setValue(+rng.value); });
       const tbl = el('table', 'gas-table');
       tbl.innerHTML = '<caption>Our readings</caption><thead><tr><th scope="col">Reading</th><th scope="col"><i>P</i></th><th scope="col"><i>V</i></th><th scope="col"><i>T</i></th><th scope="col"><i>n</i></th></tr></thead><tbody></tbody>';
       right.appendChild(tbl);
       const body = tbl.tBodies[0];
-      let seen = 0, steps = null;
-      function fill(s) {
-        seen = Math.max(seen, s);
-        body.innerHTML = o.rows.map((r, k) => '<tr class="' + (k === s ? 'is-now' : '') + (k > seen ? ' is-blank' : '') + '"><th scope="row">' + (k + 1) + '</th>' +
+      function table() {
+        body.innerHTML = E.rows.map((r, k) => '<tr class="' + (k === now ? 'is-now' : '') + (k > seen ? ' is-blank' : '') + '"><th scope="row">' + (k + 1) + '</th>' +
           r.map(v => '<td>' + (k > seen ? '' : v) + '</td>').join('') + '</tr>').join('');
-        rng.value = s; out.textContent = o.unit[s]; rng.setAttribute('aria-valuetext', o.unit[s]);
       }
-      steps = S.stepper([{ state: 1 }, { state: 2 }], i => { const s = i + 1; a.target = s; fill(s); });
-      rng.addEventListener('input', () => { const v = +rng.value; while (steps.index < v) steps.next(); while (steps.index > v) steps.back(); });
-      K.cur().exp = { rng, tbl, steps };   // dev: dev/guide-test.js
-      fill(0);
+      // every frame: a reading is taken as the rig passes it; Next step follows the rig once it stops
+      function watch() {
+        const s = R.level(), lo = Math.min(prev, s) - 1e-6, hi = Math.max(prev, s) + 1e-6;
+        for (let k = 0; k <= 2; k++) if (k >= lo && k <= hi) { last = k; seen = Math.max(seen, k); }
+        prev = s;
+        const nk = [0, 1, 2].find(k => Math.abs(s - k) < 0.005);
+        now = nk == null ? -1 : nk;
+        const key = seen + '/' + now;
+        if (key !== drawn) { drawn = key; table(); cv.setAttribute('aria-label', R.aria()); }
+        if (steps && !R.busy && steps.index !== last) {
+          sync = true; while (steps.index < last) steps.next(); while (steps.index > last) steps.back(); sync = false;
+        }
+        const say = R.readout(); if (say !== out.textContent) { out.textContent = say; rng.setAttribute('aria-valuetext', say); }
+        if (!sliding && +rng.value !== R.value()) rng.value = R.value();
+      }
+      steps = S.stepper([{ state: 1 }, { state: 2 }], i => { if (built && !sync) R.goTo(i + 1); });
+      built = true;
+      K.cur().exp = { rng, tbl, steps, rig: R, watch };   // dev: dev/guide-test.js
+      table();
     }
     const VARS = ['<i>P</i> (pressure)', '<i>V</i> (volume)', '<i>T</i> (temperature)', '<i>n</i> (amount of gas)'];
     const IDX = { P: 0, V: 1, T: 2, n: 3 };
@@ -73,37 +101,22 @@
         ['Which two stayed constant?', opt(pairs, k), why[2]]
       ], 1);
     }
-    const UP = ['It goes up', 'It goes down', 'It stays the same'];
+    // the worksheet's three readings for each experiment, the slider's label, and the Name the variables answers
     const EXP = {
-      A: { h: 420, draw: (g, W, H, f, t, st) => GD.flaskScene(g, W, H, f, t, st, 'A'), control: 'Gas in the flask', unit: ['4 particles', '8 particles', '12 particles'],
-        predict: ['We pump more gas into the rigid flask. What will happen to the pressure inside?', opt(UP, 0),
-          'More particles in the same space hit the walls more often, so the pressure goes up. Twice the gas, twice the pressure.'],
+      A: { control: 'Gas in the flask',
         rows: [['1.00 atm', '1 unit', '200 K', '4'], ['2.00 atm', '1 unit', '200 K', '8'], ['3.00 atm', '1 unit', '200 K', '12']],
-        aria: 'A rigid round-bottom flask with a gas line through its stopper. As gas is pumped in, the particles go from 4 to 8 to 12 and hit the walls more often. The pressure reads 1, 2, then 3 atm; the volume (1 unit) and temperature (200 K) stay constant.',
         name: ['n', 'P', 1, ['We changed the amount of gas by pumping more in.', 'The pressure changed because more particles hit the walls.', 'The flask is rigid, so V stays the same, and we did not heat it, so T stays the same.']] },
-      B: { h: 420, draw: (g, W, H, f, t, st) => GD.flaskScene(g, W, H, f, t, st, 'B'), control: 'Temperature', unit: ['200 K', '400 K', '600 K'],
-        predict: ['We heat the gas in the rigid flask. What will happen to the pressure inside?', opt(UP, 0),
-          'Hotter particles move faster, so they hit the walls more often and harder. Twice the kelvin temperature, twice the pressure.'],
+      B: { control: 'Hot plate',
         rows: [['1.00 atm', '1 unit', '200 K', '4'], ['2.00 atm', '1 unit', '400 K', '4'], ['3.00 atm', '1 unit', '600 K', '4']],
-        aria: 'The rigid flask on a hot plate. As the temperature goes from 200 to 400 to 600 K, the particles move faster and hit the walls harder. The pressure reads 1, 2, then 3 atm; the volume and the amount of gas stay constant.',
         name: ['T', 'P', 1, ['We changed the temperature with the hot plate.', 'The pressure changed because the faster particles hit the walls more often and harder.', 'The flask is rigid and sealed, so V and n stay the same.']] },
-      C: { h: 430, draw: (g, W, H, f, t, st) => GD.balloonScene(g, W, H, f, t, st, 'C'), control: 'Gas in the balloon', unit: ['4 particles', '8 particles', '12 particles'],
-        predict: ['We pump more gas into a balloon. What will happen to its volume?', opt(UP, 0),
-          'The balloon stretches until the pressure inside matches the 1 atm outside again. Twice the gas, twice the volume.'],
+      C: { control: 'Gas in the balloon',
         rows: [['1.00 atm', '1 unit', '200 K', '4'], ['1.00 atm', '2 units', '200 K', '8'], ['1.00 atm', '3 units', '200 K', '12']],
-        aria: 'A balloon with a pump on its knot. As the particles go from 4 to 8 to 12, the balloon grows from 1 to 2 to 3 units of volume. The pressure inside stays 1 atm, matching the outside, and the temperature stays 200 K.',
         name: ['n', 'V', 0, ['We changed the amount of gas by pumping more in.', 'The volume changed: the balloon stretched.', 'The pressure inside always matches the 1 atm outside, and we did not heat it, so P and T stay the same.']] },
-      D: { h: 430, draw: (g, W, H, f, t, st) => GD.balloonScene(g, W, H, f, t, st, 'D'), control: 'Temperature', unit: ['200 K', '400 K', '600 K'],
-        predict: ['We heat the gas in a balloon. What will happen to its volume?', opt(UP, 0),
-          'The faster particles push the balloon out until the pressure inside matches the 1 atm outside again. Twice the kelvin temperature, twice the volume.'],
+      D: { control: 'Hot plate',
         rows: [['1.00 atm', '1 unit', '200 K', '4'], ['1.00 atm', '2 units', '400 K', '4'], ['1.00 atm', '3 units', '600 K', '4']],
-        aria: 'A balloon above a hot plate. As the temperature goes from 200 to 400 to 600 K, the particles speed up and the balloon grows from 1 to 2 to 3 units. The pressure stays 1 atm and the amount of gas stays 4 particles.',
         name: ['T', 'V', 0, ['We changed the temperature with the hot plate.', 'The volume changed: the balloon grew.', 'The pressure inside matches the 1 atm outside, and the balloon is tied shut, so P and n stay the same.']] },
-      E: { h: 430, draw: (g, W, H, f, t, st) => GD.balloonScene(g, W, H, f, t, st, 'E'), control: 'Pressure outside', unit: ['1.00 atm', '0.50 atm', '0.33 atm'],
-        predict: ['We pump air out of the bell jar around a balloon. What will happen to the balloon’s volume?', opt(UP, 0),
-          'With less pressure pushing on the outside, the balloon grows until the pressure inside drops to match it. Half the pressure, twice the volume.'],
+      E: { control: 'Pressure outside',
         rows: [['1.00 atm', '1 unit', '200 K', '4'], ['0.50 atm', '2 units', '200 K', '4'], ['0.33 atm', '3 units', '200 K', '4']],
-        aria: 'A balloon inside a bell jar connected to a vacuum pump. As the outside pressure drops from 1.00 to 0.50 to 0.33 atm, the balloon grows from 1 to 2 to 3 units. The temperature and the amount of gas stay constant.',
         name: ['P', 'V', 2, ['We changed the pressure by pumping air out of the bell jar.', 'The volume changed: the balloon grew as the pressure dropped.', 'The temperature stayed 200 K and the balloon is tied shut, so T and n stay the same.']] }
     };
     const PAIRS = [['<i>P</i> and <i>T</i>', '<i>V</i> and <i>T</i>', '<i>V</i> and <i>n</i>'], ['<i>P</i> and <i>T</i>', '<i>V</i> and <i>T</i>', '<i>T</i> and <i>n</i>'], ['<i>P</i> and <i>V</i>', '<i>V</i> and <i>n</i>', '<i>T</i> and <i>n</i>']];
@@ -113,9 +126,9 @@
       tabs: [['run', 'Experiment ' + k], ['name', 'Name the variables']],
       load(tab) {
         const E = EXP[k];
-        if (tab === 'run') { experiment(E); return; }
-        const st = GD.state();
-        S.scene(E.h, (g, W, H, f, t) => E.draw(g, W, H, 2, t, st), E.aria);
+        if (tab === 'run') { experiment(k); return; }
+        const R = window.GasLab.rig(k); R.set(2);   // the picture at the last reading, to look back at
+        K.canvas(window.GasLab.H, (g, W, H, t, dt) => R.draw(g, W, H, t, dt), () => {}, R.aria());
         const [ind, dep, , why] = E.name, [pairs, pk] = NAME_PAIRS[k];
         nameCards(ind, dep, pairs, pk, why);
       }

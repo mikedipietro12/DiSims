@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/suite.css?v=20261207a">
-  <link rel="stylesheet" href="assets/crystals.css?v=20261207e">
+  <link rel="stylesheet" href="assets/crystals.css?v=20261207g">
   <script src="../../assets/theme.js?v=1"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -78,7 +78,7 @@
           <p><strong>Held together by:</strong> the attraction between opposite charges. Every ion is surrounded by ions of the opposite charge.</p>
           <p><strong>Why it shatters:</strong> a hit pushes part of the crystal down by one ion. Now like charges sit next to each other. They repel, and the crystal splits.</p>
           <p><strong>Dissolved:</strong> ionic compounds also conduct in water, because the ions can move.</p>
-          <p>In the simulation, test the solid’s conductivity, then heat it until it melts and test it again. Then compare MgO, made of Mg²⁺ and O²⁻ ions.</p>
+          <p>In the simulation, hit the crystal twice: the second hit splits every piece again. Then test the solid’s conductivity, heat it until it melts and test it again. Then compare MgO, made of Mg²⁺ and O²⁻ ions.</p>
         </article>
 
         <article class="guide-beat" id="cr-covalent" data-options="Diamond: diamond; Graphite: graphite; Quartz: quartz">
@@ -97,7 +97,7 @@
           <p><strong>Why so soft:</strong> intermolecular forces are much weaker than covalent bonds. Therefore molecular crystals crumble easily and melt at low temperatures.</p>
           <p><strong>What melting breaks:</strong> only the intermolecular forces. Every molecule stays whole.</p>
           <p><strong>Ice:</strong> each H bonds to the O of the next molecule, which holds the molecules in an open, hexagonal pattern. That is why ice floats: it takes up more room than liquid water.</p>
-          <p>In the simulation, heat I₂ and watch the solid lines. Then heat CO₂: it goes straight from a solid to a gas. This is called sublimation. Then compare ice and sugar, held by hydrogen bonds.</p>
+          <p>In the simulation, heat I₂ and watch the solid lines. Then heat CO₂: it goes straight from a solid to a gas. This is called sublimation. Then compare ice and sugar, held by hydrogen bonds. Hit each one a few times: more breaks off with every hit.</p>
         </article>
 
         <article class="guide-beat" id="cr-metallic" data-options="Na: na; Cu: cu; W: w">
@@ -106,7 +106,7 @@
           <p><strong>Held together by:</strong> the attraction between the metal ions and the moving electrons. This is the metallic bond.</p>
           <p><strong>Why it bends:</strong> a hit slides the layers over each other, and the electrons move with them, so the metal holds together. Metals are malleable.</p>
           <p><strong>Conducts:</strong> yes, even as a solid, because the electrons are free to move.</p>
-          <p>In the simulation, compare Na, Cu and W. Metal melting points go from low to very high.</p>
+          <p>In the simulation, hit the metal three times: it bends further each time, but it never breaks. Then compare Na, Cu and W. Metal melting points go from low to very high.</p>
         </article>
 
         <article class="guide-beat" id="cr-alloys" data-options="Pure Cu: cu; Brass: brass; Steel: steel">
@@ -125,12 +125,6 @@
           <p>In the simulation, heat quartz, then heat glass, and compare the thermometers.</p>
         </article>
 
-        <article class="guide-beat guide-beat-end" id="cr-compare" data-view="summary">
-          <h2>Comparing Crystals</h2>
-          <p>All six solids side by side, with the results of our three tests.</p>
-          <p><strong>To identify a solid:</strong> does it conduct, and when? How high does it melt? Does it shatter, bend or crumble?</p>
-          <p>Back to the <a href="index.html">IMF hub</a>.</p>
-        </article>
       </div>
 
       <aside class="guide-stage-panel" aria-label="Crystal simulation">
@@ -157,13 +151,86 @@
         </div>
       </aside>
     </div>
+
+    <!-- The summary chart: its own full-width section under the stage (in presentation view, its own slide) -->
+    <section class="guide-beat cr-chart-beat" id="cr-compare">
+      <div class="cr-chart-inner">
+        <h2>Comparing Crystals</h2>
+        <p>All six types of solid on one page, with the results of our three tests.</p>
+        <p><strong>To identify a solid:</strong> does it conduct, and when? How high does it melt? Does it shatter, bend or crumble?</p>
+        <div class="cr-chart-wrap">
+          <table class="cr-chart">
+            <thead>
+              <tr><th scope="col">Type</th><th scope="col">Particles</th><th scope="col">Held together by</th><th scope="col">Hammer</th><th scope="col">Melting point</th><th scope="col">Conducts electricity</th><th scope="col">Examples</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="nacl" role="img" aria-label="NaCl crystal"></svg><span>Ionic</span></th>
+              <td data-label="Particles">+ and − ions</td>
+              <td data-label="Held together by">ionic bonds: opposite charges attract</td>
+              <td data-label="Hammer">brittle: shatters</td>
+              <td data-label="Melting point">high</td>
+              <td data-label="Conducts electricity">only when melted or dissolved</td>
+              <td data-label="Examples">NaCl, MgO</td>
+            </tr>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="diamond" role="img" aria-label="Diamond crystal"></svg><span>Covalent network</span></th>
+              <td data-label="Particles">atoms</td>
+              <td data-label="Held together by">covalent bonds, all through the crystal</td>
+              <td data-label="Hammer">very hard (graphite: soft, its layers slide)</td>
+              <td data-label="Melting point">very high</td>
+              <td data-label="Conducts electricity">no (graphite: yes)</td>
+              <td data-label="Examples">diamond, graphite, quartz (SiO₂)</td>
+            </tr>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="i2" role="img" aria-label="I₂ crystal"></svg><span>Molecular</span></th>
+              <td data-label="Particles">molecules</td>
+              <td data-label="Held together by">intermolecular forces: London dispersion forces, hydrogen bonds</td>
+              <td data-label="Hammer">soft: crumbles</td>
+              <td data-label="Melting point">low</td>
+              <td data-label="Conducts electricity">no</td>
+              <td data-label="Examples">I₂, CO₂ (dry ice), ice, sugar</td>
+            </tr>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="cu" role="img" aria-label="Copper crystal"></svg><span>Metallic</span></th>
+              <td data-label="Particles">metal ions in a “sea” of electrons</td>
+              <td data-label="Held together by">metallic bonds</td>
+              <td data-label="Hammer">malleable: bends</td>
+              <td data-label="Melting point">low to very high</td>
+              <td data-label="Conducts electricity">yes, solid or melted</td>
+              <td data-label="Examples">Na, Cu, W</td>
+            </tr>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="steel" role="img" aria-label="Steel crystal"></svg><span>Alloy</span></th>
+              <td data-label="Particles">a metal mixed with other atoms</td>
+              <td data-label="Held together by">metallic bonds</td>
+              <td data-label="Hammer">harder than the pure metal</td>
+              <td data-label="Melting point">near the pure metal’s</td>
+              <td data-label="Conducts electricity">yes</td>
+              <td data-label="Examples">brass, steel</td>
+            </tr>
+            <tr>
+              <th scope="row"><svg class="cr-chart-pic" data-key="glass" data-scale="0.3" role="img" aria-label="Glass"></svg><span>Glass (amorphous)</span></th>
+              <td data-label="Particles">Si and O atoms, not in a repeating pattern</td>
+              <td data-label="Held together by">covalent bonds</td>
+              <td data-label="Hammer">brittle: cracks</td>
+              <td data-label="Melting point">none: it softens gradually</td>
+              <td data-label="Conducts electricity">no</td>
+              <td data-label="Examples">window glass</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cr-chart-back">Back to the <a href="index.html">IMF hub</a>.</p>
+      </div>
+    </section>
   </div>
 
   <script src="../../assets/suite-chrome.js?v=1"></script>
   <script src="../../assets/section-jump.js?v=1"></script>
   <script src="../../assets/guide-inline.js?v=1"></script>
-  <script src="assets/crystals.js?v=20261207o"></script>
-  <script src="assets/crystals-guide.js?v=20261207b"></script>
+  <script src="assets/crystals.js?v=20261207w"></script>
+  <script src="assets/crystals-guide.js?v=20261207f"></script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

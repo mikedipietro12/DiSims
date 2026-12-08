@@ -80,6 +80,20 @@ with more specific build rules; those add to this file, they don't replace it.
   Guide: it moves the one stage into a slot under the section in view and leaves a still copy in the slot it left.
   A new Guide hooks into it the same way (see the comment at the top of the file); check it with
   `assets/dev/guide-inline-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
+- **Worked steps: no explanations by default** (user, 2026-12-07). Clicking through a worked example fills the ICE
+  table and the working lines only; the teacher explains in class. Each step's note sits behind a "Show full
+  explanation" checkbox under the stage (off by default, in both views, remembered in the browser), for students
+  working on their own. The ICE Tables page (`equilibrium/assets/ice-guide.js`) and the Solubility Guide (`setFull` in
+  `solubility/assets/guide.js`) are the models.
+- **Practice sets: questions and "Show the answer" only** (user, 2026-12-07). A practice section lists its questions,
+  each with a "Show the answer" button under it: no answer boxes, Check buttons or choice buttons. Students work in
+  their notebooks and the class checks the answer together. The typed version was hard to read and too busy. The answer
+  must read from the back of the room in Presentation view: large type, full-size fractions, set apart from the
+  question. `StPractice.render(host, items, { show: true })` (or `practice(items, { show: true })` in StKit) does this,
+  styled by `.st-prac.is-show` in `st.css` and `sol.css`. The answer still opens one line at a time and ends with the
+  "Cross out the units" click. A choice question lists its choices as plain text and the answer names the right one with
+  its reason. Every practice set in the Solubility Guide works this way (1.2 and the four Your turn sections are the
+  models). The Chemistry 11H Guides still have typed answers until the teacher asks to switch them.
 - **Answers stay until the tab is closed** (user, 2026-12-07). A student who answers a question, moves to another
   section and comes back (or refreshes) finds their answers, marks and "Show the answer" lines as they left them.
   Questions only: worked-example steppers start from the first step again. `assets/answer-keep.js` does this with

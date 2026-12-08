@@ -43,6 +43,20 @@ body.learn-mode .ab-stage .st-lang-pic .ab-canvas-wrap{flex:1 1 auto;}
 .st-item.is-wrong .st-say b{color:var(--ab-wrong);}
 .st-work{margin-top:0.5rem;font-size:1.02rem;}
 .st-work[hidden]{display:none;}
+/* show mode, StPractice.render(…, { show: true }) (teacher, 2026-12-07): questions with "Show the answer" under each,
+   no answer boxes. Parts split by a thin line; the answer large enough to read when presenting. Solubility's copy: sol.css */
+.st-prac.is-show{gap:1rem;}
+.is-show .st-group{gap:0;padding:0.9rem 1.1rem 0.4rem;}
+.is-show .st-lead{margin-bottom:0.4rem;}
+.is-show .st-item,:root[data-theme="dark"] .is-show .st-item{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:0.7rem 0 0.8rem;}
+.is-show > .st-item:first-child{border-top:0;}
+.is-show .st-item-q{font-weight:500;margin-bottom:0.5rem;}
+.is-show .st-opts{margin:-0.2rem 0 0.6rem;color:var(--ink-soft);}
+.is-show .st-opts span + span::before{content:"  ·  ";white-space:pre;color:var(--dim);} /* plain text: the choices are not buttons */
+.is-show .ice{font-size:1em;}
+.is-show .st-work{margin:0.6rem 0 0;padding:0.6rem 0.9rem;background:var(--tray);border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;font-size:1.15rem;line-height:1.6;}
+body.learn-mode .st-prac.is-show{font-size:clamp(1.2rem,1.75vw,1.8rem);}
+body.learn-mode .is-show .st-work{font-size:1.15em;padding:0.75rem 1.1rem;}
 /* balance and classify */
 .st-baleq{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem 0.5rem;font-size:1.15rem;font-weight:700;margin:0 0 0.55rem;}
 .st-term{display:inline-flex;align-items:center;gap:0.25rem;}

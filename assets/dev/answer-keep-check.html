@@ -16,7 +16,7 @@
 //   ?t=sol     Solubility Guide: the solubility rules cards, and Practice: concentration and dilution
 //   ?t=eq      Intro to Equilibrium: a sign prediction and Reveal, after a refresh
 //   ?t=bond    Bonding: shape practice and the polarity sort, after a refresh
-//   ?t=gas     Gas Chemistry Guide: an experiment's prediction card and a Your turn pick and typed answer, after a refresh
+//   ?t=gas     Gas Chemistry Guide: an experiment's Name the variables card and a Your turn pick and typed answer, after a refresh
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
 const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
 const out = s => { log.textContent += s + '\n'; };
@@ -70,18 +70,18 @@ const TESTS = {
     same(before, snap.call(null), 'after a refresh');
   },
 
-  // Gas Chemistry Guide (Chemistry 11H Unit 5): Experiment A's prediction card, then the first Your turn of Part 4
+  // Gas Chemistry Guide (Chemistry 11H Unit 5): Experiment A's Name the variables card, then the first Your turn of Part 4
   async gas() {
     const url = '/chemistry-11h/gases/guide.html';
     await open(url);
     let ab = w.__ab;
     const go = (id, t) => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); if (t) a.load(id, t); };
-    go('p2-expA', 'run');
+    go('p2-expA', 'name');
     ab.stage.querySelector('.ab-card .ab-opt').click();
     const card = () => { const c = w.__ab.stage.querySelector('.ab-card'); return { cls: c.className, why: c.querySelector('.ab-card-why').innerHTML }; };
     const c0 = card();
-    check(/is-correct/.test(c0.cls), 'Experiment A: the prediction was answered');
-    go('p2-expA', 'run'); same(c0, card(), 'Experiment A card: after moving to another section and back');
+    check(/is-(correct|incorrect)/.test(c0.cls), 'Experiment A: Name the variables answered');
+    go('p2-expA', 'name'); same(c0, card(), 'Experiment A card: after moving to another section and back');
     go('p4-turn');
     const items = () => [...w.__ab.stage.querySelectorAll('.st-prac .st-item')];
     const n = items()[0]; type(n.querySelector('.st-in'), '122'); n.querySelector('.btn.primary').click(); n.querySelector('.st-show').click();
@@ -172,22 +172,18 @@ const TESTS = {
     check(/is-revealed/.test(before[0]) && /is-revealed/.test(before[2]), 'two cards answered');
     G.applyBeat('p1-conc'); G.applyBeat('p1-rules');
     same(before, snap(), 'after moving to another section and back');
-    // Practice: concentration and dilution (typed answers, StPractice). Every answer, typed to 3 s.f., turns green.
+    // Practice: concentration and dilution (StPractice in show mode: questions and Show the answer only, teacher 2026-12-07)
     G.applyBeat('p1-conc-practice');
     const items = () => [...d.querySelectorAll('.sg-practice .st-item')];
-    const want = ['0.0500', '0.00200', '0.200', '0.400', '0.100', '0.100', '0.0400', '0.120'];
-    check(items().length === want.length, 'practice: ' + items().length + ' answer boxes');
-    items().forEach((it, i) => { type(it.querySelector('.st-in'), want[i]); it.querySelector('.btn.primary').click(); });
-    check(items().every(it => /is-right/.test(it.className) && !/is-sig/.test(it.className)), 'practice: every answer is right at 3 s.f.');
-    type(items()[3].querySelector('.st-in'), '0.200'); items()[3].querySelector('.btn.primary').click();
-    check(/is-wrong/.test(items()[3].className), 'practice: [Na⁺] = 0.200 (the salt, not the ion) is marked wrong');
-    type(items()[3].querySelector('.st-in'), '0.4'); items()[3].querySelector('.btn.primary').click();
-    check(/is-sig/.test(items()[3].className), 'practice: 0.4 is the right value with a sig fig note');
+    check(items().length === 8, 'practice: ' + items().length + ' questions');
+    check(!d.querySelector('.sg-practice .st-in, .sg-practice .btn.primary'), 'practice: no answer boxes or Check buttons');
     const show = items()[0].querySelector('.st-show'); show.click();
     check(show.textContent === 'Cross out the units' && !/ua-checked/.test(items()[0].querySelector('.st-work').className), 'practice: units stay until the last click');
     show.click();
     check(/ua-checked/.test(items()[0].querySelector('.st-work').className), 'practice: the last click crosses out the units');
-    const psnap = () => items().map(it => [it.querySelector('.st-in').value, it.className, it.querySelector('.st-say').innerHTML, it.querySelector('.st-work').className, it.querySelector('.st-work').hidden]);
+    items()[1].querySelector('.st-show').click();
+    check(items()[1].querySelectorAll('.ab-calc-line').length === 1 && items()[1].querySelector('.st-show').textContent === 'Next line', 'practice: a dilution answer opens one line at a time');
+    const psnap = () => items().map(it => [it.className, it.querySelector('.st-work').innerHTML, it.querySelector('.st-work').className, it.querySelector('.st-work').hidden]);
     const pb = psnap();
     G.applyBeat('p1-rules'); G.applyBeat('p1-conc-practice');
     same(pb, psnap(), 'practice: after moving to another section and back');

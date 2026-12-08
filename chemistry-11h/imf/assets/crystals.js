@@ -149,6 +149,12 @@
     if (c.type === 'graphite') return 'flake';
     return 'hard';
   }
+  /* Some solids take more than one hit, and each hit adds to the damage (st.dmg) instead of starting again:
+     a salt cleaves, then every piece cleaves again; a metal bends a little, then more, then more; a molecular solid
+     loses another chunk each time. MAX_HITS: how many hits each takes before Reset */
+  const MAX_HITS = { shatter: 2, slide: 3, crumble: 4 };
+  const BEND_E = [0.55, 0.95, 1.3];          // how far a metal is bent after each hit (see bendXY)
+  const CRUMBLE_AT = [0.3, 0.72, 0.5, 0.12, 0.88];   // where along the top each hit on a molecular solid lands
   const HIT_TEXT = {
     shatter: 'Brittle: shatters', hard: 'Very hard: no dent', crumble: 'Soft: crumbles',
     slide: 'Malleable: bends', snag: 'Harder: layers don’t slide', crack: 'Brittle: cracks',
@@ -180,6 +186,7 @@
     }
     S.d = d;
     // the crack runs up and down, in the direction of the hammer: the hammer lands on the block right of slipX
+    S.cols = cols;
     S.slipCol = Math.max(1, cols - 3);
     S.slipX = x0 + (S.slipCol - 0.5) * d;
     S.hitX = x0 + (S.slipCol + 0.5) * d;
@@ -805,8 +812,12 @@
     const flowing = S.liquid && m > 0 && !reduced();
     if (flowing) liquidStep(S, st, liquidRoom(S));
     else if (m === 0) S.liqOn = false;
+    const D = st.dmg, [gx, gy] = viewShift(st), be = bendE(S, st), hc = st.hit && st.hit.kind === 'crumble' ? st.hit : null;
+    if (S.molecular) S.alpha = S.alpha || new Float32Array(S.bodies.length);
     S.bodies.forEach((B, bi) => {
-      let x = B.x, y = B.y, rot = 0;
+      let x = B.x + gx, y = B.y + gy, rot = 0;
+      if (D) { x += D.off[bi * 3]; y += D.off[bi * 3 + 1]; rot += D.off[bi * 3 + 2]; }
+      if (S.alpha) S.alpha[bi] = D && D.gone[bi] ? 0 : hc && hc.vec[bi] ? 1 - seg(st.t - hc.t0 - 0.33, 0.75, 1.15) : 1;
       const v = st.vib, ph = B.ph;
       if (v) {
         x += (v * (Math.sin(tw * 11.3 + ph[0]) + 0.6 * Math.sin(tw * 17.9 + ph[1]))) / 1.6;
@@ -838,6 +849,7 @@
         const h = hitXf(S, st, bi, x, y);
         x = h.x; y = h.y; rot += h.rot;
       }
+      if (be) [x, y] = bendXY(S, be, x, y);
       if (B.q && st.ionD && !flowing) x = wrapX(x - B.q * st.ionD);   // melted ions: + to the − electrode (left), − to the + electrode
       const cs = Math.cos(rot), sn = Math.sin(rot);
       B.ids.forEach((id, j) => {
@@ -862,7 +874,7 @@
     // leaves by and back in at the other, and drifts toward the + electrode while the circuit runs (st.eD)
     const wrapR = (v, a, b) => a + ((((v - a) % (b - a)) + (b - a)) % (b - a));
     const edge = (v, a, b) => clamp01(Math.min(v - a, b - v) / 10);
-    const so = slideOff(S, st), be = bendE(S, st), fo = flakeOff(S, st), eD = st.eD || 0;
+    const so = slideOff(S, st), fo = flakeOff(S, st), eD = st.eD || 0;
     S.eOp = [];
     S.ePos = S.electrons.map((e, k) => {
       if (S.sheet) {
@@ -886,10 +898,15 @@
 
   function render(S, st) {
     const pos = S.pos, m = st.m;
+    const A = S.alpha, al = i => (A ? A[S.parts[i].b] : 1);
     S.partEls.forEach((g, i) => {
       const tf = 'translate(' + pos[i * 2].toFixed(1) + ' ' + pos[i * 2 + 1].toFixed(1) + ')';
       g.setAttribute('transform', tf);
       if (S.labEls[i]) S.labEls[i].setAttribute('transform', tf);
+      if (A) {
+        g.setAttribute('opacity', al(i).toFixed(2));
+        if (S.labEls[i]) S.labEls[i].setAttribute('opacity', al(i).toFixed(2));
+      }
     });
     if (S.focusEl) {
       const i = S.focus;
@@ -917,11 +934,11 @@
           ' M' + (x1 - nx).toFixed(1) + ' ' + (y1 - ny).toFixed(1) + ' L' + (x2 - nx).toFixed(1) + ' ' + (y2 - ny).toFixed(1);
       } else d = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
       el.setAttribute('d', d);
-      el.setAttribute('opacity', (op * (S.bondBase ? S.bondBase[k] : 1)).toFixed(2));
+      el.setAttribute('opacity', (op * (S.bondBase ? S.bondBase[k] : 1) * Math.min(al(a), al(b))).toFixed(2));
     });
     S.imfEls.forEach((el, k) => {
       const [a, b] = S.imf[k];
-      line(el, a, b, clamp01(1 - (stretch(a, b, S.imfRest[k]) - 1.12) * 6) * (1 - m));
+      line(el, a, b, clamp01(1 - (stretch(a, b, S.imfRest[k]) - 1.12) * 6) * (1 - m) * Math.min(al(a), al(b)));
     });
     S.stubEls.forEach((el, k) => {
       const s = S.stubs[k], x = pos[s.i * 2], y = pos[s.i * 2 + 1];
@@ -942,13 +959,41 @@
 
   /* ---------- the hammer ---------- */
   function startHit(S, st, t) {
-    const kind = hitKind(S.cfg), R = rng(S.key.length * 31 + 7);
-    // a pure metal is hit in the middle, so it bends evenly
-    const w = S.bx.x1 - S.bx.x0, ix = kind === 'slide' ? S.bx.x0 + 0.5 * w : S.hitX != null ? S.hitX : S.bx.x0 + 0.3 * w;
-    let top = Infinity;
-    S.parts.forEach(p => { if (Math.abs(p.x - ix) < 34) top = Math.min(top, p.y - p.r); });
+    const D = st.dmg, n = D ? D.n : 0, nb = S.bodies.length;
+    const kind = hitKind(S.cfg), R = rng(S.key.length * 31 + 7 + n * 13);
+    // where each body and atom is now: the damage of earlier hits, the view as it was left, a metal's bend
+    const gx0 = D ? D.gx : 0, gy0 = D ? D.gy : 0, be0 = D ? D.bend : 0;
+    const bx = bi => S.bodies[bi].x + (D ? D.off[bi * 3] : 0) + gx0;
+    const by = bi => S.bodies[bi].y + (D ? D.off[bi * 3 + 1] : 0) + gy0;
+    const intact = bi => !(D && D.gone[bi]);
+    const partAt = i => {
+      const p = S.parts[i], B = S.bodies[p.b], j = B.ids.indexOf(i), a = D ? D.off[p.b * 3 + 2] : 0;
+      const [ox, oy] = B.rel[j], c = Math.cos(a), sn = Math.sin(a);
+      let x = bx(p.b) + ox * c - oy * sn, y = by(p.b) + ox * sn + oy * c;
+      if (be0) [x, y] = bendXY(S, be0, x, y);
+      return [x, y];
+    };
+    const topAt = x0 => {
+      let top = Infinity;
+      S.parts.forEach(p => {
+        if (!intact(p.b)) return;
+        const [x, y] = partAt(p.i);
+        if (Math.abs(x - x0) < 34) top = Math.min(top, y - p.r);
+      });
+      return top;
+    };
+    // a pure metal is hit in the middle, so it bends evenly; a molecular solid at a new place each time
+    const w = S.bx.x1 - S.bx.x0;
+    let ix = kind === 'slide' ? S.bx.x0 + 0.5 * w : S.hitX != null ? S.hitX : S.bx.x0 + 0.3 * w;
+    if (kind === 'crumble') {
+      for (let k = 0; k < CRUMBLE_AT.length; k++) {
+        const x = S.bx.x0 + CRUMBLE_AT[(n + k) % CRUMBLE_AT.length] * w;
+        if (isFinite(topAt(x))) { ix = x; break; }
+      }
+    }
+    let top = topAt(ix);
     if (!isFinite(top)) top = S.bx.y0;
-    const h = { kind, t0: t, ix, top, grp: new Int8Array(S.bodies.length), vec: [] };
+    const h = { kind, t0: t, ix, top, grp: new Int8Array(nb), vec: [], gx0, gx1: gx0, gy0, gy1: gy0, n };
     if (kind === 'flake') S.bodies.forEach((B, bi) => { h.grp[bi] = S.parts[B.ids[0]].layer === 0 ? 1 : 0; });
     if (kind === 'snag') {
       S.bodies.forEach((B, bi) => { h.grp[bi] = B.y < S.slipY ? 1 : 0; });
@@ -956,21 +1001,68 @@
     }
     if (kind === 'shatter') {
       // the block right of the crack drops by one ion: then each ion beside the crack faces an ion with the same charge
-      S.bodies.forEach((B, bi) => { h.grp[bi] = B.x > S.slipX ? 1 : 0; });
-      h.px = S.bx.x1; h.py = S.bx.y1 + S.d;
-      h.pairs = [];
-      S.parts.filter(p => p.ck === S.slipCol - 1).forEach(p => {
-        const q = S.parts.find(o => o.ck === S.slipCol && o.row === p.row - 1);
+      const pairAt = c => S.parts.filter(p => p.ck === c - 1).forEach(p => {
+        const q = S.parts.find(o => o.ck === c && o.row === p.row - 1);
         if (q) h.pairs.push([p.i, q.i]);
       });
-    }
-    if (kind === 'crumble') {
-      const Rr = 100;
+      h.pairs = [];
+      if (!n) {
+        S.bodies.forEach((B, bi) => { h.grp[bi] = B.x > S.slipX ? 1 : 0; });
+        h.px = S.bx.x1; h.py = S.bx.y1 + S.d;
+        pairAt(S.slipCol);
+        h.pieces = [[0, S.slipCol - 1], [S.slipCol, S.cols - 1]];
+      } else {
+        // one hammer, on the widest piece; the blow splits every piece two or more ions wide, each down its middle
+        h.mv = new Int8Array(nb);
+        h.pieces = [];
+        h.strikes = [];
+        D.pieces.forEach(([c0, c1]) => {
+          if (c1 <= c0) { h.pieces.push([c0, c1]); return; }
+          const c = c0 + Math.floor((c1 - c0 + 1) / 2);
+          h.pieces.push([c0, c - 1], [c, c1]);
+          let sx = 0, sn = 0, tp = Infinity;
+          S.bodies.forEach((B, bi) => {
+            const p = S.parts[B.ids[0]];
+            if (p.ck < c0 || p.ck > c1) return;
+            h.mv[bi] = p.ck < c ? -1 : 1;
+            if (p.ck === c) { sx += bx(bi); sn++; tp = Math.min(tp, by(bi) - p.r); }
+          });
+          h.strikes.push({ ix: sx / sn, top: tp, w: c1 - c0 });
+          pairAt(c);
+        });
+      }
+      // the pieces stay in the picture: if they would go past the bottom or into the thermometer, the whole view moves
+      // up or left while the hammer is raised (never so far up that the hammer leaves the top)
+      let lo = Infinity, hi = -Infinity, le = Infinity, ri = -Infinity;
       S.bodies.forEach((B, bi) => {
-        const dx = B.x - ix, dy = B.y - top, d = Math.hypot(dx, dy);
-        if (d > Rr) return;
-        const f = 1 - d / Rr;
-        h.vec[bi] = { x: (dx >= 0 ? 1 : -1) * (24 + 46 * f) + (R() - 0.5) * 16, y: -(36 + 34 * f) - R() * 16, r: (R() - 0.5) * 2.2 };
+        const r = S.parts[B.ids[0]].r, k = n ? h.mv[bi] : h.grp[bi] ? 1 : 0, drop = k === 1 ? S.d + 8 : 0;
+        const sx = n ? k * 14 : k ? 34 : 0;
+        lo = Math.min(lo, by(bi) - r); hi = Math.max(hi, by(bi) + drop + r);
+        le = Math.min(le, bx(bi) + sx - r); ri = Math.max(ri, bx(bi) + sx + r);
+      });
+      let dy = 0, dx = 0;
+      if (hi > 394) dy = 394 - hi;
+      if (lo + dy < 52) dy = 52 - lo;
+      if (ri > 506) dx = 506 - ri;
+      if (le + dx < 8) dx = 8 - le;
+      h.gx1 = gx0 + dx; h.gy1 = gy0 + dy;
+      h.ix += dx; h.top += dy;
+      if (h.py != null) { h.px += dx; h.py += dy; }
+      if (h.strikes) {
+        h.strikes.forEach(k => { k.ix += dx; k.top += dy; });
+        h.strikes = [h.strikes.reduce((a, b) => (b.w > a.w ? b : a))];
+      }
+    }
+    if (kind === 'slide') { h.e0 = be0; h.e1 = BEND_E[Math.min(n, BEND_E.length - 1)]; }
+    if (kind === 'crumble') {
+      // the molecules nearest the hammer break away, about a ninth of the crystal each hit (one sugar molecule, a
+      // handful of iodine): thrown up and out, they fall out of the picture (px per second)
+      const near = S.bodies.map((B, bi) => bi).filter(intact)
+        .map(bi => ({ bi, dx: bx(bi) - ix, d: Math.hypot(bx(bi) - ix, by(bi) - top) })).sort((a, b) => a.d - b.d);
+      const k = Math.min(near.length, Math.max(1, Math.round(nb * 0.11)));
+      near.slice(0, k).forEach(({ bi, dx }, j) => {
+        const f = 1 - j / k;
+        h.vec[bi] = { x: (dx >= 0 ? 1 : -1) * (60 + 90 * f) + (R() - 0.5) * 40, y: -(190 + 120 * f) - R() * 60, r: (R() - 0.5) * 5 };
       });
     }
     if (kind === 'crack') {
@@ -991,7 +1083,8 @@
       S.bodies.forEach((B, bi) => { h.grp[bi] = B.x < xAt(B.y) ? -1 : 1; });
       h.px = pts[pts.length - 1][0]; h.py = pts[pts.length - 1][1];
     }
-    h.dur = { shatter: 1.7, hard: 1.3, crumble: 1.3, slide: 1.4, snag: 1.3, crack: 1.4, flake: 1.3 }[kind];
+    h.dur = { shatter: 1.7, hard: 1.3, crumble: 1.5, slide: 1.4, snag: 1.3, crack: 1.4, flake: 1.3 }[kind];
+    if (!h.strikes) h.strikes = [{ ix: h.ix, top: h.top }];
     h.broken = kind === 'shatter' || kind === 'slide' || kind === 'crumble' || kind === 'crack' || kind === 'flake';
     return h;
   }
@@ -1007,8 +1100,14 @@
   const BEND_R = 430;
   function bendE(S, st) {
     const h = st.hit;
-    if (!h || h.kind !== 'slide') return 0;
-    return ease(seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.9));
+    if (h && h.kind === 'slide') return h.e0 + (h.e1 - h.e0) * ease(seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.9));
+    return st.dmg ? st.dmg.bend : 0;
+  }
+  // how far the whole view has moved (up, left) to keep a broken salt in the picture (see startHit): [x, y]
+  function viewShift(st) {
+    const h = st.hit;
+    if (h) { const e = ease(seg(st.t - h.t0, 0, 0.3)); return [h.gx0 + (h.gx1 - h.gx0) * e, h.gy0 + (h.gy1 - h.gy0) * e]; }
+    return st.dmg ? [st.dmg.gx, st.dmg.gy] : [0, 0];
   }
   function bendXY(S, e, x, y) {
     if (!e) return [x, y];
@@ -1020,7 +1119,7 @@
     const h = st.hit;
     if (!h || h.kind !== 'flake') return [0, 0];
     const e = ease(seg(Math.min(st.t - h.t0, h.dur + 1), 0.33, 0.9));
-    return [44 * e, -16 * e];
+    return [-44 * e, -16 * e];   // to the left: the panel showing one carbon is top right
   }
   function rotAbout(x, y, px, py, a) {
     const c = Math.cos(a), s = Math.sin(a), dx = x - px, dy = y - py;
@@ -1029,15 +1128,18 @@
   function hitXf(S, st, bi, x, y) {
     const h = st.hit, tau = Math.min(st.t - h.t0, h.dur + 1), g = h.grp[bi];
     let rot = 0;
-    if (h.kind === 'shatter' && g) {
+    if (h.kind === 'shatter' && h.mv) {
+      // a later hit: each struck half drops by one ion, then the halves of each piece push apart
+      const k = h.mv[bi];
+      if (k === 1) y += S.d * ease(seg(tau, 0.33, 0.62));
+      if (k) x += k * 14 * ease(seg(tau, 0.95, 1.55));
+    } else if (h.kind === 'shatter' && g) {
       // pushed down by one ion, then like charges push the block away and it tips off
       y += S.d * ease(seg(tau, 0.33, 0.62));
       const e = ease(seg(tau, 0.95, 1.55));
       x += 30 * e;
       const r = rotAbout(x, y, h.px, h.py, 0.07 * e);
       x = r.x; y = r.y; rot = 0.07 * e;
-    } else if (h.kind === 'slide') {
-      [x, y] = bendXY(S, bendE(S, st), x, y);
     } else if (h.kind === 'snag' && g) {
       x += slideOff(S, st);
     } else if (h.kind === 'flake' && g) {
@@ -1046,8 +1148,8 @@
     } else if (h.kind === 'hard' && tau > 0.33) {
       x += 2.6 * Math.sin((tau - 0.33) * 75) * Math.exp(-(tau - 0.33) * 8);
     } else if (h.kind === 'crumble' && h.vec[bi]) {
-      const v = h.vec[bi], e = easeOut(seg(tau, 0.33, 0.95));
-      x += v.x * e; y += v.y * e; rot = v.r * e;
+      const v = h.vec[bi], T = Math.max(0, tau - 0.33);
+      x += v.x * T; y += v.y * T + 450 * T * T; rot = v.r * T;
     } else if (h.kind === 'crack') {
       const e = ease(seg(tau, 0.45, 1.05));
       x += g * 11 * e; y += 2 * e;
@@ -1072,10 +1174,19 @@
     const gHammer = mk('g', { class: 'cr-hammer', opacity: 0 }, svg);
 
     // hammer: drawn at rest with its face on (0, 0); a wooden handle to the left
-    const hInner = mk('g', null, gHammer);
-    mk('rect', { x: -112, y: -24, width: 100, height: 9, rx: 4, class: 'cr-ham-handle' }, hInner);
-    mk('rect', { x: -16, y: -40, width: 32, height: 40, rx: 5, class: 'cr-ham-head' }, hInner);
-    mk('rect', { x: -16, y: -6, width: 32, height: 6, rx: 2, class: 'cr-ham-face' }, hInner);
+    // the hammer (hammerEl can make more, though every hit now uses one)
+    const hammers = [];
+    function hammerEl(k) {
+      while (hammers.length <= k) {
+        const g = mk('g', null, gHammer);
+        mk('rect', { x: -112, y: -24, width: 100, height: 9, rx: 4, class: 'cr-ham-handle' }, g);
+        mk('rect', { x: -16, y: -40, width: 32, height: 40, rx: 5, class: 'cr-ham-head' }, g);
+        mk('rect', { x: -16, y: -6, width: 32, height: 6, rx: 2, class: 'cr-ham-face' }, g);
+        hammers.push(g);
+      }
+      return hammers[k];
+    }
+    hammerEl(0);
 
     // thermometer
     const yOf = T => TH.bot - ((T - TH.lo) / (TH.hi - TH.lo)) * (TH.bot - TH.top);
@@ -1391,18 +1502,52 @@
       cWire.setAttribute('d', 'M' + (xl + 4.5) + ' ' + y0 + ' V' + wy + ' H' + (bx - 8) + ' M' + (bx + 8) + ' ' + wy + ' H' + (ux - 13) + ' M' + (ux + 13) + ' ' + wy + ' H' + (xr + 4.5) + ' V' + y0);
     }
 
-    function clearHit() {
-      if (!st.hit) return;
-      st.hit = null;
+    function hideHitFx() {
       fx.crack.setAttribute('opacity', 0);
       fx.arrows.setAttribute('opacity', 0);
       fx.flash.setAttribute('opacity', 0);
       gHammer.setAttribute('opacity', 0);
     }
+    // back to a whole crystal: before heating it or testing its conductivity, and on Reset
+    function clearHit() {
+      st.dmg = null;
+      if (!st.hit) return;
+      st.hit = null;
+      hideHitFx();
+    }
+    // the last hit is over: keep what it did as the starting point for the next one (st.dmg)
+    function settleHit() {
+      const h = st.hit, nb = S.bodies.length;
+      const D = st.dmg || (st.dmg = { n: 0, off: new Float32Array(nb * 3), gone: new Uint8Array(nb), pieces: null, bend: 0, gx: 0, gy: 0 });
+      if (h.kind === 'slide') D.bend = h.e1;
+      else {
+        const end = { hit: h, t: h.t0 + h.dur + 1 };
+        S.bodies.forEach((B, bi) => {
+          if (D.gone[bi]) return;
+          const r = hitXf(S, end, bi, B.x + D.off[bi * 3] + h.gx1, B.y + D.off[bi * 3 + 1] + h.gy1);
+          D.off[bi * 3] = r.x - h.gx1 - B.x; D.off[bi * 3 + 1] = r.y - h.gy1 - B.y; D.off[bi * 3 + 2] += r.rot;
+          if (h.vec[bi]) D.gone[bi] = 1;
+        });
+      }
+      if (h.pieces) D.pieces = h.pieces;
+      D.gx = h.gx1; D.gy = h.gy1;
+      D.n++;
+      st.hit = null;
+      hideHitFx();
+    }
+    function hitsLeft() {
+      const max = MAX_HITS[hitKind(S.cfg)];
+      return max ? max - (st.dmg ? st.dmg.n : 0) - (st.hit ? 1 : 0) : 1;
+    }
 
     function hit() {
       if (view !== 'one' || st.heat !== 0 || st.m > 0) return;
-      clearHit();
+      if (!MAX_HITS[hitKind(S.cfg)]) clearHit();
+      else {
+        if (st.hit && !st.hit.done) return;
+        if (st.hit) settleHit();
+        if (hitsLeft() <= 0) return;
+      }
       st.conduct = false; st.cOn = 0; st.lit = 0; st.flow = 0;
       st.hit = startHit(S, st, st.t);
       st.hit.reported = false;
@@ -1560,7 +1705,8 @@
         else a = -(h.kind === 'hard' ? 0.5 : 0.32) * Math.sin(Math.PI * 0.5 * seg(tau, 0.33, 0.7));
         const op = tau < 0.08 ? tau / 0.08 : 1 - seg(tau, 0.85, 1.2);
         gHammer.setAttribute('opacity', op.toFixed(2));
-        hInner.setAttribute('transform', 'translate(' + h.ix.toFixed(1) + ' ' + (h.top - 1).toFixed(1) + ') rotate(' + ((a * 180) / Math.PI).toFixed(1) + ' -112 -19)');
+        h.strikes.forEach((k, j) => hammerEl(j).setAttribute('transform', 'translate(' + k.ix.toFixed(1) + ' ' + (k.top - 1).toFixed(1) + ') rotate(' + ((a * 180) / Math.PI).toFixed(1) + ' -112 -19)'));
+        hammers.forEach((g, j) => { g.style.display = j < h.strikes.length ? '' : 'none'; });
         if (h.crack) fx.crack.setAttribute('opacity', seg(tau, 0.33, 0.45).toFixed(2));
         if (h.pairs) {
           fx.arrows.setAttribute('opacity', seg(tau, 0.6, 0.72).toFixed(2));
@@ -1614,11 +1760,44 @@
         const r = res();
         return {
           view, heat: st.heat, conduct: st.conduct, busy: !!(st.hit && !st.hit.done), melted: st.m > 0.5,
+          hitsLeft: S && view === 'one' ? hitsLeft() : 1, hitAgain: !!(st.dmg || (st.hit && MAX_HITS[st.hit.kind])),
           hitBlocked: st.heat !== 0 || st.m > 0, results: r, word: word(),
         };
       },
     };
   }
 
-  global.CrystalStage = { create, SCENES };
+  /* A small picture of one crystal, its particles gently moving: the summary chart at the end of the Guide.
+     scale: how big the particles are drawn (the stage's tiles use 0.4) */
+  const pics = [];
+  let picT = 0, picLast = 0, picRunning = false;
+  const picSeen = global.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => {
+    const p = pics.find(q => q.svg === e.target);
+    if (p) p.seen = e.isIntersecting;
+  })) : null;
+  function picFrame(now) {
+    const dt = picLast ? Math.min(0.05, (now - picLast) / 1000) : 0;
+    picLast = now;
+    if (!reduced()) picT += dt;
+    const ms = { m: 0, vib: reduced() ? 0 : 0.8, tw: picT, t: picT, hit: null, ionD: 0, eD: 0 };
+    pics.forEach(p => { if (p.seen) { place(p.M, ms); render(p.M, ms); } });
+    nextFrame(picFrame);
+  }
+  function picture(svg, key, scale) {
+    ensureDefs();
+    const w = 200, h = 120, s = scale || 0.4;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.classList.add('cr-svg', 'cr-pic');
+    const M = build(key, { x: 0, y: 0, w: w / s, h: h / s }, true);
+    draw(M, mk('g', { transform: 'scale(' + s + ')' }, svg));
+    const p = { M, svg, seen: !picSeen };
+    pics.push(p);
+    const ms = { m: 0, vib: 0, tw: 0, t: 0, hit: null, ionD: 0, eD: 0 };
+    place(M, ms); render(M, ms);
+    if (picSeen) picSeen.observe(svg);
+    if (!picRunning) { picRunning = true; nextFrame(picFrame); }
+  }
+
+  global.CrystalStage = { create, picture, SCENES };
 })(window);

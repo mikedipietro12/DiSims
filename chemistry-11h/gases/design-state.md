@@ -16,11 +16,12 @@ _Last updated: 2026-12-07 (build done; dev only, waiting for the teacher's revie
   water · KMT of gases)
 - Every simulation lives inside the Guide
 - Files: `assets/gas-draw.js` (`GasDraw`: particle engine, tiles with gauges, glassware, every scene),
+  `assets/gas-lab.js` (`GasLab`: the five Part 2 experiments as hands-on rigs: pump, hot plate knob, vacuum pump),
   `assets/gas-guide.js` (the sections, hooked into `ab-guide.js` through `AbGuideMore`, and `StKit` for the
   worked calculations and practice), `assets/gas.css` (slider, readings table, add-gas buttons)
 - Checks: `dev/run.html?page=guide.html&test=guide-test.js&selftest` (230 checks: every answer, every scene, every
   section and tab, particle walls, hit counts, practice marking, presentation view), the `gas` test in
-  `assets/dev/answer-keep-check.html`, and `assets/dev/guide-inline-check.html?page=chemistry-11h/gases/guide.html`; `dev/scene-shot.html?scene=<GasDraw scene>&f=<step>&h=<height>[&dark=1]` draws one scene for a screenshot
+  `assets/dev/answer-keep-check.html`, and `assets/dev/guide-inline-check.html?page=chemistry-11h/gases/guide.html`; `dev/scene-shot.html?scene=<GasDraw scene>&f=<step>&h=<height>[&dark=1]` draws one scene for a screenshot (`?rig=A&f=1&s=8` for an experiment)
 
 ## Next
 1. ~~Discovery~~ 2026-12-07 (two rounds of questions)
@@ -78,3 +79,4 @@ _Last updated: 2026-12-07 (build done; dev only, waiting for the teacher's revie
 | 2026-12-07 | user | Mile High picture redrawn (`mountainStadium`, also in the stacked bag picture): far peaks with snow, a lit and a shaded face, a flat top, a switchback road, trees, and a stadium with a columned outer wall, two tiers of seats, a striped field with lines and four light towers; labels on pale plates | Teacher: a better drawing of the stadium on a mountain |
 | 2026-12-07 | user | Manometers: small particles that travel through the tubes (`pipe`, `pipeMove`): the gas from the bulb goes down the left arm and the air from above goes down the open right arm, and each hit on the mercury flashes. Gas green, air blue, as their P labels; the push arrows dropped. The barometer tube stays sealed (vacuum), so no air goes in there | Teacher: the particles should fit in the tube and hit the mercury |
 | 2026-12-07 | user | Hits on a wall: the manometers come in one at a time, each alone and bigger, with its lines beside it (no faded neighbours). A closed-end manometer comes first (vacuum in the sealed arm, mercury 120 mm higher there, P_gas = h = 120 mmHg), then the three open-end ones; six steps in all. Copy adds Closed-end and Open-end lines | Teacher review |
+| 2026-12-07 | user | Experiments A to E: the prediction card is gone, simulation only (the Name the variables tab keeps its questions). Each is a lab bench the students work (`GasLab`, gas-lab.js): a bench, ring stands and clamps, glass with shine, a rubber stopper, a Bourdon gauge whose needle swings on a spring, a glossy latex balloon that thins as it stretches. A, C: a hand pump on a clear hose; drag the handle (or click the pump) and each push sends one particle down the hose. B, D: turn the hot plate knob; the gas warms toward it a little at a time, with heat shimmer and a glass thermometer. E: a hand vacuum pump; each up-stroke pulls one particle of air out of the bell jar, with a vacuum gauge. Grey air particles from the room bounce off the balloons (the 1 atm outside). The slider and Next step run the same pump or knob; each reading fills in as the rig passes it | Teacher: more dynamic, more interactive, more real; a pump the students can pump |

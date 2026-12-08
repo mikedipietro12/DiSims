@@ -1,7 +1,8 @@
 /* Crystal Structures Guide: scroll sections, the sticky stage, presentation view (P) and the test buttons.
    The scroll, presentation and narrow-screen handling follow the IMF Introduction (guide.html).
    Each section names its crystals in data-options="Label: key; Label: key" (keys: CrystalStage.SCENES), or shows
-   tiles with data-view="overview" / "summary". */
+   tiles with data-view="overview". The last section, Comparing Crystals, is a full-width chart under the stage
+   (.cr-chart-beat), with a small moving picture of each crystal (CrystalStage.picture). */
 (function () {
   'use strict';
 
@@ -11,14 +12,6 @@
       { key: 'diamond', title: 'Covalent', lines: ['Particles: atoms', 'Held by: covalent bonds'] },
       { key: 'i2', title: 'Molecular', lines: ['Particles: molecules', 'Held by: intermolecular forces'] },
       { key: 'cu', title: 'Metallic', lines: ['Particles: metal ions, electrons', 'Held by: metallic bonds'] },
-    ],
-    summary: [
-      { key: 'nacl', title: 'Ionic', lines: ['Hammer: shatters', 'Melting point: high', 'Conducts: melted or dissolved'] },
-      { key: 'diamond', title: 'Covalent', lines: ['Hammer: very hard', 'Melting point: very high', 'Conducts: no (graphite: yes)'] },
-      { key: 'i2', title: 'Molecular', lines: ['Hammer: soft, crumbles', 'Melting point: low', 'Conducts: no'] },
-      { key: 'cu', title: 'Metallic', lines: ['Hammer: bends', 'Melting point: low to high', 'Conducts: yes'] },
-      { key: 'steel', title: 'Alloy', lines: ['Hammer: harder than the metal', 'Melting point: near the metal’s', 'Conducts: yes'] },
-      { key: 'glass', scale: 0.3, title: 'Glass (amorphous)', lines: ['Hammer: cracks', 'Melting point: none, softens', 'Conducts: no'] },
     ],
   };
 
@@ -34,7 +27,7 @@
     conduct: document.getElementById('tConduct'), reset: document.getElementById('tReset'),
   };
   const out = { hit: document.getElementById('oHit'), heat: document.getElementById('oHeat'), conduct: document.getElementById('oConduct') };
-  const names = { heat: document.getElementById('nHeat'), conduct: document.getElementById('nConduct') };
+  const names = { hit: document.querySelector('#tHit .cr-test-name'), heat: document.getElementById('nHeat'), conduct: document.getElementById('nConduct') };
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let activeBeat = null, activeId = null, optionIdx = 0;
@@ -42,12 +35,15 @@
   // Narrow screens: each section's text, then the stage under it (assets/guide-inline.js)
   const inline = GuideInline.attach({
     stage: panel, beats,
+    skip: b => b.classList.contains('cr-chart-beat'),   // the summary chart has no stage under it
     current: () => activeBeat,
     activate: b => applyBeat(b),
     presenting: () => document.body.classList.contains('learn-mode'),
   });
 
   const stage = CrystalStage.create(document.getElementById('crStage'), { onChange: syncButtons });
+  // the summary chart's pictures, one crystal of each type
+  document.querySelectorAll('.cr-chart-pic').forEach(svg => CrystalStage.picture(svg, svg.dataset.key, +svg.dataset.scale || 0.4));
 
   function measureControls() { panel.style.setProperty('--controls-h', controls.offsetHeight + 'px'); }
   measureControls();
@@ -75,8 +71,11 @@
   let lastSaid = '';
   function syncButtons() {
     const s = stage.status(), r = s.results;
-    btn.hit.disabled = s.hitBlocked || s.busy;
-    btn.hit.title = s.hitBlocked ? 'Cool it first' : '';
+    // a salt, a metal and a molecular solid take more than one hit (each adds to the last), up to a limit
+    const spent = s.hitsLeft <= 0;
+    btn.hit.disabled = s.hitBlocked || s.busy || spent;
+    btn.hit.title = s.hitBlocked ? 'Cool it first' : spent ? 'Reset to start again' : '';
+    names.hit.textContent = s.hitAgain && !spent ? 'Hit it again' : 'Hit it';
     out.hit.textContent = r.hit || '';
 
     const heating = s.heat === 1 || s.heat === -1;
@@ -112,6 +111,14 @@
     opts = opts || {};
     activeBeat = el;
     activeId = el.id;
+    // the summary chart is a section of its own, not on the stage: the stage keeps the last crystal
+    const chart = el.classList.contains('cr-chart-beat');
+    document.body.classList.toggle('cr-chart-on', chart);   // presentation view: the chart takes the stage's place
+    if (chart) {
+      swapText(badge, beatTitle(el));
+      beats.forEach(b => b.classList.toggle('is-active', b === el));
+      return;
+    }
     optionIdx = opts.option || 0;
     const view = el.dataset.view;
     const options = sceneOptions(el);
@@ -233,6 +240,8 @@
 
   const startId = (location.hash || '').slice(1);
   const startEl = startId ? document.getElementById(startId) : null;
+  // opened at the summary chart: the stage still needs a crystal, the one from the section before it
+  if (startEl && startEl.classList.contains('cr-chart-beat')) applyBeat(beats[beats.indexOf(startEl) - 1]);
   applyBeat(startEl || beats[0]);
   let learnSaved = false;
   try { learnSaved = localStorage.getItem(LEARN_KEY) === '1'; } catch (e) { /* private window */ }

@@ -139,7 +139,8 @@
       reveal: '2x. Count the ions in the window: two ' + ion.I + ' for every ' + ion.Pb + '.' }
   };
   // ---------- practice: concentration, then dilution (teacher, 2026-12-07) ----------
-  // Typed answers that check themselves (StPractice, chemistry-11h/stoichiometry/assets/st-kit.js; molar masses from
+  // Questions with "Show the answer" under each, no answer boxes (teacher, 2026-12-07: the typed version was hard to read
+  // and too busy, on screen and presenting). StPractice in show mode (chemistry-11h/stoichiometry/assets/st-kit.js; molar masses from
   // StChem, the Data Booklet to one decimal). Each problem makes a solution from a mass, then dilutes it; problems 2 and 3
   // ask for an ion that is not 1 : 1 with the salt (Hebden III.2). Concentrations are worked as unit analysis; dilutions
   // with CᵢVᵢ = C_fV_f only, as the dilution practice answers are (AGENTS.md). Each answer sits in a .ua-step, so
@@ -434,7 +435,7 @@
     'p1-conc': { tabs: [
       { id: 'mass', label: 'Concentration', pic: 'concMass', steps: 'concMass', aria: 'A balance reads 2.00 g of sodium chloride; the solid is tipped into a volumetric flask, dissolved and made up to the 250.0 mL line.' },
       { id: 'dilute', label: 'Dilution', pic: 'concDilute', steps: 'concDilute', aria: 'A beaker holds 0.100 M potassium iodide. Step by step, a pipette moves 50.0 mL of it into a volumetric flask, water is added to the 250.0 mL line, and the concentration drops to 0.0200 M.' }] },
-    'p1-conc-practice': { kind: 'practice', items: 'concDil', aria: 'Three practice problems to type answers into: make a solution from a mass, find an ion concentration, then dilute it.' },
+    'p1-conc-practice': { kind: 'practice', items: 'concDil', aria: 'Three practice problems, each with a Show the answer button: make a solution from a mass, find an ion concentration, then dilute it.' },
     'p1-rules': { kind: 'rules', aria: 'Twelve ionic compounds to sort as soluble or low solubility, using the Data Booklet.' },
     'p1-saturated': { scene: { salt: 'AgCl', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, hint: true,
       aria: 'A beaker of water with silver chloride added a scoop at a time, and a zoomed window of the ions.' },
@@ -442,19 +443,19 @@
       { id: 'cave', label: 'Cave formations', pic: 'cave', aria: 'A stalactite drips onto a stalagmite and both slowly grow. Zoomed in, calcium and carbonate ions in the drop join the solid at the tip while carbon dioxide leaves the drop.' },
       { id: 'scale', label: 'Kettle scale', pic: 'kettle', aria: 'Hard water boils in a kettle and a white crust builds on the heating element. Zoomed in, calcium and carbonate ions join the crust between steam bubbles.' },
       { id: 'antacid', label: 'Milk of magnesia', pic: 'antacid', aria: 'A white suspension of magnesium hydroxide is poured into stomach acid and the cloud clears. Zoomed in, hydrogen ions meet the hydroxide ions of a grain, water forms, and magnesium ions drift away until the grain is gone.' }] },
-    'p1-ksp': { scene: { salt: 'AgCl', scoops: 3, settle: true }, check: true, steps: 'ksp', notes: true, hint: true,
+    'p1-ksp': { scene: { salt: 'AgCl', scoops: 3, settle: true }, check: true, steps: 'ksp', stepsUnder: true, hint: true,
       aria: 'A saturated solution with solid on the bottom, and the Q versus Ksp check reading saturated.' },
-    'p1-agcl': { scene: { salt: 'AgCl', scoops: 3, settle: true }, readout: ['s', 'cat', 'an', 'ksp'], steps: 'agcl', readoutLast: true, iceScene: true, notes: true, hint: true,
+    'p1-agcl': { scene: { salt: 'AgCl', scoops: 3, settle: true }, readout: ['s', 'cat', 'an', 'ksp'], steps: 'agcl', readoutLast: true, iceScene: true, hint: true,
       aria: 'Saturated silver chloride: the window shows equal numbers of silver and chloride ions.' },
-    'p1-pbi2': { scene: { salt: 'PbI2', scoops: 3, settle: true }, chips: ['pbi2'], readout: ['s', 'cat', 'an', 'ksp'], steps: 'pbi2', readoutLast: true, iceScene: true, notes: true, hint: true,
+    'p1-pbi2': { scene: { salt: 'PbI2', scoops: 3, settle: true }, chips: ['pbi2'], readout: ['s', 'cat', 'an', 'ksp'], steps: 'pbi2', readoutLast: true, iceScene: true, hint: true,
       aria: 'Saturated lead(II) iodide: the window shows two iodide ions for every lead ion.' },
     'p1-lab': { pic: 'labTitr', steps: 'labTitr',
       aria: 'Excess calcium hydroxide stirred in water is poured through a filter. A pipette moves 25.00 mL of the clear filtrate into a flask and phenolphthalein turns it pink. 0.0500 M hydrochloric acid from a burette goes in until the pink just disappears: the burette reads 0.40 mL at the start and 21.00 mL at the end.' },
     'p1-try': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, check: true, link: ['sandbox.html', 'Open the Sandbox'], hint: true,
       aria: 'A beaker for lead(II) iodide; add scoops until solid stays on the bottom.' },
     'p1-turn': { kind: 'practice', tabs: [
-      { id: 'ksp', label: 'K<sub>sp</sub> to solubility', items: 'turnKsp', aria: 'Three practice problems to type answers into: from Ksp to molar solubility, an ion concentration, g/L and a mass.' },
-      { id: 'back', label: 'Solubility to K<sub>sp</sub>', items: 'turnBack', aria: 'Three practice problems to type answers into: from a measured solubility or ion concentration back to Ksp.' }] }
+      { id: 'ksp', label: 'K<sub>sp</sub> to solubility', items: 'turnKsp', aria: 'Three practice problems, each with a Show the answer button: from Ksp to molar solubility, an ion concentration, g/L and a mass.' },
+      { id: 'back', label: 'Solubility to K<sub>sp</sub>', items: 'turnBack', aria: 'Three practice problems, each with a Show the answer button: from a measured solubility or ion concentration back to Ksp.' }] }
   };
 
   // ================= Part 2: Q vs Ksp =================
@@ -629,8 +630,8 @@
       readout: ['s', 'cat', 'an', 'solid'], link: ['sandbox.html', 'Open the Sandbox'],
       aria: 'A saturated salt with three stresses: add a common ion, add acid, heat.' },
     'p3-turn': { kind: 'practice', tabs: [
-      { id: 'shift', label: 'Which way?', items: 'turnShift', aria: 'Questions with choices: what happens to the solid in a saturated solution when an ion is added or removed, or the temperature changes.' },
-      { id: 'common', label: 'Common ion', items: 'turnCommon', aria: 'Three practice problems to type answers into: the molar solubility of a salt in a solution with a common ion.' }] }
+      { id: 'shift', label: 'Which way?', items: 'turnShift', aria: 'Questions with three choices each and a Show the answer button: what happens to the solid in a saturated solution when an ion is added or removed, or the temperature changes.' },
+      { id: 'common', label: 'Common ion', items: 'turnCommon', aria: 'Three practice problems, each with a Show the answer button: the molar solubility of a salt in a solution with a common ion.' }] }
   });
 
 
@@ -743,7 +744,7 @@
     'p4-action': { pic: 'tap', steps: 'action', fixedChecks: 'action', chipsAfter: ['p4note'],
       aria: 'A tap above a test tube. Potassium iodide is added and the tube stays clear; on the check, Q is just above Ksp.' },
     'p4-turn': { kind: 'practice', tabs: [
-      { id: 'qual', label: 'Which reagent?', items: 'turnQual', aria: 'Questions with choices: which solution to add, and in what order, to test for one ion at a time.' },
+      { id: 'qual', label: 'Which reagent?', items: 'turnQual', aria: 'Questions with choices and a Show the answer button: which solution to add, and in what order, to test for one ion at a time.' },
       { id: 'first', label: 'One and not the other', items: 'turnFirst', aria: 'Two problems: the concentration where each solid just starts to form, which forms first, and the range where only one forms.' }] }
   });
   // 4.4: the example unknown (Pb²⁺ and Mg²⁺) at each line of the walk-through
@@ -912,9 +913,13 @@
     const stepsKey = t.steps || p.steps;
     if (stepsKey) {
       // stepsBare (4.3): no lines, just Next / Back under the picture; the teacher does the talking (user, 2026-11-20)
-      const host = document.createElement('div'); host.className = 'sg-steps' + (p.stepsBare ? ' sg-steps-bare sg-ro-under' : '');
-      if (p.stepsBare) $('btns').before(host); else tools.appendChild(host);
+      // stepsUnder (1.6): the lines sit under the picture in large type, in two columns where there is room (one
+      // salt each), and every line keeps its space while hidden, so the picture never changes size (user, 2026-12-07)
+      const under = p.stepsBare || p.stepsUnder;
+      const host = document.createElement('div'); host.className = 'sg-steps' + (p.stepsBare ? ' sg-steps-bare' : p.stepsUnder ? ' sg-steps-under' : '') + (under ? ' sg-ro-under' : '');
+      if (under) $('btns').before(host); else tools.appendChild(host);
       cur.steps = U.steps(host, STEPS[stepsKey], { onStep, ice: ICE[stepsKey], mix: MIXT[stepsKey] });
+      if (p.stepsUnder) host.querySelector('.ws-lines').style.setProperty('--ws-rows', Math.ceil(STEPS[stepsKey].length / 2));
     }
     if (p.chipsAfter) {
       // chipsUnder: the questions sit under the picture, which has room to spare, so the column keeps the checks and steps (4.3)
@@ -942,8 +947,8 @@
     }
     placeUnder();
     $('sgGrid').classList.toggle('no-tools', !tools.children.length);
-    tools.classList.toggle('show-notes', !!p.notes);
-    tools.classList.toggle('ice-tight', !!p.iceTight); // the Ksp sections keep their explanations in presentation view
+    tools.classList.toggle('ice-tight', !!p.iceTight);
+    $('fullWrap').hidden = !stage.querySelector('.ws-note, .ice-note'); // only where there is an explanation to show
     fit();
     sizeStepsBox();
   }
@@ -1366,13 +1371,13 @@
     $('html').appendChild(wrap);
     $('sgGrid').classList.add('no-tools');
   }
-  // typed practice problems fill the stage (StPractice: Check, a sig fig note, and "Show the answer" one line at a time)
+  // practice problems fill the stage (StPractice in show mode: each question with "Show the answer" one line at a time)
   function loadPractice(p) {
     $('cvWrap').hidden = true; $('html').hidden = false;
     const wrap = document.createElement('div'); wrap.className = 'sg-practice';
     $('html').appendChild(wrap);
     const key = (p.tabs ? p.tabs[cur.tabIdx] : p).items; // Your Turn: one problem set per tab
-    if (window.StPractice && PRACTICE[key]) StPractice.render(wrap, PRACTICE[key]);
+    if (window.StPractice && PRACTICE[key]) StPractice.render(wrap, PRACTICE[key], { show: true }); // questions and Show the answer only, taken up as a class (user, 2026-12-07)
     $('sgGrid').classList.add('no-tools');
   }
   // no table on the stage (teacher, 2026-11-18): students use the Data Booklet, and the cards fill the stage
@@ -1504,6 +1509,22 @@
   document.querySelectorAll('.guide-toc a[href^="#"], .part-nav a').forEach(a => a.addEventListener('click', () => goToBeat(a.getAttribute('href').slice(1))));
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id) goToBeat(id); });
 
+  // ---------- full explanation on or off (user, 2026-12-07) ----------
+  // Off by default, in both views: clicking through fills the ICE table and the working, and the teacher does the
+  // explaining in class. The checkbox under the stage shows every step's note (and the ICE notes) for students working
+  // on their own. Same switch as the ICE Tables page (equilibrium/assets/ice-guide.js). Remembered in this browser.
+  const FULL_KEY = 'sol-guide-full', fullToggle = $('fullToggle');
+  function setFull(on) {
+    stage.classList.toggle('show-full', on);
+    fullToggle.checked = on;
+    try { localStorage.setItem(FULL_KEY, on ? '1' : '0'); } catch (e) { /* private window */ }
+    // a box whose only lines were notes is empty (or not) now: the placeholder follows
+    stage.querySelectorAll('.ws-lines').forEach(ol => ol.classList.toggle('is-empty', !Array.from(ol.children).some(li => !li.hidden && li.offsetParent !== null)));
+    sizeStepsBox();
+  }
+  fullToggle.addEventListener('change', () => setFull(fullToggle.checked));
+  try { if (localStorage.getItem(FULL_KEY) === '1') setFull(true); } catch (e) { /* private window */ }
+
   // ---------- presentation view (as in the IMF and Intro to Equilibrium Guides) ----------
   // Text hidden, the stage fills the screen. ‹ › / arrow keys / clicker: reveal the next worked line first,
   // then the next tab, then the next section. P toggles it anywhere; Esc leaves.
@@ -1569,7 +1590,7 @@
   });
 
   // ---------- start ----------
-  // dev hooks for headless checks: ?beat=p1-agcl&tab=1&steps=5&learn=1&salt=MgOH2&temp=100&press=Add KI&pick=SrI&settle=1
+  // dev hooks for headless checks: ?beat=p1-agcl&tab=1&steps=5&learn=1&salt=MgOH2&temp=100&press=Add KI&pick=SrI&settle=1&show=3&full=1
   const q = new URLSearchParams(location.search);
   let learnSaved = false;
   try { learnSaved = localStorage.getItem(LEARN_KEY) === '1'; } catch (e) { /* private window */ }
@@ -1587,6 +1608,8 @@
   if (q.has('temp')) { const r = document.querySelector('.sg-temp input'); if (r) { r.value = q.get('temp'); r.dispatchEvent(new Event('input')); } }
   if (q.has('press')) Array.from($('btns').querySelectorAll('button')).filter(b => b.textContent.startsWith(q.get('press'))).forEach(b => b.click());
   if (q.has('pick')) Array.from(tools.querySelectorAll('.chip-opt')).filter(b => b.textContent.startsWith(q.get('pick'))).forEach(b => b.click()); // a choice on a card
+  if (q.has('full')) setFull(true); // the full explanation on
+  if (q.has('show')) for (let i = 0; i < +q.get('show'); i++) $('html').querySelectorAll('.st-show:not([hidden])').forEach(b => b.click()); // practice: open every answer this many clicks
   if (q.has('settle')) cur.scenes.forEach(s => s.settle());
   if (q.has('t')) cur.t0 = performance.now() - (+q.get('t')) * 1000; // a moment in a drawn story
   if (q.has('t') && cur.stage) cur.stage.at = performance.now() - (+q.get('t')) * 1000; // a moment in the current stage

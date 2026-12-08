@@ -12,10 +12,12 @@
 </head>
 <body>
   <!-- dev: one GasDraw scene at a fixed step after a few seconds of motion.
-       scene-shot.html?scene=measureScene&f=3&h=450[&dark=1][&s=4] -->
+       scene-shot.html?scene=measureScene&f=3&h=450[&dark=1][&s=4]
+       a Part 2 experiment (GasLab): scene-shot.html?rig=A&f=1[&s=6][&dark=1]: Next step to reading f, then s seconds -->
   <script src="../../../ap-chemistry-12/acids-bases/assets/ab-draw.js"></script>
   <script src="../../stoichiometry/assets/st-draw.js"></script>
   <script src="../assets/gas-draw.js"></script>
+  <script src="../assets/gas-lab.js"></script>
   <script>
     const q = new URLSearchParams(location.search);
     if (q.get('dark')) document.documentElement.dataset.theme = 'dark';
@@ -23,6 +25,11 @@
       const h = +(q.get('h') || 350), f = +(q.get('f') || 0), secs = +(q.get('s') || 4);
       const cv = document.createElement('canvas'); cv.width = 1520; cv.height = h * 2; document.body.appendChild(cv);
       const g = cv.getContext('2d'), st = GasDraw.state();
+      if (q.get('rig')) {
+        cv.height = GasLab.H * 2; const R = GasLab.rig(q.get('rig')); R.goTo(f);
+        for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); R.draw(g, 760, GasLab.H, i / 60, 1 / 60); }
+        return;
+      }
       for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); GasDraw[q.get('scene')](g, 760, h, f, i / 60, st, q.get('pic') ? { pic: q.get('pic'), consts: ['n', 'T'], result: 'P₁V₁ = P₂V₂', s1: 'sea level', s2: 'Mile High' } : q.get('arg')); }
     });
   </script>

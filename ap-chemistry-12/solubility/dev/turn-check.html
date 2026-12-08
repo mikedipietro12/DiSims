@@ -10,9 +10,10 @@
 <script>
 // Dev-only check for the Solubility Guide's practice sections (1.2 and the Your Turn at the end of each Part).
 // Run through .claude/scripts/run-page.sh ap-chemistry-12/solubility/dev/turn-check.html
-// For every typed answer: "Show the answer" to the end, then its last "= value" is typed into the box and must turn
-// green with no sig fig note (the shown working and the checker agree). A clearly wrong value must turn red.
-// For every choice: exactly one option turns the card green. Any page error fails.
+// Every practice set is questions and "Show the answer" only (user, 2026-12-07): no answer box or Check button. For every
+// question: "Show the answer" opens at least one line and runs to the end, a numeric answer ends on "= value", and
+// units that cancel are crossed out on the last click. A choice lists its options and the answer names one of them.
+// Any page error fails.
 const SECTIONS = [['p1-conc-practice', 1], ['p1-turn', 2], ['p2-turn', 2], ['p3-turn', 2], ['p4-turn', 2]];
 const f = document.getElementById('f'), log = document.getElementById('log');
 const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
@@ -46,39 +47,36 @@ function lastValue(work) {
     d.querySelectorAll('.sg-practice .st-show').forEach(b => { for (let k = 0; k < 12 && !b.hidden; k++) b.click(); });
     return;
   }
-  let typed = 0, picked = 0;
+  let nums = 0, picked = 0;
   for (const [beat, tabs] of SECTIONS) {
     for (let tab = 0; tab < tabs; tab++) {
       const d = await open('../guide.html?beat=' + beat + '&tab=' + tab);
       const where = beat + ' tab ' + tab;
       const items = [...d.querySelectorAll('.sg-practice .st-item')];
       check(items.length > 0, where + ': ' + items.length + ' questions on the stage');
+      check(!d.querySelector('.sg-practice .st-in, .sg-practice .st-item-row, .sg-practice .st-pick-opt'), where + ': no answer boxes, Check or choice buttons');
       for (const [i, box] of items.entries()) {
-        const q = box.querySelector('.st-item-q').textContent.slice(0, 60);
-        if (box.classList.contains('st-pick')) {
-          const opts = [...box.querySelectorAll('.st-pick-opt')];
-          const right = opts.filter(b => { b.click(); return box.classList.contains('is-right'); });
-          const say = box.querySelector('.st-say').textContent;
-          check(right.length === 1, where + ' #' + (i + 1) + ' choice "' + q + '": one right option (' + right.map(b => b.textContent).join(', ') + ')');
-          right[0] && right[0].click();
-          check(/Correct/.test(box.querySelector('.st-say').textContent) && box.querySelector('.st-say').textContent.length > 15, where + ' #' + (i + 1) + ': a reason shows');
-          picked++;
-          continue;
-        }
+        const q = box.querySelector('.st-item-q').textContent.slice(0, 60), tag = where + ' #' + (i + 1) + ' "' + q + '"';
         const show = box.querySelector('.st-show'), work = box.querySelector('.st-work');
-        for (let k = 0; k < 12 && !show.hidden; k++) show.click();
-        const v = lastValue(work), inp = box.querySelector('.st-in'), btn = box.querySelector('.st-item-row .primary');
-        inp.value = v; btn.click();
-        const good = box.classList.contains('is-right') && !box.classList.contains('is-sig');
-        check(good, where + ' #' + (i + 1) + ' "' + q + '": shown answer ' + v + ' checks green' + (good ? '' : ' (' + box.className + ': ' + box.querySelector('.st-say').textContent + ')'));
-        check(!/ua-x/.test(work.innerHTML) || work.classList.contains('ua-checked'), where + ' #' + (i + 1) + ': units crossed out on the last click');
-        inp.value = String(+v * 3.7); btn.click();
-        check(box.classList.contains('is-wrong'), where + ' #' + (i + 1) + ': a wrong value (' + inp.value + ') turns red');
-        typed++;
+        check(!!show && show.textContent === 'Show the answer' && work.hidden, tag + ': Show the answer, answer hidden');
+        let clicks = 0;
+        for (; clicks < 12 && !show.hidden; clicks++) show.click();
+        const lines = work.querySelectorAll('.ab-calc-line').length;
+        check(show.hidden && lines > 0, tag + ': ' + lines + ' answer line(s) in ' + clicks + ' click(s)');
+        check(!/ua-x/.test(work.innerHTML) || work.classList.contains('ua-checked'), tag + ': units crossed out on the last click');
+        const opts = [...box.querySelectorAll('.st-opts span')].map(o => o.textContent);
+        if (opts.length) {
+          const named = opts.filter(o => work.textContent.indexOf(o) === 0 || work.querySelector('b') && work.querySelector('b').textContent === o);
+          check(named.length === 1, tag + ': the answer names one of ' + opts.length + ' choices (' + named.join(', ') + ')');
+          picked++;
+        } else {
+          check(/=\s*[\d.]/.test(work.textContent.slice(work.textContent.lastIndexOf('='))), tag + ': ends on "= value"');
+          nums++;
+        }
       }
     }
   }
-  out('--- ' + typed + ' typed answers, ' + picked + ' choices');
+  out('--- ' + nums + ' numeric answers, ' + picked + ' choices');
 })();
 </script>
 </body></html>

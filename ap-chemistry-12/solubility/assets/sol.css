@@ -398,6 +398,18 @@ body:not(.learn-mode) .sol-guide .guide-part:nth-child(even) .part-body{backgrou
 .sg-steps-bare .ws-lines{display:none;}
 .sg-steps-bare .ws-bar{margin-top:0;justify-content:flex-end;}
 .sg-steps-bare .ws-count{order:-1;margin-left:0;margin-right:auto;}
+/* 1.6: the worked lines under the picture, large enough to read across the room (user, 2026-12-07). Two columns where
+   there is room, filled top to bottom (AgCl, then PbI₂); a hidden line keeps its space, so the picture never resizes */
+.sg-steps-under{container-type:inline-size;}
+.sg-steps-under .ws-lines{font-size:clamp(1.3rem,4.2cqi,1.6rem);background:#f6f8fc;border:2px solid var(--line);border-radius:14px;padding:0.5rem 0.6rem;}
+.sg-steps-under .ws-line[hidden]{display:grid;visibility:hidden;}
+.sg-steps-under .ws-note{font-size:0.7em;}
+.sg-steps-under .ws-bar{margin-top:0.6rem;}
+@container (min-width:32rem){
+  .sg-steps-under .ws-lines{grid-auto-flow:column;grid-template-rows:repeat(var(--ws-rows,2),auto);
+    grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content minmax(0,1fr);column-gap:0.6rem;font-size:clamp(1.25rem,2.9cqi,2.3rem);}
+  .sg-steps-under .ws-line{grid-column:span 3;}
+}
 .sg-canvas{position:relative;width:100%;aspect-ratio:900 / 530;}
 .sg-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;}
 .sg-canvas[hidden],.sg-html[hidden],.sg-tabs[hidden],.sg-buttons[hidden]{display:none;}
@@ -486,6 +498,21 @@ body.learn-mode .sg-brief-pic{height:min(46vh,420px);}
 body.learn-mode .sg-practice .st-prac{font-size:clamp(1.05rem,1.45vw,1.45rem);}
 body.learn-mode .sg-practice .st-in,body.learn-mode .sg-practice .st-say,body.learn-mode .sg-practice .btn-sm{font-size:0.95em;}
 body.learn-mode .sg-practice .st-in{width:8em;}
+/* Show mode (teacher, 2026-12-07): questions with "Show the answer" under each, no answer boxes. One card per problem,
+   its parts split by a thin line, and the answer large enough to read from the back of the room when presenting. */
+.sg-practice .st-prac.is-show{gap:1rem;}
+.sg-practice .is-show .st-group{gap:0;padding:0.9rem 1.1rem 0.4rem;}
+.sg-practice .is-show .st-lead{margin-bottom:0.4rem;}
+.sg-practice .is-show .st-item{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:0.7rem 0 0.8rem;}
+.sg-practice .is-show .st-item-q{font-weight:500;margin-bottom:0.5rem;}
+.sg-practice .is-show .st-opts{margin:-0.2rem 0 0.6rem;color:var(--ink-soft);}
+.sg-practice .is-show .st-opts span + span::before{content:"  ·  ";white-space:pre;color:var(--dim);} /* plain text: the choices are not buttons */
+.sg-practice .is-show .ice{font-size:1em;} /* the answer's ICE table at the answer's size, not a size smaller */
+.sg-practice .is-show .st-work{margin:0.6rem 0 0;padding:0.6rem 0.9rem;background:var(--tray);border-left:4px solid var(--accent);border-radius:4px 10px 10px 4px;font-size:1.15rem;line-height:1.6;gap:0.55rem;}
+.sg-practice .is-show .ab-calc-line{padding:0.1rem 0;}
+.sg-practice .is-show .ua-frac{font-size:0.95em;}
+body.learn-mode .sg-practice .st-prac.is-show{font-size:clamp(1.2rem,1.75vw,1.8rem);}
+body.learn-mode .sg-practice .is-show .st-work{font-size:1.15em;padding:0.75rem 1.1rem;}
 .chip-title sub{line-height:0;} /* a subscript doesn't make its card's title row taller */
 .rules-chips .chip-card + .chip-card{margin-top:0;}
 .notice-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.7rem;}
@@ -558,9 +585,9 @@ body.learn-mode .sg-tools .ice-note{display:none;}
    each line, and the note-only steps (ICE rows, the mixing table) show in the table, not as a line. The scrolling
    view keeps every explanation: under each line, and under the table for the note-only steps */
 body.learn-mode .sg-tools .ws-note{display:none;}
-/* …except the Ksp sections, which keep their explanations (user, 2026-11-19): preset notes: true */
-body.learn-mode .sg-tools.show-notes .ws-note{display:block;}
-body.learn-mode .sg-tools.show-notes .ws-line.ws-ice:not([hidden]){display:grid;}
+/* "Show full explanation" on (user, 2026-12-07): every note, under its line; the ICE notes become lines in the box */
+body.learn-mode .sol-stage.show-full .sg-tools .ws-note{display:block;}
+body.learn-mode .sol-stage.show-full .sg-tools .ws-line.ws-ice:not([hidden]){display:grid;}
 body.learn-mode .sg-tools .ws-ro{grid-column:1 / -1;list-style:none;padding:0.6rem 0.7rem 0.2rem;}
 body.learn-mode .sg-tools .chip-prompt,body.learn-mode .sg-tools .chip-out{font-size:1.1rem;}
 body.learn-mode .sg-html{flex:1;min-height:0;overflow:auto;}
@@ -623,6 +650,13 @@ body.learn-mode .notice-ask{font-size:1.5rem;}
 /* ---------- Part 4: fixed checks, careers ---------- */
 .fixed-checks{display:grid;gap:1rem;}
 .sg-note{margin:0;font-size:0.95rem;color:var(--ink-soft);}
+/* Full explanation (user, 2026-12-07): off by default in both views, so clicking through only fills the ICE table and
+   the working; the teacher explains in class. The checkbox under the stage shows the notes (guide.js setFull) */
+.sol-stage:not(.show-full) .ws-note,.sol-stage:not(.show-full) .ice-note{display:none !important;}
+.sg-full{display:inline-flex;align-items:center;gap:0.35rem;margin-top:0.7rem;font-size:0.8rem;color:var(--dim);cursor:pointer;user-select:none;white-space:nowrap;}
+.sg-full input{width:0.95rem;height:0.95rem;margin:0;accent-color:var(--accent);cursor:pointer;}
+.sg-full[hidden]{display:none;}
+body.learn-mode .sg-full{flex:none;align-self:flex-start;margin-top:0.4rem;}
 .career-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem;}
 .career-tile{padding:1rem 1.1rem;border:2px solid var(--ink);border-radius:var(--radius);background:#fff;box-shadow:0 4px 0 var(--ink);}
 .career-tile svg{display:block;margin-bottom:0.4rem;}

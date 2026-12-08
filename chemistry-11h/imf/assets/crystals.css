@@ -118,3 +118,38 @@ polygon.cr-cell-shape{fill:var(--accent);fill-opacity:0.12;stroke:var(--accent);
 .cr-cell-arc{fill:none;stroke:var(--accent);stroke-width:2;}
 .cr-cell-angle{fill:var(--accent);font-weight:700;paint-order:stroke;stroke:var(--field);stroke-width:3.5px;stroke-linejoin:round;}
 .cr-cell-name{fill:var(--ink);font-weight:700;}
+
+/* The summary chart at the end (Comparing Crystals): its own section, the full width of the page, under the stage.
+   One row for each type of solid, its picture moving gently; on narrow screens each row is a card */
+.cr-chart-beat{min-height:0;padding:2.4rem 0 4rem;}
+.cr-chart-beat p{max-width:52rem;}
+.cr-chart-wrap{margin:1.1rem 0 1.2rem;background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius);box-shadow:0 3px 0 var(--ink);overflow:hidden;}
+.cr-chart{width:100%;border-collapse:collapse;font-size:0.98rem;line-height:1.35;}
+.cr-chart th,.cr-chart td{padding:0.5rem 0.75rem;text-align:left;vertical-align:middle;border-top:1px solid var(--line);}
+.cr-chart thead th{border-top:0;background:var(--field);color:var(--ink);font-weight:700;font-size:0.92rem;padding-top:0.65rem;padding-bottom:0.65rem;}
+.cr-chart td{color:var(--ink-soft);}
+.cr-chart tbody th{width:11rem;color:var(--ink);font-weight:700;}
+.cr-chart tbody th span{display:block;}
+.cr-chart-pic{display:block;width:9.5rem;height:5.7rem;margin:0 0 0.2rem;}
+@media (max-width:860px){
+  .cr-chart thead{display:none;}
+  .cr-chart,.cr-chart tbody,.cr-chart tr,.cr-chart th,.cr-chart td{display:block;width:auto;}
+  .cr-chart tr{padding:0.8rem 0.9rem 0.9rem;border-top:2px solid var(--line-strong);}
+  .cr-chart tbody tr:first-child{border-top:0;}
+  .cr-chart tbody th{display:flex;align-items:center;gap:0.9rem;width:auto;padding:0 0 0.35rem;border:0;font-size:1.1rem;}
+  .cr-chart td{padding:0.15rem 0;border:0;}
+  .cr-chart td::before{content:attr(data-label) ": ";color:var(--ink);font-weight:700;}
+}
+/* Presentation view: the chart is the last slide, in the stage's place, sized to fit the screen */
+/* room under it, as under the other sections (suite.css: .guide-rail), so it can scroll up to the reading line */
+body.learn-mode .cr-chart-beat{margin-bottom:60vh;}
+body.learn-mode.cr-chart-on .guide-stage-panel{visibility:hidden;}
+body.learn-mode.cr-chart-on .cr-chart-inner{
+  position:fixed;top:3.6rem;left:0.75rem;right:0.75rem;bottom:0.75rem;z-index:11;visibility:visible;overflow:auto;
+  padding:1rem 1.3rem;background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);box-shadow:0 4px 0 var(--ink);
+}
+body.learn-mode .cr-chart-inner > p:not(:first-of-type),body.learn-mode .cr-chart-back{display:none;}
+body.learn-mode .cr-chart-wrap{margin:0.6rem 0 0;box-shadow:none;}
+body.learn-mode .cr-chart{font-size:clamp(0.85rem,1.15vw,1.15rem);}
+body.learn-mode .cr-chart-pic{width:clamp(6.5rem,9vw,10rem);height:clamp(3.9rem,5.4vw,6rem);}
+body.learn-mode .cr-chart th,body.learn-mode .cr-chart td{padding:0.35rem 0.7rem;}

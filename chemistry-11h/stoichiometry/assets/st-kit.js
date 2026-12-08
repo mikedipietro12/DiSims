@@ -10,7 +10,8 @@
      unit analysis growing one factor per step, then the bridge (StDraw.bridge) following it. The mole ratio is blue in
      the chain, on the bridge, and on the coefficients it uses.
    - practice(items, o): Your turn problems, typed and checked; a right value with the wrong significant figures is still
-     right, with a note (teacher, 2026-12-01). "Show the answer" works through it one line at a time. */
+     right, with a note (teacher, 2026-12-01). "Show the answer" works through it one line at a time. o.show: questions
+     and "Show the answer" only (see StPractice below). */
 (function (global) {
   'use strict';
   // ---------- practice: typed answers that check themselves ----------
@@ -19,20 +20,34 @@
   // item: { q (html), unit (html), answer, sig, work: [html lines], hint, sigNote (html: replaces the sig fig note) }
   // Problems with parts (Guide 3): an item { lead: html } starts problem 1, 2, …; the items after it are its parts
   // (a), (b), … A part can be a choice instead of a number: { pick: [labels], correct: index, q, why, hint }.
+  // o.show (teacher, 2026-12-07): questions and "Show the answer" only, no answer box, Check or choice buttons. Students
+  // work in their notebooks and the class checks on the board, so the list stays short and the answer reads from the
+  // back of the room (.st-prac.is-show). Use it for a practice set that a teacher works through with the class.
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
-  function render(host, items) {
-    const list = el('div', 'st-prac'); host.appendChild(list);
+  function render(host, items, o) {
+    const show = !!(o && o.show);
+    const list = el('div', 'st-prac' + (show ? ' is-show' : '')); host.appendChild(list);
+    const item = (it, i, lab) => show ? showItem(it, lab || (i + 1) + '.') : it.pick ? pickItem(it, lab) : numberItem(it, i, lab);
     if (items.some(it => it.lead)) {
       let n = 0, part = 0, grp = null;
       items.forEach(it => {
         if (it.lead) { n++; part = 0; grp = el('div', 'st-group'); grp.appendChild(el('p', 'st-lead', n + '. ' + it.lead)); list.appendChild(grp); return; }
-        const lab = '(' + 'abcdefgh'[part++] + ')';
-        grp.appendChild(it.pick ? pickItem(it, lab) : numberItem(it, null, lab));
+        grp.appendChild(item(it, null, '(' + 'abcdefgh'[part++] + ')'));
       });
       return list;
     }
-    items.forEach((it, i) => list.appendChild(numberItem(it, i)));
+    items.forEach((it, i) => list.appendChild(item(it, i)));
     return list;
+  }
+  // show mode: the question, then "Show the answer" under it. A choice shows the right one and its reason.
+  function showItem(it, lab) {
+    const box = el('div', 'st-item st-show-only');
+    box.appendChild(el('p', 'st-item-q', lab + ' ' + it.q));
+    if (it.pick) box.appendChild(el('p', 'st-opts', it.pick.map(o => '<span>' + o + '</span>').join(''))); // the choices, to pick from in the notebook
+    const lines = it.work || (it.pick ? ['<b>' + it.pick[it.correct] + '</b>' + (it.why ? '. ' + it.why : '')] : []);
+    const sh = shower(box, lines);
+    box.append(sh.button, sh.work);
+    return box;
   }
   // a choice that checks itself: green with the reason, or red with a hint
   function pickItem(it, lab) {
@@ -162,7 +177,7 @@
 
     // ---------- practice: typed answers that check themselves (StPractice, above; the Solubility Guide uses it too) ----------
     function practice(items, o) {
-      if (!(o && o.balance)) { global.StPractice.render(right, items); return; }
+      if (!(o && o.balance)) { global.StPractice.render(right, items, o); return; }
       const list = el('div', 'st-prac'); right.appendChild(list);
       items.forEach((it, i) => list.appendChild(balanceItem(it, i)));
     }

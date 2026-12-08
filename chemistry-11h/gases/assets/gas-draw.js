@@ -786,77 +786,8 @@
     text(g, Math.round(T) + ' K', (xC + xK) / 2, y + 22, p.accent, 14, 700);
   }
 
-  // ---------- Part 2: the worksheet's models ----------
-  // Model 1, a rigid flask. exp 'A' (adding gas: 4, 8, 12 particles) or 'B' (heating: 200, 400, 600 K). f: 0 to 2
-  function flaskScene(g, W, H, f, t, st, exp) {
-    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    const s = clamp(f, 0, 2), A_ = exp === 'A';
-    const n = A_ ? 4 + 4 * s : 4, T = A_ ? 200 : 200 + 200 * s, P = A_ ? n / 4 : T / 200;
-    const cx = 380, cy = 200, Rb = 104;
-    const shape = { type: 'circle', cx, cy, R: Rb };
-    const G = group(st, 'f', 'gas', 12, shape, exp === 'A' ? 81 : 83, 8);
-    flask(g, p, cx, cy, Rb, { inner: () => {
-      move(st, G, shape, dt, Math.round(n), { T, r: 8, hits: true, base: 105, enter: A_ ? { x: cx, y: cy - Rb + 14, dx: 0, dy: 1 } : null });
-      drawParticles(g, p, G, Math.round(n), { r: 8 }); drawHits(g, p, st);
-    } });
-    if (A_) { // the gas line through the stopper, with its valve
-      const ly = cy - Rb - 82;
-      stroke(g, p, 2, () => { g.moveTo(cx + 6, cy - Rb - 72); g.lineTo(cx + 6, ly); g.lineTo(cx + 120, ly); });
-      g.save(); g.fillStyle = p.metal; rrect(g, cx + 56, ly - 10, 22, 20, 4); g.fill(); outline(g, p, 1.6); g.stroke(); g.restore();
-      text(g, 'gas in', cx + 128, ly + 4, p.dim, 12, 600, 'left');
-    } else hotplate(g, p, cx, cy + Rb + 1, 190, (T - 200) / 400);
-    text(g, 'outside: 1 atm', cx + Rb + 34, cy - 30, p.dim, 13, 600, 'left');
-    arrow(g, cx + Rb + 30, cy - 8, cx + Rb + 8, cy - 2, p.dim, 1.6, 7);
-    tiles(g, p, 20, H - 82, W - 40, 70, [
-      { sym: 'P', name: 'pressure inside', val: P.toFixed(2) + ' atm', st: 'dep', dir: 1, f: P / 3.5 },
-      { sym: 'V', name: 'volume', val: '1 unit', st: 'lock', f: 1 / 3.5 },
-      { sym: 'T', name: 'temperature', val: Math.round(T) + ' K', st: A_ ? 'lock' : 'ind', f: T / 700 },
-      { sym: 'n', name: 'amount', val: Math.round(n) + ' particles', st: A_ ? 'ind' : 'lock', f: n / 14 }
-    ], t);
-  }
-  // Model 2, a balloon. exp 'C' (adding gas), 'D' (heating), 'E' (lowering the outside pressure, in a bell jar). f: 0 to 2
-  function balloonScene(g, W, H, f, t, st, exp) {
-    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    const s = clamp(f, 0, 2), V = 1 + s;
-    const n = exp === 'C' ? 4 + 4 * s : 4, T = exp === 'D' ? 200 + 200 * s : 200, Pout = exp === 'E' ? 1 / V : 1;
-    const cx = 380, cy = 166, r = 58 * Math.sqrt(V);   // radius grows with √V so the picture shows the doubling plainly
-    let shape;
-    if (exp === 'E') { // bell jar on a plate, with the hose to the vacuum pump
-      stroke(g, p, 2.2, () => { g.moveTo(cx - 150, 318); g.lineTo(cx - 150, 120); g.bezierCurveTo(cx - 150, 10, cx + 150, 10, cx + 150, 120); g.lineTo(cx + 150, 318); });
-      g.save(); rrect(g, cx - 170, 318, 340, 12, 3); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.8); g.stroke(); g.restore();
-      stroke(g, p, 2.4, () => { g.moveTo(cx + 150, 300); g.lineTo(cx + 215, 300); g.lineTo(cx + 215, 250); });
-      g.save(); rrect(g, cx + 190, 200, 54, 50, 6); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.8); g.stroke(); g.restore();
-      text(g, 'pump', cx + 217, 230, p.ink, 12, 700);
-      gauge(g, p, cx + 217, 160, 22, Pout, 1.2, 'atm');
-      text(g, 'outside: ' + Pout.toFixed(2) + ' atm', cx + 217, 124, p.ink, 13, 700);
-      // the air left in the jar
-      const air = group(st, 'air', 'gas', 10, { type: 'rect', x: cx - 146, y: 60, w: 292, h: 256 }, 95, 5);
-      const nAir = Math.round(10 * Pout);
-      move(st, air, { type: 'rect', x: cx - 146, y: 60, w: 292, h: 256 }, dt, nAir, { T: 200, r: 5, base: 105 });
-      g.save(); g.globalAlpha = 0.55; air.slice(0, nAir).sort((a, b) => a.z - b.z).forEach(q => { const dx = q.px - cx, dy = q.py - cy; if (Math.hypot(dx, dy / 1.06) > r + 6) sphere(g, p, q.px, q.py, 5 * SZ * q.ps, '#9aa4b2', ''); }); g.restore();
-    }
-    shape = { type: 'circle', cx, cy, R: r * 0.98 };
-    const G = group(st, 'b', 'gas', 12, { type: 'circle', cx, cy, R: 56 }, exp === 'C' ? 85 : exp === 'D' ? 87 : 89, 8);
-    balloon(g, p, cx, cy, r, { stringLen: exp === 'E' ? 30 : 40, string: exp !== 'D', inner: () => {
-      move(st, G, shape, dt, Math.round(n), { T, r: 8, hits: true, base: 105, enter: exp === 'C' ? { x: cx, y: cy + r - 10, dx: 0, dy: -1 } : null });
-      drawParticles(g, p, G, Math.round(n), { r: 8 }); drawHits(g, p, st);
-    } });
-    if (exp === 'D') hotplate(g, p, cx, 298, 220, (T - 200) / 400);
-    if (exp === 'C') { // a hand pump on the knot
-      stroke(g, p, 2, () => { g.moveTo(cx, cy + r * 1.06 + 8); g.lineTo(cx, cy + r * 1.06 + 22); g.lineTo(cx - 110, cy + r * 1.06 + 22); });
-      text(g, 'gas in', cx - 116, cy + r * 1.06 + 26, p.dim, 12, 600, 'right');
-    }
-    if (exp !== 'E') {
-      text(g, 'outside: 1 atm', cx + r + 30, cy - 10, p.dim, 13, 600, 'left');
-      arrow(g, cx + r + 26, cy + 8, cx + r + 6, cy + 10, p.dim, 1.6, 7);
-    }
-    tiles(g, p, 20, H - 82, W - 40, 70, [
-      { sym: 'P', name: exp === 'E' ? 'pressure (inside = outside)' : 'pressure inside', val: (exp === 'E' ? Pout : 1).toFixed(2) + ' atm', st: exp === 'E' ? 'ind' : 'lock', f: (exp === 'E' ? Pout : 1) / 1.3 },
-      { sym: 'V', name: 'volume', val: V.toFixed(V % 1 ? 1 : 0) + (V === 1 ? ' unit' : ' units'), st: 'dep', dir: 1, f: V / 3.5 },
-      { sym: 'T', name: 'temperature', val: Math.round(T) + ' K', st: exp === 'D' ? 'ind' : 'lock', f: T / 700 },
-      { sym: 'n', name: 'amount', val: Math.round(n) + ' particles', st: exp === 'C' ? 'ind' : 'lock', f: n / 14 }
-    ], t);
-  }
+  // ---------- Part 2 ----------
+  // (the five experiments are GasLab's rigs: gas-lab.js)
   // the "why": a latex balloon and a foil balloon at room temperature, on a hot day, in a snowstorm. f: 0 room, 1 hot, 2 cold.
   // Exaggerated so it shows (teacher, 2026-12-07: nothing seemed to happen): the latex balloon's size and every particle's
   // speed change far more than 35 °C or −10 °C would really make them. The foil balloon can't stretch, so its particles hit
@@ -1561,7 +1492,7 @@
   global.GasDraw = {
     pal, text, measure, sphere, state, tick, group, move, drawParticles, drawSet, room, proj, SZ, drawHits, hitRate, tiles, gauge, thermometer, hotplate,
     axes, dot, flask, balloon, pistonCyl, rigidCyl, syringe, GAS, VAP, urms, fv, R, LAWS,
-    states, measureScene, pressureScene, mileHighScene, kelvinScene, flaskScene, balloonScene, whyScene, hitsScene, fiveScene, limitsScene,
+    states, measureScene, pressureScene, mileHighScene, kelvinScene, whyScene, hitsScene, fiveScene, limitsScene,
     lawScene, stpScene, stackScene, givenScene, mixScene, realScene, waterScene, levelsScene, kmtScene, speedScene,
     kmtLawsScene, deviationScene
   };
