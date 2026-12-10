@@ -153,19 +153,33 @@
         if (data.get('email')) data.set('_replyto', data.get('email'));
         btn.disabled = true;
         say('Sending…');
+        /* No answer in 15 s (FormSubmit can hang, e.g. before the form is activated): send it the plain way instead,
+           which opens FormSubmit's own page and comes back here with ?sent=1. Any other failure does the same. */
+        var done = false;
+        function plainSend() {
+          if (done) return;
+          done = true;
+          say('Sending…');
+          HTMLFormElement.prototype.submit.call(form);
+        }
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); plainSend(); }, 15000);
         fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-          method: 'POST', headers: { 'Accept': 'application/json' }, body: data
+          method: 'POST', headers: { 'Accept': 'application/json' }, body: data, signal: ctl ? ctl.signal : undefined
         }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
           .then(function (res) {
+            if (done) return;
+            clearTimeout(timer);
             if (res.ok && String(res.j.success) !== 'false') {
+              done = true;
               form.reset();
+              btn.disabled = false;
               say('Thanks! Your message was sent.', 'ok');
             } else {
-              say('Sorry, that didn’t send. Please try again in a minute.', 'err');
+              plainSend();
             }
           })
-          .catch(function () { say('Sorry, that didn’t send. Please check your connection and try again.', 'err'); })
-          .then(function () { btn.disabled = false; });
+          .catch(function () { clearTimeout(timer); plainSend(); });
       });
     })();
   </script>

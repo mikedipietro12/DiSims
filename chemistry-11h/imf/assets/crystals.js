@@ -1,19 +1,22 @@
 /* Crystal Structures Guide, the stage (Chem 11H Unit 3, user 2026-12-07: "brief, and SHOW the properties").
 
-   One SVG picture of a crystal's particles, and the same three tests for every crystal:
+   One SVG picture of a crystal's particles, and the same four tests for every crystal:
      Hit it            a hammer: ionic shatters (a layer shifts, like charges line up), metals bend (layers slide),
                        molecular crumbles, covalent networks don't dent, glass cracks, alloys resist sliding
      Heat it           a thermometer climbs to the melting point; the crystal shakes harder, then comes apart.
                        Molecules stay whole (solid lines stay, dashed IMF lines go). Glass softens over a range.
      Test conductivity a battery, two electrodes and a bulb: moving charges light it (metal electrons always,
                        ions only once melted)
+     Drop in water     zoomed out: a piece of the solid drops into a beaker of water and dissolves, sits there,
+                       floats (ice), or fizzes away (Na) (WATER)
    The overview and summary sections show small crystals side by side instead (tiles).
 
    const stage = CrystalStage.create(svg, { onChange });
    stage.show(key)        load one crystal (a key of CrystalStage.SCENES); results are kept per crystal until reset()
    stage.tiles(items)     [{ key, title, lines: ['Label: text'] }]: small crystals side by side
-   stage.hit() / heat() / conduct() / reset()
-   stage.status()         { heat, conduct, busy, melted, results: { hit, heat, solid, melted }, word }
+   stage.hit() / heat() / conduct() / water() / reset()     water(): drop it in, or (once it has run) take it out
+   stage.status()         { heat, conduct, wet (0 dry, 1 running, 2 done), busy, melted,
+                            results: { hit, heat, solid, melted, water }, word }
    onChange()             called when a test starts, ends or gives a result
 
    Colours: cations rose and anions yellow (AGENTS.md ion colours), atoms in the IMF kit's model-kit hues,
@@ -89,6 +92,12 @@
     // the sea of electrons in a metal: a soft yellow haze behind the ions (electron yellow, as for negative charge)
     const hz = mk('radialGradient', { id: 'crg-haze' }, defs);
     [[0, 0.5], [0.55, 0.26], [1, 0]].forEach(([o, a]) => mk('stop', { offset: o, 'stop-color': '#ffd257', 'stop-opacity': a }, hz));
+    // a little iodine dissolving: a pale brown cloud in the water around the flakes
+    const br = mk('radialGradient', { id: 'crg-iodine' }, defs);
+    [[0, 0.6], [0.6, 0.3], [1, 0]].forEach(([o, a]) => mk('stop', { offset: o, 'stop-color': '#b9742c', 'stop-opacity': a }, br));
+    // ...kept inside the beaker (its inside, below the rim: see drawBeaker)
+    const cp = mk('clipPath', { id: 'crc-beaker', clipPathUnits: 'userSpaceOnUse' }, defs);
+    mk('rect', { x: WB.x + 3.5, y: WB.y, width: WB.w - 7, height: WB.h - 8, rx: 14 }, cp);
     document.body.appendChild(svg);
   }
 
@@ -132,7 +141,6 @@
     quartz: { type: 'silica', formula: 'SiO₂ (quartz)', mp: 1713 },
     glass: { type: 'silica', glass: true, formula: 'SiO₂ (glass)', soften: [1200, 1700] },
     i2: { type: 'molecular', mol: 'I2', formula: 'I₂', mp: 114 },
-    co2: { type: 'molecular', mol: 'CO2', formula: 'CO₂ (dry ice)', mp: -78, start: -120, sublime: true },
     ice: { type: 'ice', formula: 'H₂O (ice)', mp: 0, start: -20 },
     sugar: { type: 'molecular', mol: 'SUGAR', formula: 'C₁₂H₂₂O₁₁ (sugar)', mp: 186 },
     na: { type: 'metal', el: 'Na', formula: 'Na', mp: 98 },
@@ -160,6 +168,34 @@
     slide: 'Malleable: bends', snag: 'Harder: layers don’t slide', crack: 'Brittle: cracks',
     flake: 'Soft: layers slide apart',
   };
+
+  /* Drop it in water: a zoomed-out view, a piece of the solid dropped into a beaker of water.
+     sol: dissolve (shrinks away, with wisps rising off it) · slight (I₂: the water turns pale brown, the piece stays) ·
+     none (sinks and sits there) · float (ice: floats, then melts) · react (Na: floats, fizzes and goes, giving H₂ gas).
+     look: the piece's shape (see pieceShape) and colour; clear: how see-through it is */
+  const WATER = {
+    nacl: { sol: 'dissolve', shape: 'cube', fill: '#f3f5f8', clear: 0.85 },
+    mgo: { sol: 'none', shape: 'lump', fill: '#f1f0ea' },
+    diamond: { sol: 'none', shape: 'gem', fill: '#e8f3ff', clear: 0.7 },
+    graphite: { sol: 'none', shape: 'slab', fill: '#3d424b' },
+    quartz: { sol: 'none', shape: 'prism', fill: '#eef2f7', clear: 0.75 },
+    glass: { sol: 'none', shape: 'shard', fill: '#d4ebe4', clear: 0.65 },
+    i2: { sol: 'slight', shape: 'flakes', fill: '#4b3d63' },
+    ice: { sol: 'float', shape: 'cube', fill: '#e2f1fc', clear: 0.75 },
+    sugar: { sol: 'dissolve', shape: 'cube', fill: '#ffffff' },
+    na: { sol: 'react', shape: 'lump', fill: '#d6dbe3' },
+    cu: { sol: 'none', shape: 'nugget', fill: '#cf7d4c' },
+    w: { sol: 'none', shape: 'nugget', fill: '#8d95a2' },
+    brass: { sol: 'none', shape: 'nugget', fill: '#d6b25a' },
+    steel: { sol: 'none', shape: 'nugget', fill: '#aab1bc' },
+  };
+  const WATER_TEXT = {
+    dissolve: 'Dissolves', none: 'Does not dissolve', slight: 'Only a little: turns pale brown',
+    float: 'Floats, then melts', react: 'Reacts: fizzes away',
+  };
+  // the beaker (after StDraw.beaker in chemistry-11h/stoichiometry/assets/st-draw.js, drawn here in SVG)
+  const WB = { x: 150, y: 66, w: 340, h: 318, surf: 128 };
+  const PK = 1.8;   // the piece is drawn this much bigger than pieceShape's numbers
 
   function newScene(key, mini) {
     return { key, cfg: SCENES[key], mini, parts: [], bodies: [], bonds: [], order: {}, imf: [], stubs: [], electrons: [], obstacles: [] };
@@ -509,7 +545,6 @@
     [17, 24], [24, 25], [18, 26], [26, 27], [19, 28], [28, 29], [29, 30]];
   const MOLS = {
     I2: { atoms: [['I', -21, 0, 15], ['I', 21, 0, 15]], bonds: [[0, 1, 1]], dx: 88, dy: 66, ang: 38 },
-    CO2: { atoms: [['O', -32, 0, 10.5], ['C', 0, 0, 11.5], ['O', 32, 0, 10.5]], bonds: [[0, 1, 2], [1, 2, 2]], dx: 92, dy: 66, ang: 40 },
     SUGAR: {
       atoms: SUC.map(([el, x, y]) => [el, (x - 2) * 0.85, (y + 4) * 0.85, el === 'H' ? 3.8 : 6.2]),
       bonds: SUC_B.map(([p, q]) => [p, q, 1]), dx: 152, dy: 118, ang: 6, flip: true, mx: 150, my: 100, hb: true,
@@ -1159,6 +1194,123 @@
     return { x, y, rot };
   }
 
+  /* ---------- drop it in water: the beaker and the piece ---------- */
+  const f1 = v => v.toFixed(1);
+  // A beaker after the teacher's reference (AGENTS.md, Lab equipment references): faintly tinted glass with an ink outline,
+  // a lip band drawn out into a spout on the left, rounded bottom corners, graduation marks with no numbers, one white
+  // shine. The water sits in layers so a piece can go into it: back → surface → piece → water → front.
+  // Returns the parts the animation moves
+  function drawBeaker(g) {
+    const { x, y, w, h, surf } = WB, x1 = x + w, bot = y + h, cx = x + w / 2;
+    const ry = Math.min(10, w * 0.055), r = Math.min(18, w * 0.13), wall = 3.5, bi = 8, L = w * 0.025, sp = w * 0.06, lipW = w * 0.028;
+    const rimPt = (th, k) => {
+      const d = Math.atan2(Math.sin(th - Math.PI), Math.cos(th - Math.PI)), b = Math.exp(-((d / 0.42) ** 2));
+      return [cx + (w / 2 + L - k) * Math.cos(th) - (sp - k * 0.5) * b, y + Math.max(1, ry - k * 0.45) * Math.sin(th) - sp * 0.42 * b];
+    };
+    const ring = (k, dir) => {
+      let d = '';
+      for (let i = 0; i <= 96; i++) { const q = rimPt((dir * i / 96) * 2 * Math.PI, k); d += (i ? ' L' : 'M') + f1(q[0]) + ' ' + f1(q[1]); }
+      return d + ' Z';
+    };
+    const tip = rimPt(Math.PI, 0);
+    const body = 'M' + f1(tip[0]) + ' ' + f1(tip[1]) + ' Q' + (x - 1) + ' ' + (y + 1) + ' ' + x + ' ' + f1(y + sp * 1.3) +
+      ' L' + x + ' ' + (bot - r) + ' Q' + x + ' ' + bot + ' ' + (x + r) + ' ' + bot + ' L' + (x1 - r) + ' ' + bot +
+      ' Q' + x1 + ' ' + bot + ' ' + x1 + ' ' + (bot - r) + ' L' + x1 + ' ' + (y + ry + 4) + ' Q' + x1 + ' ' + (y + ry * 0.4) + ' ' + (x1 + L) + ' ' + y;
+    const xl = x + wall, xr = x1 - wall, fl = bot - bi, ri = r - wall, rxi = w / 2 - wall, rs = ry * 0.85;
+    // the water: its top edge is the front of the surface (front: true), or the back of it, to tint the surface too
+    const water = front => 'M' + xl + ' ' + surf + ' L' + xl + ' ' + (fl - ri) + ' Q' + xl + ' ' + fl + ' ' + (xl + ri) + ' ' + fl +
+      ' L' + (xr - ri) + ' ' + fl + ' Q' + xr + ' ' + fl + ' ' + xr + ' ' + (fl - ri) + ' L' + xr + ' ' + surf +
+      ' A' + rxi + ' ' + rs + ' 0 0 ' + (front ? 1 : 0) + ' ' + xl + ' ' + surf + ' Z';
+    mk('ellipse', { cx: cx + 5, cy: bot + 1, rx: w * 0.53, ry: 8, class: 'cr-w-shadow' }, g);
+    mk('path', { d: body + ' Z', class: 'cr-w-glass' }, g);
+    const parts = {};
+    parts.surf = mk('ellipse', { cx, cy: surf, rx: rxi, ry: rs, class: 'cr-w-surf' }, g);
+    parts.cloud = mk('ellipse', { fill: 'url(#crg-iodine)', 'clip-path': 'url(#crc-beaker)', opacity: 0 }, g);
+    parts.piece = mk('g', null, g);
+    parts.wisps = mk('g', { class: 'cr-w-wisps', opacity: 0 }, g);
+    parts.wispEls = [0, 1, 2, 3].map(() => mk('path', { class: 'cr-w-wisp' }, parts.wisps));
+    parts.water = mk('path', { d: water(true), class: 'cr-w-water' }, g);
+    parts.tint = mk('path', { d: water(false), class: 'cr-w-tint', opacity: 0 }, g);
+    parts.bubbles = mk('g', { class: 'cr-w-bubbles' }, g);
+    parts.bubbleEls = Array.from({ length: 16 }, () => mk('circle', { r: 2, class: 'cr-w-bubble', opacity: 0 }, parts.bubbles));
+    parts.ripple = mk('ellipse', { cy: surf, class: 'cr-w-ripple', opacity: 0 }, g);
+    parts.drops = Array.from({ length: 7 }, () => mk('circle', { r: 3, class: 'cr-w-drop', opacity: 0 }, g));
+    // graduation marks up the left side: a spine with ticks off it, every other one longer; no numbers
+    const step = h / 8, sx = xl + w * 0.06;
+    let ticks = '', k = 1, last = bot;
+    for (; bot - step * k > y + h * 0.14 - 0.5; k++) {
+      const ty = bot - step * k;
+      last = ty;
+      ticks += 'M' + sx + ' ' + f1(ty) + ' h' + f1(w * (k % 2 === 0 ? 0.13 : 0.075)) + ' ';
+    }
+    mk('path', { d: ticks + 'M' + sx + ' ' + f1(bot - step * 0.5) + ' V' + f1(last), class: 'cr-w-tick' }, g);
+    // the glass has thickness: an inner line down each wall and across the base
+    mk('path', { d: 'M' + xl + ' ' + f1(y + sp * 1.3) + ' L' + xl + ' ' + (fl - ri) + ' Q' + xl + ' ' + fl + ' ' + (xl + ri) + ' ' + fl +
+      ' L' + (xr - ri) + ' ' + fl + ' Q' + xr + ' ' + fl + ' ' + xr + ' ' + (fl - ri) + ' L' + xr + ' ' + (y + ry + 4), class: 'cr-w-inner' }, g);
+    mk('line', { x1: x1 - w * 0.1, x2: x1 - w * 0.1, y1: y + ry + h * 0.1, y2: bot - r - h * 0.08, class: 'cr-w-shine' }, g);
+    mk('path', { d: body, class: 'cr-w-outline' }, g);
+    mk('path', { d: ring(0, 1) + ' ' + ring(lipW, -1), class: 'cr-w-lip', 'fill-rule': 'evenodd' }, g);
+    mk('path', { d: ring(0, 1), class: 'cr-w-outline' }, g);
+    mk('path', { d: ring(lipW, 1), class: 'cr-w-outline is-inner' }, g);
+    parts.geo = { cx, surf, floor: fl, rxi, rs };
+    return parts;
+  }
+
+  /* The piece dropped in: drawn around (0, 0), about 50 px across. Returns how far it reaches below its middle
+     (it rests on the floor of the beaker there). Pale overlays light the top and shade the side */
+  function pieceShape(g, look) {
+    const solid = look.clear ? { 'fill-opacity': look.clear } : {};
+    const face = (d, cls) => {
+      mk('path', Object.assign({ d, fill: look.fill, class: 'cr-w-edge' }, solid), g);
+      if (cls) mk('path', { d, class: cls }, g);
+    };
+    const line = d => mk('path', { d, class: 'cr-w-facet' }, g);
+    const shine = d => mk('path', { d, class: 'cr-w-gleam' }, g);
+    switch (look.shape) {
+      case 'cube':      // salt, sugar, ice: a cube, seen a little from above and to the right
+        face('M-19 -12 H13 V20 H-19 Z');
+        face('M-19 -12 L-11 -20 H21 L13 -12 Z', 'cr-w-lit');
+        face('M13 -12 L21 -20 V12 L13 20 Z', 'cr-w-shade');
+        return 20;
+      case 'gem':       // a cut diamond, resting on its flat top
+        face('M-14 14 H14 L24 4 L0 -22 L-24 4 Z');
+        line('M-24 4 H24 M-14 14 L-8 4 L0 14 L8 4 L14 14 M-8 4 L0 -22 L8 4');
+        shine('M-15 0 L-5 -14');
+        return 14;
+      case 'prism':     // quartz: a six-sided crystal with a point, lying on its side
+        face('M-26 -11 H12 L27 0 L12 11 H-26 Z');
+        line('M-26 -4 H12 L27 0 M-26 4 H12 L27 0 M12 -11 V11');
+        shine('M-20 -7.5 H4');
+        return 11;
+      case 'shard':     // a broken piece of glass
+        face('M-25 12 L-14 -6 L2 -12 L20 -4 L25 12 Z');
+        line('M-14 -6 L-6 12 M2 -12 L8 12');
+        shine('M-18 6 L-9 -6');
+        return 12;
+      case 'slab':      // graphite: a flat, dark grey chunk
+        face('M-24 8 L-18 -6 L16 -10 L24 2 L18 12 Z');
+        face('M-18 -6 L16 -10 L24 2 L-12 4 Z', 'cr-w-lit');
+        shine('M-12 -2 L12 -5');
+        return 12;
+      case 'flakes':    // iodine: a few dark violet-grey flakes with a metallic shine
+        face('M-22 10 L-14 -4 L-3 0 L-10 12 Z');
+        face('M-7 12 L1 -8 L13 -5 L7 12 Z');
+        face('M5 10 L14 -2 L25 4 L18 12 Z');
+        shine('M-13 -1 L-8 1 M2 -5 L9 -3 M14 1 L20 4');
+        return 12;
+      case 'nugget':    // a metal: a smooth, rounded chunk with a bright highlight
+        face('M-21 2 C-21 -10 -9 -16 2 -15 C14 -15 22 -8 21 3 C21 13 11 17 0 16 C-12 16 -21 12 -21 2 Z');
+        mk('path', { d: 'M-21 2 C-18 12 -6 16 0 16 C11 17 21 13 21 3 C16 10 6 12 -4 11 C-12 10 -18 7 -21 2 Z', class: 'cr-w-shade' }, g);
+        shine('M-12 -7 C-7 -11 0 -11 6 -10');
+        return 16;
+      default:          // a lump: magnesium oxide, sodium
+        face('M-22 4 C-24 -8 -12 -18 0 -17 C12 -19 23 -10 22 2 C24 12 14 18 2 17 C-10 19 -21 14 -22 4 Z');
+        mk('path', { d: 'M-22 4 C-20 13 -10 18 2 17 C14 18 24 12 22 2 C16 10 6 12 -4 11 C-12 10 -19 8 -22 4 Z', class: 'cr-w-shade' }, g);
+        shine('M-12 -8 C-7 -12 0 -12 5 -11');
+        return 17;
+    }
+  }
+
   /* ---------- the stage ---------- */
   function create(svg, opts) {
     opts = opts || {};
@@ -1172,6 +1324,10 @@
     const gThermo = mk('g', { class: 'cr-thermo' }, svg);
     const gFx = mk('g', null, svg);
     const gHammer = mk('g', { class: 'cr-hammer', opacity: 0 }, svg);
+    // drop it in water: a zoomed-out view that takes the crystal's place while it runs
+    const gWater = mk('g', { class: 'cr-water' }, svg);
+    gWater.style.display = 'none';
+    const wp = drawBeaker(gWater);
 
     // hammer: drawn at rest with its face on (0, 0); a wooden handle to the left
     // the hammer (hammerEl can make more, though every hit now uses one)
@@ -1277,7 +1433,7 @@
     let tw = 0, last = 0;
 
     function fresh(start) {
-      return { T: start == null ? 25 : start, m: 0, heat: 0, conduct: false, cOn: 0, lit: 0, flow: 0, ionD: 0, eD: 0, hit: null, vib: 0.9, t: 0, tw: 0, heldOn: 0 };
+      return { T: start == null ? 25 : start, m: 0, heat: 0, conduct: false, cOn: 0, lit: 0, flow: 0, ionD: 0, eD: 0, hit: null, vib: 0.9, t: 0, tw: 0, heldOn: 0, wet: 0, wr: null };
     }
     function startT() { return S && S.cfg.start != null ? S.cfg.start : 25; }
     function res() { return S ? (cache[S.key] = cache[S.key] || {}) : {}; }
@@ -1415,14 +1571,137 @@
       if (S.c3) project3D(S);
       buildCell();
       st = fresh(startT());
-      gThermo.style.display = '';
-      gCircuit.style.display = '';
+      setWet(false);
       layoutCircuit();
-      svg.setAttribute('aria-label', 'Crystal of ' + S.cfg.formula + '. Use the buttons to hit it, heat it, or test its conductivity.' +
-        (S.turnable ? ' Drag it, or use the arrow keys, to turn it.' : ''));
-      setTurnable(!!S.turnable);
       frame(performance.now(), true);
       changed();
+    }
+    function ariaOne() {
+      svg.setAttribute('aria-label', st.wet
+        ? 'A piece of ' + S.cfg.formula + ' dropped into a beaker of water.'
+        : 'Crystal of ' + S.cfg.formula + '. Use the buttons to hit it, heat it, test its conductivity, or drop it in water.' +
+          (S.turnable ? ' Drag it, or use the arrow keys, to turn it.' : ''));
+    }
+
+    /* ---------- drop it in water ---------- */
+    // the beaker takes the place of the crystal, its thermometer and its circuit (on), or gives it back (off)
+    function setWet(on) {
+      gWater.style.display = on ? '' : 'none';
+      [gMain, gCell, gThermo, gCircuit, gFx, gHammer].forEach(g => { g.style.display = on ? 'none' : ''; });
+      if (S) { setTurnable(!on && !!S.turnable); ariaOne(); }
+    }
+    const G_FALL = 1500, Y_DROP = 24, X_DROP = WB.x + WB.w / 2;
+    // the drop's timeline, in seconds from the start: tE, into the water; tL, at rest (on the floor, or floating);
+    // tR, the result shows. A piece that floats rests with its middle at yF; one that sinks lands on the floor at yB
+    function planDrop() {
+      const look = WATER[S.key], gm = wp.geo;
+      while (wp.piece.firstChild) wp.piece.removeChild(wp.piece.firstChild);
+      const hb = pieceShape(wp.piece, look) * PK, floats = look.sol === 'float' || look.sol === 'react';
+      // floating: ice with about a tenth above the water; sodium (a little less dense than water) only a sliver
+      const yF = gm.surf + gm.rs + (look.sol === 'float' ? 16 : 13) * PK;
+      const yE = floats ? yF : gm.surf, tE = Math.sqrt((2 * (yE - Y_DROP)) / G_FALL), vS = G_FALL * tE;
+      const P = { look, hb, floats, tE, vS, yF, yB: gm.floor - hb, vT: 230 };
+      let sL = 0.9;
+      if (!floats) for (sL = 0; sL < 3 && sinkY(P, sL) < P.yB; sL += 0.002);
+      P.tL = tE + sL;
+      P.tR = P.tL + { none: 0.9, dissolve: 4.2, slight: 4.6, float: 5, react: 4.6 }[look.sol];
+      return P;
+    }
+    // sinking through the water: fast at first, slowing toward a steady speed vT
+    function sinkY(P, s) { return WB.surf + P.vT * s + ((P.vS - P.vT) * (1 - Math.exp(-6 * s))) / 6; }
+    function water() {
+      if (view !== 'one' || st.wet === 1) return;
+      if (st.wet === 2) { st.wet = 0; st.wr = null; setWet(false); changed(); return; }
+      if (st.heat !== 0 || st.m > 0 || (st.hit && !st.hit.done)) return;
+      clearHit();
+      st.conduct = false; st.cOn = 0; st.lit = 0; st.flow = 0;
+      st.wet = 1;
+      st.wr = planDrop();
+      st.wr.t0 = reduced() ? st.t - st.wr.tR - 1 : st.t;
+      setWet(true);
+      paintWater();
+      changed();
+    }
+    function paintWater() {
+      const P = st.wr, t = st.t - P.t0, sol = P.look.sol, gm = wp.geo;
+      const after = (a, b) => seg(t, P.tL + a, P.tL + b);
+      // where the piece is, how it is turned, and how big it still is
+      let x = X_DROP, y, rot = 0, sc = 1;
+      if (t < P.tE) { y = Y_DROP + 0.5 * G_FALL * t * t; rot = 14 * (t / P.tE); }
+      else {
+        const s = t - P.tE;
+        rot = 14 * Math.exp(-4 * s);
+        if (P.floats) {
+          sc = sol === 'react' ? 1 - ease(seg(s, 0.4, P.tR - P.tE)) : 1 - ease(after(0.8, P.tR - P.tL));
+          // bobbing after the splash; as it gets smaller, the same share of it stays above the water
+          const line = gm.surf + gm.rs;
+          y = line + (P.yF - line) * sc + (P.vS / 7) * Math.exp(-2.8 * s) * Math.sin(7 * s);
+          if (sol === 'react') {
+            // sodium skates about on the surface as it fizzes
+            const k = seg(s, 0.2, 0.9);
+            x += k * (90 * Math.sin(1.7 * s) + 18 * Math.sin(4.3 * s));
+            y += k * 1.5 * Math.sin(9 * s);
+            rot += k * 10 * Math.sin(2.3 * s);
+          }
+        } else y = t < P.tL ? sinkY(P, s) : P.yB;
+        if (sol === 'dissolve') sc = 1 - ease(after(0.3, 4.1));
+        if (sol === 'slight') sc = 1 - 0.1 * after(0.3, 4.5);
+        if (!P.floats && t >= P.tL) y = gm.floor - P.hb * sc;   // shrinking, it still rests on the floor
+      }
+      wp.piece.setAttribute('transform', 'translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + f1(rot) + ') scale(' + Math.max(0.001, sc * PK).toFixed(3) + ')');
+      wp.piece.setAttribute('opacity', (seg(t, 0, 0.12) * clamp01(sc * 8)).toFixed(2));
+      // the splash: a ring spreading over the surface, and a few drops thrown up
+      const s0 = t - P.tE;
+      wp.ripple.setAttribute('opacity', s0 > 0 ? (1 - seg(s0, 0, 0.9)).toFixed(2) : 0);
+      if (s0 > 0) {
+        const rx = Math.min(gm.rxi * 0.96, 16 + 240 * s0);
+        wp.ripple.setAttribute('cx', X_DROP); wp.ripple.setAttribute('rx', f1(rx)); wp.ripple.setAttribute('ry', f1(rx * (gm.rs / gm.rxi)));
+      }
+      wp.drops.forEach((el, i) => {
+        const a = (i / (wp.drops.length - 1) - 0.5) * 2, vx = a * 120, vy = 230 + 70 * Math.cos(a * 2.1);
+        const dy = vy * s0 - 0.5 * G_FALL * s0 * s0, on = s0 > 0 && dy > 0;
+        el.setAttribute('opacity', on ? '1' : '0');
+        if (on) { el.setAttribute('cx', f1(X_DROP + vx * s0)); el.setAttribute('cy', f1(gm.surf - dy)); }
+      });
+      // dissolving: wisps of solution curl up off the piece while it goes
+      const wo = sol === 'dissolve' ? after(0.2, 0.8) * (1 - after(3.6, 5)) : 0;
+      wp.wisps.setAttribute('opacity', (wo * 0.85).toFixed(2));
+      if (wo > 0) {
+        const top = y - P.hb * sc;
+        wp.wispEls.forEach((el, i) => {
+          const xb = x + (i - 1.5) * 16 * Math.max(0.4, sc), w1 = Math.sin(t * 1.9 + i * 1.7) * 9, w2 = Math.sin(t * 1.4 + i * 2.3) * 12;
+          const len = 95 + 22 * Math.sin(t * 0.9 + i);
+          el.setAttribute('d', 'M' + f1(xb) + ' ' + f1(top + 4) + ' C' + f1(xb + w1) + ' ' + f1(top - len * 0.35) + ' ' + f1(xb - w2) + ' ' +
+            f1(top - len * 0.7) + ' ' + f1(xb + w2 * 0.6) + ' ' + f1(top - len));
+        });
+      }
+      // iodine: a pale brown cloud grows round the flakes, then the water slowly turns pale brown all through
+      if (sol === 'slight') {
+        const k = after(0.3, 2.6), tint = after(1.2, 4.6);
+        wp.cloud.setAttribute('cx', f1(x)); wp.cloud.setAttribute('cy', f1(gm.floor - 16));
+        wp.cloud.setAttribute('rx', f1(50 + 95 * k)); wp.cloud.setAttribute('ry', f1(22 + 40 * k));
+        wp.cloud.setAttribute('opacity', (k * (1 - 0.4 * tint)).toFixed(2));
+        wp.tint.setAttribute('opacity', (0.3 * tint).toFixed(2));
+        wp.water.setAttribute('opacity', (1 - 0.55 * tint).toFixed(2));
+      } else {
+        wp.cloud.setAttribute('opacity', 0); wp.tint.setAttribute('opacity', 0); wp.water.setAttribute('opacity', 1);
+      }
+      // sodium: bubbles of hydrogen fizz up all round it
+      const fizz = sol === 'react' && s0 > 0.1 && sc > 0.04 ? 1 : 0;
+      wp.bubbleEls.forEach((el, i) => {
+        if (!fizz) { el.setAttribute('opacity', 0); return; }
+        const ph = (((t / 0.6) + i / wp.bubbleEls.length) % 1), a = i * 2.39996;
+        const rr = P.hb * sc + 4 + 12 * ph;
+        el.setAttribute('cx', f1(x + Math.cos(a) * rr));
+        el.setAttribute('cy', f1(y - 4 + Math.sin(a) * rr * 0.45 - 10 * ph));
+        el.setAttribute('r', f1(1.8 + 3.2 * ph));
+        el.setAttribute('opacity', ((1 - ph) * 0.95).toFixed(2));
+      });
+      if (st.wet === 1 && t >= P.tR) {
+        st.wet = 2;
+        res().water = WATER_TEXT[sol];
+        changed();
+      }
     }
 
     // tiles fill the stage: on a tall stage the picture grows taller instead of leaving bands above and below
@@ -1449,6 +1728,8 @@
       tileH = tallH();
       tileW = svg.getBoundingClientRect().width;
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + tileH);
+      st = fresh();
+      setWet(false);
       gThermo.style.display = 'none';
       gCircuit.style.display = 'none';
       setTurnable(false);
@@ -1541,7 +1822,7 @@
     }
 
     function hit() {
-      if (view !== 'one' || st.heat !== 0 || st.m > 0) return;
+      if (view !== 'one' || st.wet || st.heat !== 0 || st.m > 0) return;
       if (!MAX_HITS[hitKind(S.cfg)]) clearHit();
       else {
         if (st.hit && !st.hit.done) return;
@@ -1562,7 +1843,7 @@
     }
 
     function heat() {
-      if (view !== 'one') return;
+      if (view !== 'one' || st.wet) return;
       if (st.heat === 0 && st.m === 0) { clearHit(); st.heat = 1; }
       else if (st.heat === 2) st.heat = -1;
       else return;
@@ -1587,7 +1868,7 @@
     }
 
     function conduct() {
-      if (view !== 'one') return;
+      if (view !== 'one' || st.wet) return;
       if (!st.conduct) clearHit();
       st.conduct = !st.conduct;
       st.heldOn = 0;
@@ -1601,6 +1882,7 @@
       st = fresh(startT());
       delete cache[S.key];   // the results under the buttons and the melting point mark go too
       if (S.liq) S.liqOn = false;
+      setWet(false);
       changed();
     }
 
@@ -1742,9 +2024,12 @@
         if (turnDirty && S.turnable) { project3D(S); layoutCircuit(); paintCell(); }
         turnDirty = false;
         step(dt);
-        place(S, st);
-        render(S, st);
-        paintOverlays();
+        if (st.wet) paintWater();
+        else {
+          place(S, st);
+          render(S, st);
+          paintOverlays();
+        }
       } else if (view === 'tiles') {
         if (!reduced()) tw += dt;
         const ms = { m: 0, vib: reduced() ? 0 : 0.8, tw, t: tw, hit: null, ionD: 0, eD: 0 };
@@ -1755,11 +2040,11 @@
     nextFrame(frame);
 
     return {
-      show, tiles, hit, heat, conduct, reset,
+      show, tiles, hit, heat, conduct, water, reset,
       status() {
         const r = res();
         return {
-          view, heat: st.heat, conduct: st.conduct, busy: !!(st.hit && !st.hit.done), melted: st.m > 0.5,
+          view, heat: st.heat, conduct: st.conduct, wet: st.wet, busy: !!(st.hit && !st.hit.done), melted: st.m > 0.5,
           hitsLeft: S && view === 'one' ? hitsLeft() : 1, hitAgain: !!(st.dmg || (st.hit && MAX_HITS[st.hit.kind])),
           hitBlocked: st.heat !== 0 || st.m > 0, results: r, word: word(),
         };

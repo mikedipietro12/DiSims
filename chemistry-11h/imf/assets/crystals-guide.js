@@ -24,10 +24,10 @@
   const live = document.getElementById('crLive');
   const btn = {
     hit: document.getElementById('tHit'), heat: document.getElementById('tHeat'),
-    conduct: document.getElementById('tConduct'), reset: document.getElementById('tReset'),
+    conduct: document.getElementById('tConduct'), water: document.getElementById('tWater'), reset: document.getElementById('tReset'),
   };
-  const out = { hit: document.getElementById('oHit'), heat: document.getElementById('oHeat'), conduct: document.getElementById('oConduct') };
-  const names = { hit: document.querySelector('#tHit .cr-test-name'), heat: document.getElementById('nHeat'), conduct: document.getElementById('nConduct') };
+  const out = { hit: document.getElementById('oHit'), heat: document.getElementById('oHeat'), conduct: document.getElementById('oConduct'), water: document.getElementById('oWater') };
+  const names = { hit: document.querySelector('#tHit .cr-test-name'), heat: document.getElementById('nHeat'), conduct: document.getElementById('nConduct'), water: document.getElementById('nWater') };
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let activeBeat = null, activeId = null, optionIdx = 0;
@@ -72,36 +72,46 @@
   function syncButtons() {
     const s = stage.status(), r = s.results;
     // a salt, a metal and a molecular solid take more than one hit (each adds to the last), up to a limit
-    const spent = s.hitsLeft <= 0;
-    btn.hit.disabled = s.hitBlocked || s.busy || spent;
-    btn.hit.title = s.hitBlocked ? 'Cool it first' : spent ? 'Reset to start again' : '';
+    const spent = s.hitsLeft <= 0, wet = s.wet > 0;
+    btn.hit.disabled = s.hitBlocked || s.busy || spent || wet;
+    btn.hit.title = wet ? 'Take it out of the water first' : s.hitBlocked ? 'Cool it first' : spent ? 'Reset to start again' : '';
     names.hit.textContent = s.hitAgain && !spent ? 'Hit it again' : 'Hit it';
     out.hit.textContent = r.hit || '';
 
     const heating = s.heat === 1 || s.heat === -1;
     names.heat.textContent = s.heat === 1 ? 'Heating…' : s.heat === -1 ? 'Cooling…' : s.heat === 2 ? 'Cool it' : 'Heat it';
     btn.heat.setAttribute('aria-pressed', s.heat === 2 || s.heat === 1 ? 'true' : 'false');
-    btn.heat.disabled = heating || s.busy;
+    btn.heat.disabled = heating || s.busy || wet;
+    btn.heat.title = wet ? 'Take it out of the water first' : '';
     out.heat.textContent = r.heat || '';
 
     names.conduct.textContent = s.conduct ? 'Stop the test' : 'Test conductivity';
     btn.conduct.setAttribute('aria-pressed', s.conduct ? 'true' : 'false');
-    btn.conduct.disabled = s.busy || s.heat === -1;
+    btn.conduct.disabled = s.busy || s.heat === -1 || wet;
+    btn.conduct.title = wet ? 'Take it out of the water first' : '';
     const yn = v => (v ? 'yes' : 'no');
     const parts = [];
     if (r.solid != null) parts.push('Solid: ' + yn(r.solid));
     if (r.melted != null) parts.push(s.word + ': ' + yn(r.melted));
     out.conduct.textContent = parts.join(' · ');
 
-    btn.reset.disabled = s.busy || heating;
+    // drop a piece in water (a zoomed-out view), then take it out to go back to the crystal
+    names.water.textContent = s.wet === 2 ? 'Take it out' : 'Drop in water';
+    btn.water.setAttribute('aria-pressed', wet ? 'true' : 'false');
+    btn.water.disabled = s.wet === 1 || s.busy || s.heat !== 0 || s.melted;
+    btn.water.title = s.heat !== 0 || s.melted ? 'Cool it first' : '';
+    out.water.textContent = r.water || '';
+
+    btn.reset.disabled = s.busy || heating || s.wet === 1;
 
     // say each new result once, for screen readers
-    const said = [r.hit, r.heat, out.conduct.textContent].filter(Boolean).join('. ');
+    const said = [r.hit, r.heat, out.conduct.textContent, r.water].filter(Boolean).join('. ');
     if (said !== lastSaid) { lastSaid = said; live.textContent = said; }
   }
   btn.hit.addEventListener('click', () => stage.hit());
   btn.heat.addEventListener('click', () => stage.heat());
   btn.conduct.addEventListener('click', () => stage.conduct());
+  btn.water.addEventListener('click', () => stage.water());
   btn.reset.addEventListener('click', () => stage.reset());
 
   /* ---------- sections ---------- */
