@@ -159,7 +159,8 @@
     // ---------- a worked calculation: problem, equation, unit analysis, then the bridge ----------
     // o: { q: html, eqn: html (coefficients the ratio uses wrapped with co()), lines: [{ state, eqn }], ratioStep: the
     //      line index where the mole ratio appears (the coefficients turn blue), spec: StDraw.bridge spec, h: canvas height,
-    //      stack: keep every line on screen (a calculation in two lines), bridge: false for no bridge (the titration), aria }
+    //      stack: keep every line on screen (a calculation in two lines), bridge: false for no bridge (the titration),
+    //      draw: a picture of the problem instead of the bridge, draw(g, W, H, f, t) (Gas Chemistry Part 5.5), aria }
     function calc(o) {
       const q = el('div', 'ab-calc-q st-calc-q', o.q + (o.eqn ? '<div class="ab-mini st-rxn">' + o.eqn + '</div>' : ''));
       left.appendChild(q);
@@ -171,7 +172,8 @@
         a.target = st;
         q.classList.toggle('is-ratio', o.ratioStep != null && i >= o.ratioStep);
       } });
-      if (o.bridge !== false) K.canvas(o.h || 170, (g, W, H, t, dt) => { K.stepAnim(a, dt); D.bridge(g, W, H, o.spec, a.f); }, () => K.tap(a), o.aria);
+      if (o.draw) K.canvas(o.h || 170, (g, W, H, t, dt) => { K.stepAnim(a, dt); o.draw(g, W, H, a.f, t); }, () => K.tap(a), o.aria);
+      else if (o.bridge !== false) K.canvas(o.h || 170, (g, W, H, t, dt) => { K.stepAnim(a, dt); D.bridge(g, W, H, o.spec, a.f); }, () => K.tap(a), o.aria);
       return a;
     }
 

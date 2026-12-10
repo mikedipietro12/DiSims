@@ -18,7 +18,9 @@
   const ACID_HOLD = 6;                    // how long the acid close-up holds once its events end
   const ACID_MEETS = 8;                   // H⁺ meetings shown per dose; any further ions the acid removes fade out of view
   const ACID_WAIT = 2.2;                  // the chemistry waits this long after acid lands, so H⁺ is seen arriving before anything dissolves
-  const INK = '#1d2433', DIM = '#5b6474', ACCENT = '#4152d9';
+  const INK_ON = '#1d2433';   // ink on a light object (a bubble, the white legend box): dark in both themes
+  let INK, DIM, ACCENT;
+  CanvasInk.watch(() => { INK = CanvasInk.ink(); DIM = CanvasInk.dim(); ACCENT = CanvasInk.accent(); });   // dark mode: assets/canvas-ink.js
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function info(k) {
@@ -426,7 +428,7 @@
             g.save(); g.globalAlpha = p.alpha; g.fillStyle = 'rgba(255,255,255,0.45)'; g.strokeStyle = '#5f97c2'; g.lineWidth = 2;
             g.beginPath(); g.arc(p.x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
             g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.ellipse(p.x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.14, -0.6, 0, Math.PI * 2); g.fill();
-            g.fillStyle = INK; g.font = '700 ' + Math.round(r * 0.72) + 'px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillStyle = INK_ON; g.font = '700 ' + Math.round(r * 0.72) + 'px IBM Plex Sans, Helvetica, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
             g.fillText('CO₂', p.x, y + 1); g.restore(); return;
           }
           if (hi(p)) { g.save(); g.globalAlpha = p.alpha; g.strokeStyle = ACCENT; g.lineWidth = 3.5; g.beginPath(); g.arc(p.x, y, R * sc2 + 5, 0, Math.PI * 2); g.stroke(); g.restore(); }
@@ -509,9 +511,9 @@
         const one = sc.legend.join('     '), wide = g.measureText(one).width > 300;
         const lines = wide ? sc.legend : [one], tw = Math.max(...lines.map(t => g.measureText(t).width)) + 28, th = 30 * lines.length + 8;
         const top = wide ? -WR + 52 : -WR + 26;
-        g.fillStyle = 'rgba(255,255,255,0.92)'; g.strokeStyle = INK; g.lineWidth = 2;
+        g.fillStyle = 'rgba(255,255,255,0.92)'; g.strokeStyle = INK_ON; g.lineWidth = 2;
         g.beginPath(); g.roundRect ? g.roundRect(-tw / 2, top, tw, th, 10) : g.rect(-tw / 2, top, tw, th); g.fill(); g.stroke();
-        g.fillStyle = INK; lines.forEach((t, i) => g.fillText(t, 0, top + 19 + 30 * i));
+        g.fillStyle = INK_ON; lines.forEach((t, i) => g.fillText(t, 0, top + 19 + 30 * i));
       }
       g.restore();
       if (o.caption !== false && sc.caption) {

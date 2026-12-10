@@ -138,7 +138,7 @@
 /* Q vs Ksp check */
 .qk{display:flex;flex-direction:column;gap:0.7rem;}
 .qk-head{display:flex;align-items:center;justify-content:center;gap:0.55rem;font-family:var(--font-mono);font-weight:700;font-size:2rem;line-height:1;}
-.qk-sym{display:inline-grid;place-items:center;width:1.5em;height:1.3em;border:2.5px solid var(--ink);border-radius:999px;background:#fff;font-size:0.95em;}
+.qk-sym{display:inline-grid;place-items:center;width:1.5em;height:1.3em;border:2.5px solid var(--ink);border-radius:999px;background:var(--tray);font-size:0.95em;}
 .qk-sym.lt{background:var(--sol-zone-lo);}
 .qk-sym.gt{background:var(--sol-zone-hi);}
 .qk-line{padding-top:1.9rem;}
@@ -292,7 +292,7 @@ body.learn-mode .sg-tools .mx-flow,body.learn-mode .sg-tools .mx-ghost,body.lear
 .chip-prompt{margin:0 0 0.6rem;font-size:1rem;line-height:1.45;color:var(--ink-soft);}
 .chip-opts{display:flex;flex-wrap:wrap;gap:0.45rem;}
 .chip-opt{font-size:0.95rem;padding:0.4rem 0.8rem;}
-.chip-opt[aria-pressed="true"]{background:var(--ink);color:#fff;transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.chip-opt[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
 .chip-card.is-revealed .chip-opt{cursor:default;}
 .chip-opt.is-right{background:#dff3e8;color:var(--ink);box-shadow:0 3px 0 var(--ink);transform:none;}
 .chip-opt.is-right::after{content:" ✓";font-weight:700;}
@@ -326,7 +326,7 @@ body.learn-mode .sg-tools .mx-flow,body.learn-mode .sg-tools .mx-ghost,body.lear
 .sol-guide .guide-layout{display:block;}
 .stage-dock-top{position:relative;z-index:5;}
 @media (min-width:861px){
-  body:not(.learn-mode) .part-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:0 1.8rem;align-items:stretch;}
+  body:not(.learn-mode) .part-body{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:0 1.8rem;align-items:stretch;}
   body:not(.learn-mode) .part-body .stage-dock{padding:1.4rem 0 1.4rem;}
   .sol-guide .brief-beat .brief-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem;max-width:none;}
 }
@@ -411,11 +411,11 @@ body:not(.learn-mode) .sol-guide .guide-part:nth-child(even) .part-body{backgrou
   .sg-steps-under .ws-line{grid-column:span 3;}
 }
 .sg-canvas{position:relative;width:100%;aspect-ratio:900 / 530;}
-.sg-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;}
+.sg-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
 .sg-canvas[hidden],.sg-html[hidden],.sg-tabs[hidden],.sg-buttons[hidden]{display:none;}
 .sg-tabs{display:flex;gap:0.4rem;flex-wrap:wrap;}
 .sg-tabs .btn{font-size:0.9rem;padding:0.35rem 0.8rem;}
-.sg-tabs .btn[aria-pressed="true"]{background:var(--ink);color:#fff;transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.sg-tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
 .sg-buttons{display:flex;flex-wrap:wrap;gap:0.5rem;}
 /* a table under the picture (3.2's original vs new), so the tools column keeps its height for the check and the ICE table */
 .sg-ro-under{flex:none;}
@@ -658,7 +658,7 @@ body.learn-mode .notice-ask{font-size:1.5rem;}
 .sg-full[hidden]{display:none;}
 body.learn-mode .sg-full{flex:none;align-self:flex-start;margin-top:0.4rem;}
 .career-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem;}
-.career-tile{padding:1rem 1.1rem;border:2px solid var(--ink);border-radius:var(--radius);background:#fff;box-shadow:0 4px 0 var(--ink);}
+.career-tile{padding:1rem 1.1rem;border:2px solid var(--ink);border-radius:var(--radius);background:var(--tray);box-shadow:0 4px 0 var(--ink);}
 .career-tile svg{display:block;margin-bottom:0.4rem;}
 .career-tile h3{margin:0 0 0.35rem;font-size:1.2rem;}
 .career-tile p{margin:0;}
@@ -669,7 +669,7 @@ body.learn-mode .sg-full{flex:none;align-self:flex-start;margin-top:0.4rem;}
 .sbx{margin-top:1rem;}
 .sbx-modes,.sbx-salts,.sbx-row{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;}
 .sbx-modes{margin-bottom:0.9rem;}
-.sbx-modes .btn[aria-pressed="true"],.sbx-salts .btn[aria-pressed="true"]{background:var(--ink);color:#fff;transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
+.sbx-modes .btn[aria-pressed="true"],.sbx-salts .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);transform:translateY(3px);box-shadow:0 0 0 var(--ink);}
 .sbx-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.2rem;align-items:start;}
 .sbx-main,.sbx-side{border:2px solid var(--ink);border-radius:var(--radius-lg);background:var(--tray);padding:1rem;box-shadow:var(--key-drop);}
 .sbx-main{display:flex;flex-direction:column;gap:0.8rem;}
@@ -691,3 +691,25 @@ body.learn-mode .sg-full{flex:none;align-self:flex-start;margin-top:0.4rem;}
 @media (max-width:900px){.sbx-grid{grid-template-columns:1fr;}.sbx-side{position:static;}}
 @media (max-width:620px){.sbx-mix{grid-template-columns:1fr;}.sbx-sol label{grid-template-columns:1fr auto;}.sbx-sol label input{grid-column:1 / -1;grid-row:2;}}
 
+
+/* ---------- Dark mode (assets/theme.js; teacher, 2026-12-08: every Guide has one) ----------
+   Shared tokens come from suite.css; the canvases follow assets/canvas-ink.js. Ion, acid, base and solid colours
+   never change. Panels match the Acids and Bases Guides (night lab). */
+:root[data-theme="dark"]{--sol-zone-lo:#1d3350;--sol-zone-hi:#3d2f17;}
+:root[data-theme="dark"] body:not(.learn-mode) .sol-guide .guide-part:nth-child(even) .brief-beat,
+:root[data-theme="dark"] body:not(.learn-mode) .sol-guide .guide-part:nth-child(even) .part-body{background:#12172a;}
+:root[data-theme="dark"] .sol-guide .guide-part:nth-child(even) .beat-drivers li{border-left-color:#3a4270;}
+:root[data-theme="dark"] .sg-steps-under .ws-lines,
+:root[data-theme="dark"] body.learn-mode .sg-tools .ws-lines{background:#141a2b;}
+:root[data-theme="dark"] .chip-opt.is-right,
+:root[data-theme="dark"] .chip-card.is-correct{background:#0f2a1b;}
+:root[data-theme="dark"] .chip-card.is-correct{border-color:#4fe08a;}
+:root[data-theme="dark"] .chip-card.is-incorrect,
+:root[data-theme="dark"] .chip-each .chip-opt.is-wrong{background:#33141c;}
+:root[data-theme="dark"] .chip-card.is-incorrect{border-color:#ff6b86;}
+:root[data-theme="dark"] .chip-card.is-correct .chip-opt.is-right,
+:root[data-theme="dark"] .chip-card.is-incorrect .chip-opt.is-right{background:var(--tray);}
+:root[data-theme="dark"] .ro-compare .rc-old>*{background:#14294a;}
+:root[data-theme="dark"] .ro-compare .rc-old th{color:#9cc7f5;box-shadow:inset 5px 0 0 #5c9ee6;}
+:root[data-theme="dark"] .ro-compare .rc-new>*{background:#3a1519;}
+:root[data-theme="dark"] .ro-compare .rc-new th{color:#ff9aa2;box-shadow:inset 5px 0 0 #ff6b78;}

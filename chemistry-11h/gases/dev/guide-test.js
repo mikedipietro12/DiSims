@@ -1,9 +1,9 @@
 /* Self-test for the Gas Chemistry Guide (guide.html). Run through
    dev/run.html?page=guide.html&test=guide-test.js&selftest (.claude/scripts/run-page.sh prints the PASS / FAIL lines).
    Checks every worked and practice answer against the class constants (R = 0.08206, K = °C + 273, 1 atm = 101.3 kPa),
-   that every scene draws at in-between states, that every section and tab loads, that question cards appear only in the
-   experiments and the four laws, that the experiment slider and Next step agree, and that presentation view reaches
-   every practice section. */
+   that every scene draws at in-between states, that every section and tab loads, that no teaching section has question
+   cards, that the experiments and the four laws (Part 5.3) work by hand and can be undone, that the laws' graphs take
+   any pair of axes, and that presentation view reaches every practice section. */
 (function () {
   'use strict';
   const out = [];
@@ -15,7 +15,9 @@
       ['83.1 kPa to atm', f3(83.1 / 101.3), '0.820'], ['83.1 kPa to mmHg', f3(83.1 / 101.3 * 760), '623'],
       ['745 mmHg', f3(745 / 760), '0.980'], ['2.50 atm', f3(2.5 * 101.3), '253'], ['98.1 kPa to mmHg', f3(98.1 / 101.3 * 760), '736'],
       ['R at STP', CH.fmt(22.4 / 273, 3, 'text'), '0.0821'],
-      ['Boyle demo 60 → 20 mL', [60, 45, 30, 20].map(v => (60 / v).toFixed(2)).join(' '), '1.00 1.33 2.00 3.00'],
+      ['Boyle demo 60 → 20 mL', window.GasLaws.LAWS.boyle.levels.map(v => window.GasLaws.LAWS.boyle.at(v).P.toFixed(2)).join(' '), '1.00 1.20 1.50 2.00 3.00'],
+      ['Boyle n', f3(window.GasLaws.LAWS.boyle.at(60).n), '0.00250'],
+      ['Avogadro demo', window.GasLaws.LAWS.avogadro.levels.map(n => window.GasLaws.LAWS.avogadro.at(n).V.toFixed(1)).join(' '), '11.2 22.4 33.6 44.8'],
       ['Charles demo', [273, 423].map(T => (0.1 * R * T).toFixed(2)).join(' '), '2.24 3.47'],
       ['Gay-Lussac demo', [250, 400].map(T => f3(0.4 * R * T / 10)).join(' '), '0.821 1.31'],
       ['diver', f3(3 * 2.5 / 1), '7.50'], ['freezer', f3(2 * 255 / 295), '1.73'], ['can', f3(152 * 358 / 293), '186'],
@@ -31,7 +33,8 @@
       ['He + Ar', f3(0.5 * R * 300 / 10) + ' / ' + f3(0.4 * 0.5 * R * 300 / 10), '1.23 / 0.492'],
       ['water example', f3(100.5 - 2.64) + ' / ' + f3(97.86 / 101.3 * 0.045 / (R * 295)) + ' / ' + f3(0.966 * 0.045 / (R * 295)), '97.9 / 0.00180 / 0.00180'],
       ['water your turn', f3(98.63 / 101.3 * 0.0625 / (R * 298)), '0.00249'],
-      ['u_rms', [[300, 28], [1200, 28], [300, 4], [300, 44], [300, 16]].map(([T, m]) => Math.round(GD.urms(T, m))).join(' '), '517 1034 1368 412 684']
+      ['u_rms', [[300, 28], [1200, 28], [300, 4], [300, 44], [300, 16]].map(([T, m]) => Math.round(GD.urms(T, m))).join(' '), '517 1034 1368 412 684'],
+      ['u_rms four curves', [[300, 16], [1200, 16], [1200, 4], [1200, 131.3]].map(([T, m]) => Math.round(GD.urms(T, m))).join(' '), '684 1368 2735 477']
     ];
     ans.forEach(([what, got, want]) => ok(got === want, 'answer ' + what + ': ' + got));
     ok(GD.VAP[22] === 2.64 && GD.VAP[25] === 3.17 && GD.VAP[18] === 2.06, 'vapour pressures match docs/reference/water-vapour-pressure.md');
@@ -44,16 +47,17 @@
       ['why', 2, (f, t, s) => GD.whyScene(g, 760, 340, f, t, s)],
       ['hits', 2, (f, t, s) => GD.hitsScene(g, 760, 320, f, t, s)], ['five', 5, (f, t, s) => GD.fiveScene(g, 760, 300, f, t, s)],
       ['limits', 3, (f, t, s) => GD.limitsScene(g, 760, 320, f, t, s)],
-      ...['boyle', 'charles', 'gay', 'avogadro'].map(k => ['law ' + k, 4, (f, t, s) => GD.lawScene(g, 760, 390, f, t, s, k)]),
+      ['together', 4, (f) => window.GasLaws.together(g, 760, window.GasLaws.TOGETHER_H, f)],
       ['stp', 1, (f, t, s) => GD.stpScene(g, 760, 330, f, t, s)],
       ...['bag', 'diver', 'freezer', 'can', 'weather'].map(k => ['stack ' + k, 5, (f, t, s) => GD.stackScene(g, 760, 290, f, t, s, { pic: k, consts: ['n'], result: k === 'bag' ? 'P₁V₁ = P₂V₂' : ['V₁', 'V₂', 'T₁', 'T₂'] })]),
       ['given', 1, (f, t, s) => GD.givenScene(g, 760, 320, f, t, s, { vars: [['P', '1 atm', null, 0.5], ['V', '1 L', null, 0.5], ['T', '1 K', null, 0.5], ['n', '?', '1 mol', 0.5]] })],
       ['mix', 1, (f, t, s) => GD.mixScene(g, 760, 300, f, t, s, { N2: 12, O2: Math.round(f * 6), Ar: 2 }, { hi: 'O2' })],
       ['real', 1, (f, t, s) => GD.realScene(g, 760, 340, f, t, s)],
-      ['water collect', 3, (f, t, s) => GD.waterScene(g, 760, 350, f, t, s, 'collect')], ['water temp', 1, (f, t, s) => GD.waterScene(g, 760, 350, f, t, s, 'temp', { T: 15 + Math.round(f * 15) })],
-      ['levels', 1, (f, t, s) => GD.levelsScene(g, 760, 360, f, t, s)], ['kmt', 4, (f, t, s) => GD.kmtScene(g, 760, 360, f, t, s)],
+      ['water collect', 3, (f, t, s) => GD.waterScene(g, 760, 350, f, t, s, 'collect')], ['water temp', 1, (f, t, s) => GD.waterScene(g, 760, 430, f, t, s, 'temp', { T: 15 + Math.round(f * 15) })],
+      ['levels', 3, (f, t, s) => GD.levelsScene(g, 760, 440, f, t, s)], ['propane', 3, (f, t, s) => GD.propaneScene(g, 760, 275, f, t, s)], ['airbag', 3, (f, t, s) => GD.airbagScene(g, 760, 275, f, t, s)], ['kmt', 4, (f, t, s) => GD.kmtScene(g, 760, 360, f, t, s)],
+      ['marks', 3, (f) => GD.marksScene(g, 760, 340, f)], ['energy', 1, (f, t, s) => GD.energyScene(g, 760, GD.KE.H, t, s, GD.KE.min + f * (GD.KE.max - GD.KE.min))],
       ['speed', 3, (f, t, s) => GD.speedScene(g, 760, 340, f, t, s, [{ g: 'CO2', T: 300 }, { g: 'N2', T: 300 }, { g: 'He', T: 300 }], { vmax: 3000 })],
-      ['kmt laws', 4, (f, t, s) => GD.kmtLawsScene(g, 760, 360, f, t, s)], ['deviation', 2, (f, t, s) => GD.deviationScene(g, 760, 310, f, t, s)]
+      ['deviation', 2, (f, t, s) => GD.deviationScene(g, 760, 310, f, t, s)]
     ];
     scenes.forEach(([name, max, draw]) => {
       let err = null, at = null; const s = GD.state();
@@ -113,59 +117,136 @@
         });
       } catch (e) { ok(false, 'loads ' + id + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]); }
     });
-    // question cards only where the plan asks: guess the graph (teacher, 2026-12-07: the experiments are simulation only;
-    // their questions are on the Name the variables tab)
-    const withCards = id => /^p3-(boyle|charles|gay|avogadro)$/.test(id);
+    // no question cards on any teaching section (teacher, 2026-12-08: the experiments and the four laws are simulation only)
+    const withCards = () => false;
     ids.filter(id => prac.indexOf(id) < 0).forEach(id => {
       AB.apply(document.getElementById(id), true);
       const n = document.querySelectorAll('#stage .ab-card').length;
       ok(withCards(id) ? n > 0 : n === 0, id + ': ' + (withCards(id) ? n + ' prediction card(s)' : 'no question cards'));
     });
     // presentation view: no sentences on the teaching stages (only cards, controls, equations and the step bar)
-    // the experiments (GasLab): the students' pump, knob and slider, Next step and the readings all agree
+    // the experiments (GasLab): discovery only (teacher, 2026-12-08): the rig and nothing else on the stage, and every
+    // change can be undone: the release valve (A, C), the knob back down (B, D), the air valve (E)
     (function () {
-      const run = (secs) => { const E = AB.cur().exp, c = AB.cur().canvases[0]; for (let i = 0; i < secs * 60; i++) { c.g.setTransform(2, 0, 0, 2, 0, 0); c.draw(c.g, c.w, c.h, i / 60, 1 / 60); } return E; };
-      const rows = E => [...E.tbl.tBodies[0].rows].filter(r => !r.classList.contains('is-blank')).length;
-      const pumpOnce = (R, up, down) => { const G = window.GasLab.pumpGeo(R.kind === 'E' ? 668 : 640, R.S.hp);
-        R.down(R.kind === 'E' ? 668 : 640, G.handleY); R.move(0, G.handleY + up); run(0.1); R.move(0, G.handleY + down); run(0.1); R.up(); run(1.6); };
+      const run = (secs) => { const c = AB.cur().canvases[0]; for (let i = 0; i < secs * 60; i++) { c.g.setTransform(2, 0, 0, 2, 0, 0); c.draw(c.g, c.w, c.h, i / 60, 1 / 60); } };
+      const bare = k => { const st = document.getElementById('stage'), sec = AB.cur().sec;
+        ok(!st.querySelector('.ab-card, .gas-table, .gas-ctl, input[type=range]') && st.querySelectorAll('button.gas-reveal').length === 1 && !(sec && sec.tabs) && !AB.cur().exp.steps,
+          'experiment ' + k + ': only the simulation (no readings, slider, Next step, questions or tabs)'); };
+      const pumpOnce = (R, up, down) => { const G = window.GasLab.pumpGeo(640, R.S.hp);
+        R.down(640, G.handleY); R.move(0, G.handleY + up); run(0.1); R.move(0, G.handleY + down); run(0.1); R.up(); run(1.6); };
+      // a valve: find it by its hit area and click it
+      const valve = R => { for (let y = 20; y < 360; y += 2) for (let x = 20; x < 740; x += 2) { R.S.hover = ''; R.move(x, y); if (R.S.hover === 'valve') return [x, y]; } return null; };
       AB.apply(document.getElementById('p2-expA'), true);
-      let E = AB.cur().exp, R = E.rig;
-      ok(document.querySelectorAll('#stage .ab-card').length === 0, 'experiment A: no question on the stage, only the simulation');
-      ok(rows(E) === 1 && E.steps.index === 0 && R.S.n === 4, 'experiment A: one reading and 4 particles at the start');
+      let R = AB.cur().exp.rig; bare('A');
+      ok(R.S.n === 4, 'experiment A: 4 strokes of gas (16 particles) at the start');
+      const ex = AB.cur().exp, cvA = AB.cur().canvases[0];
+      ok(!R.tiles && cvA.h === window.GasLab.H_BARE && /Show variables/.test(ex.btn.textContent), 'experiment A: the variable tiles start hidden, the picture cropped under the bench');
+      ex.btn.click(); run(0.1);
+      ok(R.tiles && cvA.h === window.GasLab.H && cvA.cv.height === 2 * window.GasLab.H && ex.btn.parentNode === cvA.cv.parentNode && /Hide variables/.test(ex.btn.textContent), 'experiment A: Show variables brings in the tiles and grows the picture');
+      ex.btn.click();
+      ok(!R.tiles && cvA.h === window.GasLab.H_BARE, 'experiment A: Hide variables hides them again');
       for (let i = 0; i < 4; i++) { pumpOnce(R, 0, 130); pumpOnce(R, 0, -130); }
-      ok(R.S.n === 8 && E.steps.index === 1 && rows(E) === 2 && /2\.00 atm/.test(E.tbl.textContent), 'experiment A: four strokes of the pump handle give 8 particles, 2.00 atm, Next step 1 and two readings (' + R.S.n + ' particles)');
-      ok(Math.abs(R.S.needle - 2) < 0.02, 'experiment A: the gauge needle settles on 2 atm (' + R.S.needle.toFixed(3) + ')');
-      E.rng.value = 12; E.rng.dispatchEvent(new Event('input')); run(12);
-      ok(R.S.n === 12 && E.steps.index === 2 && rows(E) === 3 && /3\.00 atm/.test(E.tbl.textContent) && !R.busy, 'experiment A: the slider to 12 particles runs the pump to 12, Next step 2, three readings');
-      E.steps.back(); run(6);
-      ok(R.S.n === 8 && +E.rng.value === 8 && rows(E) === 3 && E.steps.index === 1, 'experiment A: Back lets gas out through the valve to 8 particles; the slider follows and the readings taken stay');
+      ok(R.S.n === 8 && Math.abs(R.S.needle - 2) < 0.02, 'experiment A: four strokes of the pump handle give 8 strokes of gas (32 particles) and the sensor settles on 2 atm (' + R.S.n + ', ' + R.S.needle.toFixed(3) + ')');
+      for (let i = 0; i < 6; i++) { pumpOnce(R, 0, 130); pumpOnce(R, 0, -130); }
+      ok(R.S.n === 12, 'experiment A: the pump stops adding at 48 particles, 3 atm (' + R.S.n + ')');
+      let v = valve(R); ok(!!v, 'experiment A: the release valve can be found and clicked');
+      R.down(...v); R.up(); run(0.7); R.down(...v); R.up(); const mid = R.S.n; run(2);
+      ok(mid < 12 && mid > 4 && R.S.n === mid && !R.S.valve, 'experiment A: the release valve lets gas out while open and stops when clicked again (' + mid + ' strokes)');
+      R.down(...v); R.up(); run(6);
+      ok(R.S.n === 4 && !R.S.valve && Math.abs(R.S.needle - 1) < 0.02, 'experiment A: left open, the valve lets gas out until 1 atm, then closes');
       const cx = R.S.n; R.down(640, 250); run(3);
-      ok(R.S.n === cx + 1, 'experiment A: a click on the pump is one stroke, one more particle');
-      // B: the knob heats the gas a little at a time
+      ok(R.S.n === cx + 1, 'experiment A: a click on the pump is one stroke, four more particles');
+      // B: the knob heats the gas a little at a time, and turned back down cools it
       AB.apply(document.getElementById('p2-expB'), true);
-      E = AB.cur().exp; R = E.rig; run(0.2);
+      R = AB.cur().exp.rig; bare('B'); run(0.2);
       const kn = R.S.kn; R.down(kn.x - 10, kn.y + 10); R.move(kn.x, kn.y - 20); R.move(kn.x + 10, kn.y + 14); R.up(); run(0.5);
       const midT = R.S.T; run(8);
-      ok(R.S.knob === 1 && midT > 210 && midT < 590 && R.S.T === 600 && E.steps.index === 2 && rows(E) === 3, 'experiment B: the knob turned all the way warms the gas to 600 K over time (' + Math.round(midT) + ' K after half a second), three readings');
-      E.steps.back(); run(8);
-      ok(R.S.T === 400 && Math.abs(R.model().P - 2) < 1e-9 && E.steps.index === 1, 'experiment B: Back turns the knob down to 400 K, 2.00 atm');
-      // C: the balloon grows with each stroke, the air outside bounces off it
+      ok(R.S.knob === 1 && midT > 210 && midT < 590 && R.S.T === 600 && Math.abs(R.model().P - 3) < 1e-9, 'experiment B: the knob turned all the way warms the gas to 600 K over time (' + Math.round(midT) + ' K after half a second), 3 atm');
+      R.down(kn.x + 10, kn.y + 14); R.move(kn.x, kn.y - 20); R.move(kn.x - 10, kn.y + 10); R.up(); run(8);
+      ok(R.S.T === 200 && Math.abs(R.model().P - 1) < 1e-9, 'experiment B: the knob turned back down cools the gas to 200 K, 1 atm (' + Math.round(R.S.T) + ' K)');
+      // C: the balloon grows with each stroke and shrinks through the release valve
       AB.apply(document.getElementById('p2-expC'), true);
-      E = AB.cur().exp; R = E.rig; run(0.5); const r0 = R.S.r;
-      E.steps.all(); run(12);
-      ok(R.S.n === 12 && Math.abs(R.model().V - 3) < 1e-9 && R.S.r > 1.6 * r0 && rows(E) === 3, 'experiment C: Show all pumps to 12 particles, 3 units, and the balloon grows (' + r0.toFixed(0) + ' to ' + R.S.r.toFixed(0) + ' px)');
-      // D, E
+      R = AB.cur().exp.rig; bare('C'); run(0.5); const r0 = R.S.r;
+      for (let i = 0; i < 8; i++) { pumpOnce(R, 0, 130); pumpOnce(R, 0, -130); }
+      run(2);
+      ok(R.S.n === 12 && Math.abs(R.model().V - 3) < 1e-9 && R.S.r > 1.6 * r0, 'experiment C: pumping to 48 particles gives 3 units, and the balloon grows (' + r0.toFixed(0) + ' to ' + R.S.r.toFixed(0) + ' px)');
+      v = valve(R); ok(!!v, 'experiment C: the release valve can be found');
+      if (v) { R.down(...v); R.up(); run(6); }
+      ok(R.S.n === 4 && Math.abs(R.model().V - 1) < 1e-9 && !R.S.valve, 'experiment C: the release valve lets the balloon back down to 1 unit');
+      // D: up and back down
       AB.apply(document.getElementById('p2-expD'), true);
-      E = AB.cur().exp; R = E.rig; E.steps.next(); run(8);
-      ok(R.S.T === 400 && Math.abs(R.model().V - 2) < 1e-9 && E.steps.index === 1, 'experiment D: Next step heats the balloon to 400 K, 2 units');
+      R = AB.cur().exp.rig; bare('D'); R.setValue(400); run(8);
+      ok(R.S.T === 400 && Math.abs(R.model().V - 2) < 1e-9, 'experiment D: heating the balloon to 400 K gives 2 units');
+      // E: the electric pump's on / off button, then the air valve lets the room air back in
       AB.apply(document.getElementById('p2-expE'), true);
-      E = AB.cur().exp; R = E.rig; run(0.2);
-      for (let i = 0; i < 6; i++) { pumpOnce(R, 0, -130); pumpOnce(R, 0, 130); }
-      ok(R.S.nAir === 6 && E.steps.index === 1 && /0\.50 atm/.test(E.tbl.textContent) && Math.abs(R.model().V - 2) < 1e-9, 'experiment E: six strokes of the vacuum pump leave 6 particles of air, 0.50 atm, 2 units (' + R.S.nAir + ')');
-      E.steps.next(); run(10);
-      ok(R.S.nAir === 4 && E.steps.index === 2 && rows(E) === 3, 'experiment E: Next step pumps on to 0.33 atm');
-      E.steps.reset(); run(10);
-      ok(R.S.nAir === 12 && Math.abs(R.S.needle - 1) < 0.02, 'experiment E: back to the start lets the air back into the jar, 1.00 atm');
+      R = AB.cur().exp.rig; bare('E'); run(0.2);
+      const pw = R.S.pw; R.down(pw.x, pw.y); R.up(); run(0.6 * 6 + 0.1); R.down(pw.x, pw.y); R.up(); const nOff = R.S.nAir; run(2);
+      ok(nOff < 12 && nOff > 4 && R.S.nAir === nOff && !R.S.motor, 'experiment E: the pump pulls air out while on and stops when turned off (' + nOff + ' strokes of air left)');
+      R.down(pw.x, pw.y); R.up(); run(10);
+      ok(R.S.nAir === 4 && R.S.motor && Math.abs(R.model().V - 3) < 1e-9, 'experiment E: left on, the pump stops taking air at 0.33 atm, 3 units (' + R.S.nAir + ')');
+      R.down(pw.x, pw.y); R.up();
+      v = valve(R); ok(!!v, 'experiment E: the air valve can be found');
+      if (v) { R.down(...v); R.up(); run(6); }
+      ok(R.S.nAir === 12 && Math.abs(R.S.needle - 1) < 0.02 && !R.S.valve, 'experiment E: the air valve lets the air back into the chamber, 1.00 atm, then closes');
+    })();
+    // Part 3: the four laws, worked by hand one reading at a time; the students pick the graph's axes (teacher, 2026-12-08)
+    (function () {
+      const LAWS = window.GasLaws.LAWS;
+      const run = secs => { const c = AB.cur().canvases[0]; for (let i = 0; i < secs * 60; i++) { c.g.setTransform(2, 0, 0, 2, 0, 0); c.draw(c.g, c.w, c.h, i / 60, 1 / 60); } };
+      [['boyle', 'V', 'P'], ['charles', 'T', 'V'], ['gay', 'T', 'P'], ['avogadro', 'n', 'V']].forEach(([k, ind, dep]) => {
+        AB.apply(document.getElementById('p3-' + k), true);
+        const cur = AB.cur(), R = cur.law, st = document.getElementById('stage');
+        ok(!!R && !st.querySelector('.ab-card') && cur.steps && cur.steps.length === 1, k + ': the rig, no question cards, and Next step shows only the equation');
+        const fwd = st.querySelector('.gas-law-move .btn.primary'), back = st.querySelector('.gas-law-move .btn:not(.primary)');
+        run(0.1);
+        ok(back.disabled && !fwd.disabled && R.readings().length === 1 && !R.S.ax.x && !R.S.ax.y, k + ': starts at the first reading with both axes empty');
+        for (let i = 1; i < R.N; i++) { fwd.click(); run(1.2); }
+        const rd = R.readings(), L = LAWS[k];
+        ok(rd.length === R.N && fwd.disabled && rd.every((v, i) => Math.abs(v[ind] - L.levels[i]) < 1e-9), k + ': ' + R.N + ' readings, one per step (' + rd.map(v => +v[ind].toFixed(3)).join(', ') + ')');
+        const vs = rd.map(v => v[dep]), con = ['P', 'V', 'T', 'n'].filter(s => s !== ind && s !== dep);
+        ok(con.every(s => rd.every(v => Math.abs(v[s] - rd[0][s]) < 1e-12)) && vs.every((v, i) => !i || v > vs[i - 1]),
+          k + ': ' + dep + ' changes with ' + ind + ' and ' + con.join(', ') + ' stay constant');
+        // the axes: click the axis label on the graph, then pick from its menu (no axis rows under the picture)
+        const AX = cur.axes, pick = (w, sym) => { AX.btn[w].click(); const it = AX.menu.querySelector('[data-sym="' + sym + '"]'); const shown = !AX.menu.hidden && AX.menu.children.length === 4; it.click(); return shown; };
+        ok(!st.querySelector('.gas-law-axis') && AX.btn.x.closest('.ab-canvas-wrap') === cur.canvases[0].cv.parentNode && AX.menu.hidden, k + ': the axis buttons sit on the picture, menu closed');
+        const shownX = pick('x', ind), shownY = pick('y', dep); run(0.1);
+        ok(shownX && shownY && AX.menu.hidden && R.S.ax.x === ind && R.S.ax.y === dep && /pressure|volume|temperature|amount/.test(AX.btn.x.getAttribute('aria-label')), k + ': ' + dep + ' against ' + ind + ' picked from the axis menus');
+        AX.btn.y.click(); const onY = AX.menu.querySelector('.is-on'); AX.btn.y.click();
+        ok(onY && onY.dataset.sym === dep && AX.menu.hidden, k + ': the menu marks the variable on that axis, and the label closes it again');
+        pick('y', ind); run(0.1);
+        ok(R.S.ax.y === ind && R.S.ax.x === dep, k + ': the same variable on the other axis swaps them');
+        pick('x', con[0]); run(0.1);
+        ok(R.S.ax.x === con[0] && /against/.test(cur.canvases[0].cv.getAttribute('aria-label')), k + ': a constant variable can go on an axis too (' + R.S.ax.y + ' against ' + con[0] + ')');
+        back.click(); run(1.2); st.querySelector('.gas-law-clear').click(); run(0.1);
+        ok(R.level() === R.N - 2 && R.readings().length === 1, k + ': back one step, then Clear graph keeps only the reading we are at');
+      });
+      // the hands: the syringe's thumb press drags to the next mark; the knob turns to the next step; a click on the tank adds gas
+      AB.apply(document.getElementById('p3-boyle'), true);
+      let R = AB.cur().law; run(0.1);
+      let px = null; for (let x = 200; x < 480 && px == null; x += 2) { R.S.hover = ''; R.move(x, 114); if (R.S.hover === 'press') px = x; }
+      ok(px != null, 'boyle: the thumb press can be grabbed');
+      if (px != null) { R.down(px + 10, 114); R.move(px + 10 - 3.2 * 20, 114); R.up(); run(2); }
+      ok(R.level() === 2 && Math.abs(R.vars().V - 40) < 1e-9, 'boyle: dragging the plunger in by 20 mL goes to 40 mL (' + R.vars().V.toFixed(1) + ' mL)');
+      AB.apply(document.getElementById('p3-charles'), true);
+      R = AB.cur().law; run(0.1);
+      const kn = R.hit.knob;
+      ok(!!kn, 'charles: the hot plate knob is drawn');
+      R.down(kn.x, kn.y - 10); R.move(kn.x + 20, kn.y + 20); run(0.1); const top = R.level(); R.move(kn.x - 20, kn.y + 20); R.up(); run(4);
+      ok(top === R.N - 1 && R.level() === 0 && R.vars().T === 273, 'charles: the knob turned all the way up goes to 423 K, and back down to 273 K');
+      AB.apply(document.getElementById('p3-avogadro'), true);
+      R = AB.cur().law; run(0.1); R.down(60, 220); R.up(); run(1.2);
+      ok(R.level() === 1 && Math.abs(R.vars().n - 1) < 1e-9, 'avogadro: a click on the tank adds 0.50 mol');
+    })();
+    // Part 2 around the experiments: the table to copy before them, the five rigs running on their own after them
+    AB.apply(document.getElementById('p2-task'), true);
+    ok(AB.cur().canvases.length === 1 && !document.querySelector('#stage .ab-card'), 'p2-task: the table to copy, no questions');
+    AB.apply(document.getElementById('p2-summary'), true);
+    (function () {
+      const c = AB.cur().canvases[0];
+      ok(!!c && c.h === window.GasLab.SUM_H, 'p2-summary: one picture, ' + window.GasLab.SUM_H + ' tall');
+      let err = null; try { for (let i = 0; i < 12 * 60; i++) { c.g.setTransform(2, 0, 0, 2, 0, 0); c.draw(c.g, c.w, c.h, i / 60, 1 / 60); } } catch (e) { err = e; }
+      ok(!err, 'p2-summary: the five rigs run back and forth for 12 seconds' + (err ? ' (' + err.message + ')' : ''));
+      ok(/A, adding gas to a rigid flask: n independent, P dependent/.test(c.cv.getAttribute('aria-label')), 'p2-summary: the picture names each experiment\'s variables');
     })();
     // Part 6: adding gases updates the sum
     AB.apply(document.getElementById('p6-add'), true);
@@ -175,6 +256,34 @@
       ok(/0\.10 atm \+ 0\.05 atm = <b>0\.15 atm/.test(sum.innerHTML), 'partial pressures: 2 N₂ and 1 O₂ give 0.10 + 0.05 = 0.15 atm (' + sum.textContent + ')');
       AB.cur().steps.all();
       ok(/1\.00 atm/.test(sum.textContent) && AB.cur().mix.Ar === 2, 'partial pressures: Next step makes air, 1.00 atm');
+    })();
+    // Part 8: the energy curve keeps its area, and the slider and a drag both set the temperature
+    AB.apply(document.getElementById('p8-energy'), true);
+    (function () {
+      const KE = GD.KE, E = AB.cur().energy, c = AB.cur().canvases[0];
+      const area = kT => { let s = 0; for (let x = 0.005; x < KE.Emax; x += 0.01) s += KE.pdf(x, kT) * 0.01; return s; };
+      ok([KE.min, KE.start, KE.max].every(k => Math.abs(area(k) - 1) < 0.01), 'energy curve: the same area at every temperature');
+      ok(KE.mu(KE.max) > KE.mu(KE.min) && KE.pdf(KE.mu(KE.max), KE.max) < KE.pdf(KE.mu(KE.min), KE.min) * 0.5, 'energy curve: hotter moves the average right and lowers the peak');
+      E.rng.value = 0; E.rng.dispatchEvent(new Event('input'));
+      ok(Math.abs(E.o.kT - KE.min) < 1e-9, 'energy: the slider all the way left is the coldest');
+      const r = c.cv.getBoundingClientRect(), ev = (type, px) => c.cv.dispatchEvent(new PointerEvent(type, { clientX: r.left + px / c.w * r.width, clientY: r.top + 150 / c.h * r.height, pointerId: 1, bubbles: true }));
+      ev('pointerdown', 200); ev('pointermove', 400); ev('pointerup', 400);
+      ok(E.o.kT > KE.min + 0.2 && +E.rng.value > 0, 'energy: dragging the curve right makes it hotter and moves the slider (' + E.o.kT.toFixed(2) + ')');
+      let err = null; try { for (let i = 0; i < 120; i++) { c.g.setTransform(2, 0, 0, 2, 0, 0); c.draw(c.g, c.w, c.h, i / 60, 1 / 60); } } catch (e) { err = e; }
+      ok(!err, 'energy: the molecules run under the curve' + (err ? ' (' + err.message + ')' : ''));
+    })();
+    // Part 8 u_rms: the sliders set T and M, the letters grow with their values, and u_rms is worked out from them
+    AB.apply(document.getElementById('p8-urms'), true);
+    (function () {
+      const U = AB.cur().urms, fs = k => parseFloat(U.eq.querySelector('[data-v="' + k + '"]').style.fontSize);
+      const stp = AB.cur().steps; ok(!!stp && stp.length === 4, 'u_rms: the four curves come in on four Next steps');
+      ok(/684 m\/s/.test(U.out.textContent), 'u_rms: CH₄ at 300 K starts at 684 m/s (' + U.out.textContent + ')');
+      const t0 = fs('T'), u0 = fs('u');
+      U.T.value = 1200; U.T.dispatchEvent(new Event('input'));
+      ok(/1368 m\/s/.test(U.out.textContent) && fs('T') > t0 && fs('u') > u0, 'u_rms: 4 × T gives 2 × u_rms, 1368 m/s, and T and u_rms grow');
+      const m0 = fs('M'), u1 = fs('u');
+      U.M.value = 131.3; U.M.dispatchEvent(new Event('input'));
+      ok(/477 m\/s/.test(U.out.textContent) && fs('M') > m0 && fs('u') < u1, 'u_rms: Xe at 1200 K is 477 m/s; M grows and u_rms shrinks');
     })();
     // the practice checks itself
     AB.apply(document.getElementById('p4-turn'), true);

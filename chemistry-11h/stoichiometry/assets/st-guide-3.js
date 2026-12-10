@@ -47,7 +47,7 @@
         const on = i >= 0 ? o.lines[i].blue || [] : [];
         q.querySelectorAll('[data-co]').forEach(b => b.classList.toggle('is-on', on.indexOf(b.dataset.co) >= 0));
       } });
-      const pc = K.canvas(o.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / (o.slow || 1)); o.draw(g, W, H, a.f, t); }, () => K.tap(a), o.aria, o.w, head);
+      const pc = K.canvas(o.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / (o.slow || 1)); o.draw(g, W, H, a.f, t); }, null, o.aria, o.w, head);
       pc.cv.parentNode.classList.add('st-bd-pic', 'st-ex-pic');
       return a;
     }
@@ -75,7 +75,7 @@
       let a = null;
       if (o.pic) {
         a = K.anim();
-        const d = o.pic.draw, pc = K.canvas(d.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / 1.6); d(g, W, H, a.f, t); }, () => K.tap(a), o.pic.aria, d.w, head);
+        const d = o.pic.draw, pc = K.canvas(d.h, (g, W, H, t, dt) => { K.stepAnim(a, dt / 1.6); d(g, W, H, a.f, t); }, null, o.pic.aria, d.w, head);
         pc.cv.parentNode.classList.add('st-bd-pic');
       }
       const picAt = s => o.pic ? o.pic.at.reduce((v, [n, st]) => s >= n ? st : v, 0) : 0;
@@ -448,7 +448,7 @@
             const done = !canReact() && !moving();
             reveal = done ? Math.min(1, reveal + sp) : Math.max(0, reveal - sp * 2);
             MX.draw(g, W, H, { mols: free(), evs: evs.filter(e => e.k < 1), drag, hover, reveal: ease(reveal), left: free('O2').concat(free('H2')), out: 'H₂' }, t);
-          }, () => {}, '');
+          }, null, '');
           const cv = c.cv;
           cv.style.touchAction = 'none';
           cv.addEventListener('pointerdown', e => {

@@ -56,14 +56,13 @@
       eq: [['HF', 0, null, 'acid'], ['  +  ', 0], ['H₂O', 0, null, 'base'], ['   ⇌   ', -1], ['F⁻', 1, 'anion', 'base'], ['  +  ', 1], ['H₃O⁺', 1, 'acid', 'acid']] }
   };
   // A picture moves between numbered states. pos eases toward the target at one state per MOVE seconds,
-  // passing through the states in between. A tap on the picture finishes a move, or replays the last one.
+  // passing through the states in between. Only the steps move it: a click on the picture does nothing (user, 2026-12-09).
   const MOVE = 1.6;
   function anim() { return { f: 0, target: 0, from: 0 }; }
   function stepAnim(a, dt) {
     if (a.f === a.target) return;
     const d = dt / MOVE; a.f = a.target > a.f ? Math.min(a.target, a.f + d) : Math.max(a.target, a.f - d);
   }
-  function tap(a) { if (a.f !== a.target) a.f = a.target; else if (a.target > 0) a.f = Math.max(0, a.target - 1); else { a.f = 0; a.target = 1; } }
   // Next step drives the picture: the newest line that names a state wins; `tags` lines label acid and base
   // o: more stepper options, e.g. { reserve: true } (Chemistry 11H Unit 4: the picture keeps its size as equations appear)
   function steps(lines, a, o) {
@@ -108,7 +107,7 @@
     const a = anim(); cur.anim = a;
     if (q) left.appendChild(el('div', 'ab-calc-q', q));
     const rig = el('div', 'ab-mixrig'); left.appendChild(rig);
-    const c = canvas(230, (g, W, H, t, dt) => { stepAnim(a, dt); A.mixScene(g, W, H, spec, a.f, t); }, () => tap(a),
+    const c = canvas(230, (g, W, H, t, dt) => { stepAnim(a, dt); A.mixScene(g, W, H, spec, a.f, t); }, null,
       spec.acid.vol + ' mL of ' + spec.acid.title + ' and ' + spec.base.vol + ' mL of ' + spec.base.title + ' are poured together; H₃O⁺ and OH⁻ react in pairs to make water.');
     rig.appendChild(c.cv.parentNode);
     const fr = A.MIX_COLS(W), cols = el('div', 'ab-mixcols');
@@ -154,13 +153,15 @@
   // ---------- stage pieces ----------
   const W = 760;                                       // logical canvas width; heights per scene
   // w: the picture's logical width (760 by default); host: where it goes (the left column by default)
+  // onTap: only for a picture that is itself something to click (a lens, a well, the titration rig); otherwise null,
+  // and a click on the picture does nothing (user, 2026-12-09: clicks on the stage never advance anything)
   function canvas(h, draw, onTap, aria, w, host) {
     const wrap = el('div', 'ab-canvas-wrap');
     const cv = el('canvas', 'ab-canvas'); cv.width = (w || W) * 2; cv.height = h * 2; cv.setAttribute('role', 'img');
     if (aria) cv.setAttribute('aria-label', aria);
     wrap.appendChild(cv); (host || left).appendChild(wrap);
     const c = { cv, g: cv.getContext('2d'), h, w: w || W, draw, t0: performance.now() };
-    cv.addEventListener('click', e => { if (onTap) onTap(e); else c.t0 = performance.now(); });
+    if (onTap) { cv.classList.add('is-tap'); cv.addEventListener('click', onTap); }
     cur.canvases.push(c);
     return c;
   }
@@ -170,7 +171,7 @@
     const sw = el('div', 'ab-switch-row'); top.appendChild(sw);
     UI.modelSwitch(sw, model, m => { model = m; });
     canvas(h || 330, (g, W, H, t, dt) => { stepAnim(a, dt); A.transfer(g, W, H, T[key], A.ease(A.clamp(a.f, 0, 1)), model, t, { tags: cur.tags, cloud: o && o.cloud }); },
-      () => tap(a), 'Proton transfer: ' + T[key].eq.map(e => e[0]).join(''));
+      null, 'Proton transfer: ' + T[key].eq.map(e => e[0]).join(''));
     return a;
   }
   const sub = x => x.replace(/₂/g, '<sub>2</sub>').replace(/₃/g, '<sub>3</sub>').replace(/₄/g, '<sub>4</sub>').replace(/⁺/g, '<sup>+</sup>').replace(/⁻/g, '<sup>−</sup>').replace(/²⁺/g, '<sup>2+</sup>');
@@ -267,7 +268,7 @@
           const a = anim(); cur.anim = a;
           const sw = el('div', 'ab-switch-row'); top.appendChild(sw);
           UI.modelSwitch(sw, model, m => { model = m; });
-          canvas(400, (g, W, H, t, dt) => { stepAnim(a, dt); A.dissolve(g, W, H, tab, a.f, model, t); }, () => tap(a),
+          canvas(400, (g, W, H, t, dt) => { stepAnim(a, dt); A.dissolve(g, W, H, tab, a.f, model, t); }, null,
             tab === 'acid' ? 'An HCl molecule in water. The H–Cl bond breaks, its electron pair stays on Cl, and H⁺ and Cl⁻ move apart.'
               : 'NaOH in water. Its Na⁺ and OH⁻ ions move apart.');
           steps([{ state: 0 }, { state: 1 }], a);
@@ -281,7 +282,7 @@
       load(tab) {
         if (tab === 'balance') {
           const a = anim(); cur.anim = a;
-          canvas(330, (g, W, H, t, dt) => { stepAnim(a, dt); A.tokens(g, W, H, NEUT, a.f, { arrowX: 410, questionUntil: 1 }); }, () => tap(a),
+          canvas(330, (g, W, H, t, dt) => { stepAnim(a, dt); A.tokens(g, W, H, NEUT, a.f, { arrowX: 410, questionUntil: 1 }); }, null,
             'Neutralization of HNO₃ with Sr(OH)₂, shown as ions');
           const L = '2 HNO<sub>3</sub> + Sr(OH)<sub>2</sub>';
           steps([
@@ -302,7 +303,7 @@
         const a = anim(); cur.anim = a;
         const sw = el('div', 'ab-switch-row'); top.appendChild(sw);
         UI.modelSwitch(sw, model, m => { model = m; });
-        canvas(330, (g, W, H, t, dt) => { stepAnim(a, dt); A.protonStory(g, W, H, T.h3o, a.f, model, t); }, () => tap(a),
+        canvas(330, (g, W, H, t, dt) => { stepAnim(a, dt); A.protonStory(g, W, H, T.h3o, a.f, model, t); }, null,
           'HCl beside a water molecule. The H–Cl bond breaks and its electron pair stays on Cl. Close up, the H⁺ is only a nucleus: a single proton, vibrating, with no electron around it. The same proton then bonds to a lone pair on water, making H₃O⁺.');
         steps([
           { state: 0, eqn: 'HCl(g) + H<sub>2</sub>O(l)' },
@@ -332,12 +333,12 @@
             });
             const P = A.pal(); g.strokeStyle = P.dark ? '#26304d' : '#e3e7ee'; g.lineWidth = 1.5;
             g.beginPath(); g.moveTo(14, RH); g.lineTo(W - 14, RH); g.stroke();
-          }, () => tap(a), 'HS⁻ acting as an acid: HS⁻ + H₂O ⇌ S²⁻ + H₃O⁺. HS⁻ acting as a base: HS⁻ + H₂O ⇌ H₂S + OH⁻.');
+          }, null, 'HS⁻ acting as an acid: HS⁻ + H₂O ⇌ S²⁻ + H₃O⁺. HS⁻ acting as a base: HS⁻ + H₂O ⇌ H₂S + OH⁻.');
           let below = false;   // the stage scrolls to the acids when the steps reach them, and back up before them
           const poly = canvas(270, (g, W, H) => {
             A.polyprotic(g, W, H, A.clamp(a.f - 2, 0, 3));
             if ((a.target >= 3) !== below) { below = a.target >= 3; if (below) poly.cv.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else grid.scrollTo({ top: 0, behavior: 'smooth' }); }
-          }, () => tap(a),
+          }, null,
             'HCl releases one proton, H₂SO₄ two, H₃PO₄ three: H₃PO₄ → H₂PO₄⁻ → HPO₄²⁻ → PO₄³⁻.');
           steps([{ state: 0 }, { state: 1 }, { state: 2 }, { state: 3 }, { state: 4 }, { state: 5 }], a);
           return;
@@ -818,7 +819,7 @@
   if (typeof window.AbGuideMore === 'function') Object.assign(SECTIONS, window.AbGuideMore({
     A, CH, UI, U, el, top, left, right, grid, footL, footR,
     cur: () => cur, model: m => { if (m) model = m; return model; },
-    anim, stepAnim, tap, steps, work, canvas, transferScene, T, sub, sciHTML, W,
+    anim, stepAnim, steps, work, canvas, transferScene, T, sub, sciHTML, W,
     preset: id => SECTIONS[id], propPic: PROP_PIC,
     presenting: () => document.body.classList.contains('learn-mode')
   }));
@@ -922,7 +923,8 @@
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id) goToBeat(id); });
 
   // ---------- presentation view ----------
-  // ‹ › / arrow keys / clicker: the next worked line, then the next picture tab, then the next section.
+  // ‹ › / ← → / Space / clicker: one step at a time (the next worked line, then the next picture tab, then the next
+  // section). ↑ ↓ change the section straight away (user, 2026-12-09).
   const learnToggle = $('learnToggle'), LEARN_KEY = 'ab-guide-learn';
   const learnOn = () => document.body.classList.contains('learn-mode');
   const noScroll = q.has('beat');
@@ -932,12 +934,13 @@
     const r = b.getBoundingClientRect();
     scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - innerHeight * 0.38), behavior: smooth ? 'smooth' : 'auto' });
   }
-  function stepBeat(dir) {
+  // toEnd: stepping back off a section's first step lands on its last tab, fully shown; ↑ lands on its start
+  function stepBeat(dir, toEnd) {
     let i = beats.indexOf(active) + dir;
     // practice sections (.practice-beat, Chemistry 11H Unit 4) are shown in presentation view too (teacher, 2026-12-02)
     if (i < 0 || i >= beats.length) return;
     goToBeat(beats[i].id); scrollToBeat(beats[i], true);
-    if (dir < 0 && cur && cur.sec && cur.sec.tabs) { // coming back: land on the last tab, fully shown
+    if (toEnd && dir < 0 && cur && cur.sec && cur.sec.tabs) { // coming back: land on the last tab, fully shown
       const lastTab = cur.sec.tabs[cur.sec.tabs.length - 1][0];
       if (lastTab !== cur.tab) load(cur.id, lastTab);
       if (cur.steps) cur.steps.all();
@@ -955,7 +958,7 @@
     if (cur && cur.steps && cur.steps.index > 0) { cur.steps.back(); return; }
     const ti = tabIndex();
     if (ti > 0) { load(cur.id, cur.sec.tabs[ti - 1][0]); if (cur.steps) cur.steps.all(); return; }
-    stepBeat(-1);
+    stepBeat(-1, true);
   }
   function setLearn(on) {
     document.body.classList.toggle('learn-mode', on);
@@ -980,8 +983,10 @@
     if (!learnOn() || e.altKey || e.ctrlKey || e.metaKey || typing) return;
     const onControl = /^(BUTTON|SELECT)$/.test(e.target.tagName), k = e.key;
     if (k === 'Escape') setLearn(false);
-    else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); stepBeat(1); }
+    else if (k === 'ArrowUp') { e.preventDefault(); stepBeat(-1); }
+    else if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
   });
 
   // ---------- start ----------

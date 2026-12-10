@@ -22,7 +22,13 @@
 (function (global) {
   'use strict';
 
-  var INK = '#1d2433', DIM = '#5b6474', FAINT = 'rgba(29,36,51,0.18)';
+  // Ink and the white tray follow the light / dark theme (assets/canvas-ink.js); everything else keeps its colour
+  var INK, DIM, FAINT, CARD;
+  CanvasInk.watch(function () {
+    INK = CanvasInk.ink(); DIM = CanvasInk.dim(); FAINT = CanvasInk.inkA(0.18); CARD = CanvasInk.card();
+    var u = global.EqPictures && global.EqPictures.util;
+    if (u) { u.INK = INK; u.DIM = DIM; u.FAINT = FAINT; u.CARD = CARD; }
+  });
   var EMBER = '#e07a2e', TIDE = '#14918f', WATER = '#8fc6ec';
   var MONO = '"IBM Plex Sans", Helvetica, sans-serif', BODY = '"IBM Plex Sans", Helvetica, sans-serif';
 
@@ -39,8 +45,8 @@
     var w = cw / k, h = ch / k;
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
-    // Plain white tray, as in the vessel (no dot grid: repo rule)
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    // Plain tray, as in the vessel (no dot grid: repo rule): white, or the dark stage in dark mode
+    ctx.fillStyle = CARD; ctx.fillRect(0, 0, w, h);
     return { ctx: ctx, w: w, h: h };
   }
 
@@ -127,7 +133,7 @@
   }
   function beakerBack(ctx, G, water) {
     var edge = mix(water, '#4d6f8f', 0.28);
-    ctx.strokeStyle = 'rgba(29,36,51,0.35)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = CanvasInk.inkA(0.35); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.ellipse(G.cx, G.by, G.bw / 2, G.ry, 0, Math.PI, 0); ctx.stroke();
     // Water body: shaded darker at the edges so it reads as a cylinder
     var g = ctx.createLinearGradient(G.bx, 0, G.bx + G.bw, 0);
@@ -138,7 +144,7 @@
     ctx.lineTo(G.bx + G.bw, G.wt); ctx.ellipse(G.cx, G.wt, G.bw / 2, G.ry, 0, 0, Math.PI, false); ctx.closePath(); ctx.fill();
     ctx.fillStyle = mix(water, '#ffffff', 0.35);
     ctx.beginPath(); ctx.ellipse(G.cx, G.wt, G.bw / 2, G.ry, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(29,36,51,0.22)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = CanvasInk.inkA(0.22); ctx.lineWidth = 1.2; ctx.stroke();
   }
   function beakerFront(ctx, G) {
     var bx = G.bx, by = G.by, bw = G.bw, bb = G.bb, ry = G.ry;
@@ -223,7 +229,7 @@
           var tx2 = cx - 14 + Math.cos(ang) * rad * (bw / 2 - 30), ty2 = wt + ry + 8 + rng2() * (bb - wt - ry - 10);
           var k = smooth(prog * 1.25 - d * 0.03);
           if (k <= 0) continue;
-          ctx.fillStyle = 'rgba(29,36,51,0.5)';
+          ctx.fillStyle = CanvasInk.inkA(0.5);
           ctx.beginPath(); ctx.arc(x0 + (tx2 - x0) * k, py + (ty2 - py) * k, 2, 0, Math.PI * 2); ctx.fill();
         }
         var sz = 1 - prog;
@@ -234,7 +240,7 @@
           var pg = ctx.createRadialGradient(x0 - pr * 0.3, py - pry * 0.4, 0.5, x0, py, pr);
           pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, '#dfe3ea');
           ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x0, py, pr, pry, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(29,36,51,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = CanvasInk.inkA(0.55); ctx.lineWidth = 1; ctx.stroke();
         }
       });
       ctx.restore();
@@ -374,13 +380,13 @@
       var P = function (x, y, z) { var s = K + (1 - K) * (z + 1) / 2; return [cx + x * s, cy + (jh / 2 - y) * s, s]; };
 
       // Room: back wall, side walls, floor
-      ctx.fillStyle = '#f6f8fb'; ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
-      ctx.fillStyle = '#eef1f6';
+      ctx.fillStyle = CanvasInk.pale('#f6f8fb'); ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+      ctx.fillStyle = CanvasInk.pale('#eef1f6');
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(bx0, by0); ctx.lineTo(bx0, by1); ctx.lineTo(x0, y1); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(x1, y0); ctx.lineTo(bx1, by0); ctx.lineTo(bx1, by1); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#e6eaf1';
+      ctx.fillStyle = CanvasInk.pale('#e6eaf1');
       ctx.beginPath(); ctx.moveTo(x0, y1); ctx.lineTo(bx0, by1); ctx.lineTo(bx1, by1); ctx.lineTo(x1, y1); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(29,36,51,0.12)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = CanvasInk.inkA(0.12); ctx.lineWidth = 1;
       ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
       [[x0, y0, bx0, by0], [x1, y0, bx1, by0], [x0, y1, bx0, by1], [x1, y1, bx1, by1]].forEach(function (l) {
         ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(l[2], l[3]); ctx.stroke();
@@ -395,7 +401,7 @@
       if (o.id !== 'dye') parts.forEach(function (q) {
         var fp = P(q.x, 0, q.z), sa = 0.16 * Math.max(0, 1 - q.y / (jh * 0.7));
         if (sa < 0.01) return;
-        ctx.fillStyle = 'rgba(29,36,51,' + sa.toFixed(3) + ')';
+        ctx.fillStyle = CanvasInk.inkA(sa.toFixed(3));
         ctx.beginPath(); ctx.ellipse(fp[0], fp[1], q.r * fp[2] * 0.9, q.r * fp[2] * 0.3, 0, 0, Math.PI * 2); ctx.fill();
       });
       parts.sort(function (a, b) { return a.z - b.z; }).forEach(function (q) {
@@ -679,7 +685,7 @@
     // Favoured side gets a soft ink pill once ΔG has settled
     if (verdict !== '?' && kG > 0) {
       ctx.save(); ctx.globalAlpha = kG;
-      ctx.fillStyle = 'rgba(29,36,51,0.08)'; ctx.strokeStyle = INK; ctx.lineWidth = wide ? 2 : 1.6;
+      ctx.fillStyle = CanvasInk.inkA(0.08); ctx.strokeStyle = INK; ctx.lineWidth = wide ? 2 : 1.6;
       if (verdict === 'f') roundBox(ctx, xr - 8, ey - ph / 2, wr + 16, ph, pr); else roundBox(ctx, x0 - 8, ey - ph / 2, wl + 16, ph, pr);
       ctx.fill(); ctx.stroke(); ctx.restore();
     }
@@ -726,7 +732,7 @@
       gw = Math.min(rw, 460); L0 = rx0 + (rw - gw) / 2 + axisPad;
       nameY = h - 18; nameSize = 18; glyph = 20; axisSize = 17;
       // A faint rule separates the two halves
-      ctx.strokeStyle = 'rgba(29,36,51,0.12)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = CanvasInk.inkA(0.12); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(w * 0.565, 24); ctx.lineTo(w * 0.565, h - 24); ctx.stroke();
     } else {
       top = 150; bot = h - 26; axisPad = 16;
@@ -813,9 +819,9 @@
     var fav = c.fwd ? 1 : 0;
     [0, 1].forEach(function (i) {
       var on = i === fav;
-      ctx.fillStyle = on ? mix('#ffffff', col, 0.07 * k) : 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = on ? mix(CARD, col, 0.07 * k) : CanvasInk.dark() ? CARD : 'rgba(255,255,255,0.85)';
       roundBox(ctx, px[i], top, pw, ph, 10); ctx.fill();
-      ctx.strokeStyle = on && k > 0 ? col : 'rgba(29,36,51,0.3)'; ctx.lineWidth = on ? 1.4 + 1.2 * k : 1.4; ctx.stroke();
+      ctx.strokeStyle = on && k > 0 ? col : CanvasInk.inkA(0.3); ctx.lineWidth = on ? 1.4 + 1.2 * k : 1.4; ctx.stroke();
       label(ctx, i ? 'Products' : 'Reactants', px[i] + pw / 2, bot + 14, { font: BODY, size: 13, color: INK });
       if (on && k > 0) {
         ctx.save(); ctx.globalAlpha = k;
@@ -899,7 +905,7 @@
     var f = fit(canvas), ctx = f.ctx, w = f.w, h = f.h;
     var L = 46, R = w - 24, top = 30, bot = h - 40;
     var yStart = bot - (bot - top) * 0.15, yEnd = top + (bot - top) * 0.25, yMid = top + (bot - top) * 0.02;
-    ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.moveTo(L, top - 8); ctx.lineTo(L, bot); ctx.lineTo(R, bot); ctx.stroke();
     ctx.save(); ctx.translate(16, (top + bot) / 2); ctx.rotate(-Math.PI / 2); label(ctx, 'enthalpy H →', 0, 0, { size: 11 }); ctx.restore();
     var xs = L + 30, xe = R - 40;
@@ -924,7 +930,7 @@
     // ΔH bracket at the right: same for both routes
     var bx = xe + 36;
     arrow(ctx, bx, yStart, bx, yEnd + 2, EMBER, 3);
-    ctx.strokeStyle = 'rgba(29,36,51,0.3)'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+    ctx.strokeStyle = CanvasInk.inkA(0.3); ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(xs + 30, yStart); ctx.lineTo(bx, yStart); ctx.stroke(); ctx.setLineDash([]);
     label(ctx, 'ΔH', bx - 6, (yStart + yEnd) / 2, { color: INK, size: 12, align: 'right' });
     label(ctx, 'Same ΔH either way', w / 2, h - 14, { color: INK, size: 12 });
@@ -1034,7 +1040,7 @@
       ctx.save(); ctx.globalAlpha = alpha;
       var mid = Math.sin(Math.PI * kk);
       if (mid > 0.02) {
-        ctx.strokeStyle = 'rgba(29,36,51,' + (0.7 * mid).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = CanvasInk.inkA((0.7 * mid).toFixed(3)); ctx.lineWidth = 1.6; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(A1[0], A1[1]); ctx.lineTo(A2[0], A2[1]); ctx.lineTo(B2[0], B2[1]); ctx.lineTo(B1[0], B1[1]); ctx.closePath(); ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -1128,7 +1134,7 @@
       var tg = ctx.createLinearGradient(cx - 7, 0, cx + 7, 0);
       tg.addColorStop(0, '#9aa1ae'); tg.addColorStop(0.4, '#eef0f4'); tg.addColorStop(1, '#8a91a0');
       ctx.fillStyle = tg; ctx.fillRect(cx - 7, tubeTop, 14, base - 8 - tubeTop);
-      ctx.strokeStyle = 'rgba(29,36,51,0.45)'; ctx.lineWidth = 1; ctx.strokeRect(cx - 7, tubeTop, 14, base - 8 - tubeTop);
+      ctx.strokeStyle = CanvasInk.inkA(0.45); ctx.lineWidth = 1; ctx.strokeRect(cx - 7, tubeTop, 14, base - 8 - tubeTop);
       for (var k = 0; k < 4; k++) {
         var p = (t * 0.3 + k / 4) % 1, side = k % 2 ? 1 : -1;
         ctx.globalAlpha = Math.min(1, (1 - p) * 5, p * 5);
@@ -1179,7 +1185,7 @@
       }
       ctx.fillStyle = 'rgba(169,81,43,' + (0.92 * smooth((prog - 0.75) / 0.25)) + ')'; ctx.fillRect(cx - 18, top - 1, 36, tip - top + 2);
       ctx.restore();
-      nail(); ctx.strokeStyle = 'rgba(29,36,51,0.6)'; ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.stroke();
+      nail(); ctx.strokeStyle = CanvasInk.inkA(0.6); ctx.lineWidth = 1.3; ctx.lineJoin = 'round'; ctx.stroke();
     },
 
     /* The soda scene's bottle (EqScenes.bottle), filled to the shoulder so the gas shows.
@@ -1257,8 +1263,8 @@
     I4.forEach(function (s, i) {
       var x = pad + i * (tw + gap);
       ctx.save();
-      roundBox(ctx, x, top, tw, th, 12); ctx.fillStyle = '#ffffff'; ctx.fill();
-      ctx.strokeStyle = 'rgba(29,36,51,0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+      roundBox(ctx, x, top, tw, th, 12); ctx.fillStyle = CARD; ctx.fill();
+      ctx.strokeStyle = CanvasInk.inkA(0.28); ctx.lineWidth = 1.5; ctx.stroke();
       ctx.clip();
       I4_TILE[s.id](ctx, x, top, tw, th, t);
       ctx.restore();
@@ -1462,7 +1468,7 @@
       var cx = [44, 118, 190], bx0 = 252, unit = 34, hy = 62;
       txt('trial', cx[0], hy, 11, DIM, { wt: '500' }); txt(NO2, cx[1], hy, 13, INK); txt(F2, cx[2], hy, 13, INK);
       txt('starting rate', bx0, hy, 11, DIM, { wt: '500', align: 'left' });
-      ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(20, hy + 14); ctx.lineTo(W - 20, hy + 14); ctx.stroke();
       var rows = [[0.1, 0.1, 1, -1], [0.1, 0.2, 2, 2], [0.2, 0.1, 2, 1]];   // [NO₂], [F₂], rate ×, column changed
       rows.forEach(function (r, i) {
@@ -1471,7 +1477,7 @@
           txt(String(i + 1), cx[0], y, 14, INK);
           [r[0], r[1]].forEach(function (v, j) {
             var on = r[3] === j + 1, x = cx[j + 1];
-            if (on) { ctx.fillStyle = 'rgba(29,36,51,0.08)'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4; roundBox(ctx, x - 27, y - 12, 54, 24, 12); ctx.fill(); ctx.stroke(); }
+            if (on) { ctx.fillStyle = CanvasInk.inkA(0.08); ctx.strokeStyle = INK; ctx.lineWidth = 1.4; roundBox(ctx, x - 27, y - 12, 54, 24, 12); ctx.fill(); ctx.stroke(); }
             txt(v.toFixed(2) + ' M', x, y, 13, on ? INK : DIM, on ? null : { wt: '500' });
           });
           var bw = unit * r[2] * smooth((t - 0.45 - i * 0.8) / 0.6);
@@ -1488,7 +1494,7 @@
 
     if (step === 2) {
       var Lc = W * 0.27, Rc = W * 0.73;
-      ctx.strokeStyle = 'rgba(29,36,51,0.15)'; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = CanvasInk.inkA(0.15); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(W / 2, 58); ctx.lineTo(W / 2, 236); ctx.stroke();
       fade(at(0.1), function () {
         txt('rate law', Lc, 70, 16, INK); txt('found by experiment', Lc, 92, 12, DIM, { wt: '500' });
@@ -1639,7 +1645,7 @@
       tk('v', ' = 4.63 × 10'), sup('ve', '−3')] }], 19, at(0.5));
     algStatic(ctx, [{ y: 134, items: [cap('c', 'at 25 °C · K is much smaller than 1, so reactants are favoured')] }], 19, at(0.9));
     var dv = at(1.2);
-    if (dv > 0.01) { ctx.save(); ctx.globalAlpha = dv; ctx.strokeStyle = 'rgba(29,36,51,0.18)'; ctx.lineWidth = 1.5;
+    if (dv > 0.01) { ctx.save(); ctx.globalAlpha = dv; ctx.strokeStyle = CanvasInk.inkA(0.18); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(40, 160); ctx.lineTo(W - 40, 160); ctx.stroke(); ctx.restore(); }
     var cf = function (id, t2, c) { return tk(id, t2, { c: c, wt: ITAL }); };
     algStatic(ctx, [{ y: 192, items: [cf('a', 'a', RCT), tk('A', 'A'), tk('p', ' + '), cf('b', 'b', RCT), tk('B', 'B'), { arrows: 'e' },
@@ -1652,7 +1658,7 @@
       ctx.save(); ctx.globalAlpha = bx;
       var X0 = 236, Y0 = 236, BW = 206, BH = 44;
       ctx.fillStyle = INK; roundBox(ctx, X0 + 4, Y0 + 4, BW, BH, 8); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2; roundBox(ctx, X0, Y0, BW, BH, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = CARD; ctx.strokeStyle = INK; ctx.lineWidth = 2; roundBox(ctx, X0, Y0, BW, BH, 8); ctx.fill(); ctx.stroke();
       ctx.font = ITAL + ' 20px ' + BODY; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('Law of Mass Action', X0 + BW / 2, Y0 + BH / 2 + 1);
       ctx.restore();
@@ -1786,5 +1792,5 @@
   global.EqPictures = { energy: energy, beaker: beaker, spread: spread, coldpack: coldpack, favour: favour, gibbs4: gibbs4, paths: paths, equation: equation, intro4: intro4, kpuzzle: kpuzzle, kderive: kderive, kmulti: kmulti, kmass: kmass, kmanip: kmanip, kpure: kpure };
   // Shared drawing helpers for the live scenes (eq-scenes.js)
   global.EqPictures.util = { fit: fit, ball: ball, label: label, roundBox: roundBox, arrow: arrow, mix: mix, rng: rng, smooth: smooth,
-    INK: INK, DIM: DIM, FAINT: FAINT, EMBER: EMBER, TIDE: TIDE, MONO: MONO, BODY: BODY };
+    INK: INK, DIM: DIM, FAINT: FAINT, CARD: CARD, EMBER: EMBER, TIDE: TIDE, MONO: MONO, BODY: BODY };
 })(window);

@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Dev only until the teacher says to wire it: not linked from the hub, not in the sitemap. -->
-  <meta name="robots" content="noindex, nofollow">
   <title>Gas Chemistry Guide: Gas Variables, the Gas Laws, Partial Pressures and KMT | Chemistry 11H</title>
   <meta name="description" content="Guided lessons on gases: pressure, volume, temperature and amount, the gas laws as one equation (PV = nRT), gas stoichiometry, partial pressures, collecting a gas over water, and the kinetic molecular theory.">
   <meta name="author" content="M DiPietro">
@@ -19,11 +17,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=20261128a">
-  <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=8">
-  <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=48">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261208a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=20261208a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=20261209a">
   <link rel="stylesheet" href="../stoichiometry/assets/st.css?v=27">
-  <link rel="stylesheet" href="assets/gas.css?v=3">
+  <link rel="stylesheet" href="assets/gas.css?v=7">
   <script src="../../assets/theme.js"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -52,8 +50,8 @@
     <nav class="guide-toc part-picker" aria-label="Guide Parts">
       <a href="#p1-brief"><span class="pp-title">Part 5.1: States of Matter</span><span class="pp-teaser">Solids, liquids and gases, what we can measure, pressure and kelvin.</span></a>
       <a href="#p2-brief"><span class="pp-title">Part 5.2: Gas Variables</span><span class="pp-teaser">Five experiments: what we change, what changes, and what stays constant.</span></a>
-      <a href="#p3-brief"><span class="pp-title">Part 5.3: The Gas Laws</span><span class="pp-teaser">Boyle’s, Charles’s, Gay-Lussac’s and Avogadro’s laws, then PV = nRT.</span></a>
-      <a href="#p4-brief"><span class="pp-title">Part 5.4: Using the Gas Laws</span><span class="pp-teaser">STP, finding R, and two situations with the equations stacked.</span></a>
+      <a href="#p3-brief"><span class="pp-title">Part 5.3: The Gas Laws</span><span class="pp-teaser">Boyle’s, Charles’s, Gay-Lussac’s and Avogadro’s laws, then PV = nRT, STP and finding R.</span></a>
+      <a href="#p4-brief"><span class="pp-title">Part 5.4: Using the Gas Laws</span><span class="pp-teaser">Two situations with the equations stacked.</span></a>
       <a href="#p5-brief"><span class="pp-title">Part 5.5: Gas Stoichiometry</span><span class="pp-teaser">The stoichiometry bridge, with litres of gas at the end.</span></a>
       <a href="#p6-brief"><span class="pp-title">Part 5.6: Partial Pressures</span><span class="pp-teaser">Mixtures of gases, mole fractions, and real gases.</span></a>
       <a href="#p7-brief"><span class="pp-title">Part 5.7: Collecting Gas over Water</span><span class="pp-teaser">Two gases in the tube, and how temperature changes the result.</span></a>
@@ -188,28 +186,27 @@
           <p>In this Part, we will run five experiments to find out why. In each one, we change one variable and watch what happens to the others.</p>
         </article>
 
+        <article class="guide-beat" id="p2-task" data-nav="For each experiment" data-badge="For each experiment">
+          <h2>For Each Experiment</h2>
+          <p>For each experiment, determine the independent, dependent and controlled variables, and try to graph the relationship between the dependent and independent variables.</p>
+          <p><strong>Independent variable:</strong> what we change.<br>
+          <strong>Dependent variable:</strong> what changes because of it.<br>
+          <strong>Controlled variables:</strong> what stays the same.</p>
+          <p>Copy the table into your notebook and fill it in as you go.</p>
+        </article>
+
         <article class="guide-beat" id="p2-expA" data-nav="Experiment A: adding gas to a rigid container" data-badge="Experiment A: adding gas to a rigid container">
           <h2>Experiment A: Adding Gas to a Rigid Container</h2>
           <p><strong>Model 1:</strong> a rigid flask. It can’t stretch, so its volume can’t change.</p>
-          <p><strong>Independent variable:</strong> what we change.<br>
-          <strong>Dependent variable:</strong> what changes because of it.<br>
-          <strong>Constant:</strong> what stays the same. Each constant variable shows a lock.</p>
-          <p>In the simulation, drag the pump handle down and up to pump in more gas, one particle at a time. You can also click the pump, move the slider, or click the “Next step” button. Watch the pressure gauge, and watch the readings fill in. Then name the variables in the “Name the variables” tab.</p>
+          <p>In the simulation, drag the pump handle down and up to pump in more gas, four particles with each push. You can also click the pump. Watch the pressure sensor.</p>
+          <p>To let gas out, click the release valve. Click it again to close it. Try it as many times as you like.</p>
         </article>
 
         <article class="guide-beat" id="p2-expB" data-nav="Experiment B: heating a gas in a rigid container" data-badge="Experiment B: heating a gas in a rigid container">
           <h2>Experiment B: Heating a Gas in a Rigid Container</h2>
           <p>Same rigid flask, same amount of gas. This time, we heat it.</p>
-          <p>In the simulation, turn the knob on the hot plate to heat the gas (or move the slider). The gas warms up a little at a time. Compare the temperature and the pressure in each reading.</p>
-        </article>
-
-        <article class="guide-beat" id="p2-pressure" data-nav="What makes pressure?" data-badge="What makes pressure?">
-          <h2>What Makes Pressure?</h2>
-          <p>Experiments A and B raised the pressure in two different ways.</p>
-          <p><strong>More particles:</strong> the walls are hit more often.<br>
-          <strong>Hotter particles:</strong> the walls are hit more often and harder.</p>
-          <p><strong>Inside and outside:</strong> a rigid container can hold a pressure inside that is different from the pressure outside. A flexible container, like a balloon, can’t. It stretches or shrinks until the pressure inside matches the pressure outside.</p>
-          <p>In the simulation, click the “Next step” button to add particles, then to heat them. Watch the count of hits.</p>
+          <p>In the simulation, turn the knob on the hot plate to heat the gas. The gas warms up a little at a time. Watch the temperature and the pressure.</p>
+          <p>Turn the knob back down to cool the gas.</p>
         </article>
 
         <article class="guide-beat" id="p2-expC" data-nav="Experiment C: adding gas to a balloon" data-badge="Experiment C: adding gas to a balloon">
@@ -217,18 +214,26 @@
           <p><strong>Model 2:</strong> a balloon, a flexible container. The pressure inside always matches the 1 atm outside.</p>
           <p>The grey particles are the air in the room. They hit the outside of the balloon, which is the 1 atm pushing in.</p>
           <p>In the simulation, pump the handle to push more gas into the balloon. This time, watch the volume.</p>
+          <p>To let gas out, click the release valve.</p>
         </article>
 
         <article class="guide-beat" id="p2-expD" data-nav="Experiment D: heating a gas in a balloon" data-badge="Experiment D: heating a gas in a balloon">
           <h2>Experiment D: Heating a Gas in a Balloon</h2>
           <p>Same balloon, same amount of gas. This time, we heat it.</p>
-          <p>In the simulation, turn the knob on the hot plate to heat the gas. Compare this with Experiment B: what changes now instead of the pressure?</p>
+          <p>In the simulation, turn the knob on the hot plate to heat the gas, then back down to cool it. Compare this with Experiment B: what changes now instead of the pressure?</p>
         </article>
 
         <article class="guide-beat" id="p2-expE" data-nav="Experiment E: lowering the pressure outside" data-badge="Experiment E: lowering the pressure outside">
           <h2>Experiment E: Lowering the Pressure Outside</h2>
-          <p>We put the balloon inside a bell jar and pump the air out of the jar. The pressure on the outside of the balloon drops, and so does the pressure inside it.</p>
-          <p>In the simulation, pull the vacuum pump’s handle up, then push it down. Each time it comes up, it pulls one particle of air out of the jar. Watch what happens to the volume as the pressure goes down.</p>
+          <p>We put the balloon inside a vacuum chamber and pump the air out of the chamber. The pressure on the outside of the balloon drops, and so does the pressure inside it.</p>
+          <p>In the simulation, click the button on the vacuum pump to turn it on. It pulls the air out of the chamber a little at a time. Watch what happens to the volume as the pressure goes down. Click the button again to turn the pump off.</p>
+          <p>To let the air back into the chamber, click the air valve.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-summary" data-nav="The five experiments" data-badge="The five experiments">
+          <h2>The Five Experiments</h2>
+          <p>Here are all five experiments side by side, with their variables.</p>
+          <p>Check your table. Did you find the same independent, dependent and controlled variables?</p>
         </article>
 
         <article class="guide-beat" id="p2-five" data-nav="Directly or inversely proportional?" data-badge="Directly or inversely proportional?">
@@ -287,36 +292,49 @@
           <h2>Boyle’s Law</h2>
           <p><strong>Boyle’s law:</strong> at constant temperature and amount of gas, pressure and volume are inversely proportional.</p>
           <p>Squeeze a gas into half the room, and the particles hit the walls twice as often. Therefore the pressure doubles.</p>
-          <p>In the simulation, guess the graph first. Then click the “Next step” button to push in the syringe and plot each reading.</p>
+          <p>In the simulation, drag the plunger to push the syringe in or pull it out, one mark at a time. Before each push, we decide together what will happen to the other variables.</p>
+          <p>Click an axis on the graph to pick its variable, then try other pairs to see how they would look. Click the “Next step” button to see the law written as an equation.</p>
         </article>
 
         <article class="guide-beat" id="p3-charles" data-nav="Charles’s law" data-badge="Charles’s law">
           <h2>Charles’s Law</h2>
           <p><strong>Charles’s law:</strong> at constant pressure and amount of gas, volume and kelvin temperature are directly proportional.</p>
           <p>If we follow the line back, the volume reaches zero at 0 K (−273 °C). That is why gas calculations always use kelvin.</p>
-          <p>In the simulation, guess the graph first. Then click the “Next step” button to heat the gas and plot each reading.</p>
+          <p>In the simulation, turn the hot plate knob to heat or cool the gas, one step at a time. Before each step, we decide together what will happen to the other variables.</p>
+          <p>Click an axis on the graph to pick its variable, then try other pairs to see how they would look. Click the “Next step” button to see the law written as an equation.</p>
         </article>
 
         <article class="guide-beat" id="p3-gay" data-nav="Gay-Lussac’s law" data-badge="Gay-Lussac’s law">
           <h2>Gay-Lussac’s Law</h2>
           <p><strong>Gay-Lussac’s law:</strong> at constant volume and amount of gas, pressure and kelvin temperature are directly proportional.</p>
           <p>This is Experiment B with a name: a rigid container, heated.</p>
-          <p>In the simulation, guess the graph first. Then click the “Next step” button to heat the cylinder and plot each reading.</p>
+          <p>In the simulation, turn the hot plate knob to heat or cool the gas, one step at a time. Before each step, we decide together what will happen to the other variables.</p>
+          <p>Click an axis on the graph to pick its variable, then try other pairs to see how they would look. Click the “Next step” button to see the law written as an equation.</p>
         </article>
 
         <article class="guide-beat" id="p3-avogadro" data-nav="Avogadro’s law" data-badge="Avogadro’s law">
           <h2>Avogadro’s Law</h2>
           <p><strong>Avogadro’s law:</strong> at constant pressure and temperature, volume and the amount of gas are directly proportional.</p>
           <p>Equal volumes of gases at the same pressure and temperature hold the same number of particles, whatever the gas.</p>
-          <p>In the simulation, guess the graph first. Then click the “Next step” button to add gas and plot each reading.</p>
+          <p>In the simulation, click the gas tank to add 0.50 mol of gas at a time. Before each step, we decide together what will happen to the other variables.</p>
+          <p>Click an axis on the graph to pick its variable, then try other pairs to see how they would look. Click the “Next step” button to see the law written as an equation.</p>
         </article>
 
-        <article class="guide-beat guide-beat-end" id="p3-ideal" data-nav="Putting them together: PV = nRT" data-badge="Putting them together: PV = nRT">
+        <article class="guide-beat" id="p3-ideal" data-nav="Putting them together: PV = nRT" data-badge="Putting them together: PV = nRT">
           <h2>Putting Them Together: PV = nRT</h2>
           <p>Each law holds two variables constant. Put them together, and one equation describes all four variables at once.</p>
+          <p>Three of the laws have V in them, so we write each one as a proportion (<span class="gas-prop">∝</span> means “is proportional to”) and join them into one. Gay-Lussac’s law is already inside the result: hold V and n constant, and P goes up with T.</p>
           <p><strong>Ideal gas law:</strong> <i>PV</i> = <i>nRT</i></p>
           <p><strong>R:</strong> the ideal gas constant, 0.08206 L·atm/(mol·K). Because of its units, P must be in atm, V in L, n in mol and T in K whenever we use R.</p>
-          <p>In the simulation, click the “Next step” button to combine the laws one at a time.</p>
+          <p>In the simulation, click the “Next step” button to slide the laws together into <i>PV</i> = <i>nRT</i>.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end" id="p3-stp" data-nav="STP and finding R" data-badge="STP and finding R">
+          <h2>STP and Finding R</h2>
+          <p><strong>STP:</strong> standard temperature and pressure, 0 °C (273 K) and 1 atm.</p>
+          <p><strong>Molar volume:</strong> at STP, 1 mol of any gas takes up 22.4 L.</p>
+          <p>We can use those values to find R. We rearrange <i>PV</i> = <i>nRT</i> to get R on its own, then substitute.</p>
+          <p>In the simulation, click the “Next step” button to rearrange and substitute.</p>
         </article>
 
       </div>
@@ -347,14 +365,6 @@
 
     <div class="guide-layout">
       <div class="guide-rail">
-
-        <article class="guide-beat" id="p4-stp" data-nav="STP and finding R" data-badge="STP and finding R">
-          <h2>STP and Finding R</h2>
-          <p><strong>STP:</strong> standard temperature and pressure, 0 °C (273 K) and 1 atm.</p>
-          <p><strong>Molar volume:</strong> at STP, 1 mol of any gas takes up 22.4 L.</p>
-          <p>We can use those values to find R. We rearrange <i>PV</i> = <i>nRT</i> to get R on its own, then substitute.</p>
-          <p>In the simulation, click the “Next step” button to rearrange and substitute.</p>
-        </article>
 
         <article class="guide-beat" id="p4-stack" data-nav="Two situations: stack the equations" data-badge="Two situations: stack the equations">
           <h2>Two Situations: Stack the Equations</h2>
@@ -555,7 +565,7 @@
         <article class="guide-beat" id="p7-temp" data-nav="Water vapour and temperature" data-badge="Water vapour and temperature">
           <h2>Water Vapour and Temperature</h2>
           <p><strong>Vapour pressure of water:</strong> the partial pressure of the water vapour. It depends only on the temperature of the water, and we look it up in a table.</p>
-          <p>The warmer the water, the more of it evaporates. That means the water vapour takes a bigger share of the room pressure, and the O<sub>2</sub> a smaller one.</p>
+          <p>The warmer the water, the more of it evaporates. That means the water vapour takes a bigger share of the room pressure, and the other gas a smaller one. In this simulation the gas collected is N<sub>2</sub>, so the two gases are easy to tell apart.</p>
           <p>In the simulation, move the slider to change the water temperature, or click the “Next step” button.</p>
         </article>
 
@@ -567,10 +577,10 @@
 
         <article class="guide-beat" id="p7-wrong" data-nav="What can go wrong?" data-badge="What can go wrong?">
           <h2>What Can Go Wrong?</h2>
-          <p><strong>Levels not matched:</strong> if the water inside the tube is higher than outside, the gas is below room pressure.<br>
+          <p><strong>Levels not matched:</strong> the room’s air pushes down on the open water, and that push travels through the water and pushes up on the water inside the tube. If the water inside the tube is higher than outside, that push is holding the extra water up, so the gas is below room pressure and has spread out. If the water inside is lower, the gas is squeezed and is above room pressure.<br>
           <strong>Water vapour not subtracted:</strong> the pressure we use is too high, so our moles of gas come out too high.<br>
           <strong>Bubbles missed:</strong> gas that escapes around the tube is never measured, so our volume is too low.</p>
-          <p>In the simulation, click the “Next step” button to compare a tube with its levels matched and one without.</p>
+          <p>In the simulation, click the “Next step” button to lift the tube, push it down, then match the levels again.</p>
         </article>
 
         <article class="guide-beat guide-beat-end practice-beat" id="p7-turn" data-nav="Your turn: gas over water" data-badge="Your turn: gas over water">
@@ -615,10 +625,24 @@
           <strong>2.</strong> They move constantly in random directions and collide often. No energy is lost in a collision.<br>
           <strong>3.</strong> They neither attract nor repel each other.<br>
           <strong>4.</strong> Their average kinetic energy is proportional to the kelvin temperature. Two gases at the same temperature have the same average kinetic energy. KE = ½<i>mv</i><sup>2</sup></p>
-          <p>In the simulation, click the “Next step” button to see each idea.</p>
         </article>
 
-        <article class="guide-beat" id="p8-temp" data-nav="One gas, two temperatures" data-badge="One gas, two temperatures">
+        <article class="guide-beat" id="p8-marks" data-nav="A distribution curve" data-badge="A distribution curve">
+          <h2>A Distribution Curve</h2>
+          <p>Not everyone in a group gets the same result. A distribution curve shows how many get each result. For example, the marks on a first-year calculus exam.</p>
+          <p><strong>Average:</strong> most students score near the middle, so that is where the curve is highest.</p>
+          <p><strong>The ends:</strong> only a few students score far above or far below the average, so the curve is low at each end.</p>
+          <p>In the simulation, click the “Next step” button to see the average, the few who aced the exam, and some of the students who struggled.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-energy" data-nav="Kinetic energy of gas molecules" data-badge="Kinetic energy of gas molecules">
+          <h2>Kinetic Energy of Gas Molecules</h2>
+          <p>The molecules in a gas are spread out the same way. They don't all have the same kinetic energy: most are near the average, a few have very little, and a few have a lot.</p>
+          <p><strong>Temperature:</strong> a measure of the average kinetic energy of the molecules.</p>
+          <p>In the simulation, drag the curve, or use the slider, to raise and lower the temperature. Watch the molecules under the curve.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-temp"data-nav="One gas, two temperatures" data-badge="One gas, two temperatures">
           <h2>One Gas, Two Temperatures</h2>
           <p>Not every molecule in a gas moves at the same speed. A graph of the number of molecules against molecule speed shows the whole spread.</p>
           <p><strong>Hotter:</strong> the curve shifts right (faster on average) and spreads out, so its peak is lower.</p>
@@ -637,17 +661,8 @@
           <p><strong>u<sub>rms</sub>:</strong> the root mean square speed, a kind of average speed of the molecules in a gas.</p>
           <p>u<sub>rms</sub> = √(3<i>RT</i> ÷ <i>M</i>), where T is in kelvin and M is the molar mass.</p>
           <p><strong>Temperature:</strong> 4 × the kelvin temperature gives 2 × the speed.<br>
-          <strong>Molar mass:</strong> a gas 4 × lighter moves at 2 × the speed. For example: He (4.0 g/mol) moves twice as fast as CH<sub>4</sub> (16.0 g/mol).</p>
-          <p>In the simulation, click the “Next step” button to compare He and CH<sub>4</sub>.</p>
-        </article>
-
-        <article class="guide-beat" id="p8-laws" data-nav="KMT explains the gas laws" data-badge="KMT explains the gas laws">
-          <h2>KMT Explains the Gas Laws</h2>
-          <p><strong>Boyle’s law:</strong> less room, so the particles reach the walls more often.<br>
-          <strong>Charles’s law:</strong> hotter particles hit harder, so the piston rises until the pressure matches the outside again.<br>
-          <strong>Gay-Lussac’s law:</strong> hotter particles hit more often and harder, and the walls can’t move.<br>
-          <strong>Avogadro’s law:</strong> more particles need more room to keep the same pressure.</p>
-          <p>In the simulation, click the “Next step” button to see each law in KMT terms.</p>
+          <strong>Molar mass:</strong> a gas 4 × lighter moves at 2 × the speed. For example: at 1200 K, He (4.0 g/mol) moves twice as fast as CH<sub>4</sub> (16.0 g/mol).</p>
+          <p>In the simulation, click the “Next step” button to draw CH<sub>4</sub> at 300 K and at 1200 K, then He and Xe at 1200 K. Move the temperature and molar mass sliders to see how each one changes u<sub>rms</sub>.</p>
         </article>
 
         <article class="guide-beat" id="p8-dev" data-nav="Deviations from ideal behaviour" data-badge="Deviations from ideal behaviour">
@@ -682,10 +697,11 @@
   <script src="../stoichiometry/assets/st-chem.js?v=2"></script>
   <script src="../stoichiometry/assets/st-kit.js?v=7"></script>
   <script src="../stoichiometry/assets/st-draw.js?v=13"></script>
-  <script src="assets/gas-draw.js?v=8"></script>
-  <script src="assets/gas-lab.js?v=1"></script>
-  <script src="assets/gas-guide.js?v=7"></script>
-  <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=20261207a"></script>
+  <script src="assets/gas-draw.js?v=12"></script>
+  <script src="assets/gas-lab.js?v=3"></script>
+  <script src="assets/gas-laws.js?v=2"></script>
+  <script src="assets/gas-guide.js?v=15"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=20261209a"></script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>
 </html>

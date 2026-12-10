@@ -11,7 +11,9 @@
    length; t = Infinity (or any t past END) is the finished picture. */
 (function (global) {
   'use strict';
-  const INK = '#1d2433', DIM = '#5b6474', ACCENT = '#4152d9', WATER = '#e3f1fb', WATER_LINE = '#7fb3d9';
+  const WATER = '#e3f1fb', WATER_LINE = '#7fb3d9';
+  let INK, DIM, ACCENT, CARD;
+  CanvasInk.watch(() => { INK = CanvasInk.ink(); DIM = CanvasInk.dim(); ACCENT = CanvasInk.accent(); CARD = CanvasInk.card(); });   // dark mode: assets/canvas-ink.js
   const Draw = global.SolDraw;
 
   // ---------- time and randomness ----------
@@ -89,19 +91,19 @@
     if (s < 0.8) return;
     const d = s * 0.38;
     g.save(); g.translate(x, y); g.rotate(rot || 0);
-    g.lineWidth = Math.max(0.8, s * 0.09); g.strokeStyle = 'rgba(29,36,51,0.6)'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(0.8, s * 0.09); g.strokeStyle = CanvasInk.inkA(0.6); g.lineJoin = 'round';
     const face = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fillStyle = fill; g.fill(); g.stroke(); };
     const h = s / 2;
     face([[-h, -h], [h, -h], [h, h], [-h, h]], colour);                                   // front
     face([[-h, -h], [-h + d, -h - d], [h + d, -h - d], [h, -h]], 'rgba(255,255,255,0.9)'); // top
-    face([[h, -h], [h + d, -h - d], [h + d, h - d], [h, h]], 'rgba(29,36,51,0.16)');       // side
+    face([[h, -h], [h + d, -h - d], [h + d, h - d], [h, h]], CanvasInk.inkA(0.16));       // side
     g.restore();
   }
   // a balance with a digital display; heap: 0 … 1 for a small pile of crystals on the pan
   function balance(g, cx, y, w, reading, pileColour, heap) {
     g.save();
     const sh = g.createRadialGradient(cx, y + 70, 0, cx, y + 70, w * 0.6);
-    sh.addColorStop(0, 'rgba(29,36,51,0.18)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+    sh.addColorStop(0, CanvasInk.inkA(0.18)); sh.addColorStop(1, CanvasInk.inkA(0));
     g.fillStyle = sh; g.beginPath(); g.ellipse(cx, y + 72, w * 0.6, 14, 0, 0, Math.PI * 2); g.fill();
     const body = g.createLinearGradient(0, y, 0, y + 70); body.addColorStop(0, '#eef1f6'); body.addColorStop(1, '#d9dfe8');
     g.fillStyle = body; g.strokeStyle = INK; g.lineWidth = 2.5;
@@ -151,7 +153,7 @@
   function flaskBack(g, F, levelY) {
     g.save();
     const sh = g.createRadialGradient(F.cx, F.bottom + 4, 0, F.cx, F.bottom + 4, F.bw * 1.6);
-    sh.addColorStop(0, 'rgba(29,36,51,0.22)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+    sh.addColorStop(0, CanvasInk.inkA(0.22)); sh.addColorStop(1, CanvasInk.inkA(0));
     g.fillStyle = sh; g.beginPath(); g.ellipse(F.cx, F.bottom + 5, F.bw * 1.6, 13, 0, 0, Math.PI * 2); g.fill();
     flaskPath(g, F); g.closePath();
     const body = g.createLinearGradient(F.cx - F.R, 0, F.cx + F.R, 0);
@@ -183,7 +185,7 @@
     hl.addColorStop(0, 'rgba(255,255,255,0.7)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = hl; g.fillRect(F.cx - F.R, F.cy - F.R, F.R * 2, F.R * 2);
     const eg = g.createLinearGradient(F.cx - F.R, 0, F.cx + F.R, 0);
-    eg.addColorStop(0, 'rgba(29,36,51,0.12)'); eg.addColorStop(0.1, 'rgba(29,36,51,0)'); eg.addColorStop(0.9, 'rgba(29,36,51,0)'); eg.addColorStop(1, 'rgba(29,36,51,0.14)');
+    eg.addColorStop(0, CanvasInk.inkA(0.12)); eg.addColorStop(0.1, CanvasInk.inkA(0)); eg.addColorStop(0.9, CanvasInk.inkA(0)); eg.addColorStop(1, CanvasInk.inkA(0.14));
     g.fillStyle = eg; g.fillRect(F.cx - F.R, F.neckTop, F.R * 2, F.bottom - F.neckTop);
     g.restore();
     g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 5; g.lineCap = 'round';
@@ -191,9 +193,9 @@
     g.lineWidth = 3; g.beginPath(); g.moveTo(F.cx - F.nw + 5, F.neckTop + 10); g.lineTo(F.cx - F.nw + 5, F.yj - 6); g.stroke();
     flaskPath(g, F); g.strokeStyle = INK; g.lineWidth = 2.8; g.lineJoin = 'round'; g.stroke();
     g.beginPath(); g.moveTo(F.cx - F.bw + 4, F.bottom - 3); g.lineTo(F.cx + F.bw - 4, F.bottom - 3);
-    g.strokeStyle = 'rgba(29,36,51,0.2)'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = CanvasInk.inkA(0.2); g.lineWidth = 3; g.stroke();
     // the ring on the neck (back half faint, front half dark)
-    g.beginPath(); g.ellipse(F.cx, F.lineY, F.nw, F.nw * 0.32, 0, Math.PI, Math.PI * 2); g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 1.6; g.stroke();
+    g.beginPath(); g.ellipse(F.cx, F.lineY, F.nw, F.nw * 0.32, 0, Math.PI, Math.PI * 2); g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 1.6; g.stroke();
     g.beginPath(); g.ellipse(F.cx, F.lineY, F.nw + 1, F.nw * 0.32, 0, 0, Math.PI); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke();
     // lip
     g.beginPath(); g.ellipse(F.cx, F.neckTop, F.nw + 4, 4, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(240,245,251,0.95)'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke();
@@ -462,7 +464,7 @@
   function erlenmeyer(g, F, f, pink, sw, sprites, R) {
     g.save();
     const sh = g.createRadialGradient(F.cx, F.B + 3, 0, F.cx, F.B + 3, ERL.body * 1.3);
-    sh.addColorStop(0, 'rgba(29,36,51,0.2)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+    sh.addColorStop(0, CanvasInk.inkA(0.2)); sh.addColorStop(1, CanvasInk.inkA(0));
     g.fillStyle = sh; g.beginPath(); g.ellipse(F.cx, F.B + 4, ERL.body * 1.3, 10, 0, 0, Math.PI * 2); g.fill();
     g.translate(F.cx, F.B); g.rotate(sw || 0);
     erlPath(g, F, 0); g.closePath();
@@ -486,7 +488,7 @@
     if (sprites && sprites.length) drawSprites(g, sprites, R);
     g.save(); g.translate(F.cx, F.B); g.rotate(sw || 0);
     erlPath(g, F, 0); g.strokeStyle = INK; g.lineWidth = 2.6; g.lineJoin = 'round'; g.stroke();
-    g.beginPath(); g.moveTo(-ERL.body + 8, -3); g.lineTo(ERL.body - 8, -3); g.strokeStyle = 'rgba(29,36,51,0.18)'; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.moveTo(-ERL.body + 8, -3); g.lineTo(ERL.body - 8, -3); g.strokeStyle = CanvasInk.inkA(0.18); g.lineWidth = 3; g.stroke();
     g.beginPath(); g.roundRect(-ERL.neck - 4, F.rim - F.B - 5, 2 * ERL.neck + 8, 8, 3); g.fillStyle = 'rgba(240,245,251,0.95)'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.2; g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3.5; g.lineCap = 'round';
     g.beginPath(); g.moveTo(-ERL.neck + 5, F.rim - F.B + 10); g.lineTo(-ERL.neck + 5, F.shoulder - F.B + 4); g.lineTo(-ERL.body + 22, -20); g.stroke();
@@ -519,7 +521,7 @@
     g.beginPath(); g.ellipse(BUR.x, BUR.top, bw / 2, 3, 0, 0, Math.PI * 2); g.fillStyle = 'rgba(240,245,251,0.95)'; g.fill(); g.stroke();
     for (let r = 0; r <= 50; r++) {
       const y = burY(r), long = r % 5 === 0;
-      g.strokeStyle = 'rgba(29,36,51,0.55)'; g.lineWidth = long ? 1.5 : 1;
+      g.strokeStyle = CanvasInk.inkA(0.55); g.lineWidth = long ? 1.5 : 1;
       g.beginPath(); g.moveTo(x0 + bw - 2, y); g.lineTo(x0 + bw - (long ? 11 : 6), y); g.stroke();
     }
     g.strokeStyle = '#4f86b0'; g.lineWidth = 2;
@@ -822,7 +824,7 @@
     // shadow, then the glass behind the liquid
     if (!o.tilt) {
       const sh = g.createRadialGradient(cx, top + h + 6, 0, cx, top + h + 6, w);
-      sh.addColorStop(0, 'rgba(29,36,51,0.18)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+      sh.addColorStop(0, CanvasInk.inkA(0.18)); sh.addColorStop(1, CanvasInk.inkA(0));
       g.fillStyle = sh; g.beginPath(); g.ellipse(cx, top + h + 6, w, 8, 0, 0, Math.PI * 2); g.fill();
     }
     path(); const gb = g.createLinearGradient(cx - r, 0, cx + r, 0);
@@ -848,7 +850,7 @@
       g.beginPath(); g.moveTo(cx - r, top + h - ph); g.quadraticCurveTo(cx, top + h - ph - Math.min(10, ph * 0.4), cx + r, top + h - ph);
       g.lineTo(cx + r, top + h); g.lineTo(cx - r, top + h); g.closePath(); g.fill(); g.stroke();
       // a few grains so it reads as a solid, not a coloured liquid
-      g.fillStyle = 'rgba(29,36,51,0.18)';
+      g.fillStyle = CanvasInk.inkA(0.18);
       scatter(Math.round(ph / 2), 5).forEach(p => { g.beginPath(); g.arc(cx - r + 4 + p[0] * (w - 8), top + h - ph + 6 + p[1] * (ph - 8), 1.2, 0, Math.PI * 2); g.fill(); });
     };
     if (o.solid && o.solid.mg > 0) pile(o.solid.colour, pileH(o.solid.mg) * (o.solid.packed ? 0.7 : 1));
@@ -858,7 +860,7 @@
       const t = Math.max(0, Math.min(1, o.cloud.t)), ph = pileH(o.cloud.mg) * t;
       if (ph > 1) pile(o.cloud.colour, ph);
       const pts = scatter(110, o.seed || 13);
-      g.fillStyle = o.cloud.colour; g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 0.8;
+      g.fillStyle = o.cloud.colour; g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 0.8;
       pts.forEach((p, i) => {
         if (i / pts.length < t) return;               // already settled into the pile
         const y0 = liqTop + 8 + p[1] * (h * level - 30), y = y0 + (top + h - 12 - y0) * t * t;
@@ -876,7 +878,7 @@
     // front glass: edge shading, highlight, outline, lip
     path(); g.save(); g.clip();
     const eg = g.createLinearGradient(cx - r, 0, cx + r, 0);
-    eg.addColorStop(0, 'rgba(29,36,51,0.12)'); eg.addColorStop(0.15, 'rgba(29,36,51,0)'); eg.addColorStop(0.85, 'rgba(29,36,51,0)'); eg.addColorStop(1, 'rgba(29,36,51,0.14)');
+    eg.addColorStop(0, CanvasInk.inkA(0.12)); eg.addColorStop(0.15, CanvasInk.inkA(0)); eg.addColorStop(0.85, CanvasInk.inkA(0)); eg.addColorStop(1, CanvasInk.inkA(0.14));
     g.fillStyle = eg; g.fillRect(cx - r, top, w, h); g.restore();
     path(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 4; g.lineCap = 'round';
@@ -928,7 +930,7 @@
       g.save(); paper(); g.clip();
       g.fillStyle = o.solid.colour; g.strokeStyle = INK; g.lineWidth = 1.4;
       g.beginPath(); g.moveTo(cx - sw - 2, sy + 2); g.quadraticCurveTo(cx, sy - Math.min(6, sh * 0.3), cx + sw + 2, sy + 2); g.lineTo(cx, pTip); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = 'rgba(29,36,51,0.2)';
+      g.fillStyle = CanvasInk.inkA(0.2);
       scatter(Math.max(3, Math.round(sh / 2)), 9).forEach(p => { const yy = sy + 3 + p[1] * (sh - 5), half = pr * (pTip - yy) / ph * 0.8; g.beginPath(); g.arc(cx + (p[0] * 2 - 1) * half, yy, 1.2, 0, Math.PI * 2); g.fill(); });
       g.restore();
     }
@@ -986,7 +988,7 @@
       const lip = [tx + tw / 2 * Math.cos(tilt), tTop + tw / 2 * Math.sin(tilt)], end = [fx - 8, fTop + 30];
       g.save(); g.strokeStyle = 'rgba(127,179,217,0.9)'; g.lineWidth = 5; g.lineCap = 'round';
       g.beginPath(); g.moveTo(lip[0], lip[1]); g.quadraticCurveTo(lip[0] + 30, lip[1] - 4, end[0], end[1]); g.stroke();
-      g.fillStyle = o.colour; g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 0.8; // specks of the solid ride the stream
+      g.fillStyle = o.colour; g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 0.8; // specks of the solid ride the stream
       for (let i = 0; i < 4; i++) { const u = ((o.T || 0) * 1.3 + i / 4) % 1, px = (1 - u) * (1 - u) * lip[0] + 2 * u * (1 - u) * (lip[0] + 30) + u * u * end[0], py = (1 - u) * (1 - u) * lip[1] + 2 * u * (1 - u) * (lip[1] - 4) + u * u * end[1];
         g.beginPath(); g.arc(px, py, 2.4, 0, Math.PI * 2); g.fill(); g.stroke(); }
       g.restore();
@@ -1038,7 +1040,7 @@
     label(g, 'zoomed in, not to scale', W.x, W.y + W.r + 22, { size: 13, mono: true, weight: '400', color: DIM });
     if (from) { // a thin dashed leader from the spot in the picture to the window
       const a = Math.atan2(from[1] - W.y, from[0] - W.x), ex = W.x + W.r * Math.cos(a), ey = W.y + W.r * Math.sin(a);
-      g.save(); g.strokeStyle = 'rgba(29,36,51,0.45)'; g.lineWidth = 1.6; g.setLineDash([5, 5]);
+      g.save(); g.strokeStyle = CanvasInk.inkA(0.45); g.lineWidth = 1.6; g.setLineDash([5, 5]);
       g.beginPath(); g.moveTo(from[0], from[1]); g.lineTo(ex, ey); g.stroke();
       g.setLineDash([]); g.fillStyle = INK; g.beginPath(); g.arc(from[0], from[1], 3.5, 0, Math.PI * 2); g.fill(); g.restore();
     }
@@ -1217,7 +1219,7 @@
     const body = () => { g.beginPath(); g.moveTo(152, 426); g.bezierCurveTo(116, 392, 118, 262, 170, 206); g.lineTo(362, 206); g.bezierCurveTo(414, 262, 416, 392, 380, 426); g.quadraticCurveTo(372, 436, 358, 436); g.lineTo(174, 436); g.quadraticCurveTo(160, 436, 152, 426); g.closePath(); };
     g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
     // shadow and the power base, with its light on
-    const sh = g.createRadialGradient(266, 462, 10, 266, 462, 200); sh.addColorStop(0, 'rgba(29,36,51,0.28)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+    const sh = g.createRadialGradient(266, 462, 10, 266, 462, 200); sh.addColorStop(0, CanvasInk.inkA(0.28)); sh.addColorStop(1, CanvasInk.inkA(0));
     g.fillStyle = sh; g.beginPath(); g.ellipse(266, 462, 200, 18, 0, 0, Math.PI * 2); g.fill();
     const bb = g.createLinearGradient(0, 432, 0, 462); bb.addColorStop(0, '#4a525e'); bb.addColorStop(1, '#1d2229');
     g.fillStyle = bb; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(118, 432, 296, 28, 12); g.fill(); g.stroke();
@@ -1232,7 +1234,7 @@
     g.beginPath(); g.moveTo(176, 212); g.quadraticCurveTo(134, 200, 98, 182); g.lineTo(104, 198); g.quadraticCurveTo(136, 224, 150, 266); g.closePath(); g.fill(); g.stroke();
     // body
     body(); g.fillStyle = steel(g, 118, 414); g.fill();
-    g.save(); body(); g.clip(); const bd = g.createLinearGradient(0, 206, 0, 436); bd.addColorStop(0, 'rgba(255,255,255,0.15)'); bd.addColorStop(0.75, 'rgba(29,36,51,0)'); bd.addColorStop(1, 'rgba(29,36,51,0.22)');
+    g.save(); body(); g.clip(); const bd = g.createLinearGradient(0, 206, 0, 436); bd.addColorStop(0, 'rgba(255,255,255,0.15)'); bd.addColorStop(0.75, CanvasInk.inkA(0)); bd.addColorStop(1, CanvasInk.inkA(0.22));
     g.fillStyle = bd; g.fillRect(110, 200, 320, 240); g.restore();
     body(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
     // lid and knob
@@ -1327,7 +1329,7 @@
       if (t > 0.62 && t < 2.05) { // a thick, glossy white stream
         const end = E, c = [(mouth[0] + end[0]) / 2 + 14 + 3 * Math.sin(t * 9), Math.min(mouth[1], end[1]) - 6];
         g.save(); g.lineCap = 'round'; g.globalAlpha = show;
-        g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 11; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.quadraticCurveTo(c[0], c[1], end[0], end[1]); g.stroke();
+        g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 11; g.beginPath(); g.moveTo(mouth[0], mouth[1]); g.quadraticCurveTo(c[0], c[1], end[0], end[1]); g.stroke();
         g.strokeStyle = '#f7f7f3'; g.lineWidth = 8; g.stroke();
         g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(mouth[0] - 2, mouth[1]); g.quadraticCurveTo(c[0] - 3, c[1], end[0] - 3, end[1]); g.stroke();
         g.restore();
@@ -1389,7 +1391,7 @@
     const cards = [['Pb2+', 'Pb²⁺', COLOURLESS, 'colourless'], ['Sr2+', 'Sr²⁺', COLOURLESS, 'colourless'], ['Mg2+', 'Mg²⁺', COLOURLESS, 'colourless'], ['Cu2+', 'Cu²⁺', CU_SOLN, 'blue']];
     cards.forEach(([key, sym, liquid, words], i) => {
       const x = 430 + (i % 2) * 220, y = 100 + Math.floor(i / 2) * 190;
-      g.save(); g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 2.5;
+      g.save(); g.fillStyle = CARD; g.strokeStyle = INK; g.lineWidth = 2.5;
       g.beginPath(); g.roundRect ? g.roundRect(x, y, 196, 160, 14) : g.rect(x, y, 196, 160); g.fill(); g.stroke(); g.restore();
       label(g, sym, x + 98, y + 22, { size: 20 });
       const G = Draw.beakerGeom({ x: x + 50, y: y + 36, w: 96, h: 86 }, { level: 0.78, tilt: 0.2 });
@@ -1496,7 +1498,7 @@
     for (let e = lo; e <= hi; e++) {
       const y = yOf(Math.pow(10, e));
       g.fillText('10' + String(e).split('').map(c => sup[c]).join(''), gx - 32, y);
-      g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx - 26, y); g.lineTo(gx - 22, y); g.stroke();
+      g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx - 26, y); g.lineTo(gx - 22, y); g.stroke();
     }
     g.restore();
     // where each solid starts
@@ -1524,7 +1526,7 @@
     const bh = 112, gap = 34;
     SCHEME.forEach((st, i) => {
       const by = y + i * (bh + gap), on = o.active === i, done = o.results && o.results[i];
-      g.save(); g.fillStyle = on ? '#e8ebff' : '#fff'; g.strokeStyle = on ? ACCENT : INK; g.lineWidth = on ? 4 : 2.5;
+      g.save(); g.fillStyle = on ? CanvasInk.pale('#e8ebff') : CARD; g.strokeStyle = on ? ACCENT : INK; g.lineWidth = on ? 4 : 2.5;
       g.beginPath(); g.roundRect ? g.roundRect(x, by, w, bh, 14) : g.rect(x, by, w, bh); g.fill(); g.stroke(); g.restore();
       label(g, (i + 1) + '. ' + st.add, x + 18, by + 26, { size: 21, align: 'left' });
       label(g, 'Solid? ' + st.yes, x + 18, by + 58, { size: 15, mono: true, weight: '400', align: 'left' });
@@ -1546,7 +1548,7 @@
     });
     if (o.result) {
       const by = y + 3 * (bh + gap) - gap + 14;
-      g.save(); g.fillStyle = o.active === 3 ? '#e8ebff' : '#fff'; g.strokeStyle = o.active === 3 ? ACCENT : INK; g.lineWidth = o.active === 3 ? 4 : 2.5;
+      g.save(); g.fillStyle = o.active === 3 ? CanvasInk.pale('#e8ebff') : CARD; g.strokeStyle = o.active === 3 ? ACCENT : INK; g.lineWidth = o.active === 3 ? 4 : 2.5;
       g.beginPath(); g.roundRect ? g.roundRect(x, by, w, 46, 12) : g.rect(x, by, w, 46); g.fill(); g.stroke(); g.restore();
       label(g, o.result, x + w / 2, by + 23, { size: 19 });
     }

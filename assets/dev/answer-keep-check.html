@@ -16,7 +16,7 @@
 //   ?t=sol     Solubility Guide: the solubility rules cards, and Practice: concentration and dilution
 //   ?t=eq      Intro to Equilibrium: a sign prediction and Reveal, after a refresh
 //   ?t=bond    Bonding: shape practice and the polarity sort, after a refresh
-//   ?t=gas     Gas Chemistry Guide: an experiment's Name the variables card and a Your turn pick and typed answer, after a refresh
+//   ?t=gas     Gas Chemistry Guide: a guess-the-graph card and a Your turn pick and typed answer, after a refresh
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
 const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
 const out = s => { log.textContent += s + '\n'; };
@@ -70,18 +70,19 @@ const TESTS = {
     same(before, snap.call(null), 'after a refresh');
   },
 
-  // Gas Chemistry Guide (Chemistry 11H Unit 5): Experiment A's Name the variables card, then the first Your turn of Part 4
+  // Gas Chemistry Guide (Chemistry 11H Unit 5): a pick in Part 2's practice (Part 3's laws have no questions since
+  // 2026-12-08), then the first Your turn of Part 4
   async gas() {
     const url = '/chemistry-11h/gases/guide.html';
     await open(url);
     let ab = w.__ab;
     const go = (id, t) => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); if (t) a.load(id, t); };
-    go('p2-expA', 'name');
-    ab.stage.querySelector('.ab-card .ab-opt').click();
-    const card = () => { const c = w.__ab.stage.querySelector('.ab-card'); return { cls: c.className, why: c.querySelector('.ab-card-why').innerHTML }; };
+    go('p2-practice');
+    ab.stage.querySelector('.st-pick .st-pick-opt').click();
+    const card = () => { const c = w.__ab.stage.querySelector('.st-pick'); return { cls: c.className, say: c.querySelector('.st-say').innerHTML }; };
     const c0 = card();
-    check(/is-(correct|incorrect)/.test(c0.cls), 'Experiment A: Name the variables answered');
-    go('p2-expA', 'name'); same(c0, card(), 'Experiment A card: after moving to another section and back');
+    check(/is-(right|wrong)/.test(c0.cls), 'Part 2 practice: a pick answered');
+    go('p2-practice'); same(c0, card(), 'Part 2 practice pick: after moving to another section and back');
     go('p4-turn');
     const items = () => [...w.__ab.stage.querySelectorAll('.st-prac .st-item')];
     const n = items()[0]; type(n.querySelector('.st-in'), '122'); n.querySelector('.btn.primary').click(); n.querySelector('.st-show').click();

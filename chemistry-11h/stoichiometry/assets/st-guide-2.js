@@ -167,7 +167,7 @@
           K.canvas(410, (g, W, H, t, dt) => {
             const k = Math.max(0, Math.min(6, Math.floor(a.f > a.target ? a.f - 1e-6 : a.f)));
             K.stepAnim(a, dt / SLOW[k]); D2.dilution(g, W, H, a.f, t);
-          }, () => K.tap(a),
+          }, null,
             'CᵢVᵢ = C_fV_f fills in step by step. A beaker of 0.500 M copper(II) sulfate gives Cᵢ = 0.500 M. A pipette draws 25.00 mL, so Vᵢ = 25.00 mL. '
             + 'Between the glassware, 0.500 mol CuSO₄ per 1 L times 0.02500 L is 0.0125 mol CuSO₄, and the left side of the equation becomes 0.0125 mol CuSO₄. '
             + 'The pipette empties into a volumetric flask, and 0.0125 mol CuSO₄ is written under it. A wash bottle fills the flask to the line and it is swirled, '

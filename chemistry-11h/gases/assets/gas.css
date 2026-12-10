@@ -8,6 +8,12 @@
 .gas-range{width:100%;accent-color:var(--accent, #4152d9);min-height:2rem;}
 .gas-ctl-val{font-weight:700;min-width:6.5em;text-align:right;font-variant-numeric:tabular-nums;}
 
+/* Part 2's experiments: a quiet toggle in the picture's bottom corner (on the strip the rig keeps free for it) brings in the four variable tiles (hidden at first) */
+.gas-reveal-host{position:relative;}
+.gas-reveal{position:absolute;right:0.5rem;bottom:0.2rem;background:none;border:0;padding:0.2rem 0.3rem;font:inherit;font-size:0.8rem;color:var(--dim);cursor:pointer;}
+.gas-reveal:hover{color:var(--ink-soft);text-decoration:underline;text-underline-offset:0.2em;}
+.gas-reveal:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+
 /* the readings fill in as each one is taken */
 .gas-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
 .gas-table caption{text-align:left;font-weight:700;padding-bottom:0.3rem;}
@@ -19,6 +25,7 @@
 /* Part 6: add gases, then the sum */
 .gas-add{display:flex;flex-wrap:wrap;gap:0.5rem;}
 .gas-sum{line-height:1.7;}
+.gas-sum-top{text-align:center;margin-bottom:0.4rem;}
 .gas-given{text-align:left;font-size:0.95em;padding-top:0.35rem;}
 .gas-root{display:inline-block;border-top:2px solid currentColor;padding-left:0.1em;margin-left:-0.05em;}
 
@@ -30,3 +37,42 @@ body.learn-mode .ab-stage .ice-grid.gas-half .ab-calc-q{font-size:clamp(1.1rem,1
 body.learn-mode .ab-stage .ice-grid.gas-half .ab-calc{font-size:clamp(1.15rem,1.8vw,2rem);}
 /* outside presentation view the stage is one column: keep the tall picture from pushing the working out of sight */
 body:not(.learn-mode) .ab-stage .ice-grid.gas-half .ab-canvas{width:auto;max-width:100%;max-height:min(26rem,55vh);margin:0 auto;display:block;}
+/* Part 5.3: under a law's picture, the change both ways and Clear graph (gas-guide.js law()) */
+.gas-law-ctl{margin-top:0.5rem;}
+.gas-law-move{display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem;}
+.gas-law-clear{margin-left:auto;}
+body.learn-mode .ab-stage .gas-law-ctl{font-size:clamp(1rem,1.3vw,1.35rem);}
+body.learn-mode .ab-stage .gas-law-ctl .btn{font-size:inherit;}
+/* the graph's axis labels are buttons; each opens a menu of P, V, T, n (gas-guide.js axisMenus()) */
+.gas-axis-layer{position:absolute;pointer-events:none;}
+.gas-axis-btn{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;border-radius:999px;cursor:pointer;}
+.gas-axis-btn:hover{background:color-mix(in srgb, var(--accent) 10%, transparent);}
+.gas-axis-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.gas-axis-menu{position:absolute;pointer-events:auto;display:flex;flex-direction:column;min-width:11em;padding:0.3rem;
+  background:var(--ab-stage, #fff);border:1.5px solid var(--line-strong);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.18);z-index:5;}
+.gas-axis-menu[hidden]{display:none;}
+.gas-axis-item{display:flex;align-items:baseline;gap:0.6rem;width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:0.4rem 0.7rem;font:inherit;font-size:0.95rem;color:var(--ink);cursor:pointer;}
+.gas-axis-item i{font-weight:700;min-width:1em;font-size:1.1em;}
+.gas-axis-item span{color:var(--ink-soft);}
+.gas-axis-item:hover,.gas-axis-item:focus-visible{background:color-mix(in srgb, var(--accent) 14%, transparent);outline:none;}
+.gas-axis-item.is-on{background:color-mix(in srgb, var(--accent) 22%, transparent);}
+body.learn-mode .ab-stage .gas-axis-item{font-size:clamp(1rem,1.4vw,1.45rem);}
+.gas-prop{font-size:1.4em;line-height:1;vertical-align:-0.08em;}   /* IBM Plex Sans draws ∝ small */
+
+/* Part 5.8 u_rms: the equation's T, M and u_rms grow and shrink with their values (gas-guide.js 'p8-urms'); the box keeps
+   its height so the sliders under it don't move */
+.gas-urms{display:flex;flex-direction:column;gap:0.8rem;}
+.gas-urms-eq{display:flex;align-items:center;justify-content:center;height:9.5rem;font-size:1.7rem;line-height:1.1;white-space:nowrap;overflow:hidden;}
+.gas-urms-eq .ua-frac{font-size:1em;}
+.gas-v{display:inline-block;transition:font-size 0.15s ease;}
+.gas-eqs{margin:0 0.3em;}
+.gas-rad{display:inline-flex;align-items:stretch;}
+.gas-rad svg{width:0.75em;flex:none;overflow:visible;margin-top:1px;}
+.gas-rad path{fill:none;stroke:currentColor;stroke-width:2px;stroke-linejoin:round;}
+.gas-rad-in{border-top:2px solid currentColor;padding:0.1em 0.1em 0 0.05em;}
+.gas-urms-out{text-align:center;font-size:1.3rem;font-variant-numeric:tabular-nums;}
+.gas-urms .gas-ctl-val{min-width:9.5em;}
+body.learn-mode .ab-stage .gas-urms .gas-ctl{font-size:clamp(1rem,1.3vw,1.35rem);}
+body.learn-mode .ab-stage .gas-urms-eq{font-size:clamp(1.7rem,2.4vw,2.6rem);height:clamp(9.5rem,14vw,15rem);}
+body.learn-mode .ab-stage .gas-urms-out{font-size:clamp(1.3rem,1.8vw,2rem);}

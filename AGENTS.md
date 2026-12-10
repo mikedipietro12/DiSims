@@ -74,6 +74,13 @@ with more specific build rules; those add to this file, they don't replace it.
   simulation stage only starts below it, beside the first section after it. While scrolling, the block hands the stage
   to that first section so it is already loaded. Presentation view still shows the block as its own slide.
   Solubility's Guide and the Acids and Bases review are the models.
+- **Every Guide has the same three basics** (user, 2026-12-08). Presentation view on the P key (and the "Presentation
+  view" toggle in the top nav), a dark mode (`assets/theme.js` and its sun / moon keycap), and a simulation stage wider
+  than the text: 0.85 : 1.15, set once for every Guide on `.guide-layout` in `assets/suite.css` (Solubility's
+  `.part-body` matches it). Don't narrow the stage in a suite's own CSS. Canvas drawings first made for a white stage
+  take their ink and panel colours from `assets/canvas-ink.js`; ink drawn on a light object (an ion's label, a mark on
+  the glass) stays dark in both themes. Check a Guide with
+  `assets/dev/guide-consistency-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
 - **Guides on narrow screens alternate text and simulation** (user, 2026-11-27). At 860 px and under (phones and
   tablet portrait) each section's text is followed by its stage, then the next section's text, instead of the stage
   sitting at the top while the text scrolls under or away from it. `assets/guide-inline.js` does this for every
@@ -145,7 +152,8 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
 - `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
 - `other/` → sims outside a course (`bc-tides.html`).
 - `assets/` at the root holds files several suites share: `suite.css` and `suite-chrome.js` (the shared suite
-  chrome), `courses.css`, `home.css`, `section-jump.js`, `guide-inline.js` (Guides on narrow screens), `answer-keep.js` (answers that stay). A suite's own `assets/` holds only its own files.
+  chrome), `courses.css`, `home.css`, `section-jump.js`, `guide-inline.js` (Guides on narrow screens), `answer-keep.js` (answers that stay), `theme.js` (dark mode) and
+  `canvas-ink.js` (canvas colours that follow it). A suite's own `assets/` holds only its own files.
 - `private/` is git-ignored and local only (e.g. `private/HEBDEN/`, the Hebden 12 textbook PDFs). Use it for
   reference while writing content (see "Grade 12 content: follow Hebden"), but never link to it, copy files out of it into the site, or un-ignore it.
 - A new unit or sim goes in its course folder, gets a card on that hub, and an entry in `sitemap.xml`.

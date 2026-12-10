@@ -58,11 +58,11 @@
   function sphere(g, p, x, y, r, col, lab, labCol) {
     g.save();
     if (p.dark) {
-      g.shadowColor = col; g.shadowBlur = 8;
+      g.shadowColor = col; g.shadowBlur = Math.min(8, r * 1.4);
       const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, 0, x, y, r);
       gr.addColorStop(0, shade(col, 0.5)); gr.addColorStop(0.7, col); gr.addColorStop(1, shade(col, -0.25));
       g.fillStyle = gr; circ(g, x, y, r); g.shadowBlur = 0;
-    } else { ball(g, x, y, r, col, false); ring(g, x, y, r, p.ink, 1.2); }
+    } else { ball(g, x, y, r, col, false); ring(g, x, y, r, p.ink, r < 5 ? 0.6 + r * 0.12 : 1.2); }
     if (lab) text(g, lab, x, y + 0.5, labCol || '#1d2433', Math.max(7, Math.round(r * 0.8)), 700, 'center', 'middle');
     g.restore();
   }
@@ -88,9 +88,11 @@
     CO2: { f: 'CO₂', M: 44.0, col: '#4a4f57', atoms: ['O', 'C', 'O'] },
     CH4: { f: 'CH₄', M: 16.0, col: '#4a4f57', atoms: ['C'] },
     He: { f: 'He', M: 4.0, col: '#7fe0bf', atoms: ['He'] },
+    Xe: { f: 'Xe', M: 131.3, col: '#3a8fb7', atoms: ['Xe'] },
     Ar: { f: 'Ar', M: 39.9, col: '#6cc6e8', atoms: ['Ar'] },
     H2O: { f: 'H₂O', M: 18.0, col: '#e4ebf3', atoms: ['H', 'O', 'H'] },
     NH3: { f: 'NH₃', M: 17.0, col: ATOM.N, atoms: ['N', 'H', 'H', 'H'] },
+    C3H8: { f: 'C₃H₈', M: 44.0, col: '#8cc265', atoms: ['C'] },
     water: { f: 'H₂O', M: 18.0, col: '#cfe0f2', atoms: ['w'] }   // water as one sphere (Part 1, ideal-style pictures)
   };
   const AC = Object.assign({}, ATOM, { C: '#4a4f57', He: GAS.He.col, Ar: GAS.Ar.col });
@@ -120,11 +122,22 @@
   // container's vanishing point (its middle) by PB at the back wall, so far particles are smaller, fainter and nearer
   // the middle. Wall hits count only on the four walls we see edge-on, as before.
   // SZ: every gas particle is drawn (and bounces) at this share of the r a scene asks for, so the gas looks mostly empty.
-  const PB = 0.62, SZ = 0.7, FADE = 0.32;
+  // Teacher, 2026-12-08: ideal gas particles are close to points, so they are small (0.4, about 3 px) and there are many of
+  // them. Pictures of real molecules (mols: true, deviations, gas over water) pass their own sz and stay bigger.
+  const PB = 0.62, SZ = 0.4, MOL = 0.7, FADE = 0.32;
   const view = shape => shape.view || (shape.type === 'circle' ? { x: shape.cx, y: shape.cy } : { x: shape.x + shape.w / 2, y: shape.y + shape.h / 2 });
   const depthPx = shape => shape.d || (shape.type === 'circle' ? 2 * shape.R : Math.max(50, Math.min(shape.w, shape.h)));
   const persp = z => PB + (1 - PB) * (z + 1) / 2;
-  function proj(shape, x, y, z) { const V = view(shape), k = persp(z); return { x: V.x + (x - V.x) * k, y: V.y + (y - V.y) * k, s: k }; }
+  // A cylinder (a syringe barrel, a piston cylinder, a gas tube: shape.axis 'x' or 'y', the direction it runs) is seen from
+  // the side, so its far side is pulled toward the axis only, never toward the ends (teacher, 2026-12-08: the box
+  // perspective made the syringes and tubes look like boxes). CB: how far toward the axis the far side comes.
+  const CB = 0.72, perspC = z => CB + (1 - CB) * (z + 1) / 2;
+  function proj(shape, x, y, z) {
+    const V = view(shape), k = persp(z);
+    if (shape.axis === 'x') return { x, y: V.y + (y - V.y) * perspC(z), s: k };
+    if (shape.axis === 'y') return { x: V.x + (x - V.x) * perspC(z), y, s: k };
+    return { x: V.x + (x - V.x) * k, y: V.y + (y - V.y) * k, s: k };
+  }
   function state() { return { groups: {}, last: null, hits: [], clock: 0 }; }
   function tick(st, t) {
     let dt = st.last == null ? 0 : t - st.last; st.last = t;
@@ -179,7 +192,7 @@
         if (q.y < shape.y + r) { q.y = shape.y + r; if (q.dy < 0) { q.dy = -q.dy; hit = { x: q.x, y: shape.y, nx: 0, ny: -1 }; } }
         if (q.y > shape.y + shape.h - r) { q.y = shape.y + shape.h - r; if (q.dy > 0) { q.dy = -q.dy; hit = { x: q.x, y: shape.y + shape.h, nx: 0, ny: 1 }; } }
       }
-      if (hit && o.hits) { const V = view(shape); hit.t = st.clock; hit.v = v; hit.z = q.z; hit.vx = V.x; hit.vy = V.y; st.hits.push(hit); }
+      if (hit && o.hits) { const V = view(shape); hit.t = st.clock; hit.v = v; hit.z = q.z; hit.vx = V.x; hit.vy = V.y; hit.ax = shape.axis; st.hits.push(hit); }
       const pr = proj(shape, q.x, q.y, q.z); q.px = pr.x; q.py = pr.y; q.ps = pr.s;
     }
     G.shape = shape;
@@ -199,6 +212,18 @@
       return;
     }
     const x0 = shape.x, y0 = shape.y, x1 = x0 + shape.w, y1 = y0 + shape.h;
+    if (shape.axis) {
+      // a cylinder from the side: shaded toward both long walls, where the round wall turns away, lightest along the axis.
+      // A tube standing up also shows its round floor (shape.floor), seen a little from above.
+      const X = shape.axis === 'x', gr = X ? g.createLinearGradient(0, y0, 0, y1) : g.createLinearGradient(x0, 0, x1, 0);
+      gr.addColorStop(0, tint(0.11)); gr.addColorStop(0.22, tint(0.03)); gr.addColorStop(0.5, tint(0)); gr.addColorStop(0.78, tint(0.03)); gr.addColorStop(1, tint(0.11));
+      g.save(); g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      g.strokeStyle = D ? 'rgba(160,200,255,0.12)' : 'rgba(29,36,51,0.12)'; g.lineWidth = 1.2; g.setLineDash([4, 5]);
+      if (X) { g.beginPath(); g.ellipse(x0 + 1, (y0 + y1) / 2, (y1 - y0) * 0.1, (y1 - y0) / 2 - 1, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); }
+      else if (shape.floor) { g.beginPath(); g.ellipse((x0 + x1) / 2, y1, (x1 - x0) / 2 - 1, (x1 - x0) * 0.1, 0, Math.PI, Math.PI * 2); g.stroke(); }
+      g.restore();
+      return;
+    }
     const B = (x, y) => [V.x + (x - V.x) * PB, V.y + (y - V.y) * PB], [bx0, by0] = B(x0, y0), [bx1, by1] = B(x1, y1);
     const quad = (pts, a0, a1, gx0, gy0, gx1, gy1) => {
       const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, tint(a0)); gr.addColorStop(1, tint(a1));
@@ -225,7 +250,7 @@
     sets.forEach(([G, count]) => { for (let i = 0; i < Math.min(count, G.length); i++) list.push(G[i]); });
     list.sort((a, b) => (a.z || 0) - (b.z || 0));
     // soft shadows on the floor of a box, fainter the higher the particle is
-    if (shape && shape.type === 'rect' && o.shadows !== false) {
+    if (shape && shape.type === 'rect' && !shape.axis && o.shadows !== false) {
       const y1 = shape.y + shape.h;
       g.save(); list.forEach(q => {
         const f = proj(shape, q.x, y1, q.z || 0), lift = clamp((y1 - q.y) / shape.h, 0, 1), a = (p.dark ? 0.22 : 0.1) * (1 - 0.85 * lift);
@@ -250,7 +275,8 @@
       const k = 1 - age / life, len = 5 + Math.min(10, h.v / 30) * (o.hard ? 1 : 0.6);
       g.globalAlpha = k; g.lineWidth = 2 + Math.min(2.5, h.v / 120);
       const tx = -h.ny, ty = h.nx, k2 = h.z == null ? 1 : persp(h.z);
-      const hx = h.vx == null ? h.x : h.vx + (h.x - h.vx) * k2, hy = h.vy == null ? h.y : h.vy + (h.y - h.vy) * k2;
+      const kc = h.z == null ? 1 : perspC(h.z), kx = h.ax === 'x' ? 1 : h.ax === 'y' ? kc : k2, ky = h.ax === 'y' ? 1 : h.ax === 'x' ? kc : k2;
+      const hx = h.vx == null ? h.x : h.vx + (h.x - h.vx) * kx, hy = h.vy == null ? h.y : h.vy + (h.y - h.vy) * ky;
       g.globalAlpha = k * (1 - FADE * (1 - k2) / (1 - PB));
       g.beginPath(); g.moveTo(hx - tx * len * k2, hy - ty * len * k2); g.lineTo(hx + tx * len * k2, hy + ty * len * k2); g.stroke();
     });
@@ -275,8 +301,9 @@
     g.beginPath(); g.moveTo(x, y + 5 * d); g.lineTo(x, y - 4 * d); g.stroke();
     g.beginPath(); g.moveTo(x, y - 6 * d); g.lineTo(x - 4, y - 1 * d); g.lineTo(x + 4, y - 1 * d); g.closePath(); g.fill(); g.restore();
   }
-  const STATE = { lock: 'constant', ind: 'you change', dep: 'changes', show: '' };
-  const stateCol = (p, st) => st === 'ind' ? p.accent : st === 'dep' ? p.dep : st === 'show' ? p.ink : p.lock;
+  // found: a value a worked calculation has just worked out (Part 5.5): the dependent colour, no mark under it
+  const STATE = { lock: 'constant', ind: 'you change', dep: 'changes', show: '', found: '' };
+  const stateCol = (p, st) => st === 'ind' ? p.accent : st === 'dep' || st === 'found' ? p.dep : st === 'show' ? p.ink : p.lock;
   // a small dial: needle at f (0 to 1). A free pressure needle quivers a little, as a real gauge does; locked: grey, still
   function miniGauge(g, p, cx, cy, r, f, st, quiver, t) {
     const a0 = Math.PI * 1.1, a1 = Math.PI * 1.9, c = stateCol(p, st), lk = st === 'lock';
@@ -318,19 +345,92 @@
     if (v.st === 'lock') lockIcon(g, x, y + 1, c, 0.75); else if (v.st === 'ind') slideIcon(g, x, y - 1, c); else changeIcon(g, x, y, c, v.dir);
     text(g, STATE[v.st], x + 9, y + 0.5, c, 12, 700, 'left', 'middle');
   }
-  // a big dial gauge (pressure on apparatus)
-  function gauge(g, p, cx, cy, r, val, max, unit) {
-    g.save(); g.fillStyle = p.dark ? '#0f1830' : '#ffffff'; circ(g, cx, cy, r); g.restore();
-    stroke(g, p, 2, () => g.arc(cx, cy, r, 0, Math.PI * 2));
-    const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
-    g.save(); g.strokeStyle = p.dim; g.lineWidth = 1.2;
-    for (let k = 0; k <= 8; k++) { const a = lerp(a0, a1, k / 8), L = k % 2 ? 0.8 : 0.7; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * L, cy + Math.sin(a) * r * L); g.lineTo(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9); g.stroke(); }
-    const a = lerp(a0, a1, clamp(val / max, 0, 1));
-    g.strokeStyle = p.strike; g.lineWidth = 2.2; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78); g.stroke();
-    g.fillStyle = p.ink; circ(g, cx, cy, 2.6); g.restore();
-    if (unit) text(g, unit, cx, cy + r * 0.55, p.dim, 9, 600, 'center', 'middle');
+  // ---------- the modern kit (teacher, 2026-12-08: less "classic" chemistry) ----------
+  // Digital sensors with a display instead of dial gauges and glass thermometers, blue screw caps instead of rubber
+  // stoppers, white plastic fittings instead of brass, clear plastic barrels. All in the class kit's colours, after the
+  // class balance (StDraw.balance): a blue body, an orange band along its base, a pale display with glare and dark digits.
+  function KIT(p) {
+    return p.dark ? { body: '#2b5fae', band: '#d9731c', lcd: '#a9d6e6', digit: '#0f2433', cap: '#3f7ad8', capDk: '#1f4590', fit: '#c9d1de', fitDk: '#7d889c', steel: ['#8a96ad', '#5a6680'], grip: '#0b0f18', cable: '#6a7590', foot: '#04070d' }
+                  : { body: '#2f6fd0', band: '#f28c28', lcd: '#d6eef6', digit: '#12293a', cap: '#2f6fd0', capDk: '#1b4796', fit: '#f7f9fb', fitDk: '#a3adbb', steel: ['#e4e8ee', '#9aa4b2'], grip: '#2b2f38', cable: '#3a4150', foot: '#2b2f38' };
   }
+  // a pale display with two glare streaks; s is right-aligned in dark digits
+  function lcd(g, p, x, y, w, h, s, size) {
+    const C = KIT(p);
+    g.save(); rrect(g, x, y, w, h, 3); g.fillStyle = C.lcd; g.fill(); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.5)';
+    [[0.12, w * 0.1], [0.28, w * 0.05]].forEach(([u, sw]) => { const gx = x + w * u; g.beginPath(); g.moveTo(gx, y + h); g.lineTo(gx + sw, y + h); g.lineTo(gx + sw + h * 0.7, y); g.lineTo(gx + h * 0.7, y); g.closePath(); g.fill(); });
+    g.restore();
+    if (s) text(g, s, x + w - 5, y + h / 2 + 0.5, C.digit, size || Math.max(9, Math.round(h * 0.6)), 700, 'right', 'middle');
+  }
+  // a digital sensor: (x, y) its top-left corner, w × h; reads s; sym (P or T) in white on the body beside the display
+  function sensor(g, p, x, y, w, h, s, sym) {
+    const C = KIT(p), band = Math.max(4, Math.round(h * 0.14)), lx = sym ? 24 : 7;
+    g.save(); g.fillStyle = p.dark ? 'rgba(0,0,0,0.35)' : 'rgba(29,36,51,0.1)'; g.beginPath(); g.ellipse(x + w / 2, y + h + 2, w * 0.5, 3, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    g.save(); rrect(g, x, y, w, h, 7); g.fillStyle = C.body; g.fill(); g.clip();
+    g.fillStyle = C.band; g.fillRect(x, y + h - band, w, band); g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x, y, w, 2.5); g.restore();
+    if (sym) text(g, sym, x + 12, y + (h - band) / 2 + 1, '#ffffff', 15, 700, 'center', 'middle');
+    lcd(g, p, x + lx, y + 5, w - lx - 6, h - band - 10, s);
+  }
+  // a digital reading centred at (cx, cy): the sensor box, w × h
+  function readout(g, p, cx, cy, w, h, s, sym) { sensor(g, p, cx - w / 2, cy - h / 2, w, h, s, sym); }
+  // the reading of a sensor: three significant figures and the unit
+  const sig3 = (v, unit) => (v >= 100 ? String(Math.round(v)) : v.toPrecision(3)) + ' ' + unit;
+  // a thin sensor line (pts: [[x, y], ...]): a grey cable or a clear tube
+  function line(g, p, pts, w, col) {
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = col || KIT(p).cable; g.lineWidth = w || 3;
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
+  }
+  function cleanTube(g, p, pts, w) {
+    const D = p.dark;
+    line(g, p, pts, w || 7, D ? '#5d7fb5' : '#8496ab');
+    line(g, p, pts, (w || 7) - 3, D ? '#1a2843' : '#e8eff6');
+  }
+  // a white plastic fitting, centred at (x, y)
+  function fitting(g, p, x, y, w, h) {
+    const C = KIT(p); w = w || 9; h = h || 8;
+    g.save(); rrect(g, x - w / 2, y - h / 2, w, h, 2); g.fillStyle = C.fit; g.fill(); g.strokeStyle = C.fitDk; g.lineWidth = 1; g.stroke(); g.restore();
+  }
+  // a temperature probe: a steel rod from (x, y0) down to y1 under a dark grip; its cable runs along pts to a sensor
+  function probe(g, p, x, y0, y1, pts) {
+    const C = KIT(p);
+    if (pts) line(g, p, [[x, y0 - 16]].concat(pts), 2.6);
+    g.save(); const gr = g.createLinearGradient(x - 2, 0, x + 2, 0); gr.addColorStop(0, C.steel[0]); gr.addColorStop(1, C.steel[1]);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - 1.8, y0); g.lineTo(x + 1.8, y0); g.lineTo(x + 1.8, y1 - 4); g.lineTo(x, y1); g.lineTo(x - 1.8, y1 - 4); g.closePath(); g.fill();
+    rrect(g, x - 4.5, y0 - 18, 9, 20, 3); g.fillStyle = C.grip; g.fill();
+    g.fillStyle = C.band; g.fillRect(x - 4.5, y0 - 3, 9, 3); g.restore();
+  }
+  // a blue screw cap on a neck nw wide whose top is at y, ridged down its side; ports: x offsets of white fittings on top.
+  // Returns the y of the cap's top.
+  function screwCap(g, p, cx, y, nw, ports) {
+    const C = KIT(p), w = nw + 10, h = 17, x0 = cx - w / 2, top = y - 7;
+    (ports || []).forEach(dx => fitting(g, p, cx + dx, top - 3, 8, 8));
+    g.save(); rrect(g, x0, top, w, h, 3);
+    const gr = g.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, C.capDk); gr.addColorStop(0.3, shade(C.cap, 0.18)); gr.addColorStop(0.65, C.cap); gr.addColorStop(1, C.capDk);
+    g.fillStyle = gr; g.fill(); g.clip();
+    g.strokeStyle = 'rgba(0,0,0,0.2)'; g.lineWidth = 1; for (let x = x0 + 3; x < x0 + w; x += 3.5) { g.beginPath(); g.moveTo(x, top + 4); g.lineTo(x, top + h); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(x0, top, w, 3.5); g.restore();
+    return top;
+  }
+  // a stopcock on a line: a white plastic body, a blue lever across the line (closed) or along it (open)
+  function stopcock(g, p, x, y, open) {
+    const C = KIT(p);
+    fitting(g, p, x, y, 18, 12);
+    const a = lerp(-Math.PI / 2, 0, clamp(open, 0, 1));
+    g.save(); g.strokeStyle = C.cap; g.lineWidth = 4.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + Math.cos(a) * 14, y - 6 + Math.sin(a) * 14); g.stroke();
+    g.fillStyle = C.capDk; circ(g, x, y - 6, 3); g.restore();
+  }
+  // a clear plastic or glass wall tint: darker at the edges, clear in the middle (x0 to x1, y0 to y1)
+  function clearTint(g, p, x0, y0, x1, y1) {
+    const tint = p.dark ? '#7fb4ff' : '#8fa6bf', gr = g.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0, hexA(tint, p.dark ? 0.28 : 0.32)); gr.addColorStop(0.14, hexA(tint, 0.05)); gr.addColorStop(0.8, hexA(tint, 0.07)); gr.addColorStop(1, hexA(tint, p.dark ? 0.3 : 0.36));
+    g.save(); g.fillStyle = gr; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.restore();
+  }
+  function shine(g, p, x, y0, y1, w) {
+    g.save(); g.lineCap = 'round'; g.strokeStyle = p.dark ? 'rgba(210,230,255,0.25)' : 'rgba(255,255,255,0.95)'; g.lineWidth = w || 3.5;
+    g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.restore();
+  }
+  // an outdoor thermometer (the weather in the balloon scene)
   function thermometer(g, p, x, top, h, frac) {
     g.save(); rrect(g, x - 4.5, top, 9, h, 4.5); g.fillStyle = p.dark ? '#0f1830' : '#ffffff'; g.fill(); outline(g, p, 1.5); g.stroke(); g.restore();
     g.save(); g.fillStyle = '#e5533d'; circ(g, x, top + h + 3, 7); const lh = (h - 8) * clamp(frac, 0, 1) + 4; g.fillRect(x - 2, top + h - lh, 4, lh + 2); g.restore();
@@ -353,11 +453,9 @@
     const bodyPath = () => { g.beginPath(); g.moveTo(cx, top); g.arcTo(x1 - inset, top, x1, bot, 6); g.arcTo(x1, bot, x0, bot, 5);
       g.arcTo(x0, bot, x0 + inset, top, 5); g.arcTo(x0 + inset, top, cx, top, 6); g.closePath(); };
     g.save(); bodyPath(); g.fillStyle = C2.body; g.fill(); g.clip(); g.fillStyle = C2.base; g.fillRect(x0, bot - 6, w, 6); g.restore();
-    // the front: an indicator light on the left, two knobs on the right
+    // the front: a small display of the heat setting on the left, two knobs on the right
     const my = top + (bh - 6) / 2;
-    g.save(); g.fillStyle = k > 0.02 ? mix('#ff9a5a', glow, k) : C2.off;
-    if (k > 0.02) { g.shadowColor = glow; g.shadowBlur = 6 + 6 * k; }
-    circ(g, x0 + inset + 14, my, 3.2); g.restore();
+    heatBars(g, p, x0 + inset + 8, my - 5.5, 34, 11, k);
     [[x1 - inset - 34, 0.35], [x1 - inset - 16, k]].forEach(([kx, v]) => {
       g.save(); g.fillStyle = C2.key; circ(g, kx, my, 6.5);
       const a = -Math.PI * 1.25 + v * Math.PI * 1.5;
@@ -368,6 +466,16 @@
     g.save(); rrect(g, cx - w * 0.43, y, w * 0.86, ph + 1, 1.5); g.fillStyle = mix(C2.plate, glow, k * 0.85);
     if (k > 0.05) { g.shadowColor = glow; g.shadowBlur = 16 * k; } g.fill(); g.restore();
     g.save(); g.fillStyle = mix(C2.plateEdge, '#c2361a', k * 0.8); g.fillRect(cx - w * 0.43 + 1.5, y + ph - 1.5, w * 0.86 - 3, 1.5); g.restore();
+  }
+  // the hot plate's display: five bars, lit up to the heat setting k (0 to 1)
+  function heatBars(g, p, x, y, w, h, k) {
+    const C = KIT(p), glow = '#ff5a2a';
+    lcd(g, p, x, y, w, h, '');
+    const n = 5, bw = (w - 8) / n;
+    for (let i = 0; i < n; i++) {
+      const on = k > 0.02 && k * n > i + 0.01, bh2 = (h - 4) * (0.35 + 0.65 * (i + 1) / n);
+      g.save(); g.fillStyle = on ? mix('#ff9a5a', glow, k) : hexA(C.digit, 0.15); g.fillRect(x + 4 + i * bw + 0.8, y + h - 2 - bh2, bw - 1.6, bh2); g.restore();
+    }
   }
   function label(g, p, s, x, y, size, col, align) { return text(g, s, x, y, col || p.dim, size || 13, 600, align || 'center'); }
 
@@ -397,8 +505,7 @@
     // shine
     g.save(); g.strokeStyle = p.dark ? 'rgba(160,200,255,0.25)' : 'rgba(29,36,51,0.12)'; g.lineWidth = 3; g.lineCap = 'round';
     g.beginPath(); g.arc(cx, cy, Rb * 0.78, Math.PI * 0.95, Math.PI * 1.25); g.stroke(); g.restore();
-    // stopper
-    g.save(); rrect(g, cx - nw / 2 - 4, top - 14, nw + 8, 18, 4); g.fillStyle = p.dark ? '#3a3f4b' : '#4a4f5a'; g.fill(); g.restore();
+    screwCap(g, p, cx, top, nw, o.ports);
     return { type: 'circle', cx, cy, R: Rb, neckTop: top, nw };
   }
   // a balloon: centre (cx, cy), radius r; mylar = foil (silver, does not stretch)
@@ -418,40 +525,66 @@
     if (o.string !== false) stroke(g, p, 1.3, () => { g.moveTo(cx, ky + 8); g.bezierCurveTo(cx + 10, ky + 30, cx - 10, ky + 50, cx + 2, ky + (o.stringLen || 70)); });
     return { type: 'circle', cx, cy, R: r * 0.98 };
   }
-  // a cylinder with a free piston. bot: inside bottom; top: piston underside. Returns the gas space.
+  // a clear plastic barrel with a free plunger (a black rubber seal on a white rod, a thumb press on top). bot: inside
+  // bottom; top: the seal's underside. Returns the gas space.
   function pistonCyl(g, p, cx, w, bot, top, wallTop, o) {
     o = o || {};
-    const x0 = cx - w / 2;
+    const x0 = cx - w / 2, x1 = x0 + w, C = KIT(p);
     g.save(); g.fillStyle = p.air; g.fillRect(x0, top + 10, w, bot - top - 10); g.restore();
     if (o.inner) o.inner();
-    stroke(g, p, 2.4, () => { g.moveTo(x0, wallTop); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.lineTo(x0 + w, wallTop); });
-    g.save(); rrect(g, x0 + 2, top, w - 4, 10, 2); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.8); g.stroke(); g.restore();
-    g.save(); g.fillStyle = p.metal; g.fillRect(cx - 5, top - 22, 10, 22); outline(g, p, 1.6); g.strokeRect(cx - 5, top - 22, 10, 22); g.restore();
-    if (o.marks) { g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k <= 10; k++) { const y = bot - (bot - wallTop - 10) * k / 10; g.beginPath(); g.moveTo(x0 + w, y); g.lineTo(x0 + w - (k % 5 ? 6 : 11), y); g.stroke(); } g.restore(); }
-    return { type: 'rect', x: x0, y: top + 10, w, h: bot - top - 10 };
+    clearTint(g, p, x0, wallTop, x1, bot);
+    stroke(g, p, 2.2, () => { g.moveTo(x0, wallTop); g.lineTo(x0, bot - 8); g.quadraticCurveTo(x0, bot, x0 + 8, bot); g.lineTo(x1 - 8, bot); g.quadraticCurveTo(x1, bot, x1, bot - 8); g.lineTo(x1, wallTop); });
+    // the flange at the open end
+    g.save(); rrect(g, x0 - 12, wallTop - 4, w + 24, 6, 3); g.fillStyle = hexA(p.dark ? '#7fb4ff' : '#8fa6bf', 0.35); g.fill(); outline(g, p, 1.4); g.stroke(); g.restore();
+    // the rod and the thumb press
+    g.save(); g.fillStyle = p.dark ? '#3a4560' : '#f4f6f9'; g.fillRect(cx - 7, top - 28, 14, 28); outline(g, p, 1.4); g.strokeRect(cx - 7, top - 28, 14, 28); g.restore();
+    g.save(); rrect(g, cx - 26, top - 34, 52, 8, 4); g.fillStyle = p.dark ? '#3a4560' : '#f4f6f9'; g.fill(); outline(g, p, 1.4); g.stroke(); g.restore();
+    // the black rubber seal, with its two ribs
+    g.save(); rrect(g, x0 + 1.5, top, w - 3, 10, 2); g.fillStyle = C.grip; g.fill(); g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(x0 + 4, top + 2.5, w - 8, 1.2); g.fillRect(x0 + 4, top + 6.5, w - 8, 1.2); g.restore();
+    if (o.marks) { g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k <= 10; k++) { const y = bot - (bot - wallTop - 10) * k / 10; g.beginPath(); g.moveTo(x1, y); g.lineTo(x1 - (k % 5 ? 6 : 11), y); g.stroke(); } g.restore(); }
+    shine(g, p, x0 + 8, wallTop + 10, bot - 14);
+    return { type: 'rect', x: x0, y: top + 10, w, h: bot - top - 10, axis: 'y', floor: true };
   }
-  // a rigid sealed cylinder with metal end caps
+  // a rigid sealed vessel: thick clear walls, rounded at the bottom, a blue screw lid with a sensor port at o.port (x offset)
   function rigidCyl(g, p, x, y, w, h, o) {
     o = o || {};
     g.save(); g.fillStyle = p.air; g.fillRect(x, y, w, h); g.restore();
     if (o.inner) o.inner();
-    g.save(); outline(g, p, 2.4); g.strokeRect(x, y, w, h); g.restore();
-    [y - 12, y + h].forEach(yy => { g.save(); rrect(g, x - 10, yy, w + 20, 12, 3); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.8); g.stroke(); g.restore(); });
-    return { type: 'rect', x, y, w, h };
+    clearTint(g, p, x - 5, y, x + w + 5, y + h);
+    const wall = d => { g.moveTo(x - d, y); g.lineTo(x - d, y + h - 10 + d); g.quadraticCurveTo(x - d, y + h + d, x + 10 - d, y + h + d); g.lineTo(x + w - 10 + d, y + h + d); g.quadraticCurveTo(x + w + d, y + h + d, x + w + d, y + h - 10 + d); g.lineTo(x + w + d, y); };
+    stroke(g, p, 2.2, () => wall(5)); stroke(g, p, 1.2, () => wall(0));
+    shine(g, p, x + 9, y + 12, y + h - 14);
+    screwCap(g, p, x + w / 2, y, w + 2, o.port == null ? [] : [o.port]);
+    return { type: 'rect', x, y, w, h, axis: 'y', floor: true };
   }
-  // a sealed syringe lying flat: tip at x0 on the left; barrel full length L px; gas length gl px
+  // a plastic syringe lying flat: tip at x0 on the left; barrel full length L px; gas length gl px. Its tip is joined by a
+  // short tube to a pressure sensor under it, which reads o.read.
   function syringe(g, p, x0, y0, bh, L, gl, o) {
     o = o || {};
+    const C = KIT(p), my = y0 + bh / 2;
+    // the tip, the tube down to the sensor, the sensor
+    cleanTube(g, p, [[x0 - 18, my], [x0 - 36, my], [x0 - 36, y0 + bh + 44]], 7);
+    if (o.read != null) sensor(g, p, x0 - 76, y0 + bh + 40, 120, 40, o.read, 'P');
     g.save(); g.fillStyle = p.air; g.fillRect(x0, y0, gl, bh); g.restore();
     if (o.inner) o.inner();
-    stroke(g, p, 2.2, () => { g.moveTo(x0 + L, y0); g.lineTo(x0, y0); g.lineTo(x0, y0 + bh); g.lineTo(x0 + L, y0 + bh); g.moveTo(x0, y0 + bh / 2); g.lineTo(x0 - 18, y0 + bh / 2); });
-    g.save(); g.fillStyle = p.ink; rrect(g, x0 - 26, y0 + bh / 2 - 6, 10, 12, 2); g.fill(); g.restore();
+    g.save(); const tg = p.dark ? '#7fb4ff' : '#8fa6bf', gr = g.createLinearGradient(0, y0, 0, y0 + bh);
+    gr.addColorStop(0, hexA(tg, p.dark ? 0.28 : 0.32)); gr.addColorStop(0.2, hexA(tg, 0.05)); gr.addColorStop(0.8, hexA(tg, 0.07)); gr.addColorStop(1, hexA(tg, p.dark ? 0.3 : 0.36));
+    g.fillStyle = gr; g.fillRect(x0, y0, L, bh); g.restore();
+    stroke(g, p, 2.2, () => { g.moveTo(x0 + L, y0); g.lineTo(x0 + 6, y0); g.quadraticCurveTo(x0, y0, x0, y0 + 6); g.lineTo(x0, y0 + bh - 6); g.quadraticCurveTo(x0, y0 + bh, x0 + 6, y0 + bh); g.lineTo(x0 + L, y0 + bh); });
+    // the luer tip
+    g.save(); g.beginPath(); g.moveTo(x0, my - 7); g.lineTo(x0 - 18, my - 3.5); g.lineTo(x0 - 18, my + 3.5); g.lineTo(x0, my + 7); g.closePath(); g.fillStyle = hexA(p.dark ? '#7fb4ff' : '#8fa6bf', 0.4); g.fill(); outline(g, p, 1.4); g.stroke(); g.restore();
+    fitting(g, p, x0 - 20, my, 8, 11);
     g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k <= 14; k++) { const x = x0 + k * L / 14; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + (k % 2 ? 6 : 11)); g.stroke(); } g.restore();
-    const gx = x0 + gl;
-    g.save(); g.fillStyle = p.metal; rrect(g, gx, y0 + 3, 10, bh - 6, 2); g.fill(); outline(g, p, 1.6); g.stroke();
-    g.fillRect(gx + 10, y0 + bh / 2 - 4, L + 50 - gl, 8); g.strokeRect(gx + 10, y0 + bh / 2 - 4, L + 50 - gl, 8); g.restore();
-    g.save(); rrect(g, x0 + L + 50, y0 + bh / 2 - 22, 10, 44, 3); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.6); g.stroke(); g.restore();
-    return { type: 'rect', x: x0, y: y0, w: gl, h: bh };
+    // the flange at the open end
+    g.save(); rrect(g, x0 + L, y0 - 16, 7, bh + 32, 3); g.fillStyle = hexA(p.dark ? '#7fb4ff' : '#8fa6bf', 0.35); g.fill(); outline(g, p, 1.4); g.stroke(); g.restore();
+    // the black rubber seal, the white rod and the thumb press
+    // o.rod: a rod of fixed length, so the thumb press moves with the seal (Part 5.3, gas-laws.js: the students drag it)
+    const gx = x0 + gl, rodL = o.rod != null ? o.rod : L + 46 - gl;
+    g.save(); g.fillStyle = p.dark ? '#3a4560' : '#f4f6f9'; g.fillRect(gx + 10, my - 6, rodL, 12); outline(g, p, 1.4); g.strokeRect(gx + 10, my - 6, rodL, 12); g.restore();
+    g.save(); if (o.grab) { g.shadowColor = p.accent; g.shadowBlur = 12; } rrect(g, gx + 10 + rodL, my - 24, 9, 48, 4); g.fillStyle = p.dark ? '#3a4560' : '#f4f6f9'; g.fill(); outline(g, p, 1.4); g.stroke(); g.restore();
+    g.save(); rrect(g, gx, y0 + 1.5, 10, bh - 3, 2); g.fillStyle = C.grip; g.fill(); g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(gx + 2.5, y0 + 4, 1.2, bh - 8); g.fillRect(gx + 6.5, y0 + 4, 1.2, bh - 8); g.restore();
+    g.save(); g.lineCap = 'round'; g.strokeStyle = p.dark ? 'rgba(210,230,255,0.25)' : 'rgba(255,255,255,0.95)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 10, y0 + 8); g.lineTo(x0 + L - 10, y0 + 8); g.stroke(); g.restore();
+    return { type: 'rect', x: x0, y: y0, w: gl, h: bh, axis: 'x' };
   }
 
   // ---------- Part 1: states of matter ----------
@@ -515,16 +648,17 @@
       stroke(g, p, 2.2, () => { g.moveTo(cx - 22, base + 10); g.lineTo(cx - 38, base + 22); g.moveTo(cx + 22, base + 10); g.lineTo(cx + 38, base + 22); });
       g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k < 12; k++) { const y = base - 140 + k * 12; g.beginPath(); g.moveTo(cx + 22, y); g.lineTo(cx + 22 - (k % 2 ? 6 : 11), y); g.stroke(); } g.restore();
     })();
-    // gas: a sealed container with a gauge and a thermometer
+    // gas: a sealed container with a pressure sensor and a temperature probe
     const gb = { type: 'rect', x: xs[2] - 70, y: base - 130, w: 140, h: 140 };
-    const Gg = group(st, 'g', 'gas', 9, gb, 51, 7);
+    const Gg = group(st, 'g', 'gas', 30, gb, 51, 7);
     g.save(); g.fillStyle = p.air; g.fillRect(gb.x, gb.y, gb.w, gb.h); g.restore();
-    move(st, Gg, gb, dt, 9, { T: 298, r: 7, hits: true });
-    drawParticles(g, p, Gg, 9, { r: 7 }); drawHits(g, p, st);
+    move(st, Gg, gb, dt, 30, { T: 298, r: 7, hits: true });
+    drawParticles(g, p, Gg, 30, { r: 7 }); drawHits(g, p, st);
+    probe(g, p, gb.x + 32, gb.y + 2, gb.y + 84, [[gb.x + 32, gb.y - 26], [gb.x - 67, gb.y - 26], [gb.x - 67, gb.y + 22]]);
     g.save(); outline(g, p, 2.4); g.strokeRect(gb.x, gb.y, gb.w, gb.h); g.restore();
-    stroke(g, p, 2, () => { g.moveTo(gb.x + gb.w - 24, gb.y); g.lineTo(gb.x + gb.w - 24, gb.y - 14); g.lineTo(gb.x + gb.w + 18, gb.y - 14); g.lineTo(gb.x + gb.w + 18, gb.y + 4); });
-    gauge(g, p, gb.x + gb.w + 18, gb.y + 26, 20, 1.0, 2, 'atm');
-    thermometer(g, p, gb.x + 26, gb.y - 28, 90, 0.55);
+    cleanTube(g, p, [[gb.x - 14, gb.y + 102], [gb.x, gb.y + 102]], 7); fitting(g, p, gb.x, gb.y + 102, 7, 10);
+    sensor(g, p, gb.x - 120, gb.y + 22, 106, 36, '298 K', 'T');
+    sensor(g, p, gb.x - 120, gb.y + 84, 106, 36, '1.00 atm', 'P');
     // what we measure, one state per step: solid and liquid in two columns
     PROPS.forEach((list, k) => list.forEach((v, i) => {
       const last = i === list.length - 1, cx = last ? xs[k] : xs[k] + (i % 2 ? 60 : -60);
@@ -553,12 +687,12 @@
   }
   function pressureWall(g, W, H, f, t, st, p, dt) {
     const b = { type: 'rect', x: 40, y: 40, w: 330, h: 250 };
-    const G = group(st, 'w', 'gas', 14, b, 61, 9);
+    const G = group(st, 'w', 'gas', 40, b, 61, 9);
     g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
-    move(st, G, b, dt, 14, { T: 298, r: 9, hits: true, base: 300 });
+    move(st, G, b, dt, 40, { T: 298, r: 9, hits: true, base: 300 });
     // only the right-hand wall is drawn solid: the wall we look at
     st.hits = st.hits.filter(h => h.nx === 1);
-    drawParticles(g, p, G, 14, { r: 9 }); drawHits(g, p, st, { hard: true });
+    drawParticles(g, p, G, 40, { r: 9 }); drawHits(g, p, st, { hard: true });
     g.save(); g.fillStyle = p.metal; g.fillRect(b.x + b.w, b.y - 10, 16, b.h + 20); outline(g, p, 1.8); g.strokeRect(b.x + b.w, b.y - 10, 16, b.h + 20); g.restore();
     withAlpha(g, seg(f, 0.2, 0.9), () => {
       text(g, 'hits on this wall in the last 5 seconds: ' + hitRate(st, 5), b.x + b.w / 2, b.y + b.h + 34, p.ink, 14, 700);
@@ -576,8 +710,8 @@
   // hitting the mercury in the dish holds the column up. High on a mountain there is less air above us: fewer particles,
   // fewer hits, a shorter column. 3000 m: 70.1 kPa (standard atmosphere) = 526 mmHg. Each has its own particle state.
   const BARO = [
-    { name: 'Sea level', mm: 760, n: 20, read: ['760 mmHg', '= 1 atm'], seed: 401 },
-    { name: 'High on a mountain (3000 m)', mm: 526, n: 13, read: ['526 mmHg', ''], seed: 409 }
+    { name: 'Sea level', mm: 760, n: 60, read: ['760 mmHg', '= 1 atm'], seed: 401 },
+    { name: 'High on a mountain (3000 m)', mm: 526, n: 41, read: ['526 mmHg', ''], seed: 409 }
   ];
   function barometers(g, W, H, f, t, st, p) {
     const hg = p.dark ? '#aeb6c4' : '#9aa4b2', hgTop = p.dark ? '#d3d9e3' : '#c3cad4', s = 0.28;   // px per mm of mercury
@@ -671,13 +805,13 @@
   // hits the mercury on the left, the air on the right, and each hit flashes. f: 1 closed, 2 open equal, 3 gas higher,
   // 4 gas lower; each comes in alone as the one before it goes.
   const MANO = [
-    { closed: true, n: 4, dmm: 120, title: 'Closed-end manometer', sum: 'h = 120 mmHg' },
-    { n: 14, dmm: 0, title: 'Open-end manometer', rel: '=', how: 'no difference in height', sum: '760 mmHg' },
-    { n: 26, dmm: 50, title: 'Open-end manometer', rel: '>', how: '50 mm lower on the gas side', sum: '760 + 50 = 810 mmHg' },
-    { n: 6, dmm: -50, title: 'Open-end manometer', rel: '<', how: '50 mm higher on the gas side', sum: '760 − 50 = 710 mmHg' }
+    { closed: true, n: 8, dmm: 120, title: 'Closed-end manometer', sum: 'h = 120 mmHg' },
+    { n: 28, dmm: 0, title: 'Open-end manometer', rel: '=', how: 'no difference in height', sum: '760 mmHg' },
+    { n: 52, dmm: 50, title: 'Open-end manometer', rel: '>', how: '50 mm lower on the gas side', sum: '760 + 50 = 810 mmHg' },
+    { n: 12, dmm: -50, title: 'Open-end manometer', rel: '<', how: '50 mm higher on the gas side', sum: '760 − 50 = 710 mmHg' }
   ];
   function manometers(g, W, H, f, t, st, p, dt) {
-    const hg = p.dark ? '#aeb6c4' : '#9aa4b2', gasCol = p.dep, airCol = p.accent, rr = 2.4, hw = 6;
+    const hg = p.dark ? '#aeb6c4' : '#9aa4b2', gasCol = p.dep, airCol = p.accent, rr = 2, hw = 6;
     const airDot = p.dark ? '#8f9bff' : '#6f7fe0', gasDot = p.dark ? '#3fd6bd' : '#14a58c';   // as their P labels
     // a P with its subscript, then plain text (left-aligned at x)
     const pline = (parts, x, y, size) => { let cx = x; parts.forEach(([kind, s2, col]) => { cx += kind === 'P' ? subP(g, s2, cx, y, col, size, 'left') : text(g, s2, cx, y, col || p.ink, size, 700, 'left'); }); };
@@ -709,7 +843,7 @@
           (px >= bx && px <= L + hw - rr && Math.abs(py - by) <= hw - rr) ||
           (Math.abs(px - L) <= hw - rr && py >= by - hw + rr && py <= yl - rr);
         const Sg = st['manoG' + k] || (st['manoG' + k] = state()); Sg.clock = st.clock;
-        const Gg = pipe(Sg, 'g', 26, 301 + k * 7, { x: bx - br, y: by - br, w: L - bx + br + hw, h: yl - by + br }, inGas);
+        const Gg = pipe(Sg, 'g', 52, 301 + k * 7, { x: bx - br, y: by - br, w: L - bx + br + hw, h: yl - by + br }, inGas);
         pipeMove(Sg, Gg, m.n, dt, 95, inGas, { x: L, y: yl }, rr);
         Sg.hits = Sg.hits.filter(h => Sg.clock - h.t < 1);
         Gg.slice(0, m.n).forEach(q => sphere(g, p, q.x, q.y, rr, gasDot, ''));
@@ -720,8 +854,8 @@
           const inAir = (px, py) => (Math.abs(px - Rx) <= 34 && py >= top - 40 + rr && py <= top) ||
             (Math.abs(px - Rx) <= hw - rr && py >= top - 40 + rr && py <= yr - rr);
           const Sa = st['manoA' + k] || (st['manoA' + k] = state()); Sa.clock = st.clock;
-          const Ga = pipe(Sa, 'a', 12, 331 + k * 7, { x: Rx - 34, y: top - 40, w: 68, h: yr - top + 40 }, inAir);
-          pipeMove(Sa, Ga, 12, dt, 95, inAir, { x: Rx, y: yr }, rr);
+          const Ga = pipe(Sa, 'a', 24, 331 + k * 7, { x: Rx - 34, y: top - 40, w: 68, h: yr - top + 40 }, inAir);
+          pipeMove(Sa, Ga, 24, dt, 95, inAir, { x: Rx, y: yr }, rr);
           Sa.hits = Sa.hits.filter(h => Sa.clock - h.t < 1);
           Ga.forEach(q => sphere(g, p, q.x, q.y, rr, airDot, ''));
           drawHits(g, p, Sa);
@@ -758,9 +892,9 @@
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const Ts = [298, 273, 0, 373], k = clamp(f, 0, 3), i0 = Math.floor(Math.min(k, 2.999)), T = lerp(Ts[i0], Ts[i0 + 1], ease(k - i0));
     const b = { type: 'rect', x: 40, y: 50, w: 360, h: 250 }, r = 8 * SZ;
-    const G = group(st, 'k', 'gas', 14, b, 71, 8);
+    const G = group(st, 'k', 'gas', 40, b, 71, 8);
     g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
-    move(st, G, b, dt, 14, { T: Math.max(T, 0), r: 8, scale: Math.sqrt(Math.max(T, 0) / 273) });
+    move(st, G, b, dt, 40, { T: Math.max(T, 0), r: 8, scale: Math.sqrt(Math.max(T, 0) / 273) });
     // near 0 K nothing keeps the particles up: they fall and come to rest on the floor
     const floor = b.y + b.h - r, cold = T < 25;
     G.forEach(q => {
@@ -769,7 +903,7 @@
       if (q.y >= floor) q.fall = 0;
       const pr = proj(b, q.x, q.y, q.z); q.px = pr.x; q.py = pr.y; q.ps = pr.s;
     });
-    drawParticles(g, p, G, 14, { r: 8 });
+    drawParticles(g, p, G, 40, { r: 8 });
     g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
     // two scales
     const top = 40, bot = 300, Y = K => bot - K / 400 * (bot - top), xC = 520, xK = 660;
@@ -804,10 +938,10 @@
     const sp = Math.pow(T / 295, 9);   // on-screen speed: 1.5 × on the hot day, 0.35 × in the snowstorm
     const rL = 70 * (1 + 3 * (T - 295) / 295), rF = 70;
     const L = { type: 'circle', cx: 250, cy: 150, R: rL * 0.98 }, F = { type: 'circle', cx: 480, cy: 150, R: rF * 0.98 };
-    const GL = group(st, 'l', 'He', 8, { type: 'circle', cx: 250, cy: 150, R: 60 }, 101, 7), GF = group(st, 'f', 'He', 8, { type: 'circle', cx: 480, cy: 150, R: 66 }, 103, 7);
-    balloon(g, p, L.cx, L.cy, rL, { stringLen: 60, inner: () => { move(st, GL, L, dt, 8, { T: 273, r: 7, base: 90, scale: sp }); drawParticles(g, p, GL, 8, { r: 7 }); } });
+    const GL = group(st, 'l', 'He', 24, { type: 'circle', cx: 250, cy: 150, R: 60 }, 101, 7), GF = group(st, 'f', 'He', 24, { type: 'circle', cx: 480, cy: 150, R: 66 }, 103, 7);
+    balloon(g, p, L.cx, L.cy, rL, { stringLen: 60, inner: () => { move(st, GL, L, dt, 24, { T: 273, r: 7, base: 90, scale: sp }); drawParticles(g, p, GL, 24, { r: 7 }); } });
     balloon(g, p, F.cx, F.cy, rF, { mylar: true, stringLen: 60, inner: () => {
-      move(st, GF, F, dt, 8, { T: 273, r: 7, base: 90, scale: sp, hits: true }); drawParticles(g, p, GF, 8, { r: 7 }); drawHits(g, p, st, { hard: true });
+      move(st, GF, F, dt, 24, { T: 273, r: 7, base: 90, scale: sp, hits: true }); drawParticles(g, p, GF, 24, { r: 7 }); drawHits(g, p, st, { hard: true });
     } });
     // the foil goes soft in the cold: creases across it
     withAlpha(g, cold, () => {
@@ -818,12 +952,12 @@
     });
     text(g, 'latex', 250, 318, p.ink, 15, 700); text(g, 'foil', 480, 318, p.ink, 15, 700);
   }
-  // what makes pressure: one wall. f: 0 four particles · 1 twelve particles (more often) · 2 four particles, 4 × the temperature (more often, harder)
+  // what makes pressure: one wall. f: 0 12 particles · 1 36 particles (more often) · 2 12 particles, 4 × the temperature (more often, harder)
   function hitsScene(g, W, H, f, t, st) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    const s = clamp(Math.round(f * 10) / 10, 0, 2), n = s <= 1 ? Math.round(4 + 8 * clamp(s, 0, 1)) : Math.round(12 - 8 * clamp(s - 1, 0, 1)), T = s <= 1 ? 200 : 200 + 600 * clamp(s - 1, 0, 1);
+    const s = clamp(Math.round(f * 10) / 10, 0, 2), n = s <= 1 ? Math.round(12 + 24 * clamp(s, 0, 1)) : Math.round(36 - 24 * clamp(s - 1, 0, 1)), T = s <= 1 ? 200 : 200 + 600 * clamp(s - 1, 0, 1);
     const b = { type: 'rect', x: 60, y: 40, w: 420, h: 250 };
-    const G = group(st, 'h', 'gas', 12, b, 111, 9);
+    const G = group(st, 'h', 'gas', 36, b, 111, 9);
     g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
     move(st, G, b, dt, n, { T, r: 9, hits: true, base: 280 });
     st.hits = st.hits.filter(h => h.nx === 1);
@@ -876,10 +1010,10 @@
       const b = { type: 'rect', x: xs[1] - 80, y: 60, w: 160, h: 180 };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const k = seg(f, 1.2, 1.95), G = group(st, 'c', 'water', 10, b, 121, 8);
-      move(st, G, b, dt, Math.round(10 * (1 - k)), { T: 300 * (1 - k) + 20, r: 8 });
-      drawParticles(g, p, G, Math.round(10 * (1 - k)), { r: 8 });
+      move(st, G, b, dt, Math.round(10 * (1 - k)), { T: 300 * (1 - k) + 20, r: 8, sz: MOL });
+      drawParticles(g, p, G, Math.round(10 * (1 - k)), { r: 8, sz: MOL });
       const drops = Math.round(10 * k);
-      for (let i = 0; i < drops; i++) sphere(g, p, b.x + 40 + (i % 5) * 20, b.y + b.h - 8 - Math.floor(i / 5) * 12, 8 * SZ, GAS.water.col, '');
+      for (let i = 0; i < drops; i++) sphere(g, p, b.x + 40 + (i % 5) * 20, b.y + b.h - 8 - Math.floor(i / 5) * 12, 8 * MOL, GAS.water.col, '');
       g.save(); g.fillStyle = p.waterFill; g.fillRect(b.x + 2, b.y + b.h - 4 - 16 * k, b.w - 4, 16 * k); g.restore();
       g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
       text(g, 'too cold', xs[1], 300, p.ink, 14, 700);
@@ -888,77 +1022,15 @@
       const k = seg(f, 2.2, 2.95), h = 180 - 110 * k, b = { type: 'rect', x: xs[2] - 80, y: 240 - h, w: 160, h };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const G = group(st, 'p', 'gas', 14, { type: 'rect', x: xs[2] - 80, y: 60, w: 160, h: 180 }, 131, 11);
-      move(st, G, b, dt, 14, { T: 298, r: 11 });
-      drawParticles(g, p, G, 14, { r: 11 });
+      move(st, G, b, dt, 14, { T: 298, r: 11, sz: MOL });
+      drawParticles(g, p, G, 14, { r: 11, sz: MOL });
       stroke(g, p, 2.4, () => { g.moveTo(b.x, 40); g.lineTo(b.x, 240); g.lineTo(b.x + b.w, 240); g.lineTo(b.x + b.w, 40); });
       g.save(); rrect(g, b.x + 2, b.y - 10, b.w - 4, 10, 2); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.8); g.stroke(); g.restore();
       text(g, 'squeezed hard', xs[2], 300, p.ink, 14, 700);
     });
   }
 
-  // ---------- Part 3: the four laws ----------
-  // each law: an apparatus (left), its graph (right), the tiles under them. f: 0 to 3 the four readings, 4 the line
-  const LAWS = {
-    boyle: { xs: [60, 45, 30, 20], unitX: 'mL', xlab: 'V (mL)', ylab: 'P (atm)', xmax: 70, ymax: 3.5, xt: [0, 20, 40, 60], yt: [0, 1, 2, 3],
-      y: v => 60 / v, curve: true, fx: 'V', fy: 'P' },
-    charles: { xs: [273, 323, 373, 423], xlab: 'T (K)', ylab: 'V (L)', xmax: 500, ymax: 4.5, xt: [0, 100, 200, 300, 400, 500], yt: [0, 1, 2, 3, 4],
-      y: T => 0.100 * R * T / 1.00, through0: true, fx: 'T', fy: 'V' },
-    gay: { xs: [250, 300, 350, 400], xlab: 'T (K)', ylab: 'P (atm)', xmax: 500, ymax: 1.8, xt: [0, 100, 200, 300, 400, 500], yt: [0, 0.5, 1, 1.5],
-      y: T => 0.400 * R * T / 10.0, through0: true, fx: 'T', fy: 'P' },
-    avogadro: { xs: [0.50, 1.00, 1.50, 2.00], xlab: 'n (mol)', ylab: 'V (L)', xmax: 2.5, xmin: 0, ymax: 55, xt: [0, 0.5, 1, 1.5, 2, 2.5], yt: [0, 10, 20, 30, 40, 50],
-      y: n => 22.4 * n, through0: true, fx: 'n', fy: 'V' }
-  };
-  function lawScene(g, W, H, f, t, st, key) {
-    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    const L = LAWS[key], s = clamp(f, 0, 3), i0 = Math.floor(Math.min(s, 2.999)), xv = lerp(L.xs[i0], L.xs[i0 + 1], ease(s - i0)), yv = L.y(xv);
-    // apparatus, left half
-    if (key === 'boyle') {
-      const x0 = 70, gl = xv * 4.2, sh = syringe(g, p, x0, 70, 60, 290, gl, { inner: () => {
-        const b = { type: 'rect', x: x0, y: 70, w: gl, h: 60 }, G = group(st, 's', 'gas', 10, { type: 'rect', x: x0, y: 70, w: 250, h: 60 }, 141, 7);
-        move(st, G, b, dt, 10, { T: 293, r: 7, hits: true }); drawParticles(g, p, G, 10, { r: 7 }); drawHits(g, p, st);
-      } });
-      void sh;
-    } else if (key === 'charles' || key === 'avogadro') {
-      const cx = 170, w = 150, bot = 282, top = bot - 205 * yv / (key === 'charles' ? 4.5 : 55) - 10;
-      const T = key === 'charles' ? xv : 273, n = key === 'avogadro' ? Math.round(xv * 6) : 8;
-      pistonCyl(g, p, cx, w, bot, top, 50, { marks: true, inner: () => {
-        const b = { type: 'rect', x: cx - w / 2, y: top + 10, w, h: bot - top - 10 }, G = group(st, 'c', 'gas', 12, { type: 'rect', x: cx - w / 2, y: 150, w, h: 120 }, 151, 7);
-        move(st, G, b, dt, n, { T, r: 7, hits: true, enter: key === 'avogadro' ? { x: cx - w / 2 + 10, y: bot - 14, dx: 1, dy: -0.3 } : null }); drawParticles(g, p, G, n, { r: 7 }); drawHits(g, p, st);
-      } });
-      if (key === 'charles') hotplate(g, p, cx, bot + 1, 190, (xv - 273) / 150);
-      else { stroke(g, p, 2, () => { g.moveTo(cx - w / 2, bot - 14); g.lineTo(cx - w / 2 - 40, bot - 14); }); text(g, 'gas in', cx - w / 2 - 44, bot - 10, p.dim, 12, 600, 'right'); }
-      arrow(g, cx - 40, 30, cx - 40, top - 26, p.dim, 2, 8); arrow(g, cx + 40, 30, cx + 40, top - 26, p.dim, 2, 8);
-      text(g, '1.00 atm', cx + 56, 34, p.dim, 12, 600, 'left');
-    } else { // gay: a rigid cylinder on a hot plate, with a gauge
-      const T = xv, b0 = { type: 'rect', x: 95, y: 70, w: 150, h: 190 };
-      rigidCyl(g, p, b0.x, b0.y, b0.w, b0.h, { inner: () => { const G = group(st, 'g', 'gas', 12, b0, 161, 7); move(st, G, b0, dt, 12, { T, r: 7, hits: true }); drawParticles(g, p, G, 12, { r: 7 }); drawHits(g, p, st); } });
-      hotplate(g, p, 170, b0.y + b0.h + 1, 190, (T - 250) / 150);
-      stroke(g, p, 2, () => { g.moveTo(215, 58); g.lineTo(215, 44); g.lineTo(282, 44); g.lineTo(282, 64); });
-      gauge(g, p, 282, 88, 24, yv, 1.8, 'atm');
-    }
-    // graph, right half
-    const ax = axes(g, p, { x: 440, y: 270, w: 280, h: 220, xmax: L.xmax, xmin: L.xmin, ymax: L.ymax, xlab: L.xlab, ylab: L.ylab, xt: L.xt, yt: L.yt });
-    const line = seg(f, 3.2, 4);
-    if (line > 0) {
-      g.save(); g.strokeStyle = hexA(p.accent, 0.85); g.lineWidth = 2.4; g.beginPath();
-      if (L.curve) { for (let v = 17.5; v <= 17.5 + (68 - 17.5) * line; v += 0.5) { const yy = ax.Y(L.y(v)); v === 17.5 ? g.moveTo(ax.X(v), yy) : g.lineTo(ax.X(v), yy); } }
-      else { const x1 = L.xs[0] + (L.xmax * 0.96 - L.xs[0]) * line; g.moveTo(ax.X(L.xs[0]), ax.Y(L.y(L.xs[0]))); g.lineTo(ax.X(x1), ax.Y(L.y(x1))); }
-      g.stroke();
-      if (L.through0) { g.setLineDash([5, 5]); g.globalAlpha = line; g.beginPath(); g.moveTo(ax.X(L.xs[0]), ax.Y(L.y(L.xs[0]))); g.lineTo(ax.X(0), ax.Y(0)); g.stroke(); }
-      g.restore();
-      if (key === 'charles' || key === 'gay') withAlpha(g, line, () => text(g, '0 K (−273 °C)', ax.X(0) + 6, ax.Y(0) - 10, p.dim, 11, 700, 'left'));
-    }
-    L.xs.forEach((v, k) => { if (f >= k - 0.02) dot(g, p, ax.X(v), ax.Y(L.y(v))); });
-    // tiles
-    const vals = {
-      boyle: [['P', yv.toFixed(2) + ' atm', 'dep', yv / 3.5], ['V', Math.round(xv) + ' mL', 'ind', xv / 70], ['T', '293 K', 'lock', 293 / 600], ['n', '0.00250 mol', 'lock', 0.5]],
-      charles: [['P', '1.00 atm', 'lock', 1 / 2], ['V', yv.toFixed(2) + ' L', 'dep', yv / 4.5], ['T', Math.round(xv) + ' K', 'ind', xv / 500], ['n', '0.100 mol', 'lock', 0.5]],
-      gay: [['P', yv.toFixed(3) + ' atm', 'dep', yv / 1.8], ['V', '10.0 L', 'lock', 0.5], ['T', Math.round(xv) + ' K', 'ind', xv / 500], ['n', '0.400 mol', 'lock', 0.5]],
-      avogadro: [['P', '1.00 atm', 'lock', 1 / 2], ['V', yv.toFixed(1) + ' L', 'dep', yv / 55], ['T', '273 K', 'lock', 273 / 600], ['n', xv.toFixed(2) + ' mol', 'ind', xv / 2.5]]
-    }[key];
-    const NAMES = { P: 'pressure', V: 'volume', T: 'temperature', n: 'amount' };
-    tiles(g, p, 20, H - 80, W - 40, 68, vals.map(([sym, val, s2, ff]) => ({ sym, name: NAMES[sym], val, st: s2, dir: 1, f: ff })), t);
-  }
+  // Part 3, the four laws: gas-laws.js (GasLaws), worked by hand with the graph's axes picked by the students
 
   // ---------- Part 4: STP, and two situations stacked ----------
   function stpScene(g, W, H, f, t, st) {
@@ -967,9 +1039,9 @@
     const x = 200, y = 90, s = 190, d = 50;
     const b = { type: 'rect', x: x + 4, y: y + 4, w: s - 8, h: s - 8 };
     g.save(); g.fillStyle = p.air; g.fillRect(x, y, s, s); g.restore();
-    const G = group(st, 'stp', 'gas', 16, b, 171, 7);
+    const G = group(st, 'stp', 'gas', 45, b, 171, 7);
     room(g, p, { type: 'rect', x, y, w: s, h: s });
-    move(st, G, b, dt, 16, { T: 273, r: 7, sz: 0.8 }); drawParticles(g, p, G, 16, { r: 7, sz: 0.8, room: false });
+    move(st, G, b, dt, 45, { T: 273, r: 7 }); drawParticles(g, p, G, 45, { r: 7, room: false });
     stroke(g, p, 2.2, () => g.rect(x, y, s, s));
     text(g, '28.2 cm', x + s / 2, y + s + 24, p.dim, 13, 600);
     text(g, '1 mol of any gas', x + s / 2, y - 16, p.ink, 15, 700); void d;
@@ -1135,11 +1207,11 @@
     stadium(g, p, cx, py - 6 * k, 1.12 * k);
   }
   // Part 1's first conversion (teacher, 2026-12-07): sea level beside Mile High Stadium on top of a mountain, the same
-  // space of air above each. Fewer air particles up the mountain (40 to 28; the true ratio, 0.82, would barely show).
+  // space of air above each. Fewer air particles up the mountain (120 to 84; the true ratio, 0.82, would barely show).
   // Drawn tall (760 × 700): it fills half the stage beside the working.
   function mileHighScene(g, W, H, f, t, st) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    [['Sea level', '101.3 kPa', 40], ['Mile High Stadium', '83.1 kPa', 28]].forEach(([name, kPa, n], k) => {
+    [['Sea level', '101.3 kPa', 120], ['Mile High Stadium', '83.1 kPa', 84]].forEach(([name, kPa, n], k) => {
       const x = k ? W / 2 + 10 : 20, w = W / 2 - 30, y = 16, h = H - 32, cx = x + w / 2;
       g.save(); rrect(g, x, y, w, h, 12); g.fillStyle = p.air; g.fill(); g.clip();
       if (k === 0) { // the sea: layers of waves, darker toward us
@@ -1163,7 +1235,7 @@
   // the pictures beside the stacked equations: k goes 0 (before) to 1 (after)
   const PICS = {
     bag(g, p, x, y, w, h, k, t, dt, st) { // a sealed bag of chips at sea level, then at Mile High Stadium (83.1 kPa): it puffs up.
-      // The air around it thins out: fewer air particles up the mountain (24 to 17; the true ratio, 0.82, would barely show)
+      // The air around it thins out: fewer air particles up the mountain (72 to 51; the true ratio, 0.82, would barely show)
       const cx = x + w / 2;
       g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
       withAlpha(g, 1 - k, () => { // the sea
@@ -1177,8 +1249,8 @@
       });
       // the air: more particles at sea level than up the mountain
       if (st) {
-        const box = { type: 'rect', x: x + 6, y: y + 24, w: w - 12, h: h - 66 }, nA = Math.round(lerp(24, 17, k));
-        const G = group(st, 'air', 'gas', 24, box, 191, 7);
+        const box = { type: 'rect', x: x + 6, y: y + 24, w: w - 12, h: h - 66 }, nA = Math.round(lerp(72, 51, k));
+        const G = group(st, 'air', 'gas', 72, box, 191, 7);
         move(st, G, box, dt || 0, nA, { T: 298, r: 7, base: 90 });
         drawParticles(g, p, G, nA, { r: 7, room: false, shadows: false });
       }
@@ -1215,7 +1287,8 @@
       g.save(); rrect(g, cx - 40, top, 80, bot - top, 10); g.fillStyle = p.dark ? '#26324d' : '#e7ebf0'; g.fill(); outline(g, p, 2); g.stroke(); g.restore();
       g.save(); rrect(g, cx - 14, top - 22, 28, 22, 4); g.fillStyle = p.metal; g.fill(); outline(g, p, 1.6); g.stroke(); g.restore();
       hotplate(g, p, cx, bot + 1, 150, k);
-      gauge(g, p, cx, top + 70, 26, lerp(152, 186, k), 250, 'kPa');
+      cleanTube(g, p, [[cx, top - 20], [cx, top - 34]], 6);
+      readout(g, p, cx, top - 50, 112, 36, Math.round(lerp(152, 186, k)) + ' kPa', 'P');
       text(g, k < 0.5 ? '20.0 °C' : '85.0 °C', cx, bot - 30, p.ink, 14, 700);
     },
     weather(g, p, x, y, w, h, k) { // a weather balloon rises: 101.3 kPa, 15.0 °C → 30.5 kPa, −40.0 °C
@@ -1230,26 +1303,28 @@
   function givenScene(g, W, H, f, t, st, spec) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const b = { type: 'circle', cx: 210, cy: 190, R: 100 };
-    const G = group(st, 'gv', spec.kind || 'gas', 10, b, 181, 8);
-    flask(g, p, 210, 190, 100, { inner: () => { move(st, G, b, dt, 10, { T: spec.T || 298, r: 8 }); drawParticles(g, p, G, 10, { r: 8 }); } });
+    const G = group(st, 'gv', spec.kind || 'gas', 30, b, 181, 8);
+    flask(g, p, 210, 190, 100, { inner: () => { move(st, G, b, dt, 30, { T: spec.T || 298, r: 8 }); drawParticles(g, p, G, 30, { r: 8 }); } });
     tiles(g, p, 400, 40, 330, 270, spec.vars.map(v => ({ sym: v[0], val: f >= 0.98 && v[2] ? v[2] : v[1], st: f >= 0.98 && v[2] ? 'dep' : 'show', dir: 1, f: v[3] })), t, 'col');
   }
 
   // ---------- Part 6: partial pressures ----------
-  // counts: { N2, O2, Ar } particles in the box (each particle = 0.05 mol here: 24.5 L at 298 K gives 0.05 atm each)
+  // counts: { N2, O2, Ar } in steps of 0.0500 mol (24.5 L at 298 K: 0.05 atm each). Each step is drawn as five particles,
+  // 0.0100 mol each (teacher, 2026-12-08: more, smaller particles).
+  const MIXN = 5;
   function mixScene(g, W, H, f, t, st, counts, o) {
     o = o || {};
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const b = { type: 'rect', x: 40, y: 40, w: 340, h: 230 };
     g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
     const sets = ['N2', 'O2', 'Ar'].map((kk, j) => {
-      const G = group(st, kk, kk, 20, b, 191 + j * 7, 8), n = counts[kk] || 0;
+      const G = group(st, kk, kk, 20 * MIXN, b, 191 + j * 7, 8), n = (counts[kk] || 0) * MIXN;
       move(st, G, b, dt, n, { T: 298, r: 8, enter: { x: b.x + 14, y: b.y + 14, dx: 1, dy: 0.6 } });
       return [G, n];
     });
     drawSet(g, p, sets, { r: 8 });
     g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
-    g.save(); g.fillStyle = p.metal; g.fillRect(b.x + 6, b.y - 18, 18, 18); outline(g, p, 1.6); g.strokeRect(b.x + 6, b.y - 18, 18, 18); g.restore();
+    cleanTube(g, p, [[b.x + 15, b.y], [b.x + 15, b.y - 18]], 7); stopcock(g, p, b.x + 15, b.y - 12, 1);
     text(g, '24.5 L · 298 K', b.x + b.w, b.y - 8, p.dim, 12, 600, 'right');
     // stacked bar
     const bx = 470, bw = 70, y0 = 270, bh = 220, Pmax = 1.2, Y = v => y0 - v / Pmax * bh;
@@ -1259,7 +1334,7 @@
     let base = 0;
     ['N2', 'O2', 'Ar'].forEach(kk => {
       const n = counts[kk] || 0; if (!n) return;
-      const h = n * 0.05 * R * 298 / 24.5, hi = o.hi === kk;   // each sphere stands for 0.0500 mol
+      const h = n * 0.05 * R * 298 / 24.5, hi = o.hi === kk;   // each count is 0.0500 mol
       g.save(); g.fillStyle = hexA(GAS[kk].col, p.dark ? 0.75 : 0.85); g.fillRect(bx, Y(base + h), bw, Y(base) - Y(base + h));
       g.strokeStyle = hi ? p.accent : p.ink; g.lineWidth = hi ? 3 : 1.2; g.strokeRect(bx, Y(base + h), bw, Y(base) - Y(base + h)); g.restore();
       text(g, GAS[kk].f + '  ' + h.toFixed(2) + ' atm', bx + bw + 12, Y(base + h / 2) + 5, p.ink, 13, 700, 'left');
@@ -1273,17 +1348,19 @@
     const boxes = [{ type: 'rect', x: 40, y: 50, w: 300, h: 200 }, { type: 'rect', x: 420, y: 50, w: 300, h: 200 }];
     boxes.forEach((b, j) => withAlpha(g, j ? seg(f, 0.1, 0.9) : 1, () => {
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
-      const G = group(st, 'r' + j, j ? 'NH3' : 'gas', 12, b, 201 + j * 9, 10);
+      const G = group(st, 'r' + j, j ? 'NH3' : 'gas', 16, b, 201 + j * 9, 10);
       if (j) { // attractions: nearby molecules pull on each other (dashed), and those near a wall are pulled back from it
         room(g, p, b);
         G.forEach((q, i) => G.forEach((s, k) => { if (k > i && q.px != null && Math.hypot(q.x - s.x, q.y - s.y, (q.z - s.z) * 100) < 60) { g.save(); g.strokeStyle = hexA(p.accent, 0.45); g.setLineDash([3, 4]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(q.px, q.py); g.lineTo(s.px, s.py); g.stroke(); g.restore(); } }));
       }
       const sub = { groups: st.groups, hits: st['h' + j] || (st['h' + j] = []), clock: st.clock };
-      move(sub, G, b, dt, 12, { T: 298, r: 10, hits: true, scale: j ? 0.8 : 1 });
+      const sz = j ? MOL : SZ;   // the ideal gas as near-points; the NH₃ as molecules
+      move(sub, G, b, dt, 16, { T: 298, r: 10, sz, hits: true, scale: j ? 0.8 : 1 });
       st['h' + j] = sub.hits;
-      drawParticles(g, p, G, 12, { r: 10, mols: !!j, room: !j }); drawHits(g, p, sub, { hard: !j });
+      drawParticles(g, p, G, 16, { r: 10, sz, mols: !!j, room: !j }); drawHits(g, p, sub, { hard: !j });
       g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
-      gauge(g, p, b.x + b.w / 2, b.y + b.h + 48, 26, j ? 0.93 : 1.0, 1.6, 'atm');
+      cleanTube(g, p, [[b.x + b.w / 2, b.y + b.h], [b.x + b.w / 2, b.y + b.h + 30]], 7);
+      readout(g, p, b.x + b.w / 2, b.y + b.h + 48, 120, 38, j ? '0.93 atm' : '1.00 atm', 'P');
       text(g, j ? 'real gas (NH₃): below 1.00 atm' : 'ideal gas: 1.00 atm', b.x + b.w / 2, b.y - 14, p.ink, 14, 700);
     }));
   }
@@ -1293,6 +1370,7 @@
   // mode 'collect': f 0 start, 1 the tube fills, 2 the levels are matched, 3 the zoom. mode 'temp': o.T sets the water temperature
   function waterScene(g, W, H, f, t, st, mode, o) {
     o = o || {};
+    if (mode === 'temp') return waterTempScene(g, W, H, f, t, st, o);
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const collect = mode !== 'temp', fill = collect ? ease(seg(f, 0.1, 1)) : 1, match = collect ? ease(seg(f, 1.1, 2)) : 1, zoom = collect ? seg(f, 2.1, 2.9) : 1;
     const Tc = collect ? 22 : o.T, pv = VAP[Math.round(Tc)], Proom = 100.5;
@@ -1303,7 +1381,7 @@
     for (let i = 0; i < 30; i++) { g.save(); g.fillStyle = p.dark ? '#5a5a66' : '#2b2b2b'; circ(g, fx - 40 + rnd(i, 3) * 80, fb - 3 - rnd(i, 4) * 4, 1.7); g.restore(); }
     const bubbling = collect ? (f > 0.05 && f < 1.05) : false;
     if (bubbling || !collect) for (let i = 0; i < 10; i++) { const ph = (t * 0.6 + rnd(i, 7)) % 1; g.save(); g.strokeStyle = hexA(p.dark ? '#cfe3ff' : '#3a6aa8', 0.8); g.lineWidth = 1; g.beginPath(); g.arc(fx - 34 + rnd(i, 8) * 68, fb - 6 - ph * 42, 2 + rnd(i, 9) * 1.5, 0, Math.PI * 2); g.stroke(); g.restore(); }
-    g.save(); g.fillStyle = p.dark ? '#3a3a46' : '#6b5b4b'; rrect(g, fx - 15, fb - 142, 30, 14, 3); g.fill(); g.restore();
+    g.save(); rrect(g, fx - 15, fb - 142, 30, 14, 3); g.fillStyle = p.dark ? '#5a6478' : '#8c96a6'; g.fill(); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(fx - 13, fb - 141, 26, 2.5); g.restore();   // a grey silicone stopper
     // trough, delivery tube, upturned gas tube
     const tw0 = 230, tw1 = 520, ty0 = 230, ty1 = 320, tx = 370, gw = 44;
     const tubeLift = lerp(0, 36, match);   // matching the levels: the tube is lowered until the water inside and out are level
@@ -1314,18 +1392,18 @@
     const gx = tx - gw / 2;
     g.save(); g.fillStyle = p.waterFill; g.fillRect(gx, wl, gw, gBot - wl); g.fillStyle = p.air; g.fillRect(gx, gTop, gw, wl - gTop); g.restore();
     // the gas in the tube: O₂ and a little water vapour (molecules: this gas is not treated as ideal)
-    const tb = { type: 'rect', x: gx + 2, y: gTop + 2, w: gw - 4, h: Math.max(4, wl - gTop - 4) };
+    const tb = { type: 'rect', x: gx + 2, y: gTop + 2, w: gw - 4, h: Math.max(4, wl - gTop - 4), axis: 'y' };
     const GO = group(st, 'o2', 'O2', 6, { type: 'rect', x: gx + 2, y: gTop + 2, w: gw - 4, h: 120 }, 211, 5);
     const nO = Math.round(6 * fill);
-    move(st, GO, tb, dt, nO, { T: 295, r: 5, base: 50, enter: { x: tx, y: wl - 6, dx: 0, dy: -1 } });
-    drawParticles(g, p, GO, nO, { r: 5, mols: true });
+    move(st, GO, tb, dt, nO, { T: 295, r: 5, sz: MOL, base: 50, enter: { x: tx, y: wl - 6, dx: 0, dy: -1 } });
+    drawParticles(g, p, GO, nO, { r: 5, sz: MOL, mols: true });
     stroke(g, p, 2.2, () => { g.moveTo(gx, gBot); g.lineTo(gx, gTop + 8); g.quadraticCurveTo(gx, gTop, gx + 8, gTop); g.lineTo(gx + gw - 8, gTop); g.quadraticCurveTo(gx + gw, gTop, gx + gw, gTop + 8); g.lineTo(gx + gw, gBot); });
     g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k < 18; k++) { const y = gTop + 12 + k * 13; if (y > gBot - 4) break; g.beginPath(); g.moveTo(gx + gw, y); g.lineTo(gx + gw - (k % 5 ? 6 : 12), y); g.stroke(); } g.restore();
     if (collect && f > 0.05 && f < 1.05) for (let i = 0; i < 4; i++) { const ph = (t * 0.9 + i / 4) % 1; g.save(); g.strokeStyle = hexA(p.dark ? '#cfe3ff' : '#3a6aa8', 0.8); g.lineWidth = 1; g.beginPath(); g.arc(tx + Math.sin(i * 3 + t) * 4, lerp(gBot - 4, wl + 3, ph), 2.6, 0, Math.PI * 2); g.stroke(); g.restore(); }
     // levels: a dashed line across shows inside and outside water at the same height once matched
     withAlpha(g, collect ? seg(f, 1.6, 2) : 1, () => { g.save(); g.strokeStyle = p.accent; g.lineWidth = 1.6; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(tw0 - 10, ty0); g.lineTo(tw1 + 10, ty0); g.stroke(); g.restore(); text(g, 'levels matched', tw1 + 14, ty0 + 4, p.accent, 12, 700, 'left'); });
-    thermometer(g, p, 490, ty0 - 80, 90, (Tc - 10) / 25);
-    text(g, Tc + ' °C', 503, ty0 - 58, p.ink, 13, 700, 'left');
+    probe(g, p, 490, ty0 - 22, ty0 + 62, [[490, ty0 - 46]]);
+    sensor(g, p, 440, ty0 - 80, 100, 34, Tc + ' °C', 'T');
     // the zoom: O₂ molecules and water molecules; more water vapour when the water is warmer
     withAlpha(g, zoom, () => {
       const zx = 640, zy = 110, zr = 70;
@@ -1334,8 +1412,8 @@
       const zb = { type: 'circle', cx: zx, cy: zy, R: zr };
       const ZO = group(st, 'zo', 'O2', 10, zb, 221, 9), ZW = group(st, 'zw', 'H2O', 4, zb, 223, 9);
       const nW = pv < 2.0 ? 1 : pv < 2.8 ? 2 : pv < 3.6 ? 3 : 4;
-      move(st, ZO, zb, dt, 10, { T: Tc + 273, r: 9, base: 60 }); move(st, ZW, zb, dt, nW, { T: Tc + 273, r: 9, base: 60 });
-      drawSet(g, p, [[ZO, 10], [ZW, nW]], { r: 9, mols: true });
+      move(st, ZO, zb, dt, 10, { T: Tc + 273, r: 9, sz: MOL, base: 60 }); move(st, ZW, zb, dt, nW, { T: Tc + 273, r: 9, sz: MOL, base: 60 });
+      drawSet(g, p, [[ZO, 10], [ZW, nW]], { r: 9, sz: MOL, mols: true });
       g.restore();
       stroke(g, p, 2, () => g.arc(zx, zy, zr, 0, Math.PI * 2));
       text(g, 'O₂ and H₂O', zx, zy + zr + 20, p.dim, 12, 700);
@@ -1350,24 +1428,142 @@
     });
     text(g, '2 H₂O₂ → 2 H₂O + O₂', fx, fb + 32, p.ink, 13, 700);
   }
-  // levels not matched: water inside the tube higher than outside, so the gas is below room pressure. f: 0 not matched, 1 matched
-  function levelsScene(g, W, H, f) {
-    const p = pal(); bg(g, W, H, p);
-    const k = ease(clamp(f, 0, 1));
-    [[190, 0], [570, 1]].forEach(([cx, j]) => withAlpha(g, j ? seg(f, 0.1, 0.9) : 1, () => {
-      const ty0 = 220, inside = j ? ty0 : ty0 - 60;
-      g.save(); g.fillStyle = p.waterFill; g.fillRect(cx - 130, ty0, 260, 90); g.restore();
-      stroke(g, p, 2.2, () => { g.moveTo(cx - 130, ty0 - 16); g.lineTo(cx - 130, 310); g.lineTo(cx + 130, 310); g.lineTo(cx + 130, ty0 - 16); });
-      g.save(); g.fillStyle = p.waterFill; g.fillRect(cx - 22, inside, 44, 290 - inside); g.fillStyle = p.air; g.fillRect(cx - 22, 40, 44, inside - 40); g.restore();
-      stroke(g, p, 2.2, () => { g.moveTo(cx - 22, 290); g.lineTo(cx - 22, 48); g.quadraticCurveTo(cx - 22, 40, cx - 14, 40); g.lineTo(cx + 14, 40); g.quadraticCurveTo(cx + 22, 40, cx + 22, 48); g.lineTo(cx + 22, 290); });
-      g.save(); g.strokeStyle = j ? p.dep : p.strike; g.lineWidth = 1.6; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(cx - 150, inside); g.lineTo(cx + 150, inside); g.moveTo(cx - 150, ty0); g.lineTo(cx + 150, ty0); g.stroke(); g.restore();
-      text(g, j ? 'matched: gas pressure = room pressure' : 'water inside is higher: gas pressure is below room pressure', cx, 345, j ? p.dep : p.strike, 13, 700);
-    }));
-    void k;
+  // ---------- shared by the two water pictures below: the trough, the upturned tube ----------
+  // the trough's water and walls (x0 to x1, surface y0, floor y1)
+  function trough(g, p, x0, x1, y0, y1) {
+    g.save(); g.fillStyle = p.waterFill; g.fillRect(x0, y0, x1 - x0, y1 - y0); g.restore();
+    g.save(); g.strokeStyle = p.dark ? 'rgba(160,200,255,0.35)' : 'rgba(58,106,168,0.45)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.stroke(); g.restore();
+    stroke(g, p, 2.4, () => { g.moveTo(x0, y0 - 22); g.lineTo(x0, y1); g.lineTo(x1, y1); g.lineTo(x1, y0 - 22); });
+  }
+  // the tube's glass, its marks and its water (centre cx, width w, closed top at top, open bottom at bot, water inside from wl)
+  function gasTube(g, p, cx, w, top, bot, wl, inner) {
+    const x0 = cx - w / 2;
+    g.save(); g.fillStyle = p.air; g.fillRect(x0, top, w, wl - top); g.fillStyle = p.waterFill; g.fillRect(x0, wl, w, bot - wl); g.restore();
+    if (inner) inner();
+    g.save(); g.strokeStyle = p.dark ? 'rgba(160,200,255,0.35)' : 'rgba(58,106,168,0.45)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(cx, wl, w / 2 - 1, w * 0.09, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+    clearTint(g, p, x0, top, x0 + w, bot);
+    stroke(g, p, 2.2, () => { g.moveTo(x0, bot); g.lineTo(x0, top + 9); g.quadraticCurveTo(x0, top, x0 + 9, top); g.lineTo(x0 + w - 9, top); g.quadraticCurveTo(x0 + w, top, x0 + w, top + 9); g.lineTo(x0 + w, bot); });
+    g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; for (let k = 0; k < 40; k++) { const y = top + 14 + k * 14; if (y > bot - 6) break; g.beginPath(); g.moveTo(x0 + w, y); g.lineTo(x0 + w - (k % 5 ? 7 : 13), y); g.stroke(); } g.restore();
+    shine(g, p, x0 + 8, top + 12, bot - 10);
+  }
+  // a sub-state for one set of particles whose wall hits are kept apart from the rest of the scene's
+  const subState = (st, key) => { const s2 = st[key] || (st[key] = { groups: st.groups, hits: [], clock: 0 }); s2.clock = st.clock; return s2; };
+
+  // water vapour and temperature (teacher, 2026-12-08: much bigger, the hot plate under the water bath, the sum of the
+  // pressures above the picture in the page, not beside it). o.T: the water's temperature, 15 to 30 °C.
+  function waterTempScene(g, W, H, f, t, st, o) {
+    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
+    const Tc = o.T == null ? 22 : o.T, pv = VAP[Math.round(Tc)], Proom = 100.5, heat = 0.15 + 0.85 * (Tc - 15) / 15;
+    const x0 = 50, x1 = 450, ty0 = 236, ty1 = H - 44, cx = 230, gw = 64, gTop = 34, gBot = ty1 - 22;
+    hotplate(g, p, (x0 + x1) / 2, ty1 + 1, x1 - x0 + 30, heat);
+    trough(g, p, x0, x1, ty0, ty1);
+    // the gas in the tube: N₂ and water vapour, more water the warmer it is. N₂ here, not O₂, only so the two gases look
+    // different (teacher, 2026-12-08: red O₂ beside red-and-white water did not sell the partial pressures)
+    const nW = pv < 2.0 ? 1 : pv < 2.8 ? 2 : pv < 3.6 ? 3 : 4;
+    const tb = { type: 'rect', x: cx - gw / 2 + 3, y: gTop + 3, w: gw - 6, h: ty0 - gTop - 6, axis: 'y' };
+    gasTube(g, p, cx, gw, gTop, gBot, ty0, () => {
+      const GO = group(st, 'tn2', 'N2', 9, tb, 231, 7), GW = group(st, 'th2o', 'H2O', 4, tb, 233, 7);
+      move(st, GO, tb, dt, 9, { T: Tc + 273, r: 7, sz: MOL, base: 55 }); move(st, GW, tb, dt, nW, { T: Tc + 273, r: 7, sz: MOL, base: 55, enter: { x: cx, y: ty0 - 8, dx: 0, dy: -1 } });
+      drawSet(g, p, [[GO, 9], [GW, nW]], { r: 7, sz: MOL, mols: true });
+    });
+    // the temperature probe in the water, its sensor above
+    probe(g, p, 400, ty0 - 24, ty1 - 30, [[400, ty0 - 50]]);
+    sensor(g, p, 350, ty0 - 98, 110, 38, Tc + ' °C', 'T');
+    // the close-up
+    const zx = 610, zy = 128, zr = 104;
+    g.save(); g.strokeStyle = hexA(p.dark ? '#7fb4ff' : '#1d2433', 0.3); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx + gw / 2, (gTop + ty0) / 2); g.lineTo(zx - zr, zy); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, Math.PI * 2); g.fillStyle = p.air; g.fill(); g.clip();
+    const zb = { type: 'circle', cx: zx, cy: zy, R: zr };
+    const ZO = group(st, 'zn2', 'N2', 12, zb, 221, 11), ZW = group(st, 'zw', 'H2O', 4, zb, 223, 11);
+    move(st, ZO, zb, dt, 12, { T: Tc + 273, r: 11, sz: MOL, base: 60 }); move(st, ZW, zb, dt, nW, { T: Tc + 273, r: 11, sz: MOL, base: 60 });
+    drawSet(g, p, [[ZO, 12], [ZW, nW]], { r: 11, sz: MOL, mols: true });
+    g.restore();
+    stroke(g, p, 2, () => g.arc(zx, zy, zr, 0, Math.PI * 2));
+    text(g, 'N₂ and H₂O', zx, zy + zr + 22, p.dim, 13, 700);
+    // the room pressure split into its two parts
+    const bx = 490, bw = 250, by = H - 62, bh = 26, wO = bw * (Proom - pv) / Proom, wW = bw - wO;
+    g.save(); g.fillStyle = hexA(GAS.N2.col, 0.85); g.fillRect(bx, by, wO, bh); g.fillStyle = GAS.H2O.col; g.fillRect(bx + wO, by, wW, bh); g.strokeStyle = p.ink; g.lineWidth = 1.2; g.strokeRect(bx, by, bw, bh); g.restore();
+    text(g, 'room: 100.5 kPa', bx + bw / 2, by - 30, p.ink, 13, 700);
+    text(g, 'N₂ ' + (Proom - pv).toFixed(2) + ' kPa', bx, by + bh + 20, p.ink, 13, 700, 'left');
+    text(g, 'H₂O ' + pv.toFixed(2) + ' kPa', bx + bw, by - 8, p.ink, 13, 700, 'right');
+    void f;
+  }
+
+  // What can go wrong (teacher, 2026-12-08): the room's air pushes on the open water, the gas in the tube pushes on the water
+  // inside. f: 0 the levels matched, 1 the tube lifted (the water inside is higher: the room's push holds it up, the gas
+  // spreads out and is below room pressure), 2 the tube pushed down (the water inside is lower: the gas is squeezed and
+  // is above room pressure), 3 matched again. The gas keeps the same particles all along, so its volume follows its
+  // pressure (exaggerated). The bars: the room's push against the gas's push, with the water column making up the gap.
+  function levelsScene(g, W, H, f, t, st) {
+    const p = pal(); bg(g, W, H, p); const dt = st ? tick(st, t) : 0;
+    st = st || state();
+    const x0 = 40, x1 = 450, ty0 = 248, ty1 = H - 30, cx = 245, gw = 70, len = 222, L0 = 150, Hk = 160;
+    const lift = f <= 1 ? lerp(0, 60, ease(clamp(f, 0, 1))) : f <= 2 ? lerp(60, -45, ease(f - 1)) : lerp(-45, 0, ease(clamp(f - 2, 0, 1)));
+    // where the water inside settles: P_gas × L = P_room × L0 (the same gas), P_gas = P_room × (1 − h / Hk) (h: the water
+    // held up inside the tube above the outside level, in px; Hk sets how exaggerated the column is)
+    const top = ty0 - L0 - lift, d = ty0 - top, a = 1 / Hk, b = 1 - d / Hk, L = (-b + Math.sqrt(b * b + 4 * a * L0)) / (2 * a);
+    const wl = top + L, ratio = L0 / L, off = Math.abs(wl - ty0) > 3;
+    trough(g, p, x0, x1, ty0, ty1);
+    // the room's air above the open water, either side of the tube: its hits on the water flash
+    const sa = subState(st, 'lvA'), air = { type: 'rect', x: x0 + 4, y: 70, w: x1 - x0 - 8, h: ty0 - 70 };
+    const GA = group(st, 'lvair', 'gas', 70, air, 241, 7);
+    move(sa, GA, air, dt, 70, { T: 293, r: 7, hits: true, base: 110 });
+    sa.hits = sa.hits.filter(h2 => h2.ny === 1 && Math.abs(h2.x - cx) > gw / 2 + 4 && sa.clock - h2.t < 0.3);
+    const outside = GA.filter(q => Math.abs(q.x - cx) > gw / 2 + 6);
+    g.save(); g.globalAlpha *= 0.9; outside.forEach(q => { const s2 = 1 - FADE * (1 - (q.z + 1) / 2); g.save(); g.globalAlpha *= s2; sphere(g, p, q.px == null ? q.x : q.px, q.py == null ? q.y : q.py, 7 * SZ * (q.ps || 1), GAS.gas.col, ''); g.restore(); }); g.restore();
+    drawHits(g, p, sa);
+    text(g, 'room air', x0 + 60, 62, p.dim, 13, 700);
+    [-160, -80, 80, 160].forEach(d => arrow(g, cx + d, ty0 - 34, cx + d, ty0 - 4, hexA(GAS.gas.col, 0.9), 3, 9));
+    // the tube and its gas: the same 40 particles, squeezed or spread out
+    const sg = subState(st, 'lvG'), tb = { type: 'rect', x: cx - gw / 2 + 3, y: top + 3, w: gw - 6, h: Math.max(10, wl - top - 6), axis: 'y' };
+    gasTube(g, p, cx, gw, top, top + len, wl, () => {
+      const G = group(st, 'lvgas', 'O2', 40, { type: 'rect', x: tb.x, y: ty0 - L0 + 3, w: tb.w, h: L0 - 6 }, 243, 7);
+      move(sg, G, tb, dt, 40, { T: 293, r: 7, hits: true, base: 110 });
+      sg.hits = sg.hits.filter(h2 => sg.clock - h2.t < 0.3);
+      drawParticles(g, p, G, 40, { r: 7 }); drawHits(g, p, sg);
+    });
+    const gc = hexA(GAS.O2.col, 0.95), aw = 2 + 2.5 * ratio;
+    arrow(g, cx, wl - 30, cx, wl - 4, gc, aw, 8 + 2 * ratio);
+    // the water pushes up (teacher, 2026-12-08): the room's push on the open water travels through the water, under the
+    // tube's mouth and up into the tube (moving dashes, the room's blue). It ends in an arrow pushing up on the water in
+    // the tube: at the outside level when the water inside is higher (that push holds the column up), at the water inside
+    // when it is lower (it pushes back against the squeezed gas). Its thickness is the pressure where it pushes.
+    const tip = Math.max(wl, ty0), upP = wl > ty0 ? ratio : 1, uw = 2 + 2.5 * upP, mouth = top + len;
+    const deep = Math.min(ty1 - 12, Math.max(tip + 40, mouth + 24)), blue = hexA(GAS.gas.col, 0.95);
+    [-1, 1].forEach(sd => {
+      const xs = cx + sd * 80, xe = cx + sd * 16;
+      g.save(); g.strokeStyle = hexA(GAS.gas.col, 0.75); g.lineWidth = 2.6; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.setLineDash([8, 7]); g.lineDashOffset = -t * 26;
+      g.beginPath(); g.moveTo(xs, ty0 + 6); g.arcTo(xs, deep, xe, deep, 18); g.arcTo(xe, deep, xe, tip + 30, 16); g.lineTo(xe, tip + 30); g.stroke(); g.restore();
+      arrow(g, xe, tip + 32, xe, tip + 3, blue, uw, 8 + 2 * upP);
+    });
+    // the two levels: one line when they match, two red lines and the water between them when they do not
+    const lineCol = off ? p.strike : p.dep;
+    g.save(); g.strokeStyle = lineCol; g.lineWidth = 1.8; g.setLineDash([7, 5]);
+    g.beginPath(); g.moveTo(x0 - 10, ty0); g.lineTo(x1 + 14, ty0); if (off) { g.moveTo(cx - gw / 2 - 26, wl); g.lineTo(x1 + 14, wl); } g.stroke(); g.restore();
+    if (off) {
+      const yA = Math.min(wl, ty0), yB = Math.max(wl, ty0);
+      g.save(); g.strokeStyle = p.strike; g.lineWidth = 2; g.beginPath(); g.moveTo(x1 + 24, yA); g.lineTo(x1 + 24, yB); g.moveTo(x1 + 19, yA); g.lineTo(x1 + 29, yA); g.moveTo(x1 + 19, yB); g.lineTo(x1 + 29, yB); g.stroke(); g.restore();
+    }
+    // the pushes, side by side: the room's, and the gas's with the water column that makes up the gap
+    const bx = 530, bw = 66, base = H - 70, full = 200, room = full, gas = full * ratio, wc = Math.abs(room - gas);
+    const air2 = p.dark ? '#7f9ff0' : '#6f93e8', water = p.dark ? '#5d8fd0' : '#8fc0e4';
+    const col = (x, hgt, c) => { g.save(); g.fillStyle = c; g.fillRect(x, base - hgt, bw, hgt); g.strokeStyle = p.ink; g.lineWidth = 1.2; g.strokeRect(x, base - hgt, bw, hgt); g.restore(); };
+    col(bx, room, air2); col(bx + 110, gas, hexA(GAS.O2.col, 0.85));
+    if (off) {
+      const onGas = ratio < 1, x = onGas ? bx + 110 : bx, y = base - (onGas ? gas : room);
+      g.save(); g.fillStyle = water; g.fillRect(x, y - wc, bw, wc); g.strokeStyle = p.ink; g.lineWidth = 1.2; g.strokeRect(x, y - wc, bw, wc); g.restore();
+      if (wc > 14) text(g, 'water', x + bw / 2, y - wc / 2 + 4, '#1d2433', 11, 700);
+    }
+    g.save(); g.strokeStyle = p.dim; g.lineWidth = 1.2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(bx - 8, base - Math.max(room, gas)); g.lineTo(bx + 110 + bw + 8, base - Math.max(room, gas)); g.stroke(); g.restore();
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx - 12, base); g.lineTo(bx + 110 + bw + 12, base); g.stroke(); g.restore();
+    text(g, 'P room', bx + bw / 2, base + 20, p.ink, 14, 700); text(g, 'P gas', bx + 110 + bw / 2, base + 20, p.ink, 14, 700);
+    const say = !off ? ['P gas = P room', p.dep] : ratio < 1 ? ['P gas < P room', p.strike] : ['P gas > P room', p.strike];
+    text(g, say[0], bx + 88, 36, say[1], 17, 700);
   }
 
   // ---------- Part 8: KMT ----------
-  // the four ideas, each in its own panel. f: 1 to 4 lights each in turn
+  // the four ideas, each in its own panel, all shown at once (teacher, 2026-12-09: no stepping; f stays 0)
   function kmtScene(g, W, H, f, t, st) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const PW = 340, PH = 150, pos = [[30, 20], [390, 20], [30, 200], [390, 200]];
@@ -1378,22 +1574,22 @@
         const b = { type: 'rect', x, y: y + 24, w: PW, h: PH - 24 };
         g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
         if (k !== 0) room(g, p, b);
-        if (k === 0) { const G = group(st, 'k0', 'gas', 10, b, 231, 4); move(st, G, b, dt, 10, { T: 298, r: 4 }); drawParticles(g, p, G, 10, { r: 4 }); }
+        if (k === 0) { const G = group(st, 'k0', 'gas', 30, b, 231, 6); move(st, G, b, dt, 30, { T: 298, r: 6 }); drawParticles(g, p, G, 30, { r: 6 }); }
         if (k === 1) { // two particles meet head-on and bounce apart at the same speed
           const u = (t * 0.5) % 1, d = Math.abs(u - 0.5) * 2, cx = x + PW / 2, cy = y + 24 + (PH - 24) / 2;
-          sphere(g, p, cx - 10 - d * 130, cy, 12 * SZ, GAS.gas.col, ''); sphere(g, p, cx + 10 + d * 130, cy, 12 * SZ, GAS.gas.col, '');
+          sphere(g, p, cx - 10 - d * 130, cy, 6, GAS.gas.col, ''); sphere(g, p, cx + 10 + d * 130, cy, 6, GAS.gas.col, '');
           if (d < 0.06) { g.save(); g.strokeStyle = p.hit; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 15, 0, Math.PI * 2); g.stroke(); g.restore(); }
         }
         if (k === 2) { // they pass close by without pulling on each other: straight paths
           const u = (t * 0.35) % 1, cy = y + 24 + (PH - 24) / 2;
-          sphere(g, p, x + 20 + u * (PW - 40), cy - 14, 12 * SZ, GAS.gas.col, ''); sphere(g, p, x + PW - 20 - u * (PW - 40), cy + 14, 12 * SZ, GAS.gas.col, '');
+          sphere(g, p, x + 20 + u * (PW - 40), cy - 14, 6, GAS.gas.col, ''); sphere(g, p, x + PW - 20 - u * (PW - 40), cy + 14, 6, GAS.gas.col, '');
           g.save(); g.strokeStyle = p.dim; g.setLineDash([4, 5]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 10, cy - 14); g.lineTo(x + PW - 10, cy - 14); g.moveTo(x + 10, cy + 14); g.lineTo(x + PW - 10, cy + 14); g.stroke(); g.restore();
         }
         if (k === 3) { // cold and hot side by side
           [0, 1].forEach(j => {
             const bb = { type: 'rect', x: x + 6 + j * (PW / 2), y: y + 30, w: PW / 2 - 12, h: PH - 36 };
-            const G = group(st, 'k3' + j, 'gas', 6, bb, 241 + j, 7);
-            move(st, G, bb, dt, 6, { T: j ? 700 : 150, r: 7, base: 100 }); drawParticles(g, p, G, 6, { r: 7 });
+            const G = group(st, 'k3' + j, 'gas', 18, bb, 241 + j, 7);
+            move(st, G, bb, dt, 18, { T: j ? 700 : 150, r: 7, base: 100 }); drawParticles(g, p, G, 18, { r: 7 });
             g.save(); g.strokeStyle = p.dim; g.lineWidth = 1; g.strokeRect(bb.x, bb.y, bb.w, bb.h); g.restore();
             text(g, j ? 'hot' : 'cold', bb.x + bb.w / 2, bb.y + bb.h - 6, j ? p.hot : p.accent, 12, 700);
           });
@@ -1403,6 +1599,84 @@
       });
     });
   }
+  // ---------- a distribution curve before the molecules: first-year calculus marks (teacher, 2026-12-09) ----------
+  // A normal curve, mean 65 %, spread 13. f: 1 the average, a thin band at the peak (62 to 68; teacher, 2026-12-09: the peak is the average), 2 the few who aced it (90 and up),
+  // 3 some who struggled (45 and under: more of them than aced it). Each band stays once it is in.
+  function marksScene(g, W, H, f) {
+    const p = pal(); bg(g, W, H, p);
+    const x0 = 80, y0 = H - 58, gw = W - 130, gh = H - 120, MU = 65, SD = 13;
+    const X = m => x0 + m / 100 * gw, Y = v => y0 - v * gh * 0.86;
+    const nd = m => Math.exp(-0.5 * Math.pow((m - MU) / SD, 2));
+    text(g, 'First-year calculus marks', x0 + gw / 2, 30, p.ink, 17, 700);
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0 - gh - 6); g.lineTo(x0, y0); g.lineTo(x0 + gw + 6, y0); g.stroke(); g.restore();
+    for (let m = 0; m <= 100; m += 10) text(g, String(m), X(m), y0 + 16, p.dim, 11, 600);
+    text(g, 'Mark (%)', x0 + gw / 2, y0 + 38, p.dim, 13, 700);
+    g.save(); g.translate(x0 - 22, y0 - gh / 2); g.rotate(-Math.PI / 2); text(g, 'Number of students', 0, 0, p.dim, 13, 700); g.restore();
+    const area = (a, b, col, al) => { g.save(); g.beginPath(); g.moveTo(X(a), y0); for (let m = a; m <= b; m += 0.5) g.lineTo(X(m), Y(nd(m))); g.lineTo(X(b), y0); g.closePath(); g.fillStyle = hexA(col, al); g.fill(); g.restore(); };
+    area(0, 100, p.accent, p.dark ? 0.12 : 0.08);
+    const bands = [
+      [MU - 3, MU + 3, p.accent, 'average'],
+      [90, 100, p.dep, 'the few kids who aced the exam'],
+      [0, 45, p.hot, 'some of the students who struggled']
+    ];
+    bands.forEach(([a, b, col], k) => { const e = seg(f, k + 0.05, k + 0.6); if (e > 0) area(a, b, col, (p.dark ? 0.42 : 0.34) * e); });
+    g.save(); g.beginPath(); for (let m = 0; m <= 100; m += 0.5) m ? g.lineTo(X(m), Y(nd(m))) : g.moveTo(X(m), Y(nd(m))); g.strokeStyle = p.accent; g.lineWidth = 2.8; g.stroke(); g.restore();
+    // the labels: the average over the peak, the two tails with an arrow down to their band
+    const lab = (k, fn) => withAlpha(g, seg(f, k + 0.3, k + 0.9), fn);
+    const ink = col => p.dark ? shade(col, 0.2) : shade(col, -0.3);
+    lab(0, () => {
+      text(g, bands[0][3], X(MU), Y(1) - 12, ink(p.accent), 16, 700);
+      g.save(); g.strokeStyle = ink(p.accent); g.lineWidth = 1.6; g.setLineDash([4, 4]); g.beginPath(); [MU - 3, MU + 3].forEach(m => { g.moveTo(X(m), y0); g.lineTo(X(m), Y(nd(m)) - 6); }); g.stroke(); g.restore();
+    });
+    lab(1, () => { const tx = X(100), ty = y0 - gh * 0.42; text(g, bands[1][3], tx, ty, ink(p.dep), 15, 700, 'right'); arrow(g, X(94), ty + 8, X(94), y0 - 12, ink(p.dep), 2, 8); });
+    lab(2, () => { const tx = X(2), ty = y0 - gh * 0.42; text(g, bands[2][3], tx, ty, ink(p.hot), 15, 700, 'left'); arrow(g, X(38), ty + 8, X(38), y0 - 12, ink(p.hot), 2, 8); });
+  }
+
+  // ---------- the kinetic energy of the molecules in a gas (teacher, 2026-12-09: a small Maxwell-Boltzmann, no activation energy) ----------
+  // Teacher, 2026-12-09: a bell around the average, like the calculus marks before it (the true energy curve leans hard
+  // against zero and hardly moves). k is the temperature from 0 (coldest) to 1 (hottest): the average energy moves right
+  // and the bell spreads out, with the same area, so its peak drops. Same made-up energy unit as the AP sim (no numbers).
+  // Each molecule keeps its place in the crowd: its energy is the average + z spreads (z drawn once), wandering a little
+  // either side, and it bounces up and down under the curve; both go faster when the gas is hotter.
+  const KE = { min: 0, max: 1, start: 0.35, Emax: 24, N: 240, H: 340 };
+  KE.plot = W => ({ x0: 80, gw: W - 130 });
+  KE.mu = k => 7 + 7 * k;
+  KE.sd = k => 1.7 + 2.3 * k;
+  KE.pdf = (E, k) => Math.exp(-0.5 * Math.pow((E - KE.mu(k)) / KE.sd(k), 2)) / (KE.sd(k) * Math.sqrt(2 * Math.PI));
+  KE.peak = KE.pdf(KE.mu(KE.min), KE.min);   // the tallest the curve gets (the coldest), so the y-axis never changes
+  // drag: how much k changes per pixel, so the average follows the pointer
+  KE.perPx = W => KE.Emax / KE.plot(W).gw / 7;
+  KE.hit = (x, y, W, H) => x > 70 && x < W - 40 && y > 30 && y < H - 50;
+  function energyScene(g, W, H, t, st, kT) {
+    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
+    st.kT = st.kT == null ? kT : st.kT + (kT - st.kT) * (1 - Math.exp(-dt * 12));
+    const k = st.kT, { x0, gw } = KE.plot(W), y0 = H - 50, gh = H - 90;
+    const X = E => x0 + E / KE.Emax * gw, Y = v => y0 - v / KE.peak * gh * 0.92;
+    if (!st.mols) {   // seeded, so every load matches
+      let s = 4242; const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+      const z = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
+      st.mols = Array.from({ length: KE.N }, () => ({ z: clamp(z(), -3.2, 3.2), v: r(), dv: (r() < 0.5 ? -1 : 1) * (0.6 + 0.8 * r()), a: r() * 6.283, w: 0.7 + 0.6 * r() }));
+    }
+    const pace = 0.7 + 1.3 * k;   // hotter: faster
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0 - gh - 6); g.lineTo(x0, y0); g.lineTo(x0 + gw + 6, y0); g.stroke(); g.restore();
+    text(g, 'Kinetic energy', x0 + gw / 2, y0 + 30, p.dim, 13, 700);
+    g.save(); g.translate(x0 - 22, y0 - gh / 2); g.rotate(-Math.PI / 2); text(g, 'Number of molecules', 0, 0, p.dim, 13, 700); g.restore();
+    const step = KE.Emax / 300;
+    g.save(); g.beginPath(); g.moveTo(X(0), y0); for (let E = 0; E <= KE.Emax + 1e-9; E += step) g.lineTo(X(E), Y(KE.pdf(E, k))); g.lineTo(X(KE.Emax), y0); g.closePath();
+    g.fillStyle = hexA(p.accent, p.dark ? 0.16 : 0.1); g.fill(); g.restore();
+    const r = 4;
+    st.mols.forEach(m => {
+      m.a += dt * m.w * pace * 2.2;
+      m.v += m.dv * dt * pace * 0.45; if (m.v > 1) { m.v = 2 - m.v; m.dv = -m.dv; } if (m.v < 0) { m.v = -m.v; m.dv = -m.dv; }
+      const E = KE.mu(k) + (m.z + 0.3 * Math.sin(m.a)) * KE.sd(k); if (E < 0 || E > KE.Emax) return;
+      const top = y0 - Y(KE.pdf(E, k));
+      const y = top > 2 * r + 2 ? y0 - r - 1 - m.v * (top - 2 * r - 2) : y0 - top / 2;
+      sphere(g, p, X(E), y, r, GAS.gas.col, '');
+    });
+    g.save(); g.beginPath(); for (let E = 0; E <= KE.Emax + 1e-9; E += step) E ? g.lineTo(X(E), Y(KE.pdf(E, k))) : g.moveTo(X(E), Y(KE.pdf(0, k)));
+    g.strokeStyle = p.accent; g.lineWidth = 2.8; g.stroke(); g.restore();
+  }
+
   // number of molecules against speed. sets: [{ g: gas key, T }]; f eases each curve in. Maxwell's speed distribution.
   function fv(v, T, M) { const m = M / 1000, a = m / (2 * RJ * T); return 4 * Math.PI * Math.pow(a / Math.PI, 1.5) * v * v * Math.exp(-a * v * v); }
   const urms = (T, M) => Math.sqrt(3 * RJ * T / (M / 1000));
@@ -1435,30 +1709,6 @@
     });
     void CURVE_COL; void t; void st;
   }
-  // KMT explains the laws: four small experiments. f: 1 to 4 lights each
-  function kmtLawsScene(g, W, H, f, t, st) {
-    const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
-    const cells = [[30, 30, 'Boyle: less room, more hits'], [400, 30, 'Charles: faster, pushes the piston up'], [30, 200, 'Gay-Lussac: faster, harder hits'], [400, 200, 'Avogadro: more particles, more room']];
-    const u = (t * 0.25) % 2, k = u < 1 ? ease(u) : ease(2 - u);
-    cells.forEach(([x, y, lab], j) => {
-      const on = Math.round(f) === j + 1 || f >= 4.5, a = f < 0.5 ? 1 : on ? 1 : 0.3;
-      withAlpha(g, a, () => {
-        const full = { type: 'rect', x: x + 40, y: y + 30, w: 250, h: 120 };
-        let b = full, T = 298, n = 6;
-        if (j === 0) b = { type: 'rect', x: x + 40, y: y + 30, w: 250 - 120 * k, h: 120 };
-        if (j === 1) { T = 298 + 300 * k; b = { type: 'rect', x: x + 40, y: y + 30 + 50 * (1 - k), w: 250, h: 70 + 50 * k }; }
-        if (j === 2) T = 298 + 400 * k;
-        if (j === 3) { n = Math.round(4 + 6 * k); b = { type: 'rect', x: x + 40, y: y + 30 + 50 * (1 - k), w: 250, h: 70 + 50 * k }; }
-        g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
-        const sub = { groups: st.groups, hits: st['kh' + j] || (st['kh' + j] = []), clock: st.clock };
-        const G = group(st, 'kl' + j, 'gas', 10, full, 251 + j * 3, 6);
-        move(sub, G, b, dt, n, { T, r: 6, hits: true, base: 90 }); st['kh' + j] = sub.hits;
-        drawParticles(g, p, G, n, { r: 6 }); drawHits(g, p, sub);
-        g.save(); outline(g, p, 2); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
-        text(g, lab, x + 40, y + 18, p.ink, 13, 700, 'left');
-      });
-    });
-  }
   // deviations: high pressure (the molecules' own volume) and low temperature (attractions). f: 1 high P, 2 low T
   function deviationScene(g, W, H, f, t, st) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
@@ -1467,7 +1717,7 @@
       const b = { type: 'rect', x: 50, y: 60, w: 280, h: 200 };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const G = group(st, 'hp', 'N2', 40, b, 261, 13);
-      move(st, G, b, dt, 40, { T: 298, r: 13, base: 40 }); drawParticles(g, p, G, 40, { r: 13, mols: true });
+      move(st, G, b, dt, 40, { T: 298, r: 13, sz: MOL, base: 40 }); drawParticles(g, p, G, 40, { r: 13, sz: MOL, mols: true });
       g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
       text(g, 'high pressure', b.x + b.w / 2, 40, p.ink, 16, 700);
       text(g, 'the molecules take up space', b.x + b.w / 2, 292, p.dim, 13, 700);
@@ -1477,23 +1727,181 @@
       const b = { type: 'rect', x: 430, y: 60, w: 280, h: 200 };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const G = group(st, 'lt', 'H2O', 12, b, 271, 11), cx = b.x + b.w / 2, cy = b.y + b.h - 50;
-      move(st, G, b, dt, 12, { T: 60, r: 11, base: 105 });
+      move(st, G, b, dt, 12, { T: 60, r: 11, sz: MOL, base: 105 });
       const pull = 0.5 + 0.5 * Math.sin(t * 0.6);
       G.forEach((q, i) => { const tx = cx + (i % 4 - 1.5) * 22, ty = cy + Math.floor(i / 4) * 20 - 20; q.x = lerp(q.x, tx, 0.03 * pull); q.y = lerp(q.y, ty, 0.03 * pull); q.z = lerp(q.z, (i % 3 - 1) * 0.25, 0.03 * pull); const pr = proj(b, q.x, q.y, q.z); q.px = pr.x; q.py = pr.y; q.ps = pr.s; });
       room(g, p, b);
       G.forEach((q, i) => G.forEach((s, k) => { if (k > i && Math.hypot(q.x - s.x, q.y - s.y, (q.z - s.z) * 100) < 40) { g.save(); g.strokeStyle = hexA(p.accent, 0.5); g.setLineDash([3, 4]); g.lineWidth = 1.6; g.beginPath(); g.moveTo(q.px, q.py); g.lineTo(s.px, s.py); g.stroke(); g.restore(); } }));
-      drawParticles(g, p, G, 12, { r: 11, mols: true, room: false });
+      drawParticles(g, p, G, 12, { r: 11, sz: MOL, mols: true, room: false });
       g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
       text(g, 'low temperature', b.x + b.w / 2, 40, p.ink, 16, 700);
       text(g, 'the molecules attract each other', b.x + b.w / 2, 292, p.dim, 13, 700);
     });
   }
 
+  // ---------- Part 5.5: the worked gas stoichiometry problems as small animations ----------
+  // Teacher, 2026-12-08: the bridge (squares with arrows) stays in the introduction only; each worked problem gets a picture
+  // of what happens instead. f follows the unit analysis: 0 the grams, 1 the moles (molar mass), 2 the reaction (mole
+  // ratio: each particle in turns into its share of particles out), 3 the volume (22.4 L/mol or PV = nRT). Every position
+  // is worked out from f and the clock, so Back step runs it backwards. Particles inside a container bounce on a triangle
+  // wave (straight lines between wall hits, as the gas engine), so nothing needs to be kept between frames.
+  const tri = u => { const w = u - 2 * Math.floor(u / 2); return w < 1 ? w : 2 - w; };
+  // a point a share k of the way along a polyline
+  function along(pts, k) {
+    const L = []; let tot = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d; }
+    let d = clamp(k, 0, 1) * tot;
+    for (let i = 0; i < L.length; i++) { if (d <= L[i] || i === L.length - 1) { const u = L[i] ? d / L[i] : 0; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)]; } d -= L[i]; }
+    return pts[pts.length - 1];
+  }
+  // a value under a picture that swaps for the next one as f passes through [a, b]
+  function swapCaption(g, p, a, b, f, x, y, s1, s2) {
+    const k = seg(f, a, b);
+    withAlpha(g, 1 - k, () => text(g, s1, x, y - 6 * k, p.ink, 15, 700));
+    withAlpha(g, k, () => text(g, s2, x, y + 6 * (1 - k), p.ink, 15, 700));
+  }
+  function flame(g, cx, by, h, w, k, t, i) {
+    if (k <= 0) return;
+    const fl = 1 + 0.1 * Math.sin(t * 17 + i * 2.1) + 0.06 * Math.sin(t * 29 + i);
+    const tongue = (hh, ww, col) => { g.beginPath(); g.moveTo(cx, by - hh); g.quadraticCurveTo(cx + ww, by - hh * 0.25, cx, by); g.quadraticCurveTo(cx - ww, by - hh * 0.25, cx, by - hh); g.fillStyle = col; g.fill(); };
+    g.save(); g.globalAlpha *= k;
+    tongue(h * fl * k, w, 'rgba(255,150,60,0.85)'); tongue(h * 0.55 * fl * k, w * 0.6, 'rgba(80,140,255,0.9)');
+    g.restore();
+  }
+  // the gas the problem asks about, as its four variables: known values plain, a found value in the dependent colour
+  function stoichTiles(g, p, t, head, vars) {
+    text(g, head, 650, 26, p.ink, 15, 700);
+    tiles(g, p, 560, 40, 180, 200, vars, t, 'col');
+  }
+  // propane burning: 5 C₃H₈ through the burner, 3 CO₂ for each, collected in a bag at STP
+  function propaneScene(g, W, H, f, t) {
+    const p = pal(); bg(g, W, H, p);
+    const ink = p.dark ? '#cfd8f2' : '#1d2433', NP = 5, NC = 3;
+    // propane tank: a white cylinder with a collar and a foot ring
+    const tx = 40, tw = 86, ty = 118, th = 116, tc = tx + tw / 2;
+    g.save(); rrect(g, tx + 8, ty + th - 6, tw - 16, 14, 3); g.fillStyle = p.dark ? '#5a6378' : '#c4cad3'; g.fill(); g.restore();
+    stroke(g, p, 2, () => rrect(g, tx + 8, ty + th - 6, tw - 16, 14, 3));
+    g.save(); rrect(g, tx, ty, tw, th, 32); g.fillStyle = p.dark ? '#c9d1de' : '#f6f7f9'; g.fill(); g.restore();
+    g.save(); g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(tx + 16, ty + 30); g.lineTo(tx + 16, ty + th - 28); g.stroke(); g.restore();
+    stroke(g, p, 2.2, () => rrect(g, tx, ty, tw, th, 32));
+    text(g, 'C₃H₈', tc, ty + th / 2 + 12, '#4a5363', 15, 700);
+    g.save(); rrect(g, tc - 24, ty - 26, 48, 32, 6); g.fillStyle = p.dark ? '#aab3c3' : '#e7eaef'; g.fill(); g.restore();
+    stroke(g, p, 2, () => rrect(g, tc - 24, ty - 26, 48, 32, 6));
+    g.save(); rrect(g, tc - 14, ty - 20, 28, 9, 4); g.fillStyle = p.stage; g.fill(); g.restore();
+    stroke(g, p, 1.4, () => rrect(g, tc - 14, ty - 20, 28, 9, 4));
+    const valve = [tc + 4, ty - 4];
+    g.save(); g.fillStyle = '#c9a227'; circ(g, tc, ty - 3, 6); g.restore(); stroke(g, p, 1.4, () => g.arc(tc, ty - 3, 6, 0, Math.PI * 2));
+    swapCaption(g, p, 0.25, 1, f, tc, 262, '10.0 g C₃H₈', '0.227 mol C₃H₈');
+    // the hose to the burner
+    const hose = [valve, [170, ty - 30], [176, 222], [212, 222]];
+    const hpath = []; for (let i = 0; i <= 24; i++) { const u = i / 24, a = 1 - u; hpath.push([a * a * a * hose[0][0] + 3 * a * a * u * hose[1][0] + 3 * a * u * u * hose[2][0] + u * u * u * hose[3][0], a * a * a * hose[0][1] + 3 * a * a * u * hose[1][1] + 3 * a * u * u * hose[2][1] + u * u * u * hose[3][1]]); }
+    line(g, p, hpath, 8, ink); line(g, p, hpath, 5, p.dark ? '#3a4150' : '#2b2f38');
+    // the burner: a grill bowl on legs, the grate on top
+    const bx0 = 212, bx1 = 308, by = 200, bcx = (bx0 + bx1) / 2;
+    [[bx0 + 14, bx0 + 6], [bx1 - 14, bx1 - 6]].forEach(([a, b]) => stroke(g, p, 3, () => { g.moveTo(a, 226); g.lineTo(b, 252); }));
+    g.save(); g.beginPath(); g.moveTo(bx0, by); g.lineTo(bx1, by); g.lineTo(bx1 - 10, 230); g.lineTo(bx0 + 10, 230); g.closePath(); g.fillStyle = p.dark ? '#2b3140' : '#3a3f4a'; g.fill(); g.restore();
+    stroke(g, p, 2, () => { g.moveTo(bx0, by); g.lineTo(bx1, by); g.lineTo(bx1 - 10, 230); g.lineTo(bx0 + 10, 230); g.closePath(); });
+    const lit = seg(f, 1, 1.08) * (1 - seg(f, 1.9, 2));
+    [-22, 0, 22].forEach((d, i) => flame(g, bcx + d, by - 2, 30, 8, lit, t, i));
+    // the hood over the flames and the tube to the bag
+    const bagX = 380, bagW = 128, bagB = 236, inlet = [bagX + 2, 222];
+    const tube = [[bcx, 118], [bcx, 80], [346, 80], [346, 222], inlet];
+    cleanTube(g, p, tube, 9);
+    g.save(); g.beginPath(); g.moveTo(bcx - 40, 160); g.lineTo(bcx + 40, 160); g.lineTo(bcx + 6, 120); g.lineTo(bcx - 6, 120); g.closePath(); g.fillStyle = p.dark ? 'rgba(160,200,255,0.08)' : 'rgba(156,199,230,0.18)'; g.fill(); g.restore();
+    stroke(g, p, 2, () => { g.moveTo(bcx - 40, 160); g.lineTo(bcx - 6, 120); g.moveTo(bcx + 40, 160); g.lineTo(bcx + 6, 120); });
+    // where every particle is at f
+    const fills = [], fly = [], burns = [];
+    for (let i = 0; i < NP; i++) {
+      const s = 1.05 + i * 0.12, u = seg(f, s, s + 0.2);
+      if (u > 0 && u < 1) fly.push(['C3H8', along(hpath, u)]);
+      if (u >= 1) burns.push(seg(f, s + 0.2, s + 0.26) * (1 - seg(f, s + 0.26, s + 0.4)));
+      for (let j = 0; j < NC; j++) {
+        const r = seg(f, s + 0.2 + j * 0.03, s + 0.5 + j * 0.03);
+        fills.push({ r, k: i * NC + j, path: [[bcx + (j - 1) * 14, by - 18], [bcx, 140], ...tube] });
+      }
+    }
+    const full = fills.reduce((a, q) => a + seg(q.r, 0.85, 1), 0) / (NP * NC);
+    const bh = 16 + 150 * full, bagT = bagB - bh;
+    // the bag: clear film, sealed along the top
+    const found = seg(f, 2.4, 2.9);
+    g.save(); rrect(g, bagX, bagT, bagW, bh, Math.min(16, bh / 2)); g.fillStyle = p.dark ? 'rgba(120,170,230,0.14)' : 'rgba(156,199,230,0.22)'; g.fill(); g.restore();
+    const inside = { x: bagX + 8, y: bagT + 8, w: bagW - 16, h: Math.max(2, bh - 16) };
+    fills.forEach(q => {
+      if (q.r <= 0) return;
+      const sp = 0.25 + rnd(q.k, 51) * 0.3, home = [inside.x + tri(rnd(q.k, 52) * 2 + t * sp * 120 / inside.w) * inside.w, inside.y + tri(rnd(q.k, 53) * 2 + t * sp * 120 / Math.max(40, inside.h)) * inside.h];
+      fly.push(['CO2', q.r < 1 ? along([...q.path, home], q.r) : home]);
+    });
+    fly.forEach(([k, [x, y]]) => sphere(g, p, x, y, 5, k === 'CO2' && p.dark ? '#a7b0bf' : GAS[k].col, ''));
+    burns.forEach(b => { if (b > 0) withAlpha(g, b, () => { g.save(); g.fillStyle = hexA(p.hot, 0.5); circ(g, bcx, by - 16, 16); g.restore(); }); });
+    g.save(); outline(g, p, 2); if (found > 0) { g.strokeStyle = p.dep; g.lineWidth = 2 + found; } rrect(g, bagX, bagT, bagW, bh, Math.min(16, bh / 2)); g.stroke(); g.restore();
+    stroke(g, p, 1.4, () => { g.moveTo(bagX + 10, bagT + 5); g.lineTo(bagX + bagW - 10, bagT + 5); });
+    withAlpha(g, seg(f, 1.7, 2), () => text(g, '0.682 mol CO₂', bagX + bagW / 2, 262, p.ink, 15, 700));
+    stoichTiles(g, p, t, 'CO₂ at STP', [
+      { sym: 'P', val: '1 atm', st: 'show', f: 0.5 },
+      { sym: 'V', val: f >= 2.5 ? '15.3 L' : '?', st: f >= 2.5 ? 'found' : 'show', f: 15.3 / 40 * found },
+      { sym: 'T', val: '273 K (0 °C)', st: 'show', f: 273 / 500 },
+      { sym: 'n', val: f >= 1.9 ? '0.682 mol' : '?', st: f >= 1.9 ? 'found' : 'show', f: 0.682 * seg(f, 1.9, 2.2) }]);
+  }
+  // an airbag: the sodium azide pellets in the hub react, 2 NaN₃ → 2 Na + 3 N₂; the N₂ fills the bag at 25.0 °C and 1.00 atm
+  function airbagScene(g, W, H, f, t) {
+    const p = pal(); bg(g, W, H, p);
+    const cx = 320, cy = 136, RR = 92, NPAIR = 4, NN = 3;
+    // the steering wheel, from the front
+    const rim = p.dark ? '#5a6378' : '#3a3f4a';
+    g.save(); g.strokeStyle = rim; g.lineWidth = 16; g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy, RR, 0, Math.PI * 2); g.stroke();
+    [Math.PI, 0, Math.PI / 2].forEach(a => { g.beginPath(); g.moveTo(cx + Math.cos(a) * 46, cy + Math.sin(a) * 46); g.lineTo(cx + Math.cos(a) * (RR - 4), cy + Math.sin(a) * (RR - 4)); g.stroke(); });
+    g.restore();
+    stroke(g, p, 1.4, () => { g.arc(cx, cy, RR + 8, 0, Math.PI * 2); });
+    stroke(g, p, 1.4, () => { g.arc(cx, cy, RR - 8, 0, Math.PI * 2); });
+    // the hub, cut open: the inflator and its pellets
+    g.save(); g.fillStyle = p.dark ? '#26324d' : '#dfe4ea'; circ(g, cx, cy, 48); g.restore();
+    stroke(g, p, 2.2, () => g.arc(cx, cy, 48, 0, Math.PI * 2));
+    const pel = []; for (let i = 0; i < NPAIR * 2; i++) pel.push([cx - 27 + (i % 4) * 18, cy - 9 + Math.floor(i / 4) * 18]);
+    const spark = seg(f, 1, 1.06) * (1 - seg(f, 1.1, 1.25));
+    const gas = [];
+    for (let k = 0; k < NPAIR; k++) {
+      const s = 1.08 + k * 0.14, u = seg(f, s, s + 0.08);
+      [2 * k, 2 * k + 1].forEach(i => {
+        const [x, y] = pel[i];
+        if (u < 1) withAlpha(g, 1 - u, () => { g.save(); rrect(g, x - 7, y - 6, 14, 12, 4); g.fillStyle = '#f4f5f7'; g.fill(); g.restore(); stroke(g, p, 1.3, () => rrect(g, x - 7, y - 6, 14, 12, 4)); });
+        if (u > 0) withAlpha(g, u, () => sphere(g, p, x, y, 3.4, '#b8bec8', ''));
+      });
+      const mid = [(pel[2 * k][0] + pel[2 * k + 1][0]) / 2, pel[2 * k][1]];
+      for (let j = 0; j < NN; j++) gas.push({ r: seg(f, s + 0.04 + j * 0.02, s + 0.34 + j * 0.02), k: k * NN + j, from: mid });
+    }
+    if (spark > 0) withAlpha(g, spark, () => { g.save(); g.fillStyle = hexA(p.hit, 0.6); circ(g, cx, cy, 30); g.restore(); });
+    // the bag grows with the N₂ in it: pale fabric in front of the wheel, a seam around its edge
+    const full = gas.reduce((a, q) => a + seg(q.r, 0.6, 1), 0) / (NPAIR * NN), found = seg(f, 2.4, 2.9);
+    const br = 50 + 68 * full;
+    if (full > 0.001) {
+      g.save(); g.beginPath(); g.ellipse(cx, cy, br, br * 0.96, 0, 0, Math.PI * 2); g.fillStyle = p.dark ? 'rgba(230,226,215,0.16)' : 'rgba(250,247,238,0.5)'; g.fill(); g.restore();
+      g.save(); g.setLineDash([3, 4]); g.strokeStyle = p.dark ? 'rgba(230,226,215,0.4)' : 'rgba(29,36,51,0.3)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, br - 9, (br - 9) * 0.96, 0, 0, Math.PI * 2); g.stroke(); g.restore();
+    }
+    const side = br * 1.3;
+    gas.forEach(q => {
+      if (q.r <= 0) return;
+      const sp = 0.25 + rnd(q.k, 61) * 0.3, home = [cx - side / 2 + tri(rnd(q.k, 62) * 2 + t * sp * 120 / side) * side, cy - side / 2 + tri(rnd(q.k, 63) * 2 + t * sp * 120 / side) * side];
+      const [x, y] = q.r < 1 ? [lerp(q.from[0], home[0], ease(q.r)), lerp(q.from[1], home[1], ease(q.r))] : home;
+      sphere(g, p, x, y, 5, GAS.N2.col, '');
+    });
+    if (full > 0.001) { g.save(); outline(g, p, 2.2); if (found > 0) { g.strokeStyle = p.dep; g.lineWidth = 2 + found; } g.beginPath(); g.ellipse(cx, cy, br, br * 0.96, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
+    swapCaption(g, p, 0.25, 1, f, 92, 126, '65.0 g NaN₃', '1.00 mol NaN₃');
+    withAlpha(g, seg(f, 1.7, 2), () => text(g, '1.50 mol N₂', 92, 166, p.ink, 15, 700));
+    stoichTiles(g, p, t, 'N₂ in the airbag', [
+      { sym: 'P', val: '1.00 atm', st: 'show', f: 0.5 },
+      { sym: 'V', val: f >= 2.5 ? '36.7 L' : '?', st: f >= 2.5 ? 'found' : 'show', f: 36.7 / 60 * found },
+      { sym: 'T', val: '298 K (25.0 °C)', st: 'show', f: 298 / 500 },
+      { sym: 'n', val: f >= 1.9 ? '1.50 mol' : '?', st: f >= 1.9 ? 'found' : 'show', f: 0.6 * seg(f, 1.9, 2.2) }]);
+  }
+
   global.GasDraw = {
-    pal, text, measure, sphere, state, tick, group, move, drawParticles, drawSet, room, proj, SZ, drawHits, hitRate, tiles, gauge, thermometer, hotplate,
-    axes, dot, flask, balloon, pistonCyl, rigidCyl, syringe, GAS, VAP, urms, fv, R, LAWS,
+    pal, text, measure, arrow, sphere, state, tick, group, move, drawParticles, drawSet, room, proj, SZ, MOL, drawHits, hitRate, tiles, thermometer, hotplate, heatBars,
+    lockIcon, slideIcon, changeIcon, stateCol,
+    KIT, lcd, sensor, readout, line, cleanTube, fitting, probe, screwCap, stopcock, clearTint, shine,
+    axes, dot, flask, balloon, pistonCyl, rigidCyl, syringe, GAS, VAP, urms, fv, R,
     states, measureScene, pressureScene, mileHighScene, kelvinScene, whyScene, hitsScene, fiveScene, limitsScene,
-    lawScene, stpScene, stackScene, givenScene, mixScene, realScene, waterScene, levelsScene, kmtScene, speedScene,
-    kmtLawsScene, deviationScene
+    stpScene, stackScene, givenScene, mixScene, realScene, waterScene, levelsScene, kmtScene, marksScene, energyScene, KE, speedScene,
+    deviationScene, propaneScene, airbagScene
   };
 })(window);

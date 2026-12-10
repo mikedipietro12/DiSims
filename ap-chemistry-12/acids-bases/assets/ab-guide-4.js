@@ -94,7 +94,7 @@
           st.v = Math.abs(d) <= sp ? st.target : st.v + Math.sign(d) * sp; st.ph = T.phAt(st.v); if (sl) sl.value = st.v;
         }
         A.tcurve(g, W, H, spec, st, t);
-      }, () => {}, o.aria, w);
+      }, null, o.aria, w);
       const jump = v => { v = Math.round(clamp(v, 0, vMax) * 20) / 20; st.v = st.target = v; st.ph = spec.T.phAt(v); if (sl) sl.value = v; };
       const toV = ev => { const r = cv.cv.getBoundingClientRect(), x = (ev.clientX - r.left) * cv.w / r.width, p = lay.plot; return (x - p.x0) / (p.x1 - p.x0) * vMax; };
       let drag = false; cv.cv.style.touchAction = 'pan-y';
@@ -188,7 +188,7 @@
         st.step(dt);
         const k = st.v;   // 0 → 1 the pull (or the H⁺ leaving); the arrow once it is there
         A.structRow(g, W, H, items, K.model(), { pull: o.leave ? 0.6 : k, leave: o.leave ? k : 0, leaves: !!o.leave, arrow: view.arrow }, t);
-      }, () => { st.v = st.target; }, o.aria, picW());
+      }, null, o.aria, picW());
       stepper(lines, i => { st.target = upto(lines, i, 'k', 0); view.arrow = upto(lines, i, 'arrow', null); });
     }
 
@@ -198,7 +198,7 @@
         load() {
           const st = eased(7.0, 1.6); let dir = 0;
           K.canvas(narrow() ? 400 : 380, (g, W, H, t, dt) => { st.step(dt); A.indScene(g, W, H, BTB, { ph: st.v, dir }, t, { key: 'hin' }); },
-            () => { st.v = st.target; }, 'Bromthymol blue in water: HIn (yellow) and In⁻ (blue). The equation, the particles and the faint colour of the solution behind them show which form there is more of as acid or base is added.', picW());
+            null, 'Bromthymol blue in water: HIn (yellow) and In⁻ (blue). The equation, the particles and the faint colour of the solution behind them show which form there is more of as acid or base is added.', picW());
           const lines = [
             { ph: 7.0, dir: 0, eqn: h('HIn + H₂O ⇌ H₃O⁺ + In⁻') },
             { ph: 4.0, dir: -1, eqn: 'Add ' + h('H₃O⁺') },
@@ -230,7 +230,7 @@
           }
           const st = eased(5.0, 1.6); let mid = false;
           K.canvas(330, (g, W, H, t, dt) => { st.step(dt); A.endScene(g, W, H, BTB, { ph: st.v, mid }, t); },
-            () => { st.v = st.target; }, 'Bromthymol blue on the pH scale: yellow below 6.0, blue above 7.6. At the middle of the range, pH 6.8, there is as much HIn as In⁻ and the beaker is green.', picW());
+            null, 'Bromthymol blue on the pH scale: yellow below 6.0, blue above 7.6. At the middle of the range, pH 6.8, there is as much HIn as In⁻ and the beaker is green.', picW());
           const lines = keepAns([
             { ph: 5.0, eqn: 'Bromthymol blue: 6.0 to 7.6' },
             { ph: 6.8, mid: true, eqn: 'middle of the range: pH = (6.0 + 7.6) ÷ 2 = 6.8' },
@@ -245,7 +245,7 @@
       'p41-real': {
         load() {
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(narrow() ? 360 : 380, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.phenol(g, W, H, a.f, t); }, () => K.tap(a),
+          K.canvas(narrow() ? 360 : 380, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.phenol(g, W, H, a.f, t); }, null,
             'Phenolphthalein, simplified: in acid the central carbon is tetrahedral and the three rings point different ways (colourless). It loses two H⁺; after the second, the ring opens, the centre goes flat and two rings line up with it (pink).', picW());
           K.steps([
             { state: 0, eqn: h('H₂In') + ' (colourless)' },
@@ -297,7 +297,7 @@
           if (tab === 'range') {
             const tests = [{ ind: MO, said: 'yellow' }, { ind: MR, said: 'red' }];
             const st = eased(0, 2);
-            K.canvas(240, (g, W, H, t, dt) => { st.step(dt); A.rangeLine(g, W, H, tests, Math.round(st.v)); }, () => { st.v = st.target; },
+            K.canvas(240, (g, W, H, t, dt) => { st.step(dt); A.rangeLine(g, W, H, tests, Math.round(st.v)); }, null,
               'A number line from pH 0 to 14. Methyl orange is yellow, so the pH is above 4.4; methyl red is red, so it is below 4.8. The pH is between 4.4 and 4.8.', picW());
             const lines = [{ n: 1, eqn: 'methyl orange yellow: pH &gt; 4.4' }, { n: 2, eqn: 'methyl red red: pH &lt; 4.8' }];
             stepper(lines, i => { st.target = upto(lines, i, 'n', 0); });
@@ -307,7 +307,7 @@
           }
           const inds = [MR, BTB, PHTH];
           const st = eased(7.0, 4);
-          K.canvas(narrow() ? 330 : 310, (g, W, H, t, dt) => { st.step(dt); A.uniScene(g, W, H, inds, st.v); }, () => { st.v = st.target; },
+          K.canvas(narrow() ? 330 : 310, (g, W, H, t, dt) => { st.step(dt); A.uniScene(g, W, H, inds, st.v); }, null,
             'Methyl red, bromthymol blue and phenolphthalein on the pH scale, each in its own colour, and the colour of all three mixed together at the chosen pH.', picW());
           const row = el('div', 'ab-ph-slider'), id = 'uph', lab = el('label', null, 'pH'); lab.htmlFor = id;
           const sl = el('input'); sl.type = 'range'; sl.min = 0; sl.max = 14; sl.step = 0.1; sl.value = 7; sl.id = id;
@@ -324,7 +324,7 @@
         load() {
           const st = eased(7.0, 2); let salt = null, show = false;
           K.canvas(320, (g, W, H, t, dt) => { st.step(dt); A.saltScene(g, W, H, BTB, { ph: st.v, target: st.target, salt, show }, t, { key: 'spect' }); },
-            () => { st.v = st.target; }, 'KNO₃ dissolved in water with bromthymol blue: K⁺ and NO₃⁻ ions, both spectators. The beaker stays green, pH 7.00.', picW());
+            null, 'KNO₃ dissolved in water with bromthymol blue: K⁺ and NO₃⁻ ions, both spectators. The beaker stays green, pH 7.00.', picW());
           const KN = { list: many('K', 4).concat(many('NO3', 4)), look: null }, KNd = { list: KN.list, look: { K: 'dull', NO3: 'dull' } };
           const lines = [
             { salt: 1, eqn: h('KNO₃(s) → K⁺(aq) + NO₃⁻(aq)') },
@@ -390,7 +390,7 @@
             return;
           }
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(230, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.kaKb(g, W, H, { ka: KA.HCO3, kb: CH.KW / KA.H2CO3, kaLab: 'Ka', kbLab: 'Kb' }, a.f); }, () => K.tap(a),
+          K.canvas(230, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.kaKb(g, W, H, { ka: KA.HCO3, kb: CH.KW / KA.H2CO3, kaLab: 'Ka', kbLab: 'Kb' }, a.f); }, null,
             'Ka and Kb for HCO₃⁻ on a log scale: Ka 5.6 × 10⁻¹¹, Kb 2.3 × 10⁻⁸. Kb is bigger.', picW());
           K.steps(keepAns([
             { state: 0, eqn: h('NaHCO₃(s) → Na⁺ + HCO₃⁻') },
@@ -412,7 +412,7 @@
             return;
           }
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(230, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.kaKb(g, W, H, { ka: KA.NH4, kb: CH.KW / KA.HCN, kaLab: 'Ka(NH₄⁺)', kbLab: 'Kb(CN⁻)' }, a.f); }, () => K.tap(a),
+          K.canvas(230, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.kaKb(g, W, H, { ka: KA.NH4, kb: CH.KW / KA.HCN, kaLab: 'Ka(NH₄⁺)', kbLab: 'Kb(CN⁻)' }, a.f); }, null,
             'Ka of NH₄⁺ (5.6 × 10⁻¹⁰) against Kb of CN⁻ (2.0 × 10⁻⁵) on a log scale. Kb is bigger.', picW());
           K.steps(keepAns([
             { state: 0, eqn: h('NH₄CN(s) → NH₄⁺ + CN⁻') },
@@ -425,7 +425,7 @@
       'p42-metal': {
         load() {
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(narrow() ? 380 : 360, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.hydrated(g, W, H, a.f, t, { sym: 'Al' }); }, () => K.tap(a),
+          K.canvas(narrow() ? 380 : 360, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.hydrated(g, W, H, a.f, t, { sym: 'Al' }); }, null,
             'Al³⁺ with six water molecules bonded to it. The 3+ charge pulls electrons toward the metal, weakening the O–H bonds, and one H⁺ moves to a water outside, making H₃O⁺ and Al(H₂O)₅(OH)²⁺.', picW());
           K.steps(keepAns([
             { state: 0, eqn: h('Al(H₂O)₆(NO₃)₃(s) → Al(H₂O)₆³⁺ + 3 NO₃⁻') },
@@ -449,7 +449,7 @@
           }
           if (tab === 'acid') {
             const a = K.anim(); K.cur().anim = a;
-            K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.tubes(g, W, H, clamp(a.f, 0, 1), t); }, () => K.tap(a),
+            K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.tubes(g, W, H, clamp(a.f, 0, 1), t); }, null,
               'Two test tubes: CaCO₃(s) and AgCl(s) in water. When HCl is added, the CaCO₃ dissolves and CO₂ bubbles off; the AgCl does not change.', picW());
             K.steps([
               { state: 0, eqn: h('CaCO₃(s) ⇌ Ca²⁺ + CO₃²⁻') },
@@ -484,7 +484,7 @@
           }
           const st = eased(7.0, 1.4); let salt = null, show = false;
           K.canvas(330, (g, W, H, t, dt) => { st.step(dt); A.saltScene(g, W, H, BTB, { ph: st.v, target: st.target, salt, show }, t, { key: 'shelf-' + (salt ? salt.id : 'none') }); },
-            () => { st.v = st.target; }, 'A beaker of water with bromthymol blue. The salt chosen dissolves into its ions, and the beaker turns the colour of the solution\'s pH.', picW());
+            null, 'A beaker of water with bromthymol blue. The salt chosen dissolves into its ions, and the beaker turns the colour of the solution\'s pH.', picW());
           const shelf = el('div', 'ab-shelf'); shelf.setAttribute('role', 'group'); shelf.setAttribute('aria-label', 'Salts to add (0.10 M)');
           right.appendChild(shelf);
           const slot = el('div', 'ab-shelf-card'); right.appendChild(slot);
@@ -525,7 +525,7 @@
             A.solutionWindow(g, { x: 12, y: 12, w: W - 24, h: H - 60 }, list, t, { key: 'buf-what', size: W < 600 ? 10 : 12, water: 16, look: { Na: 'dull' } });
             A.ftext(g, '0.40 M CH₃COOH + 0.40 M NaCH₃COO', 14, H - 20, P.ink, W < 600 ? 13 : 16, 700, 'left');
             A.text(g, 'pH ' + pKaAc.toFixed(2), W - 16, H - 16, A.roleText('acid', P), W < 600 ? 20 : 26, 700, 'right');
-          }, () => {}, 'A buffer: as many CH₃COOH molecules as CH₃COO⁻ ions, Na⁺ spectators, and very little H₃O⁺. pH 4.74.', picW());
+          }, null, 'A buffer: as many CH₃COOH molecules as CH₃COO⁻ ions, Na⁺ spectators, and very little H₃O⁺. pH 4.74.', picW());
           stepper(keepAns([
             { eqn: h('NaCH₃COO(s) → Na⁺ + CH₃COO⁻') },
             { eqn: h('CH₃COOH + H₂O ⇌ H₃O⁺ + CH₃COO⁻') },
@@ -542,7 +542,7 @@
             ? { add: 'acid', water: [7.00, 1.70], buffer: [+pKaAc.toFixed(2), +(-Math.log10(KA.CH3COOH * 0.42 / 0.38)).toFixed(2)], mol: [[0.40, 0.40], [0.42, 0.38]] }
             : { add: 'base', water: [7.00, 12.30], buffer: [+pKaAc.toFixed(2), +(-Math.log10(KA.CH3COOH * 0.38 / 0.42)).toFixed(2)], mol: [[0.40, 0.40], [0.38, 0.42]] };
           const st = eased(0, 2);
-          K.canvas(narrow() ? 470 : 480, (g, W, H, t, dt) => { st.step(dt); A.bufferPair(g, W, H, spec, { k: st.v }, t, { key: 'resist-' + tab }); }, () => { st.v = st.target; },
+          K.canvas(narrow() ? 470 : 480, (g, W, H, t, dt) => { st.step(dt); A.bufferPair(g, W, H, spec, { k: st.v }, t, { key: 'resist-' + tab }); }, null,
             'Two beakers, 1.00 L of water and 1.00 L of the buffer, each given 0.020 mol of ' + (acid ? 'HCl' : 'NaOH') + '. The water\'s pH changes a lot; the buffer\'s barely moves, and its bars of CH₃COOH and CH₃COO⁻ change a little.', picW());
           const r = acid ? '0.42' : '0.38', q = acid ? '0.38' : '0.42', hh = KA.CH3COOH * (+r) / (+q);
           const lines = keepAns([
@@ -573,7 +573,7 @@
               A.text(g, 'pH ' + pKaAc.toFixed(2), gap + ww / 2, H - 30, A.roleText('acid', P), 24, 700);
               if (on) A.text(g, 'pH ' + pKaAc.toFixed(2), 2 * gap + ww + ww / 2, H - 30, A.roleText('acid', P), 24, 700);
               A.text(g, 'scaled', W - 10, H - 6, P.dim, 11, 500, 'right');
-            }, () => K.tap(a), 'The buffer, 0.40 M of each, beside the same buffer diluted tenfold, 0.040 M of each. The ratio is still 1 : 1, so both are pH 4.74.', picW());
+            }, null, 'The buffer, 0.40 M of each, beside the same buffer diluted tenfold, 0.040 M of each. The ratio is still 1 : 1, so both are pH 4.74.', picW());
             K.steps(keepAns([
               { state: 1, eqn: 'Dilute tenfold: 0.40 M → 0.040 M of each' },
               { state: 1, eqn: U.frac('0.40', '0.40') + ' = ' + U.frac('0.040', '0.040') + ' = 1' },
@@ -583,7 +583,7 @@
           }
           const pts = []; for (let n = 0; n <= 0.40 + 1e-9; n += 0.004) pts.push([n, bufPH(n)]);
           const st = eased(0, 1.5);
-          K.canvas(330, (g, W, H, t, dt) => { st.step(dt); A.capacity(g, W, H, pts, st.v, 0.40); }, () => { st.v = st.target; },
+          K.canvas(330, (g, W, H, t, dt) => { st.step(dt); A.capacity(g, W, H, pts, st.v, 0.40); }, null,
             'The pH of the buffer as HCl is added: it stays near 4.74 at first, then drops quickly once most of the CH₃COO⁻ is used up. Bars show the moles of CH₃COOH and CH₃COO⁻ left.', picW());
           const ns = [0.10, 0.20, 0.30, 0.36, 0.39];
           const lines = ns.map(n => ({ n, eqn: n.toFixed(2) + ' mol HCl: pH ' + bufPH(n).toFixed(2) }));
@@ -661,7 +661,7 @@
             return;
           }
           const st = eased(0, 1.4);
-          K.canvas(narrow() ? 290 : 290, (g, W, H, t, dt) => { st.step(dt); A.blood(g, W, H, { k: st.v, mode: tab }, t); }, () => { st.v = st.target; },
+          K.canvas(narrow() ? 290 : 290, (g, W, H, t, dt) => { st.step(dt); A.blood(g, W, H, { k: st.v, mode: tab }, t); }, null,
             'Three linked equilibria: CO₂(g) ⇌ CO₂(aq); CO₂(aq) + 2 H₂O ⇌ H₃O⁺ + HCO₃⁻; HHb + O₂ + H₂O ⇌ H₃O⁺ + HbO₂⁻, beside a pH gauge with acidosis below 7.20 and alkalosis above 7.50.', picW());
           if (tab === 'normal') {
             stepper(keepAns([
@@ -741,7 +741,7 @@
             ? [{ from: 'H₃C₆H₅O₇', to: 'H₂C₆H₅O₇⁻', ka: KA.H3C6H5O7 }, { from: 'H₂C₆H₅O₇⁻', to: 'HC₆H₅O₇²⁻', ka: KA.H2C6H5O7 }, { from: 'HC₆H₅O₇²⁻', to: 'C₆H₅O₇³⁻', ka: KA.HC6H5O7 }]
             : [{ from: 'H₃PO₄', to: 'H₂PO₄⁻', ka: KA.H3PO4 }, { from: 'H₂PO₄⁻', to: 'HPO₄²⁻', ka: KA.H2PO4 }, { from: 'HPO₄²⁻', to: 'PO₄³⁻', ka: KA.HPO4 }];
           const st = eased(0, 2);
-          K.canvas(260, (g, W, H, t, dt) => { st.step(dt); A.ladder4(g, W, H, steps, st.v); }, () => { st.v = st.target; },
+          K.canvas(260, (g, W, H, t, dt) => { st.step(dt); A.ladder4(g, W, H, steps, st.v); }, null,
             'Each H⁺ that ' + (tab === 'cit' ? 'citric acid' : 'phosphoric acid') + ' loses, with its Ka on a log scale: each one is much smaller than the last.', picW());
           const lines = steps.map((s, i) => ({ n: i + 1, eqn: h(s.from + ' + H₂O ⇌ H₃O⁺ + ' + s.to) + ' · ' + KAh + ' = ' + sci(s.ka) }));
           stepper(lines, i => { st.target = upto(lines, i, 'n', 0); });

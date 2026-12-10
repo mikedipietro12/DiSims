@@ -424,14 +424,14 @@
           const st = { clicks: {} };
           let now = 0, hover = false;
           const a = K.anim(); K.cur().anim = a;
-          const c = K.canvas(470, (g, W, H, t, dt) => { now = t; K.stepAnim(a, dt * 0.8); D6.plate(g, W, H, a.f, t, st); }, () => {},
+          const c = K.canvas(470, (g, W, H, t, dt) => { now = t; K.stepAnim(a, dt * 0.8); D6.plate(g, W, H, a.f, t, st); }, null,
             'A spot plate: four metals down the side (Mg, Zn, Pb, Cu) and five solutions across the top (Mg²⁺, Zn²⁺, Pb²⁺, Cu²⁺, Ag⁺). ' +
             'Click a well to drop the metal into that solution, or use Next step to do every well, then count the reactions. Mg reacts with 4 of the ions, Zn with 3, Pb with 2 and Cu with 1. Ag⁺ reacts with 4 of the metals, Cu²⁺ with 3, Pb²⁺ with 2, Zn²⁺ with 1 and Mg²⁺ with none.');
           const out = el('p', 'st-plate-say'); out.setAttribute('aria-live', 'polite'); left.appendChild(out);
           const at = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
           c.cv.addEventListener('click', e => {
             const w = D6.rankHit(...at(e));
-            if (!w) { K.tap(a); return; }
+            if (!w) return;
             if (st.clicks[w.metal + '|' + w.ion] == null) st.clicks[w.metal + '|' + w.ion] = now;
             out.innerHTML = u2h(w.metal + ' in ' + window.AbDraw.SPECIES[w.ion].label) + ': ' + D6.rankResult(w.metal, w.ion);
           });

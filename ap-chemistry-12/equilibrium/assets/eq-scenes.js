@@ -22,7 +22,8 @@
 
   var U = global.EqPictures.util;
   var fit = U.fit, ball = U.ball, label = U.label, roundBox = U.roundBox, mix = U.mix, rng = U.rng, smooth = U.smooth;
-  var INK = U.INK, DIM = U.DIM, EMBER = U.EMBER, TIDE = U.TIDE, BODY = U.BODY, FAINT_LINE = U.FAINT;
+  var INK, DIM, FAINT_LINE, CARD, EMBER = U.EMBER, TIDE = U.TIDE, BODY = U.BODY;
+  CanvasInk.watch(function () { INK = U.INK; DIM = U.DIM; FAINT_LINE = U.FAINT; CARD = U.CARD; });   // light / dark (guide-pictures.js sets U first)
   var C_A = ['#3a3f4b', '#9aa3b5'], O_A = ['#e0503a', '#ff8a6a'], H_A = ['#d5d9e3', '#ffffff'];
   var RATE_WINDOW = 3;   // seconds of events behind each live arrow
 
@@ -47,7 +48,7 @@
       var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.06, x, y, r);
       g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.7, 'rgba(235,239,246,0.45)'); g.addColorStop(1, 'rgba(160,170,190,0.5)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(29,36,51,0.6)'; ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.strokeStyle = CanvasInk.inkA(0.6); ctx.lineWidth = 1.1; ctx.stroke();
       return;
     }
     ball(ctx, x, y, r, col[0], col[1]);
@@ -97,14 +98,14 @@
   function meterPanel(ctx, x, y, w, bars, title) {
     var rowH = 22, h = 14 + (title ? 16 : 0) + bars.length * rowH;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.82)'; ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1;
     roundBox(ctx, x, y, w, h, 10); ctx.fill(); ctx.stroke();
     var yy = y + 12;
     if (title) { label(ctx, title, x + 10, yy, { size: 10, align: 'left' }); yy += 16; }
     bars.forEach(function (b) {
       label(ctx, b.name, x + 10, yy + 5, { size: 10, color: INK, align: 'left' });
       var bx = x + 64, bw = w - 74;
-      ctx.fillStyle = 'rgba(29,36,51,0.08)'; roundBox(ctx, bx, yy, bw, 10, 5); ctx.fill();
+      ctx.fillStyle = CanvasInk.inkA(0.08); roundBox(ctx, bx, yy, bw, 10, 5); ctx.fill();
       ctx.fillStyle = b.color; roundBox(ctx, bx, yy, Math.max(4, bw * clamp(b.k, 0, 1)), 10, 5); ctx.fill();
       if (b.mark != null) {
         ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
@@ -118,14 +119,14 @@
   // Frosted panel of counted rows. rows: [name, count, colour, full-scale count, optional start mark]
   function countPanel(ctx, x, y, w, title, rows, minH) {
     var h = Math.max(26 + rows.length * 30, minH || 0);
-    ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1;
     roundBox(ctx, x, y, w, h, 10); ctx.fill(); ctx.stroke();
     label(ctx, title, x + 12, y + 14, { size: 10, align: 'left' });
     rows.forEach(function (row, i) {
       var yy = y + 34 + i * 30, bw = w - 24;
       label(ctx, row[0], x + 12, yy, { size: 10, color: INK, align: 'left' });
       label(ctx, String(row[1]), x + w - 12, yy, { size: 11, color: INK, align: 'right' });
-      ctx.fillStyle = 'rgba(29,36,51,0.08)'; roundBox(ctx, x + 12, yy + 8, bw, 8, 4); ctx.fill();
+      ctx.fillStyle = CanvasInk.inkA(0.08); roundBox(ctx, x + 12, yy + 8, bw, 8, 4); ctx.fill();
       ctx.fillStyle = row[2]; roundBox(ctx, x + 12, yy + 8, Math.max(4, bw * clamp(row[1] / row[3], 0, 1)), 8, 4); ctx.fill();
       if (row[4] != null) {
         var mx = x + 12 + bw * clamp(row[4] / row[3], 0, 1);
@@ -136,7 +137,7 @@
   }
 
   function ring(ctx, x, y, k, r) {
-    ctx.strokeStyle = 'rgba(29,36,51,' + (0.45 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = CanvasInk.inkA((0.45 * (1 - k)).toFixed(3)); ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(x, y, r * (1 + 1.6 * k), 0, Math.PI * 2); ctx.stroke();
   }
 
@@ -255,7 +256,7 @@
       }
     }
     // Glass edges and highlights
-    ctx.strokeStyle = 'rgba(29,36,51,0.35)'; glassPath(ctx, true); linePx(ctx, 1, b.base);
+    ctx.strokeStyle = CanvasInk.inkA(0.35); glassPath(ctx, true); linePx(ctx, 1, b.base);
     ctx.strokeStyle = INK; ctx.lineJoin = 'round'; glassPath(ctx, false); linePx(ctx, 2.4, b.base);
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineCap = 'round';
     ctx.beginPath(); for (var y = 6; y <= 64; y += 1) ctx[y === 6 ? 'moveTo' : 'lineTo'](-hw(y) * 0.68, y); linePx(ctx, 1.2, b.base);
@@ -396,7 +397,7 @@
       ctx.save();
       ctx.translate(cam.ax, cam.ay); ctx.scale(cam.sx, cam.s); ctx.translate(-cam.fx, -cam.fy);
       var sh = ctx.createRadialGradient(0, 100, 0.5, 0, 100, 18);
-      sh.addColorStop(0, 'rgba(29,36,51,0.22)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+      sh.addColorStop(0, CanvasInk.inkA(0.22)); sh.addColorStop(1, CanvasInk.inkA(0));
       ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 100, 18, 2.6, 0, 0, Math.PI * 2); ctx.fill();
       drawGlass(ctx, cold, kit());
       ctx.save(); glassPath(ctx, true); ctx.clip();
@@ -432,7 +433,7 @@
       // "psst" when just opened
       var since = time - opened;
       if (since < 1.2 && zoomed()) {
-        ctx.strokeStyle = 'rgba(29,36,51,' + (0.5 * (1 - since / 1.2)).toFixed(3) + ')'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.strokeStyle = CanvasInk.inkA((0.5 * (1 - since / 1.2)).toFixed(3)); ctx.lineWidth = 1.8; ctx.lineCap = 'round';
         for (var m = -2; m <= 2; m++) {
           ctx.beginPath(); ctx.moveTo(X(m * 1.4), Y(-1 - since * 2)); ctx.lineTo(X(m * 2.4), Y(-2.6 - since * 3.5)); ctx.stroke();
         }
@@ -474,7 +475,7 @@
       var h = countPanel(ctx, x, y, w, 'CO₂ molecules', [['gas', c.g, '#8a93a6', N0], ['dissolved', c.d, '#4f97c4', N0]], 132);
       // Thermometer, lying flat
       var ty = y + h - 22, tx0 = x + 22, tx1 = x + w - 52, k = cold ? 0.22 : 0.8, col = cold ? '#2f6fa8' : EMBER;
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+      ctx.fillStyle = CARD; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
       roundBox(ctx, tx0, ty - 3.5, tx1 - tx0, 7, 3.5); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(tx0, ty, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx0, ty, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -761,7 +762,7 @@
 
       // Equations: one at the surface, one in the sea
       ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fillRect(0, 0, w, top);
-      ctx.strokeStyle = 'rgba(29,36,51,0.12)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, top); ctx.stroke();
+      ctx.strokeStyle = CanvasInk.inkA(0.12); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, top); ctx.lineTo(w, top); ctx.stroke();
       var tag = 92;
       label(ctx, 'at the surface', 10, 17, { size: 9, align: 'left' });
       label(ctx, 'in the ocean', 10, 41, { size: 9, align: 'left' });
@@ -885,20 +886,20 @@
       label(ctx, inhale ? 'Breathe in' : 'Breathe out', 84, 28, { font: BODY, size: 18, color: INK, align: 'left' });
       label(ctx, m.sub[inhale ? 0 : 1], 84, 48, { size: 10, align: 'left' });
       var pw = Math.min(150, w - 260), pf = inhale ? u / IN : (u - IN) / (1 - IN);
-      ctx.fillStyle = 'rgba(29,36,51,0.08)'; roundBox(ctx, 84, 58, pw, 6, 3); ctx.fill();
+      ctx.fillStyle = CanvasInk.inkA(0.08); roundBox(ctx, 84, 58, pw, 6, 3); ctx.fill();
       ctx.fillStyle = inhale ? TIDE : DIM; roundBox(ctx, 84, 58, Math.max(6, pw * pf), 6, 3); ctx.fill();
       label(ctx, 'text size = amount', w - 12, 22, { size: 10, color: INK, align: 'right' });
       label(ctx, '(exaggerated)', w - 12, 36, { size: 10, align: 'right' });
       var acid = cur.h > 0.25 ? ['blood: more acidic', '#c81e45'] : cur.h < -0.25 ? ['blood: less acidic', TIDE] : ['blood: normal acidity', DIM];
       label(ctx, acid[0], w - 12, 56, { size: 11, color: acid[1], align: 'right' });
-      ctx.strokeStyle = 'rgba(29,36,51,0.12)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = CanvasInk.inkA(0.12); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(12, top - 4); ctx.lineTo(w - 12, top - 4); ctx.stroke();
 
       // Four equations: reactants right-aligned against a fixed arrow column, products left-aligned
       var rowH = (h - top - 6) / 4, base = Math.min(rowH * 0.34, w / 26), cx = w / 2, aw = 58, push = Math.min(1, unsettled() * 2.5);
       EQS.forEach(function (eq, i) {
         var y = top + rowH * (i + 0.5);
-        if (i) { ctx.strokeStyle = 'rgba(29,36,51,0.06)'; ctx.beginPath(); ctx.moveTo(24, top + rowH * i); ctx.lineTo(w - 24, top + rowH * i); ctx.stroke(); }
+        if (i) { ctx.strokeStyle = CanvasInk.inkA(0.06); ctx.beginPath(); ctx.moveTo(24, top + rowH * i); ctx.lineTo(w - 24, top + rowH * i); ctx.stroke(); }
         [0, 1].forEach(function (side) {
           var ids = side ? eq[1] : eq[0].slice().reverse(), x = side ? cx + aw / 2 + 10 : cx - aw / 2 - 10;
           ids.forEach(function (id, k) {
@@ -1235,7 +1236,7 @@
           // The coefficient 2 and the exponent 2 get the same pill, drawn under the text
           ctx.save(); ctx.globalAlpha = 0; var eb0 = runs(ctx, eq, w / 2, 22, 18), lb0 = runs(ctx, law, w / 2, 50, 16); ctx.restore();
           [[eb0[0], 9], [lb0[lb0.length - 1], 6.5]].forEach(function (q) {
-            var b = q[0]; ctx.fillStyle = 'rgba(29,36,51,0.08)'; ctx.strokeStyle = 'rgba(29,36,51,0.55)'; ctx.lineWidth = 1.2;
+            var b = q[0]; ctx.fillStyle = CanvasInk.inkA(0.08); ctx.strokeStyle = CanvasInk.inkA(0.55); ctx.lineWidth = 1.2;
             roundBox(ctx, b.x - 3, b.y - q[1] - 1, b.w + 6, q[1] * 2 + 2, q[1]); ctx.fill(); ctx.stroke();
           });
         }
@@ -1248,7 +1249,7 @@
 
         // The box
         var bx = 10, by = 88, bw = w - 20, bh = h - by - 10;
-        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.strokeStyle = 'rgba(29,36,51,0.35)'; ctx.lineWidth = 1.5;
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.strokeStyle = CanvasInk.inkA(0.35); ctx.lineWidth = 1.5;
         roundBox(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
         var r = clamp(Math.min(bw, bh) / 19, 8, 15);
         function X(x) { return bx + r + x * (bw - 2 * r); }
@@ -1281,16 +1282,16 @@
 
         // Rate panel: the rate law's prediction, and the reactions actually counted
         var pw = Math.min(170, Math.max(130, bw * 0.42)), px0 = bx + bw - pw - 8, py0 = by + 8, ph = 64;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1;
         roundBox(ctx, px0, py0, pw, ph, 10); ctx.fill(); ctx.stroke();
         label(ctx, 'rate', px0 + 10, py0 + 13, { size: 10, align: 'left' });
         label(ctx, '× ' + mult(), px0 + pw - 10, py0 + 13, { font: BODY, size: 15, color: INK, align: 'right' });
         var tx0 = px0 + 10, tw = pw - 20, ty = py0 + 28;
-        ctx.fillStyle = 'rgba(29,36,51,0.08)'; roundBox(ctx, tx0, ty, tw, 9, 4.5); ctx.fill();
+        ctx.fillStyle = CanvasInk.inkA(0.08); roundBox(ctx, tx0, ty, tw, 9, 4.5); ctx.fill();
         ctx.fillStyle = INK; roundBox(ctx, tx0, ty, Math.max(5, tw * shown / 4), 9, 4.5); ctx.fill();
         [1, 2, 4].forEach(function (m) {
           var mx = tx0 + tw * m / 4;
-          ctx.strokeStyle = 'rgba(29,36,51,0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx, ty - 2); ctx.lineTo(mx, ty + 11); ctx.stroke();
+          ctx.strokeStyle = CanvasInk.inkA(0.45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx, ty - 2); ctx.lineTo(mx, ty + 11); ctx.stroke();
           label(ctx, '×' + m, Math.min(mx, tx0 + tw - 8), ty + 19, { size: 9, weight: '400' });
         });
         fitLabel(ctx, 'reactions in last ' + WINDOW + ' s: ' + log.length, px0 + 10, py0 + ph - 7, pw - 20, 9, { align: 'left', color: DIM });
@@ -1420,7 +1421,7 @@
 
       // The box
       var bx = 10, by = 126, bw = w - 20, bh = Math.max(90, h - by - 112);
-      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.strokeStyle = 'rgba(29,36,51,0.35)'; ctx.lineWidth = 1.5;
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.strokeStyle = CanvasInk.inkA(0.35); ctx.lineWidth = 1.5;
       roundBox(ctx, bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
       var r = clamp(Math.min(bw / 8, bh / 5) * 0.28, 6, 13);
       function X(x) { return bx + r + x * (bw - 2 * r); }
@@ -1448,7 +1449,7 @@
       label(ctx, nB + '  B', x0 + tw, y0 - 12, { size: 11, color: B_TXT, align: 'right' });
       var split = x0 + tw * clamp(shownA / N, 0, 1);
       ctx.save(); roundBox(ctx, x0, y0, tw, 12, 6); ctx.clip();
-      ctx.fillStyle = 'rgba(29,36,51,0.08)'; ctx.fillRect(x0, y0, tw, 12);
+      ctx.fillStyle = CanvasInk.inkA(0.08); ctx.fillRect(x0, y0, tw, 12);
       ctx.fillStyle = EMBER; ctx.fillRect(x0, y0, split - x0, 12);
       ctx.fillStyle = TIDE; ctx.fillRect(split, y0, x0 + tw - split, 12);
       ctx.restore();
@@ -1461,7 +1462,7 @@
       var mid = LX(0);
       ctx.fillStyle = 'rgba(224,122,46,0.16)'; ctx.fillRect(lx0, ly - 7, mid - lx0, 14);
       ctx.fillStyle = 'rgba(20,145,143,0.16)'; ctx.fillRect(mid, ly - 7, lx0 + lw - mid, 14);
-      ctx.strokeStyle = 'rgba(29,36,51,0.55)'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = CanvasInk.inkA(0.55); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(lx0, ly); ctx.lineTo(lx0 + lw, ly); ctx.stroke();
       for (var d = LO; d <= HI; d++) {
         var big = d % 3 === 0;

@@ -434,18 +434,19 @@ select:focus-visible{
   outline-offset:3px;
 }
 
+/* Every Guide (teacher, 2026-12-08): the simulation stage is the wider column, 0.85 : 1.15, text on the left.
+   Set here once for all Guides; don't narrow it in a suite's own CSS. At 860 px and under, guide-inline.js
+   puts the stage under each section instead. assets/dev/guide-consistency-check.html checks it. */
 .guide-layout{
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(280px,400px);
+  grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);
   gap:1.6rem 1.8rem;
   align-items:start;
 }
 .guide-rail{display:flex;flex-direction:column;gap:0;}
-/* IMF Guide (teacher, 2026-12-04): the stage takes the larger share of the page, as in the Acids and Bases and
-   ICE Guides, and grows as tall as the screen allows (up to 520 px) with the panel still fitting beside the text.
-   Wide screens only: at 860 px and under, guide-inline.js puts the stage under each section instead. */
+/* IMF Guide (teacher, 2026-12-04): the stage grows as tall as the screen allows (up to 520 px) with the panel
+   still fitting beside the text. */
 @media (min-width:861px){
-  .imf-guide .guide-layout{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);}
   .imf-guide .guide-stage-panel{
     --stage-h:max(min(46vh,360px), min(calc(100vh - 6.6rem - 8px - var(--controls-h,160px)), 520px));
   }

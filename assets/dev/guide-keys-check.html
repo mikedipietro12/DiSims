@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Guide Keys Check | Dev</title>
+<style>body{margin:0;font:12px monospace;display:flex;gap:8px}iframe{border:0;flex:none;background:#fff;width:1280px;height:900px}#log{white-space:pre;padding:4px}</style>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head><body>
+<iframe id="f"></iframe><div id="log"></div>
+<script>
+// Dev-only check of how presentation view moves through a Guide (user, 2026-12-09):
+//   ← → (and Space, Page Up / Down, the ‹ › buttons) go one step at a time; → on a section's last step goes to the next
+//   section, ← on its first step to the one before. ↑ ↓ always change the section. A click on a picture moves nothing.
+// Run one Guide at a time through .claude/scripts/run-page.sh:
+//   assets/dev/guide-keys-check.html?t=ab     (also ab2 ab3 ab4 gas stoich stoich3 sol ice eq bond imf crystals)
+//   add &n=20 to walk more sections (default 8)
+const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
+const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
+const out = s => { log.textContent += s + '\n'; };
+let fails = 0;
+const check = (ok, what) => { if (!ok) fails++; if (!ok || q.has('v')) out((ok ? OK : NO) + ' ' + what); return ok; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let w, d;
+
+// what each Guide shows of its place inside a section: anything that changes on a step
+const abSig = () => { const c = w.__ab.cur(); return c ? [c.tab, c.steps ? c.steps.index : -1].join('|') : ''; };
+const G = {
+  ab: { url: '/ap-chemistry-12/acids-bases/review.html', sig: abSig, ab: true },
+  ab2: { url: '/ap-chemistry-12/acids-bases/acid-base-equilibrium.html', sig: abSig, ab: true },
+  ab3: { url: '/ap-chemistry-12/acids-bases/titration-curves.html', sig: abSig, ab: true },
+  ab4: { url: '/ap-chemistry-12/acids-bases/indicators-buffers.html', sig: abSig, ab: true },
+  gas: { url: '/chemistry-11h/gases/guide.html', sig: abSig, ab: true },
+  stoich: { url: '/chemistry-11h/stoichiometry/moles-reactions.html', sig: abSig, ab: true },
+  stoich3: { url: '/chemistry-11h/stoichiometry/excess-limiting.html', sig: abSig, ab: true },
+  sol: { url: '/ap-chemistry-12/solubility/guide.html', sig: () => { const c = w.__solGuide.cur(); return c ? [c.tabIdx, c.steps ? c.steps.index : -1].join('|') : ''; } },
+  ice: { url: '/ap-chemistry-12/equilibrium/ice-tables.html', sig: () => { const c = w.__ice.cur(); return c ? [c.mode, c.steps ? c.steps.index : -1, c.ans ? c.ans.index : -1].join('|') : ''; } },
+  eq: { url: '/ap-chemistry-12/equilibrium/guide.html', sig: () => { const s = d.getElementById('g-steps'); return s && !s.hidden ? d.querySelector('#g-stepText .g-step-num').textContent : ''; } },
+  bond: { url: '/chemistry-11h/bonding/guide.html', sig: () => '' },
+  imf: { url: '/chemistry-11h/imf/guide.html', sig: () => '' },
+  crystals: { url: '/chemistry-11h/imf/crystals.html', sig: () => '' }
+};
+
+function open(url) {
+  return new Promise(res => {
+    f.onload = async () => {
+      w = f.contentWindow; d = f.contentDocument;
+      w.addEventListener('error', e => out(NO + ' error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+      await wait(800); res();
+    };
+    f.src = url;
+  });
+}
+const key = async k => { d.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); await wait(40); };
+const beats = () => Array.from(d.querySelectorAll('.guide-beat'));
+const at = () => beats().findIndex(b => b.classList.contains('is-active'));
+const presenting = () => d.body.classList.contains('learn-mode') || d.body.classList.contains('present');
+
+(async () => {
+  const t = q.get('t') || 'ab', g = G[t], N = +(q.get('n') || 8);
+  if (!g) { out(NO + ' unknown guide ' + t); return; }
+  try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* fine */ }
+  await open(g.url);
+  try { w.localStorage.clear(); } catch (e) { /* fine */ }
+  await key('p');
+  check(presenting(), t + ': P turns on presentation view');
+  // back to the first section
+  for (let i = 0; i < 80 && at() > 0; i++) await key('ArrowUp');
+  check(at() === 0, t + ': ↑ reaches the first section');
+
+  let walked = 0, stepped = 0;
+  for (let i = 0; i < N && at() < beats().length - 1; i++) {
+    const start = at(), id = beats()[start].id;
+    // → : one step at a time, then the next section
+    let presses = 0, prev = g.sig(), oneAtATime = true;
+    while (at() === start && presses < 80) {
+      await key('ArrowRight'); presses++;
+      if (at() !== start) break;
+      const s = g.sig();
+      if (s === prev) { oneAtATime = false; break; }       // a press that did nothing
+      const [pt, pi] = prev.split('|'), [st, si] = s.split('|');
+      if (pt === st && pi !== undefined && +si !== +pi + 1 && pi !== '-1') oneAtATime = false;   // skipped a step
+      prev = s;
+    }
+    stepped += presses - 1;
+    check(oneAtATime, t + ' ' + id + ': each → shows one more step (' + (presses - 1) + ' steps)');
+    check(at() === start + 1, t + ' ' + id + ': → on the last step goes to the next section');
+    // ← on the first step of a section goes back to the one before
+    await key('ArrowLeft');
+    check(at() === start, t + ' ' + id + ': ← on the first step of the next section comes back here');
+    // ↑ ↓ : the section straight away
+    if (start > 0) {
+      await key('ArrowUp');
+      check(at() === start - 1, t + ' ' + id + ': ↑ goes to the section before');
+      await key('ArrowDown');
+      check(at() === start, t + ' ' + id + ': ↓ goes to the next section');
+    }
+    await key('ArrowDown');   // from this section's first step, with its steps still to show
+    check(at() === start + 1, t + ' ' + id + ': ↓ changes the section straight away' + (presses > 1 ? ', skipping ' + (presses - 1) + ' steps' : ''));
+    walked++;
+  }
+  out((fails ? NO : OK) + ' ' + t + ': walked ' + walked + ' sections, ' + stepped + ' steps' + (fails ? ', ' + fails + ' problem(s) above' : ''));
+
+  // a click on a picture moves nothing
+  if (g.ab) {
+    const ab = w.__ab;
+    let found = null;
+    for (const b of ab.beats) {
+      ab.apply(b, true); await wait(30);
+      const c = ab.cur(), cv = d.querySelector('#stage canvas.ab-canvas:not(.is-tap)') || d.querySelector('.ab-stage canvas.ab-canvas:not(.is-tap)');
+      if (c && c.anim && c.steps && cv) { found = { c, cv }; break; }
+    }
+    if (!found) out('(' + t + ': no stepped picture on this page to click)');
+    else {
+      const a = found.c.anim, before = [a.f, a.target].join();
+      found.cv.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+      await wait(30);
+      check([a.f, a.target].join() === before, t + ': a click on the picture before any step changes nothing (' + before + ' → ' + [a.f, a.target] + ')');
+      for (let k = 0; k < 8 && a.f === a.target; k++) await key('ArrowRight');
+      if (a.f !== a.target) {
+        found.cv.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+        check(a.f !== a.target, t + ': a click during a move does not skip it');
+      } else out('(' + t + ': no move to click during)');
+    }
+    out(OK + ' ' + t + ': click check done');
+  }
+  if (t === 'sol') {
+    const sg = w.__solGuide, cv = d.getElementById('cv');
+    sg.applyBeat('p1-agcl'); await wait(60);
+    const c = sg.cur(), before = JSON.stringify([c.t0, c.stage && c.stage.at, c.steps && c.steps.index]);
+    cv.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+    await wait(30);
+    check(JSON.stringify([c.t0, c.stage && c.stage.at, c.steps && c.steps.index]) === before, t + ': a click on the picture changes nothing');
+    out(OK + ' ' + t + ': click check done');
+  }
+  out('DONE');
+})();
+</script>
+</body></html>

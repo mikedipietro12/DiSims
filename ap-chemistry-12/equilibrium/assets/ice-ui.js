@@ -439,7 +439,7 @@
     function atom(g, x, y, r, e, al) {
       const c = ATOM[e];
       const gr = g.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.06, x, y, r);
-      gr.addColorStop(0, c[0]); gr.addColorStop(0.7, c[1]); gr.addColorStop(1, 'rgba(29,36,51,0.85)');
+      gr.addColorStop(0, c[0]); gr.addColorStop(0.7, c[1]); gr.addColorStop(1, CanvasInk.inkA(0.85));
       g.globalAlpha = al; g.fillStyle = gr;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
       g.fillStyle = 'rgba(255,255,255,0.18)';
@@ -451,9 +451,9 @@
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       const pad = 6, x0 = pad, y0 = pad, w = W - pad * 2, h = H - pad * 2, rad = Math.min(26, h * 0.18);
-      g.fillStyle = '#f3f6fb'; g.strokeStyle = '#1d2433'; g.lineWidth = 2.5;
+      g.fillStyle = CanvasInk.pale('#f3f6fb'); g.strokeStyle = CanvasInk.ink(); g.lineWidth = 2.5;   // dark mode: assets/canvas-ink.js
       g.beginPath(); g.roundRect(x0, y0, w, h, rad); g.fill(); g.stroke();
-      g.font = '700 13px "IBM Plex Sans", Helvetica, sans-serif'; g.fillStyle = '#5b6474'; g.textAlign = 'right'; g.textBaseline = 'top';
+      g.font = '700 13px "IBM Plex Sans", Helvetica, sans-serif'; g.fillStyle = CanvasInk.dim(); g.textAlign = 'right'; g.textBaseline = 'top';
       if (spec.pressure) { // particles mid-reaction still count until the new ones appear, so the reading never dips
         const nP = alive().length + (active && !active.made ? active.picked.length : 0);
         g.fillText('Total pressure: ' + (nP * spec.pressure).toFixed(2) + ' atm', x0 + w - 12, y0 + 9);

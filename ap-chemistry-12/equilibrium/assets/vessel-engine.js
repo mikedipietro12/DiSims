@@ -42,7 +42,8 @@
   var UNITS = { n2o4: 20, haber: 12, ozone: 12, ozoneRev: 12, custom: 30 };
 
   var RIM = 'rgba(40,48,66,0.55)';
-  var INK = '#1d2433';
+  var INK;
+  CanvasInk.watch(function () { INK = CanvasInk.ink(); });   // dark mode: assets/canvas-ink.js
 
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -275,7 +276,7 @@
         c0.addColorStop(1, 'rgba(160,170,190,0.5)');
         ctx.fillStyle = c0;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(29,36,51,0.6)'; ctx.lineWidth = 1.25; ctx.stroke();
+        ctx.strokeStyle = CanvasInk.inkA(0.6); ctx.lineWidth = 1.25; ctx.stroke();
       } else {
         var c = R.ATOM[el];
         var g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.06, x, y, r);
@@ -301,7 +302,7 @@
     }
 
     function paintTray() {
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = CanvasInk.card();
       ctx.fillRect(0, 0, cw, ch);
       // Macro cue: NO2 is brown, so the gas tints as products build up
       if (rxn.id === 'n2o4') {
@@ -317,7 +318,7 @@
       parts.slice().sort(function (a, b) { return a.y - b.y; }).forEach(molecule);
       flashes.forEach(function (f) {
         var k = f.t / CFG.flash;
-        ctx.strokeStyle = 'rgba(29,36,51,' + (0.45 * (1 - k)).toFixed(3) + ')';
+        ctx.strokeStyle = CanvasInk.inkA((0.45 * (1 - k)).toFixed(3));
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(ox + f.x * scale, oy + f.y * scale, (3 + 6 * k) * scale * 0.5, 0, Math.PI * 2); ctx.stroke();
       });

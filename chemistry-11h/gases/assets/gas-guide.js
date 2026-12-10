@@ -5,7 +5,7 @@
    Plan: the teacher's "Gas Laws Plan" (DISCOVERY.md); build plan docs/designpowers/plans/2026-12-07-guide-plan.md.
    Constants (teacher, 2026-12-07): R = 0.08206 L·atm/(mol·K), K = °C + 273, 1 atm = 101.3 kPa = 760 mmHg, STP 273 K and
    1 atm, 22.4 L/mol. Two-situation problems keep their units (kPa stays kPa); atm only when R is used.
-   Part 2 follows the worksheet's models and numbers (V in units; 1, 2, 3 atm; 200, 400, 600 K); the wording is our own. */
+   Part 2 follows the worksheet's models (V in units; 1 to 3 atm; 200 to 600 K); the wording is our own. */
 (function () {
   'use strict';
   const GD = window.GasDraw, CH = window.StChem;
@@ -15,7 +15,7 @@
   window.AbGuideMore = function (K) {
     const { U, el, left, right } = K;
     const S = window.StKit(K);
-    const { h, M, x, fr, qty, molFrac, blue, co, practice, cards, opt } = S;
+    const { h, M, x, fr, qty, molFrac, blue, co, practice } = S;
     const chain = U.chain, F = (v, s) => CH.fmt(v, s);
     const T_ = (c, k) => c + ' °C + 273 = ' + k + ' K';
     // a substitution whose units cancel: wrapped as a step so the units are crossed out on the last check
@@ -35,14 +35,17 @@
     }
 
     // ---------- Part 2: an experiment the students run with their own hands (GasLab, gas-lab.js) ----------
-    // Teacher, 2026-12-07: no prediction question here, just the simulation. The students pump the pump or turn the
-    // hot plate knob on the picture; the slider and Next step drive the same rig, which then works its own pump or knob.
-    // Each of the worksheet's readings fills in the table as the rig passes it; Next step follows where the rig is.
+    // Teacher, 2026-12-08: discovery only. The stage is the rig and nothing else (no readings table, slider, Next step or
+    // Name the variables tab): the students pump, turn the knob or open a valve for as long as they like, and every
+    // change can be undone (gas-lab.js). The variable tiles start hidden (teacher, 2026-12-08: the students work out
+    // the variables from the rig); "Show variables" in the picture's corner brings them in and grows the picture to fit them.
     function experiment(k) {
-      const E = EXP[k], R = window.GasLab.rig(k);
-      K.grid.classList.add('is-side');   // presentation view: the picture beside the control and the readings
-      let prev = R.level(), seen = 0, last = 0, now = -2, drawn = '', sync = false, built = false, sliding = false, steps = null;
-      const c = K.canvas(window.GasLab.H, (g, W, H, t, dt) => { R.draw(g, W, H, t, dt); watch(); }, () => {}, R.aria());
+      const R = window.GasLab.rig(k), LAB = window.GasLab;
+      let said = '';
+      const c = K.canvas(LAB.H_BARE, (g, W, H, t, dt) => {
+        R.draw(g, W, H, t, dt);
+        const say = R.readout(); if (say !== said) { said = say; c.cv.setAttribute('aria-label', R.aria()); }
+      }, null, R.aria());
       const cv = c.cv; cv.style.touchAction = 'none'; cv.style.cursor = 'default';
       const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
       cv.addEventListener('pointerdown', e => {
@@ -53,95 +56,110 @@
       cv.addEventListener('pointermove', e => { cv.style.cursor = R.move(...at(e)); });
       const up = () => { R.up(); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       cv.addEventListener('pointerleave', () => R.leave());
-      const ctl = el('div', 'gas-ctl'); right.appendChild(ctl);
-      const id = 'gas-rng-' + Math.random().toString(36).slice(2, 7);
-      const lab = el('label', 'gas-ctl-lab', E.control); lab.htmlFor = id;
-      const rng = el('input', 'gas-range'); rng.type = 'range'; rng.id = id;
-      rng.min = R.range.min; rng.max = R.range.max; rng.step = R.range.step; rng.value = R.value();
-      const out = el('output', 'gas-ctl-val'); out.setAttribute('aria-live', 'off'); out.htmlFor = id;
-      ctl.append(lab, rng, out);
-      rng.addEventListener('pointerdown', () => { sliding = true; });
-      ['pointerup', 'pointercancel', 'change', 'blur'].forEach(ev => rng.addEventListener(ev, () => { sliding = false; }));
-      rng.addEventListener('input', () => { R.setValue(+rng.value); });
-      const tbl = el('table', 'gas-table');
-      tbl.innerHTML = '<caption>Our readings</caption><thead><tr><th scope="col">Reading</th><th scope="col"><i>P</i></th><th scope="col"><i>V</i></th><th scope="col"><i>T</i></th><th scope="col"><i>n</i></th></tr></thead><tbody></tbody>';
-      right.appendChild(tbl);
-      const body = tbl.tBodies[0];
-      function table() {
-        body.innerHTML = E.rows.map((r, k) => '<tr class="' + (k === now ? 'is-now' : '') + (k > seen ? ' is-blank' : '') + '"><th scope="row">' + (k + 1) + '</th>' +
-          r.map(v => '<td>' + (k > seen ? '' : v) + '</td>').join('') + '</tr>').join('');
-      }
-      // every frame: a reading is taken as the rig passes it; Next step follows the rig once it stops
-      function watch() {
-        const s = R.level(), lo = Math.min(prev, s) - 1e-6, hi = Math.max(prev, s) + 1e-6;
-        for (let k = 0; k <= 2; k++) if (k >= lo && k <= hi) { last = k; seen = Math.max(seen, k); }
-        prev = s;
-        const nk = [0, 1, 2].find(k => Math.abs(s - k) < 0.005);
-        now = nk == null ? -1 : nk;
-        const key = seen + '/' + now;
-        if (key !== drawn) { drawn = key; table(); cv.setAttribute('aria-label', R.aria()); }
-        if (steps && !R.busy && steps.index !== last) {
-          sync = true; while (steps.index < last) steps.next(); while (steps.index > last) steps.back(); sync = false;
-        }
-        const say = R.readout(); if (say !== out.textContent) { out.textContent = say; rng.setAttribute('aria-valuetext', say); }
-        if (!sliding && +rng.value !== R.value()) rng.value = R.value();
-      }
-      steps = S.stepper([{ state: 1 }, { state: 2 }], i => { if (built && !sync) R.goTo(i + 1); });
-      built = true;
-      K.cur().exp = { rng, tbl, steps, rig: R, watch };   // dev: dev/guide-test.js
-      table();
+      const btn = el('button', 'gas-reveal', 'Show variables');
+      btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        R.tiles = !R.tiles; c.h = R.tiles ? LAB.H : LAB.H_BARE; cv.height = c.h * 2;
+        btn.textContent = R.tiles ? 'Hide variables' : 'Show variables'; btn.setAttribute('aria-pressed', String(R.tiles));
+      });
+      c.cv.parentNode.classList.add('gas-reveal-host'); c.cv.parentNode.appendChild(btn);   // in the picture's bottom corner
+      K.cur().exp = { rig: R, btn };   // dev: dev/guide-test.js
     }
-    const VARS = ['<i>P</i> (pressure)', '<i>V</i> (volume)', '<i>T</i> (temperature)', '<i>n</i> (amount of gas)'];
-    const IDX = { P: 0, V: 1, T: 2, n: 3 };
-    // name the variables: which we changed, which changed because of it, which stayed constant
-    function nameCards(ind, dep, pairs, k, why) {
-      cards([
-        ['Which variable did we change? (the independent variable)', opt(VARS, IDX[ind]), why[0]],
-        ['Which variable changed because of it? (the dependent variable)', opt(VARS, IDX[dep]), why[1]],
-        ['Which two stayed constant?', opt(pairs, k), why[2]]
-      ], 1);
-    }
-    // the worksheet's three readings for each experiment, the slider's label, and the Name the variables answers
-    const EXP = {
-      A: { control: 'Gas in the flask',
-        rows: [['1.00 atm', '1 unit', '200 K', '4'], ['2.00 atm', '1 unit', '200 K', '8'], ['3.00 atm', '1 unit', '200 K', '12']],
-        name: ['n', 'P', 1, ['We changed the amount of gas by pumping more in.', 'The pressure changed because more particles hit the walls.', 'The flask is rigid, so V stays the same, and we did not heat it, so T stays the same.']] },
-      B: { control: 'Hot plate',
-        rows: [['1.00 atm', '1 unit', '200 K', '4'], ['2.00 atm', '1 unit', '400 K', '4'], ['3.00 atm', '1 unit', '600 K', '4']],
-        name: ['T', 'P', 1, ['We changed the temperature with the hot plate.', 'The pressure changed because the faster particles hit the walls more often and harder.', 'The flask is rigid and sealed, so V and n stay the same.']] },
-      C: { control: 'Gas in the balloon',
-        rows: [['1.00 atm', '1 unit', '200 K', '4'], ['1.00 atm', '2 units', '200 K', '8'], ['1.00 atm', '3 units', '200 K', '12']],
-        name: ['n', 'V', 0, ['We changed the amount of gas by pumping more in.', 'The volume changed: the balloon stretched.', 'The pressure inside always matches the 1 atm outside, and we did not heat it, so P and T stay the same.']] },
-      D: { control: 'Hot plate',
-        rows: [['1.00 atm', '1 unit', '200 K', '4'], ['1.00 atm', '2 units', '400 K', '4'], ['1.00 atm', '3 units', '600 K', '4']],
-        name: ['T', 'V', 0, ['We changed the temperature with the hot plate.', 'The volume changed: the balloon grew.', 'The pressure inside matches the 1 atm outside, and the balloon is tied shut, so P and n stay the same.']] },
-      E: { control: 'Pressure outside',
-        rows: [['1.00 atm', '1 unit', '200 K', '4'], ['0.50 atm', '2 units', '200 K', '4'], ['0.33 atm', '3 units', '200 K', '4']],
-        name: ['P', 'V', 2, ['We changed the pressure by pumping air out of the bell jar.', 'The volume changed: the balloon grew as the pressure dropped.', 'The temperature stayed 200 K and the balloon is tied shut, so T and n stay the same.']] }
-    };
-    const PAIRS = [['<i>P</i> and <i>T</i>', '<i>V</i> and <i>T</i>', '<i>V</i> and <i>n</i>'], ['<i>P</i> and <i>T</i>', '<i>V</i> and <i>T</i>', '<i>T</i> and <i>n</i>'], ['<i>P</i> and <i>V</i>', '<i>V</i> and <i>n</i>', '<i>T</i> and <i>n</i>']];
-    // the right pair for each experiment, from its name entry: A and B (V, T) / (V, n); C, D (P, T) / (P, n); E (T, n)
-    const NAME_PAIRS = { A: [PAIRS[0], 1], B: [PAIRS[0], 2], C: [PAIRS[0], 0], D: [['<i>P</i> and <i>n</i>', '<i>V</i> and <i>T</i>', '<i>T</i> and <i>n</i>'], 0], E: [PAIRS[2], 2] };
-    const expSection = k => ({
-      tabs: [['run', 'Experiment ' + k], ['name', 'Name the variables']],
-      load(tab) {
-        const E = EXP[k];
-        if (tab === 'run') { experiment(k); return; }
-        const R = window.GasLab.rig(k); R.set(2);   // the picture at the last reading, to look back at
-        K.canvas(window.GasLab.H, (g, W, H, t, dt) => R.draw(g, W, H, t, dt), () => {}, R.aria());
-        const [ind, dep, , why] = E.name, [pairs, pk] = NAME_PAIRS[k];
-        nameCards(ind, dep, pairs, pk, why);
-      }
-    });
+    const expSection = k => ({ load() { experiment(k); } });
 
-    // ---------- Part 3: a law, guess the graph first ----------
-    const SHAPES = ['A straight line going up', 'A curve going down', 'A flat line'];
-    const AXES = ['<i>P</i> and <i>V</i>', '<i>V</i> and <i>T</i>', '<i>P</i> and <i>T</i>', '<i>V</i> and <i>n</i>'];
-    function law(key, guess, eqn, aria) {
-      const st = GD.state();
-      const a = S.scene(390, (g, W, H, f, t) => GD.lawScene(g, W, H, f, t, st, key), aria);
-      cards(guess, 2);
-      S.steps([{ state: 1 }, { state: 2 }, { state: 3 }, { state: 4, eqn }], a);
+    // ---------- Part 3: a law the students work with their own hands (GasLaws, gas-laws.js) ----------
+    // Teacher, 2026-12-08: no guess-the-graph questions. The rig moves one reading at a time (drag the plunger, turn the
+    // knob, click the tank, or the two buttons under the picture) so the class decides together what will happen before
+    // each change. The students pick the graph's axes (any of P, V, T, n on either: click the axis label on the graph)
+    // and every reading re-plots at once.
+    // Next step only shows the law's equation, once the class has worked it out.
+    function law(key, eqn) {
+      const R = window.GasLaws.rig(key), btns = {};
+      let said = '';
+      const c = K.canvas(R.H, (g, W, H, t) => {
+        R.draw(g, W, H, t);
+        const say = R.aria(); if (say !== said) { said = say; c.cv.setAttribute('aria-label', say); }
+        btns.back.disabled = R.level() === 0; btns.fwd.disabled = R.level() === R.N - 1;
+        if (c.fit) c.fit();
+      }, null, R.aria());
+      const cv = c.cv; cv.style.touchAction = 'none';
+      const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
+      cv.addEventListener('pointerdown', e => {
+        if (!R.down(...at(e))) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+        e.preventDefault(); cv.style.cursor = R.move(...at(e));
+      });
+      cv.addEventListener('pointermove', e => { cv.style.cursor = R.move(...at(e)); });
+      const up = () => R.up(); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('pointerleave', () => R.leave());
+      // under the picture: the change (both ways), the two axes, and a fresh graph
+      const ctl = el('div', 'gas-law-ctl');
+      const move = el('div', 'gas-law-move');
+      btns.back = el('button', 'btn btn-sm', R.L.ctl[0]); btns.fwd = el('button', 'btn btn-sm primary', R.L.ctl[1]);
+      btns.back.type = btns.fwd.type = 'button';
+      btns.back.addEventListener('click', () => R.back()); btns.fwd.addEventListener('click', () => R.forward());
+      const clr = el('button', 'btn btn-sm gas-law-clear', 'Clear graph'); clr.type = 'button';
+      clr.addEventListener('click', () => R.clear());
+      move.append(btns.back, btns.fwd, clr); ctl.appendChild(move);
+      axisMenus(R, c);
+      left.appendChild(ctl);
+      S.steps([{ eqn }], null);
+      K.cur().law = R;   // dev: dev/guide-test.js
+    }
+
+    // the graph's axes: click the axis label itself and pick a variable from a menu (teacher, 2026-12-08).
+    // A real button lies over each label the picture draws (GasLaws.AXIS_HIT), on a layer kept over the canvas, so the
+    // keyboard works too: Enter opens the menu, the arrow keys move through it, Escape closes it.
+    const AXIS_NAMES = { P: 'pressure', V: 'volume', T: 'temperature', n: 'amount' };
+    function axisMenus(R, c) {
+      const cv = c.cv, wrap = cv.parentNode, layer = el('div', 'gas-axis-layer'), H = R.AXIS_HIT;
+      wrap.classList.add('gas-reveal-host'); wrap.appendChild(layer);
+      const pct = (v, of) => (v / of * 100) + '%';
+      let open = null, last = '';
+      c.fit = () => {   // the layer follows the canvas (presentation view centres it inside its frame)
+        const k = [cv.offsetLeft, cv.offsetTop, cv.offsetWidth, cv.offsetHeight].join();
+        if (k === last) return; last = k;
+        Object.assign(layer.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' });
+      };
+      const btn = {};
+      ['x', 'y'].forEach(w => {
+        const h = H[w], b = el('button', 'gas-axis-btn'); b.type = 'button';
+        b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+        Object.assign(b.style, { left: pct(h.cx - h.w / 2, c.w), top: pct(h.cy - h.h / 2, c.h), width: pct(h.w, c.w), height: pct(h.h, c.h) });
+        b.addEventListener('click', e => { e.stopPropagation(); open === w ? close() : show(w); });
+        layer.appendChild(b); btn[w] = b;
+      });
+      const menu = el('div', 'gas-axis-menu'); menu.setAttribute('role', 'menu'); menu.hidden = true; layer.appendChild(menu);
+      function label() { ['x', 'y'].forEach(w => btn[w].setAttribute('aria-label', w + '-axis: ' + (R.S.ax[w] ? AXIS_NAMES[R.S.ax[w]] : 'none picked') + '. Pick a variable')); }
+      function show(w) {
+        open = w; R.S.menu = w; menu.hidden = false; menu.dataset.axis = w;
+        menu.innerHTML = '';
+        menu.setAttribute('aria-label', w + '-axis');
+        ['P', 'V', 'T', 'n'].forEach(sym => {
+          const on = R.S.ax[w] === sym, it = el('button', 'gas-axis-item' + (on ? ' is-on' : ''),
+            '<i>' + sym + '</i><span>' + AXIS_NAMES[sym] + ' (' + R.unit[sym] + ')</span>');
+          it.type = 'button'; it.dataset.sym = sym; it.setAttribute('role', 'menuitemradio'); it.setAttribute('aria-checked', String(on));
+          it.addEventListener('click', e => { e.stopPropagation(); R.setAxis(w, sym); label(); close(); btn[w].focus(); });
+          menu.appendChild(it);
+        });
+        // beside its label: above the x-axis label, to the right of the y-axis label
+        const h = H[w];
+        if (w === 'x') Object.assign(menu.style, { left: pct(h.cx - 80, c.w), top: '', bottom: pct(c.h - (h.cy - h.h / 2) + 4, c.h) });
+        else Object.assign(menu.style, { left: pct(h.cx + h.w / 2 + 4, c.w), bottom: '', top: pct(h.cy - 80, c.h) });
+        btn[w].setAttribute('aria-expanded', 'true'); btn[w === 'x' ? 'y' : 'x'].setAttribute('aria-expanded', 'false');
+        (menu.querySelector('.is-on') || menu.firstChild).focus();
+      }
+      function close() { open = null; R.S.menu = null; menu.hidden = true; btn.x.setAttribute('aria-expanded', 'false'); btn.y.setAttribute('aria-expanded', 'false'); }
+      menu.addEventListener('keydown', e => {
+        const items = [...menu.children], i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
+        else if (e.key === 'Escape') { const w = open; close(); btn[w].focus(); }
+        else if (e.key === 'Tab') close();
+      });
+      const away = e => { if (!layer.isConnected) { document.removeEventListener('pointerdown', away); return; } if (open && !layer.contains(e.target)) close(); };
+      document.addEventListener('pointerdown', away);
+      label();
+      K.cur().axes = { btn, menu, close };   // dev: dev/guide-test.js
     }
 
     // ---------- Part 4: two situations, the two PV = nRT stacked ----------
@@ -149,7 +167,7 @@
     function stackExample(o) {
       left.appendChild(el('div', 'ab-calc-q st-calc-q', o.q + (o.given ? '<div class="ab-mini gas-given">' + o.given + '</div>' : '')));
       const st = GD.state(), a = K.anim(); K.cur().anim = a;
-      K.canvas(290, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.stackScene(g, W, H, a.f, t, st, o.spec); }, () => K.tap(a), o.aria);
+      K.canvas(290, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.stackScene(g, W, H, a.f, t, st, o.spec); }, null, o.aria);
       const lines = [1, 2, 3, 4, 5].map(s => ({ state: s })).concat(o.lines.map(e => ({ state: 5, eqn: e })));
       K.work(lines, a);
     }
@@ -159,7 +177,7 @@
       const head = el('div', 'st-bd-head'); head.appendChild(el('div', 'ab-calc-q st-calc-q', o.q)); left.appendChild(head);
       K.grid.classList.add('is-calc');
       const st = GD.state(), a = K.anim(); K.cur().anim = a;
-      const pc = K.canvas(o.h || 320, (g, W, H, t, dt) => { K.stepAnim(a, dt); o.draw(g, W, H, a.f, t, st); }, () => K.tap(a), o.aria, null, head);
+      const pc = K.canvas(o.h || 320, (g, W, H, t, dt) => { K.stepAnim(a, dt); o.draw(g, W, H, a.f, t, st); }, null, o.aria, null, head);
       pc.cv.parentNode.classList.add('st-bd-pic', 'st-ex-pic');
       K.work(o.lines, a);
     }
@@ -292,12 +310,11 @@
     ];
 
     // ---------- the sections ----------
-    const LAWQ = (shape, axes, why1, why2) => [['Guess the graph: what shape will it be?', opt(SHAPES, shape), why1], ['Which two variables go on the axes?', opt(AXES, axes), why2]];
     return {
       // Part 1
       // all three states on show from the start, no Next step (teacher, 2026-12-07)
       'p1-states': { load() { const st = GD.state(); S.scene(300, (g, W, H, f, t) => GD.states(g, W, H, f, t, st), 'Water in three sealed containers. As ice, the spheres vibrate in place in a pattern. As a liquid, they slide past one another at the bottom. As steam, they fly apart and fill the whole container.'); } },
-      'p1-measure': { load() { show(450, GD.measureScene, 3, 'A solid ice cube on a balance, water in a graduated cylinder, and a gas in a sealed box with a pressure gauge and a thermometer. Step 1, the solid: mass, volume, temperature, density, colour, smell, hardness, melting point, and its shape is fixed. Step 2, the liquid: mass, volume, temperature, density, colour, smell, viscosity, boiling point, and it takes the shape of its container. Step 3, the gas: four tiles, P 1.00 atm, V 1.00 L, T 298 K, n 0.0409 mol, then density, colour and smell.'); } },
+      'p1-measure': { load() { show(450, GD.measureScene, 3, 'A solid ice cube on a balance, water in a graduated cylinder, and a gas in a sealed box with a pressure sensor and a temperature probe. Step 1, the solid: mass, volume, temperature, density, colour, smell, hardness, melting point, and its shape is fixed. Step 2, the liquid: mass, volume, temperature, density, colour, smell, viscosity, boiling point, and it takes the shape of its container. Step 3, the gas: four tiles, P 1.00 atm, V 1.00 L, T 298 K, n 0.0409 mol, then density, colour and smell.'); } },
       'p1-pressure': {
         tabs: [['hits', 'Hits on a wall'], ['units', 'atm, kPa, mmHg']],
         load(tab) {
@@ -306,7 +323,7 @@
             'Then four manometers, one at a time, each a bulb of gas joined to a U-tube of mercury, with small particles that travel down the tubes and flash when they hit the mercury. First a closed-end manometer: the other arm is sealed with a vacuum above its mercury, the mercury is 120 mm higher on the vacuum side, so the gas is at 120 mmHg. Then three open-end manometers, the other arm open to the air at 760 mmHg. Levels equal: the gas is at 760 mmHg. Mercury 50 mm lower on the gas side: the gas pushes harder, 810 mmHg. Mercury 50 mm higher on the gas side: the gas pushes less, 710 mmHg.'); return; }
           // the picture on one half, the question and working on the other (teacher, 2026-12-07: the working is short)
           const st = GD.state(), a = S.scene(700, (g, W, H, f, t) => GD.mileHighScene(g, W, H, f, t, st),
-            'Two scenes with the same space of air above each. At sea level, 101.3 kPa, there are 40 air particles. At Mile High Stadium, on top of a mountain, 83.1 kPa, there are only 28.');
+            'Two scenes with the same space of air above each. At sea level, 101.3 kPa, there are 120 air particles. At Mile High Stadium, on top of a mountain, 83.1 kPa, there are only 84.');
           K.grid.classList.add('is-side', 'gas-half');
           K.work([
             { eqn: '1 atm = 101.3 kPa = 760 mmHg' },
@@ -320,38 +337,31 @@
       'p1-practice': { load() { practice(PRAC_UNITS); } },
       // Part 2
       'p2-why': { load() { show(340, GD.whyScene, 2, 'A latex balloon and a foil balloon, both full of helium. On a hot day the helium particles in both move faster: the latex balloon stretches and grows, and the foil balloon stays the same size while its particles hit the foil harder. In a snowstorm the particles slow down: the latex balloon shrinks and the foil balloon goes soft and wrinkles.'); } },
+      'p2-task': { load() { S.scene(window.GasLab.TASK_H, (g, W, H) => window.GasLab.taskScene(g, W, H), 'A table to copy: one row for each experiment, A to E, with columns for the independent, dependent and controlled variables, and a blank graph for each.'); } },
       'p2-expA': expSection('A'),
       'p2-expB': expSection('B'),
-      'p2-pressure': { load() { show(320, GD.hitsScene, 2, 'Particles in a box hit its right-hand wall, and a counter shows the hits in the last 5 seconds. With 12 particles instead of 4, the wall is hit more often. With 4 particles at 800 K instead of 200 K, the wall is hit more often and harder.'); } },
       'p2-expC': expSection('C'),
       'p2-expD': expSection('D'),
       'p2-expE': expSection('E'),
+      'p2-summary': { load() { const draw = window.GasLab.summary(); K.canvas(window.GasLab.SUM_H, (g, W, H, t, dt) => draw(g, W, H, t, dt), null,
+        'The five experiments, small, each running on its own. A, adding gas to a rigid flask: n independent, P dependent, V and T controlled. B, heating a rigid flask: T independent, P dependent, V and n controlled. C, adding gas to a balloon: n independent, V dependent, P and T controlled. D, heating a balloon: T independent, V dependent, P and n controlled. E, lowering the pressure outside a balloon: P independent, V dependent, T and n controlled.'); } },
       'p2-five': { load() { show(300, GD.fiveScene, 5, 'Five small graphs, one per experiment. A: P against n, a straight line up, direct. B: P against T, direct. C: V against n, direct. D: V against T, direct. E: V against P, a curve down, inverse.'); } },
       'p2-limits': { load() { show(320, GD.limitsScene, 3, 'Where the model breaks: a balloon given too much gas pops; a gas cooled far enough turns into a liquid; a gas squeezed hard leaves its particles taking up much of the space.'); } },
       'p2-practice': { load() { practice(PRAC_VARS); } },
       // Part 3
-      'p3-boyle': { load() { law('boyle', LAWQ(1, 0, 'Half the room, twice the hits: as V goes up, P goes down, in a curve.', 'Boyle’s law links pressure and volume; T and n stay constant.'), '<i>PV</i> = constant, so P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>',
-        'A sealed syringe pushed from 60 mL to 20 mL at 293 K. The pressure climbs from 1.00 to 3.00 atm. The points plot on a P against V graph and a curve joins them.'); } },
-      'p3-charles': { load() { law('charles', LAWQ(0, 1, 'Twice the kelvin temperature, twice the volume: a straight line that runs back to 0 K.', 'Charles’s law links volume and temperature; P and n stay constant.'), fr('<i>V</i>', '<i>T</i>') + ' = constant, so ' + fr('V<sub>1</sub>', 'T<sub>1</sub>') + ' = ' + fr('V<sub>2</sub>', 'T<sub>2</sub>'),
-        'A cylinder with a free piston on a hot plate, 0.100 mol of gas at 1.00 atm. From 273 K to 423 K the piston rises: 2.24 L to 3.47 L. The points make a straight line, and a dashed line runs it back to 0 K.'); } },
-      'p3-gay': { load() { law('gay', LAWQ(0, 2, 'Twice the kelvin temperature, twice the pressure: a straight line that runs back to 0 K.', 'Gay-Lussac’s law links pressure and temperature; V and n stay constant.'), fr('<i>P</i>', '<i>T</i>') + ' = constant, so ' + fr('P<sub>1</sub>', 'T<sub>1</sub>') + ' = ' + fr('P<sub>2</sub>', 'T<sub>2</sub>'),
-        'A rigid cylinder with 0.400 mol of gas in 10.0 L, on a hot plate, with a gauge. From 250 K to 400 K the pressure climbs from 0.821 atm to 1.31 atm. The points make a straight line back to 0 K.'); } },
-      'p3-avogadro': { load() { law('avogadro', LAWQ(0, 3, 'Twice the gas, twice the volume: a straight line through 0.', 'Avogadro’s law links volume and the amount of gas; P and T stay constant.'), fr('<i>V</i>', '<i>n</i>') + ' = constant, so ' + fr('V<sub>1</sub>', 'n<sub>1</sub>') + ' = ' + fr('V<sub>2</sub>', 'n<sub>2</sub>'),
-        'A cylinder with a free piston at 273 K and 1.00 atm. Gas is added from 0.50 mol to 2.00 mol and the piston rises from 11.2 L to 44.8 L. The points make a straight line through 0.'); } },
-      'p3-ideal': { load() { K.work([
-        { eqn: 'Boyle’s law: <i>V</i> ∝ ' + fr('1', '<i>P</i>') },
-        { eqn: 'Charles’s law: <i>V</i> ∝ <i>T</i>' },
-        { eqn: 'Avogadro’s law: <i>V</i> ∝ <i>n</i>' },
-        { eqn: 'Together: <i>V</i> ∝ ' + fr('<i>nT</i>', '<i>P</i>') },
-        { eqn: '<i>V</i> = <i>R</i> × ' + fr('<i>nT</i>', '<i>P</i>') },
-        { eqn: '<b><i>PV</i> = <i>nRT</i></b>' },
-        { eqn: '<i>R</i> = 0.08206 L·atm/(mol·K)' }
-      ]); } },
-      // Part 4
-      'p4-stp': { load() {
+      'p3-boyle': { load() { law('boyle', '<i>PV</i> = constant, so P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>'); } },
+      'p3-charles': { load() { law('charles', fr('<i>V</i>', '<i>T</i>') + ' = constant, so ' + fr('V<sub>1</sub>', 'T<sub>1</sub>') + ' = ' + fr('V<sub>2</sub>', 'T<sub>2</sub>')); } },
+      'p3-gay': { load() { law('gay', fr('<i>P</i>', '<i>T</i>') + ' = constant, so ' + fr('P<sub>1</sub>', 'T<sub>1</sub>') + ' = ' + fr('P<sub>2</sub>', 'T<sub>2</sub>')); } },
+      'p3-avogadro': { load() { law('avogadro', fr('<i>V</i>', '<i>n</i>') + ' = constant, so ' + fr('V<sub>1</sub>', 'n<sub>1</sub>') + ' = ' + fr('V<sub>2</sub>', 'n<sub>2</sub>')); } },
+      // teacher, 2026-12-08: show how the laws go together, the letters sliding into PV = nRT (GasLaws.together)
+      'p3-ideal': { load() { show(window.GasLaws.TOGETHER_H, (g, W, H, f) => window.GasLaws.together(g, W, H, f), 4,
+        'Four cards: Boyle’s law, PV = k, with T and n constant; Charles’s law, V over T = k, with P and n constant; Gay-Lussac’s law, P over T = k, with V and n constant; Avogadro’s law, V over n = k, with P and T constant. Each becomes a proportion: V ∝ 1 over P, V ∝ T, P ∝ T, V ∝ n. The three V laws slide together into V ∝ nT over P. The ∝ becomes an equals sign and R slides in: V = nRT over P. Then P slides up beside V: PV = nRT, the ideal gas law.'); } },
+      // teacher, 2026-12-08: STP and finding R straight after PV = nRT (it was the first section of Part 5.4)
+      'p3-stp': { load() {
         const st = GD.state(), a = S.scene(330, (g, W, H, f, t) => GD.stpScene(g, W, H, f, t, st), 'A cube 28.2 cm on each side holds 1 mol of gas at STP: 1 atm, 22.4 L, 273 K (0 °C), 1.00 mol.');
         K.steps([{ eqn: '<i>PV</i> = <i>nRT</i>' }, { eqn: '<i>R</i> = ' + fr('<i>PV</i>', '<i>nT</i>') }, { eqn: '<i>R</i> = ' + fr('(1 atm)(22.4 L)', '(1 mol)(273 K)') }, { eqn: '<i>R</i> = <b>0.0821 L·atm/(mol·K)</b>' }], a, { reserve: true, stack: true });
       } },
+      // Part 4
       'p4-stack': { load() { show(290, (g, W, H, f, t, st) => GD.stackScene(g, W, H, f, t, st, { pic: 'bag', consts: ['n', 'T'], result: 'P₁V₁ = P₂V₂', s1: 'sea level', s2: 'Mile High' }), 5,
         'A sealed bag of chips at sea level, with many air particles around it, then at Mile High Stadium on top of a mountain, with fewer air particles around it: the bag puffs up. Beside it, P₁V₁ = n₁RT₁ over P₂V₂ = n₂RT₂. Fraction bars join them, R is crossed out, then n and T (both constant), leaving P₁V₁ = P₂V₂.'); } },
       'p4-ex-boyle': { load() { stackExample({
@@ -371,7 +381,7 @@
         given: 'P<sub>1</sub> = 152 kPa · T<sub>1</sub> = 20.0 °C · T<sub>2</sub> = 85.0 °C · P<sub>2</sub> = ?',
         spec: { pic: 'can', consts: ['V', 'n'], result: ['P₁', 'P₂', 'T₁', 'T₂'], s1: '20.0 °C', s2: '85.0 °C' },
         lines: ['T<sub>1</sub> = ' + T_('20.0', '293') + ' · T<sub>2</sub> = ' + T_('85.0', '358'), 'P<sub>2</sub> = ' + fr('P<sub>1</sub>T<sub>2</sub>', 'T<sub>1</sub>'), 'P<sub>2</sub> = ' + subst('(152 kPa)(358 ' + x('K') + ')', '293 ' + x('K'), '186 kPa')],
-        aria: 'An aerosol can on a hot plate; its gauge climbs from 152 kPa to 186 kPa as it heats from 20.0 °C to 85.0 °C. The two PV = nRT are stacked; R, V and n are crossed out, leaving P₁ over P₂ equals T₁ over T₂.' }); } },
+        aria: 'An aerosol can on a hot plate; its pressure sensor climbs from 152 kPa to 186 kPa as it heats from 20.0 °C to 85.0 °C. The two PV = nRT are stacked; R, V and n are crossed out, leaving P₁ over P₂ equals T₁ over T₂.' }); } },
       'p4-ex-combined': { load() { stackExample({
         q: 'A weather balloon holds 5.00 L of helium at 101.3 kPa and 15.0 °C. It rises to where the pressure is 30.5 kPa and the temperature is −40.0 °C. What is its volume there?',
         given: 'P<sub>1</sub> = 101.3 kPa · V<sub>1</sub> = 5.00 L · T<sub>1</sub> = 15.0 °C · P<sub>2</sub> = 30.5 kPa · T<sub>2</sub> = −40.0 °C · V<sub>2</sub> = ?',
@@ -399,28 +409,28 @@
         const n = 10 / 44, nc = n * 3, v = nc * 22.4;
         const c1 = qty('10.0', 'g', 'C3H8', true), c2 = molFrac('C3H8', false, true, true), c3 = blue(fr(qty('3', 'mol', 'CO2', true), qty('1', 'mol', 'C3H8', true))), c4 = fr(qty('22.4', 'L', 'CO2'), qty('1', 'mol', 'CO2', true));
         S.calc({ q: 'Propane burns in a barbecue. What volume of CO<sub>2</sub> at STP forms when 10.0 g of propane burns?',
-          eqn: h('C3H8') + ' + 5 ' + h('O2') + ' → ' + co('3') + ' ' + h('CO2') + ' + 4 ' + h('H2O'), ratioStep: 1, h: 170,
+          eqn: h('C3H8') + ' + 5 ' + h('O2') + ' → ' + co('3') + ' ' + h('CO2') + ' + 4 ' + h('H2O'), ratioStep: 1, h: 275, draw: GD.propaneScene,
           lines: [{ state: 1, eqn: chain(c1, c2) + ' = ' + F(n, 3) + ' mol ' + h('C3H8') }, { state: 2, eqn: chain(c1, c2, c3) + ' = ' + F(nc, 3) + ' mol ' + h('CO2') }, { state: 3, eqn: chain(c1, c2, c3, c4) + ' = <b>' + F(v, 3) + ' L ' + h('CO2') + '</b>' }],
           spec: { nodes: [['grams', '10.0 g C₃H₈'], ['moles', '0.227 mol C₃H₈'], ['moles', '0.682 mol CO₂'], ['litres', '15.3 L CO₂']], caps: ['molar mass', 'mole ratio', '22.4 L/mol'] },
-          aria: 'The bridge from 10.0 g of propane to 0.227 mol, across the mole ratio to 0.682 mol of CO₂, then 22.4 L/mol to 15.3 L of CO₂.' });
+          aria: 'A propane tank feeds a barbecue burner. 10.0 g of propane is 0.227 mol; as it burns, each propane particle becomes three CO₂ particles, 0.682 mol of CO₂, which a hood and tube carry into a bag. At STP the bag holds 15.3 L of CO₂.' });
       } },
       'p5-ex-airbag': { load() {
         S.calc({ q: 'An airbag fills with N<sub>2</sub> from 65.0 g of sodium azide. What volume of N<sub>2</sub> forms at 25.0 °C and 1.00 atm?',
-          eqn: co('2') + ' ' + h('NaN3') + ' → 2 Na + ' + co('3') + ' ' + h('N2'), ratioStep: 0, h: 170, stack: true,
+          eqn: co('2') + ' ' + h('NaN3') + ' → 2 Na + ' + co('3') + ' ' + h('N2'), ratioStep: 0, h: 275, stack: true, draw: GD.airbagScene,
           lines: [
             { state: 2, eqn: chain(qty('65.0', 'g', 'NaN3', true), molFrac('NaN3', false, true, true), blue(fr(qty('3', 'mol', 'N2'), qty('2', 'mol', 'NaN3', true)))) + ' = 1.50 mol ' + h('N2') },
             { state: 3, eqn: 'T = ' + T_('25.0', '298') + ' · <i>PV</i> = <i>nRT</i>, so V = ' + fr('nRT', 'P') },
             { state: 3, eqn: 'V = ' + subst('(1.50 ' + x('mol') + ')(' + R_(false, true, true, true) + ')(298 ' + x('K') + ')', '1.00 ' + x('atm'), '36.7 L ' + h('N2')) }
           ],
           spec: { nodes: [['grams', '65.0 g NaN₃'], ['moles', '1.00 mol NaN₃'], ['moles', '1.50 mol N₂'], ['litres', '36.7 L N₂']], caps: ['molar mass', 'mole ratio', 'PV = nRT'] },
-          aria: 'The bridge from 65.0 g of sodium azide to 1.00 mol, across the mole ratio to 1.50 mol of N₂, then PV = nRT at 298 K and 1.00 atm to 36.7 L of N₂.' });
+          aria: 'A steering wheel with the airbag inflator cut open. 65.0 g of sodium azide pellets is 1.00 mol; a spark sets them off and every two pellets leave two sodium and make three N₂ particles, 1.50 mol of N₂, which fill the bag. At 25.0 °C and 1.00 atm the bag holds 36.7 L of N₂.' });
       } },
       'p5-turn': { load() { practice(PRAC_STOICH); } },
       // Part 6
       'p6-add': { load() {
         const st = GD.state(), a = K.anim(); K.cur().anim = a;
         const c = { N2: 0, O2: 0, Ar: 0 };
-        K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.mixScene(g, W, H, a.f, t, st, c); }, () => K.tap(a),
+        K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.mixScene(g, W, H, a.f, t, st, c); }, null,
           'A 24.5 L box at 298 K. N₂, O₂ and Ar are added; each gas gets its own part of a stacked pressure bar, and the total is the sum.');
         K.grid.classList.add('is-side');
         const row = el('div', 'gas-add'); right.appendChild(row);
@@ -438,8 +448,8 @@
       } },
       'p6-fraction': { load() {
         const st = GD.state(), a = K.anim(); K.cur().anim = a;
-        K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.mixScene(g, W, H, a.f, t, st, { N2: 12, O2: 6, Ar: 2 }, { hi: a.f > 0.5 ? 'O2' : null }); }, () => K.tap(a),
-          'The box of air: 12 N₂, 6 O₂ and 2 Ar spheres, 0.0500 mol each. The O₂ part of the pressure bar is outlined: 0.30 atm of the 1.00 atm total.');
+        K.canvas(300, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.mixScene(g, W, H, a.f, t, st, { N2: 12, O2: 6, Ar: 2 }, { hi: a.f > 0.5 ? 'O2' : null }); }, null,
+          'The box of air: 60 N₂, 30 O₂ and 10 Ar particles, 0.0100 mol each. The O₂ part of the pressure bar is outlined: 0.30 atm of the 1.00 atm total.');
         K.steps([
           { state: 1, eqn: 'n<sub>total</sub> = 0.600 mol + 0.300 mol + 0.100 mol = 1.000 mol' },
           { state: 1, eqn: 'mole fraction of O<sub>2</sub> = ' + fr('0.300 ' + x('mol'), '1.000 ' + x('mol')) + ' = 0.300' },
@@ -451,17 +461,17 @@
       // Part 7
       'p7-collect': { load() { show(350, (g, W, H, f, t, st) => GD.waterScene(g, W, H, f, t, st, 'collect'), 3, 'Hydrogen peroxide over black manganese(IV) oxide bubbles O₂ through a tube into an upturned gas tube in a trough of water. The tube fills with gas, then it is moved until the water inside and outside are level. A close-up shows O₂ and a few water molecules in the tube; a bar splits the 100.5 kPa room pressure into O₂ and water vapour.', null, { slow: 1.4 }); } },
       'p7-temp': { load() {
+        // teacher, 2026-12-08: the picture takes the whole stage; the sum of the pressures sits above it, the slider under it
         const st = GD.state(), o = { T: 15 }, a = K.anim(); K.cur().anim = a;
-        K.canvas(350, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.waterScene(g, W, H, 3, t, st, 'temp', o); }, null,
-          'The gas collection set-up with a thermometer in the water. As the water warms, more water molecules are in the gas tube and the water vapour takes a bigger share of the room pressure.');
-        K.grid.classList.add('is-side');
-        const ctl = el('div', 'gas-ctl'); right.appendChild(ctl);
+        const eq = el('div', 'ab-mini gas-sum gas-sum-top'); eq.setAttribute('aria-live', 'polite'); left.appendChild(eq);
+        K.canvas(430, (g, W, H, t, dt) => { K.stepAnim(a, dt); GD.waterScene(g, W, H, 3, t, st, 'temp', o); }, null,
+          'N₂ collected in a tube in a trough of water on a hot plate, with a temperature probe in the water. As the water warms, more water molecules are in the gas tube and the water vapour takes a bigger share of the room pressure; a bar splits the 100.5 kPa room pressure into N₂ and water vapour.');
+        const ctl = el('div', 'gas-ctl'); left.appendChild(ctl);
         const id = 'gas-wt'; const lab = el('label', 'gas-ctl-lab', 'Water temperature'); lab.htmlFor = id;
         const rng = el('input', 'gas-range'); rng.type = 'range'; rng.min = 15; rng.max = 30; rng.step = 1; rng.value = 15; rng.id = id;
         const out = el('output', 'gas-ctl-val'); out.setAttribute('aria-live', 'polite');
         ctl.append(lab, rng, out);
-        const eq = el('div', 'ab-mini gas-sum'); right.appendChild(eq);
-        const set = T => { o.T = T; rng.value = T; out.textContent = T + ' °C'; const pv = GD.VAP[T]; eq.innerHTML = '<i>P</i><sub>room</sub> = <i>P</i><sub>O<sub>2</sub></sub> + <i>P</i><sub>H<sub>2</sub>O</sub><br>100.5 kPa = ' + (100.5 - pv).toFixed(2) + ' kPa + <b>' + pv.toFixed(2) + ' kPa</b>'; };
+        const set = T => { o.T = T; rng.value = T; out.textContent = T + ' °C'; const pv = GD.VAP[T]; eq.innerHTML = '<i>P</i><sub>room</sub> = <i>P</i><sub>N<sub>2</sub></sub> + <i>P</i><sub>H<sub>2</sub>O</sub> &nbsp;·&nbsp; 100.5 kPa = ' + (100.5 - pv).toFixed(2) + ' kPa + <b>' + pv.toFixed(2) + ' kPa</b>'; };
         const PRE = [15, 22, 30];
         const steps = S.stepper([{ state: 1 }, { state: 2 }], i => set(PRE[i + 1]));
         rng.addEventListener('input', () => set(+rng.value));
@@ -479,25 +489,94 @@
           { eqn: 'n = ' + subst('(0.966 ' + x('atm') + ')(0.0450 ' + x('L') + ')', '(' + R_(true, true, false, true) + ')(295 ' + x('K') + ')', '1.80 × 10<sup>−3</sup> mol O<sub>2</sub>') }
         ],
         aria: 'The gas collection set-up at 22 °C with the levels matched: the room pressure, 100.5 kPa, is O₂ at 97.86 kPa plus water vapour at 2.64 kPa.' }); } },
-      'p7-wrong': { load() { show(360, GD.levelsScene, 1, 'Two gas tubes in troughs. In the first, the water inside the tube is higher than outside: the gas is below room pressure. In the second, the levels are matched: the gas is at room pressure.'); } },
+      'p7-wrong': { load() { show(440, GD.levelsScene, 3, 'A gas tube upturned in a trough of water, room air pushing down on the open water. That push travels through the water, under the mouth of the tube, and pushes up on the water inside the tube. Step 1: the tube is lifted; the water inside rises above the outside level, the gas spreads out, and its pressure is below room pressure. Step 2: the tube is pushed down; the water inside falls below the outside level, the gas is squeezed, and its pressure is above room pressure. Step 3: the levels are matched again and the gas is at room pressure. Bars show the room pressure against the gas pressure, with the water column making up the difference.', null, { slow: 1.3 }); } },
       'p7-turn': { load() { practice(PRAC_WATER); } },
       // Part 8
-      'p8-ideas': { load() { show(360, GD.kmtScene, 4, 'Four panels. 1: tiny particles far apart in a big box. 2: two particles collide and bounce apart at the same speed. 3: two particles pass close by on straight paths. 4: cold and hot gases side by side, the hot particles faster.'); } },
+      'p8-ideas': { load() { const st = GD.state(); S.scene(360, (g, W, H, f, t) => GD.kmtScene(g, W, H, f, t, st), 'Four panels. 1: tiny particles far apart in a big box. 2: two particles collide and bounce apart at the same speed. 3: two particles pass close by on straight paths. 4: cold and hot gases side by side, the hot particles faster.'); } },
+      'p8-marks': { load() { show(340, GD.marksScene, 3, 'A bell-shaped distribution curve of first-year calculus marks: number of students against mark, peaking near 65 %. Step 1 shades a thin band at the peak, 62 to 68 %: the average. Step 2 shades the few who aced the exam, 90 % and up. Step 3 shades some of the students who struggled, 45 % and under.'); } },
+      // teacher, 2026-12-09: a small Maxwell-Boltzmann (ap-chemistry-12/kinetics/maxwell-boltzmann.html) in this Guide's look,
+      // no activation energy. Drag the curve, or the slider under it, to change the temperature.
+      'p8-energy': { load() {
+        const KE = GD.KE, st = GD.state(), o = { kT: KE.start };
+        const c = K.canvas(KE.H, (g, W, H, t) => GD.energyScene(g, W, H, t, st, o.kT), null,
+          'Number of molecules against kinetic energy, with the molecules drawn under the curve. Drag the curve or move the temperature slider: hotter, the bell moves right to a higher average energy, spreads out and its peak is lower, and the molecules move faster; colder, it is narrow and tall at a lower average energy.');
+        const ctl = el('div', 'gas-ctl'); left.appendChild(ctl);
+        const id = 'gas-ke'; const lo = el('label', 'gas-ctl-lab', 'Lower temperature'); lo.htmlFor = id;
+        const rng = el('input', 'gas-range'); rng.type = 'range'; rng.min = 0; rng.max = 1000; rng.id = id;
+        const hi = el('span', 'gas-ctl-lab', 'Higher temperature');
+        ctl.append(lo, rng, hi);
+        const set = k => { o.kT = Math.max(KE.min, Math.min(KE.max, k)); rng.value = Math.round((o.kT - KE.min) / (KE.max - KE.min) * 1000); };
+        rng.addEventListener('input', () => { o.kT = KE.min + rng.value / 1000 * (KE.max - KE.min); });
+        set(KE.start);
+        // drag the curve: right is hotter, left is colder
+        const cv = c.cv; cv.style.touchAction = 'none';
+        const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
+        let drag = null;
+        cv.addEventListener('pointerdown', e => {
+          const [px, py] = at(e); if (!KE.hit(px, py, c.w, c.h)) return;
+          drag = { x: px, kT: o.kT }; try { cv.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+          cv.style.cursor = 'grabbing'; e.preventDefault();
+        });
+        cv.addEventListener('pointermove', e => {
+          const [px, py] = at(e);
+          if (drag) set(drag.kT + (px - drag.x) * KE.perPx(c.w));
+          else cv.style.cursor = KE.hit(px, py, c.w, c.h) ? 'grab' : 'default';
+        });
+        const up = () => { drag = null; cv.style.cursor = 'grab'; };
+        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+        K.cur().energy = { o, set, rng };   // dev: dev/guide-test.js
+      } },
       'p8-temp': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'N2', T: 300, lab: 'N₂ at 300 K' }, { g: 'N2', T: 1200, lab: 'N₂ at 1200 K', col: '#d9480f' }]), 2,
         'Number of molecules against molecule speed for N₂. At 300 K the curve peaks near 420 m/s, u_rms 517 m/s. At 1200 K it is lower, wider and shifted right, u_rms 1034 m/s.'); } },
       'p8-gases': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'CO2', T: 300 }, { g: 'N2', T: 300 }, { g: 'He', T: 300 }], { vmax: 3000 }), 3,
         'Number of molecules against molecule speed at 300 K. CO₂ is narrowest and slowest, u_rms 412 m/s; N₂ 517 m/s; He is the widest and fastest, u_rms 1368 m/s.'); } },
+      // teacher, 2026-12-09: four curves on the left (CH₄ cold and hot, then He and Xe at the hot temperature); on the
+      // right the equation with a temperature and a molar mass slider, T, M and u_rms growing and shrinking with their values
       'p8-urms': { load() {
         const st = GD.state();
-        const a = S.scene(340, (g, W, H, f, t) => GD.speedScene(g, W, H, f, t, st, [{ g: 'CH4', T: 300, col: '#7a5cc7' }, { g: 'He', T: 300 }], { vmax: 3000 }),
-          'At 300 K, CH₄ (16.0 g/mol) has u_rms 684 m/s and He (4.0 g/mol) 1368 m/s: four times lighter, twice as fast.');
-        K.steps([
-          { state: 1, eqn: 'u<sub>rms</sub> = √<span class="gas-root">' + fr('3<i>RT</i>', '<i>M</i>') + '</span>' },
-          { state: 2, eqn: '4 × <i>T</i> → 2 × u<sub>rms</sub>' },
-          { state: 2, eqn: fr('1', '4') + ' × <i>M</i> → 2 × u<sub>rms</sub>' }
-        ], a, { reserve: true, stack: true });
+        const SETS = [{ g: 'CH4', T: 300, col: '#7a5cc7', lab: 'CH₄ at 300 K' }, { g: 'CH4', T: 1200, col: '#d9480f', lab: 'CH₄ at 1200 K' },
+          { g: 'He', T: 1200, lab: 'He at 1200 K' }, { g: 'Xe', T: 1200, lab: 'Xe at 1200 K' }];
+        // teacher, 2026-12-09: the curves come in one at a time, on Next step
+        const a = S.scene(360, (g, W, H, f, t) => GD.speedScene(g, W, H, f, t, st, SETS, { vmax: 5000, scaleSets: SETS }),
+          'Number of molecules against molecule speed, four curves, one per step. CH₄ at 300 K, u_rms 684 m/s. CH₄ at 1200 K, four times the temperature: lower, wider, u_rms 1368 m/s, twice as fast. At 1200 K, He (4.0 g/mol) is the lowest and widest, u_rms 2735 m/s, and Xe (131.3 g/mol) is the tallest and narrowest, u_rms 477 m/s.');
+        S.steps([{ state: 1 }, { state: 2 }, { state: 3 }, { state: 4 }], a);
+        K.grid.classList.add('is-side');
+        const box = el('div', 'gas-urms'); right.appendChild(box);
+        const v = k => '<span class="gas-v" data-v="' + k + '">';
+        const eq = el('div', 'gas-urms-eq', v('u') + 'u<sub>rms</sub></span><span class="gas-eqs">=</span>' +
+          // a root sign that stretches to the fraction's height, its bar running over the whole fraction
+          '<span class="gas-rad"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62 L18 54 L42 100 L100 0" vector-effect="non-scaling-stroke"/></svg>' +
+          '<span class="gas-rad-in">' + fr('3<i>R</i>' + v('T') + '<i>T</i></span>', v('M') + '<i>M</i></span>') + '</span></span>');
+        eq.setAttribute('aria-hidden', 'true');
+        const out = el('div', 'gas-urms-out'); out.setAttribute('aria-live', 'polite');
+        box.append(eq, out);
+        const NAMES = { '4.0': 'He', '16.0': 'CH₄', '28.0': 'N₂', '32.0': 'O₂', '39.9': 'Ar', '44.0': 'CO₂', '131.3': 'Xe' };
+        const o = { T: 300, M: 16.0 };
+        const slider = (id, label, min, max, step, key, fmt) => {
+          const ctl = el('div', 'gas-ctl'); box.appendChild(ctl);
+          const lab = el('label', 'gas-ctl-lab', label); lab.htmlFor = id;
+          const rng = el('input', 'gas-range'); rng.type = 'range'; rng.id = id; rng.min = min; rng.max = max; rng.step = step; rng.value = o[key];
+          const val = el('output', 'gas-ctl-val'); val.htmlFor = id;
+          ctl.append(lab, rng, val);
+          rng.addEventListener('input', () => { o[key] = +rng.value; draw(); });
+          return { rng, val, fmt };
+        };
+        const sT = slider('gas-urms-T', 'Temperature', 100, 1200, 10, 'T', T => T + ' K');
+        const sM = slider('gas-urms-M', 'Molar mass', 4.0, 131.3, 0.1, 'M', M => { const k = M.toFixed(1); return k + ' g/mol' + (NAMES[k] ? ' (' + NAMES[k] + ')' : ''); });
+        // each letter's size follows its value: from 0.6 × at the smallest to 2 × at the largest
+        const size = (x, lo, hi) => (0.6 + 1.4 * (x - lo) / (hi - lo)).toFixed(3) + 'em';
+        const U_LO = GD.urms(100, 131.3), U_HI = GD.urms(1200, 4.0);
+        function draw() {
+          const u = GD.urms(o.T, o.M);
+          eq.querySelector('[data-v="T"]').style.fontSize = size(o.T, 100, 1200);
+          eq.querySelector('[data-v="M"]').style.fontSize = size(o.M, 4.0, 131.3);
+          eq.querySelector('[data-v="u"]').style.fontSize = size(u, U_LO, U_HI);
+          sT.val.textContent = sT.fmt(o.T); sM.val.textContent = sM.fmt(o.M);
+          out.innerHTML = 'u<sub>rms</sub> = <b>' + Math.round(u) + ' m/s</b>';
+        }
+        draw();
+        K.cur().urms = { o, T: sT.rng, M: sM.rng, eq, out };   // dev: dev/guide-test.js
       } },
-      'p8-laws': { load() { show(360, GD.kmtLawsScene, 4, 'Four small experiments in KMT words. Boyle: less room, more hits. Charles: faster particles push the piston up. Gay-Lussac: faster particles hit harder. Avogadro: more particles, more room.'); } },
       'p8-dev': { load() { show(310, GD.deviationScene, 2, 'Two boxes of real gases. At high pressure, crowded N₂ molecules take up a real share of the space. At low temperature, slow water molecules attract one another and clump together.'); } },
       'p8-turn': { load() { practice(PRAC_KMT); } }
     };

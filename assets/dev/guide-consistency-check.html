@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Guide Consistency Check | Dev</title>
+<style>body{margin:0;font:12px monospace;display:flex;gap:8px}iframe{border:0;flex:none;background:#fff}#log{white-space:pre;padding:4px}</style>
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head><body>
+<iframe id="f"></iframe><div id="log"></div>
+<script>
+// Dev-only check that a Guide has the three things every Guide shares (teacher, 2026-12-08):
+//   presentation view on the P key, a dark mode, and a simulation stage wider than the text column.
+// Run through .claude/scripts/run-page.sh:
+//   assets/dev/guide-consistency-check.html?page=chemistry-11h/gases/guide.html
+//   ...&w=1280&h=800   another laptop size (default 1440 × 900)
+//   ...&click=%23briefingEnter   press a button first (Equilibrium Guide)
+const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
+const W = +(q.get('w') || 1440), H = +(q.get('h') || 900);
+f.style.width = W + 'px'; f.style.height = H + 'px';
+const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
+const out = s => { log.textContent += s + '\n'; };
+const check = (ok, what) => out((ok ? OK : NO) + ' ' + what);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const lum = c => { const m = /(\d+), (\d+), (\d+)/.exec(c || ''); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : -1; };
+f.src = '/' + q.get('page');
+f.onload = async () => {
+  await wait(1500);
+  const w = f.contentWindow, d = f.contentDocument;
+  w.addEventListener('error', e => out(NO + ' script error ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
+  const page = q.get('page');
+  if (q.has('click')) { const b = d.querySelector(q.get('click')); if (b) b.click(); await wait(1200); }
+
+  // ---- the split: text column vs stage, measured beside the first section after the briefing ----
+  const rail = [...d.querySelectorAll('.guide-rail')].find(r => r.offsetWidth > 0);
+  const stage = d.querySelector('.guide-stage-panel:not(.guide-still)') || d.querySelector('.guide-layout > :not(.guide-rail)');
+  const first = (rail || d).querySelector('.part-beats .guide-beat, .guide-rail .guide-beat:not(.brief-beat), .guide-chapter');
+  if (first) first.scrollIntoView();
+  await wait(600);
+  const tw = rail ? Math.round(rail.getBoundingClientRect().width) : 0;
+  // Solubility puts its text and stage inside each Part instead of beside a rail
+  let textW = tw, stageW = stage ? Math.round(stage.getBoundingClientRect().width) : 0;
+  if (d.querySelector('.part-body .part-beats')) {
+    const beats = [...d.querySelectorAll('.part-beats')].find(b => { const r = b.getBoundingClientRect(); return r.top < H && r.bottom > 0; });
+    textW = beats ? Math.round(beats.getBoundingClientRect().width) : 0;
+  }
+  check(textW > 0 && stageW > textW, 'stage wider than text at ' + W + ' px (text ' + textW + ', stage ' + stageW + ', ' + (textW ? (stageW / textW).toFixed(2) : '-') + '×)');
+
+  // ---- presentation view on P ----
+  const before = d.body.className + '|' + d.documentElement.className;
+  const press = () => d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'p', bubbles: true, cancelable: true }));
+  press(); await wait(500);
+  const on = d.body.className + '|' + d.documentElement.className;
+  check(on !== before, 'P turns presentation view on (' + (d.body.className || '-') + ')');
+  const btn = d.querySelector('#learnToggle, #presentToggle');
+  check(!btn || btn.getAttribute('aria-pressed') === 'true', 'the toggle shows it is on');
+  press(); await wait(500);
+  check(d.body.className + '|' + d.documentElement.className === before, 'P again turns it off');
+
+  // ---- dark mode ----
+  const tog = d.querySelector('.theme-toggle');
+  check(!!tog, 'dark mode keycap in the top nav');
+  if (tog) {
+    const was = d.documentElement.getAttribute('data-theme');
+    if (was !== 'light') { tog.click(); await wait(100); }
+    tog.click(); await wait(300);
+    const darkBg = lum(w.getComputedStyle(d.body).backgroundColor);
+    const ink = lum(w.getComputedStyle(d.querySelector('h1, h2') || d.body).color);
+    check(d.documentElement.getAttribute('data-theme') === 'dark' && darkBg >= 0 && darkBg < 0.15 && ink > 0.8,
+      'dark mode turns the page dark (background ' + darkBg.toFixed(2) + ', heading ' + ink.toFixed(2) + ')');
+    // light text on a light panel is the usual leftover: look for big visible panels that stay pale in dark mode
+    const pale = [...d.querySelectorAll('main *, .guide-stage-panel, .guide-stage-panel *')].filter(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 160 || r.height < 60 || r.bottom < 0 || r.top > H) return false;
+      return lum(w.getComputedStyle(el).backgroundColor) > 0.7 && w.getComputedStyle(el).backgroundColor.indexOf('0)') < 0;
+    }).map(el => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : ''));
+    check(!pale.length, 'no pale panels on screen in dark mode' + (pale.length ? ': ' + [...new Set(pale)].slice(0, 6).join(', ') : ''));
+    if (was === 'light') { tog.click(); }
+    try { w.localStorage.removeItem('as-theme'); } catch (e) {}
+  }
+  out('DONE ' + page);
+};
+</script>
+</body></html>

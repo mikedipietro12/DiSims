@@ -41,7 +41,7 @@
 /* Segmented choices (mix, custom signs): pressed = ink keycap */
 .field .field-label{font-family:var(--font-mono);font-size:0.72rem;font-weight:700;color:var(--dim);}
 .seg{display:flex;gap:0.35rem;}
-.seg .btn[aria-pressed="true"]{background:var(--ink);color:#ffffff;}
+.seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);}
 .seg .btn.sign{min-width:2.6rem;font-family:var(--font-mono);font-size:1rem;}
 .seg-dh .btn[aria-pressed="true"]{background:var(--eq-dh);color:var(--ink);}
 .seg-ds .btn[aria-pressed="true"]{background:var(--eq-ts);color:#ffffff;}
@@ -92,8 +92,7 @@
 }
 
 /* ---------- Guide stage (Task 6) ---------- */
-/* Wider stage column than IMF: the vessel shares it with graphs and bars */
-.eq-guide .guide-layout{grid-template-columns:minmax(0,1fr) minmax(320px,500px);}
+/* The stage column is the wider one (suite.css): the vessel shares it with graphs and bars */
 .eq-stage{max-height:calc(100vh - 2rem);overflow-y:auto;--stage-h:min(42vh,330px);}
 .eq-stage.is-compact{--stage-h:min(26vh,210px);}
 .eq-stage .guide-stage-wrap canvas{height:var(--stage-h);cursor:default;touch-action:auto;}
@@ -124,7 +123,7 @@
 }
 .g-case .gc-num{
   display:inline-grid;place-items:center;width:1.6em;height:1.6em;flex:none;
-  border-radius:50%;background:var(--ink);color:#ffffff;font-family:var(--font-mono);font-size:0.85em;
+  border-radius:50%;background:var(--ink);color:var(--on-ink);font-family:var(--font-mono);font-size:0.85em;
 }
 .g-case .gc-h,.g-case .gc-s{white-space:nowrap;font-family:var(--font-mono);font-weight:700;}
 .g-case .gc-h{color:#b4561a;}
@@ -161,7 +160,7 @@
 .beat-table .th-num{width:2.2rem;font-family:var(--font-mono);font-size:0.95rem;}
 .beat-table tbody .th-num{background:var(--field);border-radius:8px;border:2px solid transparent;}
 .beat-table tr.is-on td,.beat-table tr.is-on .th-num{border-color:var(--ink);background:var(--tray);}
-.beat-table tr.is-on .th-num{background:var(--ink);color:#ffffff;}
+.beat-table tr.is-on .th-num{background:var(--ink);color:var(--on-ink);}
 .sign-table td.is-on{border-color:var(--ink);background:var(--tray);color:var(--ink);font-weight:700;}
 
 .g-cards{border-top:1px solid var(--line);padding-top:0.7rem;margin-top:0.2rem;}
@@ -172,7 +171,7 @@
 .chip-row{display:flex;flex-wrap:wrap;align-items:center;gap:0.4rem 0.6rem;margin-bottom:0.5rem;}
 .chip-sym{font-family:var(--font-mono);font-weight:700;min-width:2.2rem;}
 .chip-row .btn.sign{padding:0.35rem 0.7rem;}
-.chip-row .seg .btn[aria-pressed="true"]{background:var(--ink);color:#ffffff;}
+.chip-row .seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);}
 .chip-answer{flex:1 1 100%;font-size:0.88rem;color:var(--ink-soft);padding-left:0.7rem;border-left:3px solid var(--eq-ts);}
 .chip-answer b{font-family:var(--font-mono);color:var(--ink);margin-right:0.3rem;}
 .card-context{font-size:0.9rem;color:var(--ink-soft);margin-top:0.6rem;}
@@ -287,3 +286,10 @@ body.learn-mode .g-cases{margin-bottom:0;}
 @media (prefers-reduced-motion: reduce){
   .anim-melt .mt-in,.anim-shift .sh-weight{opacity:0;}
 }
+
+/* ---------- Dark mode (assets/theme.js; teacher, 2026-12-08: every Guide has one) ----------
+   Shared tokens come from suite.css; the canvases follow assets/canvas-ink.js. */
+:root[data-theme="dark"]{--eq-dh:#ff9a52;--eq-dh-soft:#3a2312;--eq-ts:#3cc8c4;--eq-ts-soft:#0f2e2e;--eq-rev:#3cc8c4;--eq-a:#ff9a52;--eq-b:#3cc8c4;}
+:root[data-theme="dark"] .g-case[aria-pressed="true"] .gc-num{background:var(--field);color:var(--ink);}
+:root[data-theme="dark"] .g-case[aria-pressed="true"] .gc-h{color:#b4560f;}
+:root[data-theme="dark"] .seg-ds .btn[aria-pressed="true"]{color:#0b1020;}

@@ -204,3 +204,7 @@
 @keyframes dl-liq{0%,12%{transform:scaleY(0.4);fill:#2f7fd0}58%,86%{transform:scaleY(1);fill:#a6d0f1}100%{transform:scaleY(0.4);fill:#2f7fd0}}
 @keyframes dl-pour{0%,10%{opacity:0}14%,54%{opacity:1}58%,100%{opacity:0}}
 @keyframes dl-flow{to{stroke-dashoffset:-11}}
+
+/* front page: the About link beside the byline */
+.hub-header .about-link{color:var(--accent);font-weight:600;text-decoration:none;border-bottom:2px solid var(--accent-soft);}
+.hub-header .about-link:hover{border-bottom-color:var(--accent);}

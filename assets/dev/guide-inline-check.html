@@ -96,7 +96,8 @@ f.onload = async () => {
     if (s.emptyVisible > maxEmpty) emptyAt = y;
     maxEmpty = Math.max(maxEmpty, s.emptyVisible);
   }
-  w.scrollTo(0, max()); await wait(400);
+  // the last scroll: ask the stage to pick as each loop step does (headless Chrome may not fire the scroll handler here)
+  w.scrollTo(0, max()); await frames(w); await wait(400);
   const end = st();
   out('end ' + JSON.stringify(end) + ' moves=' + moves + ' emptyAt=' + emptyAt);
   if (q.has('v')) out('seq ' + seq.join(',') + ' instances=' + (w.GuideInline ? w.GuideInline.all.length : 0) + ' calls=' + JSON.stringify(calls) + ' on=' + (w.GuideInline && w.GuideInline.all.map(g => g.on()).join('/')));

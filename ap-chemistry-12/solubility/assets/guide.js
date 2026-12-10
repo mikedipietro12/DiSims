@@ -437,21 +437,21 @@
       { id: 'dilute', label: 'Dilution', pic: 'concDilute', steps: 'concDilute', aria: 'A beaker holds 0.100 M potassium iodide. Step by step, a pipette moves 50.0 mL of it into a volumetric flask, water is added to the 250.0 mL line, and the concentration drops to 0.0200 M.' }] },
     'p1-conc-practice': { kind: 'practice', items: 'concDil', aria: 'Three practice problems, each with a Show the answer button: make a solution from a mass, find an ion concentration, then dilute it.' },
     'p1-rules': { kind: 'rules', aria: 'Twelve ionic compounds to sort as soluble or low solubility, using the Data Booklet.' },
-    'p1-saturated': { scene: { salt: 'AgCl', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, hint: true,
+    'p1-saturated': { scene: { salt: 'AgCl', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true,
       aria: 'A beaker of water with silver chloride added a scoop at a time, and a zoomed window of the ions.' },
-    'p1-notice': { noHint: true, tabs: [ // a picture per example, like Equilibrium around us; captions from SolData.GUIDE.observations
+    'p1-notice': { tabs: [ // a picture per example, like Equilibrium around us; captions from SolData.GUIDE.observations
       { id: 'cave', label: 'Cave formations', pic: 'cave', aria: 'A stalactite drips onto a stalagmite and both slowly grow. Zoomed in, calcium and carbonate ions in the drop join the solid at the tip while carbon dioxide leaves the drop.' },
       { id: 'scale', label: 'Kettle scale', pic: 'kettle', aria: 'Hard water boils in a kettle and a white crust builds on the heating element. Zoomed in, calcium and carbonate ions join the crust between steam bubbles.' },
       { id: 'antacid', label: 'Milk of magnesia', pic: 'antacid', aria: 'A white suspension of magnesium hydroxide is poured into stomach acid and the cloud clears. Zoomed in, hydrogen ions meet the hydroxide ions of a grain, water forms, and magnesium ions drift away until the grain is gone.' }] },
-    'p1-ksp': { scene: { salt: 'AgCl', scoops: 3, settle: true }, check: true, steps: 'ksp', stepsUnder: true, hint: true,
+    'p1-ksp': { scene: { salt: 'AgCl', scoops: 3, settle: true }, check: true, steps: 'ksp', stepsUnder: true,
       aria: 'A saturated solution with solid on the bottom, and the Q versus Ksp check reading saturated.' },
-    'p1-agcl': { scene: { salt: 'AgCl', scoops: 3, settle: true }, readout: ['s', 'cat', 'an', 'ksp'], steps: 'agcl', readoutLast: true, iceScene: true, hint: true,
+    'p1-agcl': { scene: { salt: 'AgCl', scoops: 3, settle: true }, readout: ['s', 'cat', 'an', 'ksp'], steps: 'agcl', readoutLast: true, iceScene: true,
       aria: 'Saturated silver chloride: the window shows equal numbers of silver and chloride ions.' },
-    'p1-pbi2': { scene: { salt: 'PbI2', scoops: 3, settle: true }, chips: ['pbi2'], readout: ['s', 'cat', 'an', 'ksp'], steps: 'pbi2', readoutLast: true, iceScene: true, hint: true,
+    'p1-pbi2': { scene: { salt: 'PbI2', scoops: 3, settle: true }, chips: ['pbi2'], readout: ['s', 'cat', 'an', 'ksp'], steps: 'pbi2', readoutLast: true, iceScene: true,
       aria: 'Saturated lead(II) iodide: the window shows two iodide ions for every lead ion.' },
     'p1-lab': { pic: 'labTitr', steps: 'labTitr',
       aria: 'Excess calcium hydroxide stirred in water is poured through a filter. A pipette moves 25.00 mL of the clear filtrate into a flask and phenolphthalein turns it pink. 0.0500 M hydrochloric acid from a burette goes in until the pink just disappears: the burette reads 0.40 mL at the start and 21.00 mL at the end.' },
-    'p1-try': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, check: true, link: ['sandbox.html', 'Open the Sandbox'], hint: true,
+    'p1-try': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], readout: ['added', 's', 'solid', 'cat', 'an'], readoutMass: true, check: true, link: ['sandbox.html', 'Open the Sandbox'],
       aria: 'A beaker for lead(II) iodide; add scoops until solid stays on the bottom.' },
     'p1-turn': { kind: 'practice', tabs: [
       { id: 'ksp', label: 'K<sub>sp</sub> to solubility', items: 'turnKsp', aria: 'Three practice problems, each with a Show the answer button: from Ksp to molar solubility, an ion concentration, g/L and a mass.' },
@@ -564,11 +564,11 @@
   });
   Object.assign(PRESETS, {
     'p2-brief': { kind: 'brief', part: 2, tpl: 'tplSaturate', aria: 'Part 2: what this Part is aiming for.' },
-    'p2-q': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], chips: ['p2q'], check: true, hint: true,
+    'p2-q': { scene: { salt: 'PbI2', scoops: 0 }, buttons: ['scoop', 'reset'], chips: ['p2q'], check: true,
       aria: 'A beaker for lead(II) iodide and the Q versus Ksp check; Q climbs as scoops are added.' },
-    'p2-dilute': { mix: MIX.pbi2, check: true, checkLast: true, steps: 'mixPbI2', hint: true,
+    'p2-dilute': { mix: MIX.pbi2, check: true, checkLast: true, steps: 'mixPbI2',
       aria: '50.0 mL of 0.010 M lead(II) nitrate and 50.0 mL of 0.020 M potassium iodide are poured together into one beaker. The ions stay dissolved until Q is compared with Ksp; Q is greater, so a yellow solid of lead(II) iodide forms.' },
-    'p2-predict': { check: true, hint: true, tabs: [
+    'p2-predict': { check: true, tabs: [
       { id: 'agcl', label: 'Worked example', mix: MIX.agcl, steps: 'agclMix', buttons: ['mix', 'reset'], aria: 'Silver nitrate and sodium chloride solutions are poured together; a white solid forms.' },
       { id: 'm1', label: 'Mix 1', mix: MIX.m1, chips: ['m1'], buttons: ['mix', 'reset'], aria: 'Equal volumes of 0.10 M lead(II) nitrate and 0.10 M potassium iodide.' },
       { id: 'm2', label: 'Mix 2', mix: MIX.m2, chips: ['m2'], buttons: ['mix', 'reset'], aria: 'Equal volumes of dilute silver nitrate and sodium chloride.' },
@@ -619,12 +619,12 @@
     // picture, the question in the text. A press is 1.0 × 10⁻³ M acid, as the copy says; 40 scoops so solid is left (CaCO₃ needs ~28)
     // base 2: a third of the usual ions to start, so the rise as more dissolves shows (user, 2026-11-20). CaCO₃ takes HCl and fizzes CO₂
     'p3-acid': { scene: { scoops: 40, settle: true, dropper: true, showIons: ['NO3-', 'Cl-'], minOwn: 2, maxIons: 20, base: 2 }, salts: ['MgOH2', 'CaCO3', 'AgCl', 'PbI2'],
-      buttons: ['acid', 'reset'], acidMol: 1.0e-4, acidReagent: { CaCO3: 'HCl' }, check: true, compare: true, hint: true,
+      buttons: ['acid', 'reset'], acidMol: 1.0e-4, acidReagent: { CaCO3: 'HCl' }, check: true, compare: true,
       aria: 'A saturated salt with an Add acid button. For magnesium hydroxide the window zooms in where hydrogen ions meet hydroxide ions.' },
     'p3-temp': { scene: { salt: 'PbI2', scoops: 16, settle: true }, buttons: ['temp', 'reset'], check: true, checkAbs: [-10, -5], heatEqn: true, tempTable: true,
-      readout: ['s', 'ksp', 'solid'], hint: true,
+      readout: ['s', 'ksp', 'solid'],
       aria: 'Saturated lead(II) iodide with a temperature slider from 0 to 100 degrees Celsius. On the check, the Ksp mark moves as the temperature changes.' },
-    'p3-predict': { scene: { salt: 'PbI2', scoops: 12, settle: true }, predict: true, buttons: ['reset'], check: true, readout: ['s', 'cat', 'an', 'solid'], hint: true,
+    'p3-predict': { scene: { salt: 'PbI2', scoops: 12, settle: true }, predict: true, buttons: ['reset'], check: true, readout: ['s', 'cat', 'an', 'solid'],
       aria: 'A saturated salt that follows the chosen prediction card. After the reveal, Run it makes that change.' },
     'p3-try': { scene: { scoops: 12, settle: true }, salts: ['PbI2', 'MgOH2', 'CaCO3'], buttons: ['common', 'acid', 'heat', 'reset'], check: true,
       readout: ['s', 'cat', 'an', 'solid'], link: ['sandbox.html', 'Open the Sandbox'],
@@ -719,19 +719,19 @@
   });
   const CAREERS = [
     { title: 'Water-quality technician', line: 'Tests drinking water from wells, reservoirs and older buildings for metals such as lead.',
-      icon: '<path d="M32 8 C22 22 16 30 16 38 a16 16 0 0 0 32 0 c0-8-6-16-16-30z" fill="#e3f1fb" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/><path d="M24 40 a8 8 0 0 0 8 8" fill="none" stroke="#7fb3d9" stroke-width="3" stroke-linecap="round"/>' },
+      icon: '<path d="M32 8 C22 22 16 30 16 38 a16 16 0 0 0 32 0 c0-8-6-16-16-30z" fill="#e3f1fb" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 40 a8 8 0 0 0 8 8" fill="none" stroke="#7fb3d9" stroke-width="3" stroke-linecap="round"/>' },
     { title: 'Mining assayer', line: 'Finds out which metals are in rock samples, and how much, so a company knows whether a deposit is worth mining.',
-      icon: '<path d="M8 52 L24 26 L34 38 L42 28 L56 52 Z" fill="#d9dee7" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="44" r="3" fill="#e0b84a"/><circle cx="26" cy="46" r="2.5" fill="#e0b84a"/>' },
+      icon: '<path d="M8 52 L24 26 L34 38 L42 28 L56 52 Z" fill="#d9dee7" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="44" r="3" fill="#e0b84a"/><circle cx="26" cy="46" r="2.5" fill="#e0b84a"/>' },
     { title: 'Forensic chemist', line: 'Identifies unknown substances from a scene, where the result may be used in court.',
-      icon: '<circle cx="27" cy="27" r="14" fill="#fff" stroke="#1d2433" stroke-width="3"/><path d="M37 37 L54 54" stroke="#1d2433" stroke-width="5" stroke-linecap="round"/><path d="M21 27 h12" stroke="#7fb3d9" stroke-width="3" stroke-linecap="round"/>' },
+      icon: '<circle cx="27" cy="27" r="14" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M37 37 L54 54" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M21 27 h12" stroke="#7fb3d9" stroke-width="3" stroke-linecap="round"/>' },
     { title: 'Environmental lab analyst', line: 'Checks soil and runoff near industry for ions that could harm fish or plants.',
-      icon: '<path d="M14 50 C14 26 30 12 52 12 C52 34 38 50 14 50 Z" fill="#cfe8c9" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/><path d="M14 50 L40 24" stroke="#1d2433" stroke-width="2.5" stroke-linecap="round"/>' }
+      icon: '<path d="M14 50 C14 26 30 12 52 12 C52 34 38 50 14 50 Z" fill="#cfe8c9" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M14 50 L40 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>' }
   ];
   Object.assign(PRESETS, {
     'p4-brief': { kind: 'brief', part: 4, tpl: 'tplQual', aria: 'Part 4: what this Part is aiming for.' },
     'p4-unknown': { pic: 'unknown', chips: ['p4hyp'],
       aria: 'A test tube of clear liquid labelled Unknown, beside four ion cards: lead, strontium and magnesium ions are colourless; copper(II) is blue.' },
-    'p4-selective': { qual: true, buttons: ['qualKI', 'reset'], chips: ['p4sel'], check: true, hint: true,
+    'p4-selective': { qual: true, buttons: ['qualKI', 'reset'], chips: ['p4sel'], check: true,
       note: 'SrI<sub>2</sub> and MgI<sub>2</sub>: soluble by the rules, so they never form.',
       aria: 'A large beaker of water with lead, strontium and magnesium ions. Testing each ion with potassium iodide from a dropper: only lead ions form a yellow solid; strontium, magnesium, potassium and iodide ions stay dissolved.' },
     'p4-order': { pic: 'isolate', steps: 'isolate', stepsBare: true,
@@ -935,11 +935,6 @@
       syncReadoutLast();
     }
     if (p.predict) makePredict();
-    if ((p.hint || storyEnd() != null) && !p.noHint) { // noHint: the picture keeps the whole stage
-      const h = document.createElement('p'); h.className = 'sg-hint';
-      h.textContent = storyEnd() != null ? 'Tap the picture to skip to the end, or to play it again.' : 'Tap the picture to skip to the end.';
-      tools.appendChild(h);
-    }
     if (p.link) {
       const a = document.createElement('a'); a.className = 'btn primary sg-link'; a.href = p.link[0]; a.textContent = p.link[1] + ' →';
       if (p.linkUnder) { const u = document.createElement('div'); u.className = 'sg-link-under'; u.appendChild(a); tools.appendChild(u); } // the column is full
@@ -957,7 +952,7 @@
   function placeUnder() {
     stage.querySelectorAll('.sg-chips-under, .sg-link-under').forEach(el => {
       if (learnOn()) { el.classList.add('sg-ro-under'); $('btns').before(el); }
-      else { el.classList.remove('sg-ro-under'); const hint = tools.querySelector('.sg-hint'); tools.insertBefore(el, hint); }
+      else { el.classList.remove('sg-ro-under'); tools.appendChild(el); }
     });
   }
   // presentation view: the steps box is as tall as all its lines together (measured with every line shown, the
@@ -1424,9 +1419,9 @@
       Pic.mixSources(g, spec.parts, cur.mix.t, cur.picMarks, T, spec.salt, { mixed: !sc, counts: spec.show, landed: spec.show ? landed : 0 });
       if (!sc) {
         SolDraw.lensBack(g, W); SolDraw.lensFront(g, W);
-        Pic.label(g, cur.mix.state === 'ready' ? 'Not mixed yet' : 'Mixing…', W.x, W.y, { size: 20, weight: '400', color: '#5b6474' });
+        Pic.label(g, cur.mix.state === 'ready' ? 'Not mixed yet' : 'Mixing…', W.x, W.y, { size: 20, weight: '400', color: CanvasInk.dim() });
       }
-      if (spec.spect && cur.mix.t > 0.85) Pic.label(g, spec.spect, W.x, W.y + W.r + 44, { size: 13, mono: true, weight: '400', color: '#5b6474', alpha: Math.min(1, (cur.mix.t - 0.85) / 0.15) });
+      if (spec.spect && cur.mix.t > 0.85) Pic.label(g, spec.spect, W.x, W.y + W.r + 44, { size: 13, mono: true, weight: '400', color: CanvasInk.dim(), alpha: Math.min(1, (cur.mix.t - 0.85) / 0.15) });
     }
     else if (p.kind === 'tubes') Pic.testTubes(g, cur.tubes, cur.picMarks, T);
     else if (p.kind === 'two') drawTwo(g);
@@ -1466,22 +1461,6 @@
     }
     requestAnimationFrame(frame);
   }
-  // the drawn stories (SolPictures.END): which one this tab shows
-  function storyEnd() {
-    if (!cur) return null;
-    const key = cur.preset.kind === 'tubes' ? 'tubes' : cur.view && cur.view.pic;
-    return key && Pic.END[key] != null ? Pic.END[key] : null;
-  }
-  cv.addEventListener('click', () => {
-    if (!cur) return;
-    const end = storyEnd();
-    if (end != null) { const now = performance.now(); cur.t0 = (now - cur.t0) / 1000 < end ? now - end * 1000 : now; }
-    if (cur.stage) cur.stage.at = -1e9;
-    if (cur.pstage) cur.pstage.at = -1e9;
-    if (cur.mix && cur.mix.state === 'pouring') finishPour();
-    if (cur.mix && cur.scenes[0] && !cur.mix.hold) react(); // a mix held by the steps stays unreacted until its step
-    cur.scenes.forEach(s => { if (s.chemRate > 0) s.settle(); }); // a paused beaker (ICE row I) stays as it is
-  });
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe($('cvWrap'));
   addEventListener('resize', () => { fit(); sizeStepsBox(); if (!inline.on()) placeStage(); }); // placeStage: a backstop for the width change below
 
@@ -1526,8 +1505,8 @@
   try { if (localStorage.getItem(FULL_KEY) === '1') setFull(true); } catch (e) { /* private window */ }
 
   // ---------- presentation view (as in the IMF and Intro to Equilibrium Guides) ----------
-  // Text hidden, the stage fills the screen. ‹ › / arrow keys / clicker: reveal the next worked line first,
-  // then the next tab, then the next section. P toggles it anywhere; Esc leaves.
+  // Text hidden, the stage fills the screen. ‹ › / ← → / Space / clicker: one step at a time (the next worked line,
+  // then the next tab, then the next section). ↑ ↓ change the section straight away. P toggles it anywhere; Esc leaves.
   const learnToggle = $('learnToggle'), LEARN_KEY = 'sol-guide-learn';
   const learnOn = () => document.body.classList.contains('learn-mode');
   const noScroll = new URLSearchParams(location.search).has('beat'); // headless shots go blank after a scroll
@@ -1585,8 +1564,10 @@
     const onControl = /^(BUTTON|SELECT|INPUT|TEXTAREA)$/.test(e.target.tagName), k = e.key;
     if (k === 'Escape') setLearn(false);
     else if (typing && /^Arrow/.test(k)) return;
-    else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); stepBeat(1); }   // ↑ ↓: the section straight away (user, 2026-12-09)
+    else if (k === 'ArrowUp') { e.preventDefault(); stepBeat(-1); }
+    else if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }   // ← →: one step
+    else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
   });
 
   // ---------- start ----------

@@ -14,8 +14,7 @@
   --ab-water:#1d3350; --ab-soap:#2a3554;
 }
 
-/* ---------- layout: text on the left, a wider stage on the right (as ICE Tables) ---------- */
-.ab-guide .guide-layout{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);}
+/* ---------- layout: text on the left, a wider stage on the right (the split is set for every Guide in suite.css) ---------- */
 .ab-guide .guide-beat p,.ab-guide .guide-beat ul{max-width:36rem;}
 .ab-guide .guide-beat ul{padding-left:1.2rem;color:var(--ink-soft);line-height:1.55;}
 .ab-guide .guide-beat li{margin:0.3rem 0;}
@@ -64,7 +63,8 @@ body:not(.learn-mode) .ab-stage .ice-grid{flex:0 1 auto;}
 .ab-seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--on-ink,#fff);}
 .ab-switch-row .ab-seg .btn{font-size:0.82rem;padding:0.22rem 0.65rem;}
 .ab-canvas-wrap{border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:var(--ab-stage);}
-.ab-canvas{display:block;width:100%;height:auto;cursor:pointer;}
+.ab-canvas{display:block;width:100%;height:auto;}
+.ab-canvas.is-tap{cursor:pointer;}   /* only a picture that is itself something to click */
 .ab-hint{margin:-0.35rem 0 0;font-family:var(--font-mono);font-size:0.72rem;color:var(--dim);}
 .ab-howto{margin:0;font-size:0.92rem;color:var(--dim);}
 .ab-note{margin:0;font-size:0.95rem;color:var(--ink-soft);line-height:1.5;}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | Atomic Simulations</title>
+  <meta name="description" content="About Atomic Simulations: free chemistry simulations for the BC Chemistry 11 and 12 curricula, built by a BC chemistry teacher to show concepts the way they are taught in class.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/about/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="About | Atomic Simulations">
+  <meta property="og:description" content="About Atomic Simulations: free chemistry simulations for the BC Chemistry 11 and 12 curricula, built by a BC chemistry teacher to show concepts the way they are taught in class.">
+  <meta property="og:url" content="https://atomicsimulations.ca/about/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "AboutPage", "name": "About | Atomic Simulations", "url": "https://atomicsimulations.ca/about/", "description": "About Atomic Simulations: free chemistry simulations for the BC Chemistry 11 and 12 curricula, built by a BC chemistry teacher to show concepts the way they are taught in class.", "inLanguage": "en", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/suite.css?v=20261208a">
+  <style>
+    .about{max-width:760px;}
+    .about .hub-header{margin-bottom:1.6rem;}
+    .about .hub-header h1{overflow-wrap:anywhere;}
+    .about-card{
+      background:var(--tray);
+      border:2px solid var(--line-strong);
+      border-radius:16px;
+      box-shadow:0 4px 0 var(--ink);
+      padding:1.6rem 1.7rem;
+    }
+    .about-card + .about-card{margin-top:1.6rem;}
+    .about-card p{font-size:1.08rem;line-height:1.7;color:var(--ink);text-wrap:pretty;}
+    .about-card p + p{margin-top:1rem;}
+    .about-card a{color:var(--accent);font-weight:600;}
+    .about-sign{margin-top:1.4rem !important;font-weight:600;}
+    .about-card h2{font-family:var(--font-display);font-size:1.5rem;line-height:1.15;margin-bottom:0.4rem;}
+    .about-card h2 + p{color:var(--ink-soft);margin-bottom:1.2rem;}
+
+    /* contact form: keycap fields, same chunky border as the buttons */
+    .cf{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem;}
+    .cf .wide{grid-column:1 / -1;}
+    .cf label{display:flex;flex-direction:column;gap:0.35rem;font-weight:600;font-size:0.95rem;color:var(--ink);}
+    .cf label span.opt{font-weight:400;color:var(--dim);}
+    .cf input,.cf select,.cf textarea{
+      font:inherit;font-weight:400;font-size:1rem;color:var(--ink);
+      background:var(--tray);
+      border:2px solid var(--line-strong);border-radius:var(--radius);
+      padding:0.6rem 0.75rem;width:100%;
+    }
+    .cf textarea{min-height:9rem;resize:vertical;line-height:1.5;}
+    .cf input:focus-visible,.cf select:focus-visible,.cf textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+    .cf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;}
+    .cf-foot{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+    .cf-status{font-size:0.98rem;color:var(--ink-soft);}
+    .cf-status.ok{color:#1f7a4d;font-weight:600;}
+    .cf-status.err{color:#b3263f;font-weight:600;}
+    .btn[disabled]{opacity:0.6;cursor:default;}
+    @media (max-width:560px){
+      .about-card{padding:1.25rem 1.15rem;}
+      .cf{grid-template-columns:1fr;}
+    }
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="hub about">
+    <div class="top-nav">
+      <a href="../" class="back-link">← All courses</a>
+    </div>
+
+    <header class="hub-header">
+      <h1>About Atomic Simulations</h1>
+    </header>
+
+    <article class="about-card">
+      <p>Most of chemistry happens at a scale no one can see, but we can all imagine. For fifteen years of teaching chemistry in BC, I’ve tried to give students a visual language for those invisible interactions: drawings, physical models, simulations, and even some candy.</p>
+      <p>I always wanted to build my own simulations, ones that showed concepts exactly the way I explain and draw them in class. Coding was out of reach for me for a long time. AI tools (Claude, working in VS Code) changed that and let me turn the pictures in my head into something students can use.</p>
+      <p>It started with a titration simulator. From there I worked through the curriculum unit by unit, and the site now covers the BC Chemistry 11 and 12 curricula with sprinkles of AP Chemistry.</p>
+      <p><strong>On using AI:</strong> AI wrote all of the code, but the chemistry, the teaching choices, and the ways each concept is shown are mine. I check every simulation against my own understanding and against the references I’ve taught from for years: the College Board AP Chemistry Course and Exam Description, Hebden Chemistry 11 and 12, and Chang’s Chemistry.</p>
+      <p><strong>A note on models:</strong> Every simulation is a model, and models simplify. Where a simulation leaves something out, I try to say so, because knowing a model’s limits is part of learning chemistry. These attempt to keep things as “real” as possible, but prioritize the visualization over the “realness” of the chemistry.</p>
+      <p><strong>Who it’s for:</strong> Students reviewing on their own, and teachers who want to project a simulation or assign one. Everything is free to use, but any support is greatly appreciated.</p>
+      <p><strong>Feedback:</strong> If you find an error or have an idea for a new simulation, I’d love to hear it: <a href="#contact">send me a message</a>.</p>
+      <p class="about-sign">— M DiPietro</p>
+    </article>
+
+    <section class="about-card" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Get in touch</h2>
+      <p>Found an error, have an idea for a simulation, or just want to say hi? Send a note here.</p>
+
+      <!-- Sent through FormSubmit (formsubmit.co), since GitHub Pages can't send email itself.
+           The first message sent triggers a one-time "activate this form" email to the inbox below;
+           messages arrive once that link is clicked. After that, the address in action can be swapped
+           for the random alias FormSubmit gives, so the real address isn't in the page source. -->
+      <form class="cf" id="contact-form" action="https://formsubmit.co/seasonsofeastvan@gmail.com" method="POST">
+        <label><span class="lbl">Name</span>
+          <input type="text" name="name" autocomplete="name" required maxlength="120">
+        </label>
+        <label><span class="lbl">Email <span class="opt">(so I can reply)</span></span>
+          <input type="email" name="email" autocomplete="email" maxlength="200">
+        </label>
+        <label><span class="lbl">I am a…</span>
+          <select name="role">
+            <option>Student</option>
+            <option>Teacher</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label><span class="lbl">About</span>
+          <select name="topic">
+            <option>An error in a simulation</option>
+            <option>An idea for a new simulation</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label class="wide"><span class="lbl">Which page? <span class="opt">(optional)</span></span>
+          <input type="text" name="page" maxlength="300" placeholder="e.g. Solubility Guide, Part 2">
+        </label>
+        <label class="wide"><span class="lbl">Message</span>
+          <textarea name="message" required maxlength="5000"></textarea>
+        </label>
+        <!-- spam traps: people never see or fill this -->
+        <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+        <input type="hidden" name="_subject" value="Atomic Simulations: new message">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://atomicsimulations.ca/about/?sent=1#contact">
+        <div class="cf-foot wide">
+          <button type="submit" class="btn primary">Send message</button>
+          <span class="cf-status" id="cf-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    /* Send without leaving the page. If fetch fails outright (old browser, blocked request),
+       fall back to a normal form post, which returns here with ?sent=1. */
+    (function () {
+      var form = document.getElementById('contact-form');
+      var status = document.getElementById('cf-status');
+      var btn = form.querySelector('button[type="submit"]');
+      function say(msg, cls) { status.textContent = msg; status.className = 'cf-status' + (cls ? ' ' + cls : ''); }
+      if (/[?&]sent=1/.test(location.search)) say('Thanks! Your message was sent.', 'ok');
+
+      form.addEventListener('submit', function (e) {
+        if (!window.fetch || !window.FormData) return;
+        e.preventDefault();
+        var data = new FormData(form);
+        if (data.get('_honey')) return;
+        if (data.get('email')) data.set('_replyto', data.get('email'));
+        btn.disabled = true;
+        say('Sending…');
+        fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST', headers: { 'Accept': 'application/json' }, body: data
+        }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+          .then(function (res) {
+            if (res.ok && String(res.j.success) !== 'false') {
+              form.reset();
+              say('Thanks! Your message was sent.', 'ok');
+            } else {
+              say('Sorry, that didn’t send. Please try again in a minute.', 'err');
+            }
+          })
+          .catch(function () { say('Sorry, that didn’t send. Please check your connection and try again.', 'err'); })
+          .then(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
+  <script src="../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

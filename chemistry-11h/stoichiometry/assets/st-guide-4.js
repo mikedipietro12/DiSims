@@ -256,14 +256,14 @@
           let now = 0, hover = false;
           const a = K.anim(); K.cur().anim = a;
           // a click on a well mixes it (its own listener below); a click anywhere else settles the picture
-          const c = K.canvas(474, (g, W, H, t, dt) => { now = t; K.stepAnim(a, dt * 0.8); D4.plate(g, W, H, a.f, t, st); }, () => {},
+          const c = K.canvas(474, (g, W, H, t, dt) => { now = t; K.stepAnim(a, dt * 0.8); D4.plate(g, W, H, a.f, t, st); }, null,
             'A spot plate: five anions down the side (NO₃⁻, Cl⁻, SO₄²⁻, OH⁻, CO₃²⁻) and six cations across the top (Na⁺, Mg²⁺, Ca²⁺, Cu²⁺, Ag⁺, Pb²⁺). ' +
             'Click a well to mix that pair, or use Next step to mix them all and then show the patterns.');
           const out = el('p', 'st-plate-say'); out.setAttribute('aria-live', 'polite'); left.appendChild(out);
           const at = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.w, (e.clientY - r.top) / r.height * c.h]; };
           c.cv.addEventListener('click', e => {
             const w = D4.plateHit(...at(e));
-            if (!w) { K.tap(a); return; }
+            if (!w) return;
             if (st.clicks[w.an + '|' + w.cat] == null) st.clicks[w.an + '|' + w.cat] = now;
             const sp = window.AbDraw.SPECIES;
             out.innerHTML = u2h(sp[w.cat].label + ' + ' + sp[w.an].label) + ': ' + D4.plateResult(w.an, w.cat);

@@ -55,7 +55,7 @@
         // the grid alone beside an ICE table, no lens (teacher, 2026-11-28)
         const G = { compact: true };
         K.canvas(A.ionGridH(300, 1, G), (g, W, H, t, dt) => { K.stepAnim(a, dt); A.ionGrid(g, W, H, [o.pic], a.f, Object.assign({ legend: o.pic.legend, t }, G)); },
-          () => K.tap(a), o.pic.title + ': 1000 squares, one for each formula unit; the ones that ionized are coloured.', 300, row);
+          null, o.pic.title + ': 1000 squares, one for each formula unit; the ones that ionized are coloured.', 300, row);
       }
       const tb = IceUI.table({ unit: 'M', split: o.split || 2, species: o.sp.map(h), rows: { I: o.rows.I.map(h), C: o.rows.C.map(h), E: o.rows.E.map(h) } }, 'walk');
       const tw = el('div', 'ab-ice'); tw.appendChild(tb.el); row.appendChild(tw);
@@ -96,7 +96,7 @@
           const P = A.pal(); g.fillStyle = P.stage; g.fillRect(0, 0, W, H);
           A.solutionWindow(g, { x: 6, y: 6, w: W - 12, h: H - 12 }, a.f > 0.5 ? sol.after : sol.before, t, { key: 'pair-' + c.tab + i, size: 14, water: 24 });
           A.text(g, 'scaled', W - 14, H - 12, P.dim, 11, 500, 'right');
-        }, () => K.tap(a), sol.aria, 380, col);
+        }, null, sol.aria, 380, col);
         const tb = IceUI.table({ unit: 'M', split: sol.split || 2, species: sol.sp.map(h), rows: { I: sol.rows.I.map(h), C: sol.rows.C.map(h), E: sol.rows.E.map(h) } }, 'walk');
         if (sol.oneWay) tb.el.querySelectorAll('th.ice-op').forEach(th => { if (th.textContent === '⇌') th.textContent = '→'; });
         const tw = el('div', 'ab-ice ab-ice-mini'); tw.appendChild(tb.el); col.appendChild(tw);
@@ -155,7 +155,7 @@
       z.tap = (e, cv, a) => {
         const r = cv.cv.getBoundingClientRect(), x = (e.clientX - r.left) * cv.w / r.width, y = (e.clientY - r.top) * cv.h / r.height;
         const hit = z.hits.find(hh => x >= hh.x && x < hh.x + hh.w && y >= hh.y && y < hh.y + hh.h);
-        if (!hit) { if (a) K.tap(a); return; }
+        if (!hit) return;
         z.lens[hit.i] = { bx: Math.min(9, Math.floor((x - hit.x) / hit.cell / A.LENS.w)), by: Math.min(7, Math.floor((y - hit.y) / hit.cell / A.LENS.h)) };
       };
       let row = top.querySelector('.ab-tab-row'); if (!row) { row = el('div', 'ab-tab-row'); top.appendChild(row); }
@@ -298,7 +298,7 @@
               g.restore();
               if (m) { g.strokeStyle = P.dark ? '#26304d' : '#e3e7ee'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(14, 4 + m * RH); g.lineTo(W - 14, 4 + m * RH); g.stroke(); }
             });
-          }, () => K.tap(a), 'Four proton competitions: ' + list.map(mx => mx.r.join(' + ') + ' ⇌ ' + mx.p.join(' + ') + ', ' + (mx.kaR > mx.kaP ? 'products' : 'reactants') + ' favoured').join('; ') + '.', picW());
+          }, null, 'Four proton competitions: ' + list.map(mx => mx.r.join(' + ') + ' ⇌ ' + mx.p.join(' + ') + ', ' + (mx.kaR > mx.kaP ? 'products' : 'reactants') + ' favoured').join('; ') + '.', picW());
           const lines = [];
           list.forEach((mx, m) => {
             for (let st = 1; st < NS[m]; st++) lines.push({ state: OFF[m] + st });
@@ -378,7 +378,7 @@
           const c = tab === 'ok' ? 0.200 : 0.010, x = Math.sqrt(KA.HF * c), pct = x / c * 100;
           const spec = { name: 'HF', c, x, cText: c.toFixed(3) + ' M', xText: sciU(x) + ' M', pctText: pct.toFixed(pct < 10 ? 1 : 0) + '%', kind: 'acid' };
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(260, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.fiveRule(g, W, H, spec, a.f); }, () => K.tap(a),
+          K.canvas(260, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.fiveRule(g, W, H, spec, a.f); }, null,
             c + ' M HF: x is ' + spec.pctText + ' of the starting concentration. ' + (pct <= 5 ? 'The assumption holds.' : 'The assumption does not hold.'), picW());
           K.steps([
             { state: 0 }, { state: 1 }, { state: 2 },
@@ -449,7 +449,7 @@
           }
           const spec = { steps: [['H₃PO₄', KA.H3PO4], ['H₂PO₄⁻', KA.H2PO4], ['HPO₄²⁻', KA.HPO4]], last: 'PO₄³⁻' };
           const a = K.anim(); K.cur().anim = a;
-          K.canvas(330, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.ladder(g, W, H, spec, a.f); }, () => K.tap(a),
+          K.canvas(330, (g, W, H, t, dt) => { K.stepAnim(a, dt); A.ladder(g, W, H, spec, a.f); }, null,
             'H₃PO₄ gives up its protons one at a time: Ka 7.5 × 10⁻³, then 6.2 × 10⁻⁸, then 2.2 × 10⁻¹³. Only the first step counts.', picW());
           K.steps([{ state: 1 }, { state: 2 }, { state: 3 }, { state: 4, eqn: h('H₃PO₄ + H₂O ⇌ H₂PO₄⁻ + H₃O⁺') + '&emsp;&emsp;' + Ka() + ' = 7.5 × 10<sup>−3</sup>' }], a);
         }

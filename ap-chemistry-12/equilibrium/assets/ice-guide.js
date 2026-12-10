@@ -241,7 +241,8 @@
   fullToggle.addEventListener('change', () => setFull(fullToggle.checked));
 
   // ---------- presentation view ----------
-  // ‹ › / arrow keys / clicker: the next worked line, then Your turn, then its answer line by line, then the next section.
+  // ‹ › / ← → / Space / clicker: one step at a time (the next worked line, then Your turn, then its answer line by line,
+  // then the next section). ↑ ↓ change the section straight away (user, 2026-12-09).
   const learnToggle = $('learnToggle'), LEARN_KEY = 'ice-guide-learn';
   const learnOn = () => document.body.classList.contains('learn-mode');
   const q = new URLSearchParams(location.search);
@@ -295,8 +296,10 @@
     if (!learnOn() || e.altKey || e.ctrlKey || e.metaKey || typing) return;
     const onControl = /^(BUTTON|SELECT)$/.test(e.target.tagName), k = e.key;
     if (k === 'Escape') setLearn(false);
-    else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); stepBeat(1); }   // ↑ ↓: the section straight away (user, 2026-12-09)
+    else if (k === 'ArrowUp') { e.preventDefault(); stepBeat(-1); }
+    else if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onControl && !e.shiftKey)) { e.preventDefault(); next(); }   // ← →: one step
+    else if (k === 'ArrowLeft' || k === 'PageUp' || (k === ' ' && !onControl && e.shiftKey)) { e.preventDefault(); back(); }
   });
 
   // ---------- start ----------

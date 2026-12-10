@@ -164,7 +164,6 @@
    --------------------------------------------------------------------------- */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 .guide-wrap{max-width:1400px;}
-.guide-layout{grid-template-columns:minmax(0,1fr) minmax(420px,640px);}
 .guide-toc a span{color:var(--accent);margin-right:0.2rem;}
 
 .guide-chapter{padding-top:1.2rem;}

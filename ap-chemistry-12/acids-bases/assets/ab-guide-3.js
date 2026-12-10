@@ -153,7 +153,7 @@
         }
         if (o.onFrame) o.onFrame(st);   // something on the stage that follows the volume (the live ICE table)
         A.tcurve(g, W, H, spec, st, t);
-      }, () => {}, o.aria, w, host);
+      }, null, o.aria, w, host);
       // the wide picture takes the shape of the space it has: as wide as the stage allows at its height
       if (wide) {
         const wrap = cv.cv.parentElement;
@@ -402,7 +402,7 @@
               g.globalAlpha = 1;
             });
             A.text(g, 'scaled', W - 12, H - 6, P.dim, 11, 500, 'right');
-          }, () => K.tap(a), 'Three flasks at their equivalence points: NaCl (Na⁺ and Cl⁻) at pH 7.00; NaCH₃COO (Na⁺ and CH₃COO⁻, with a CH₃COOH and an OH⁻ made from water) at pH 8.72; NH₄Cl (NH₄⁺ and Cl⁻, with an NH₃ and an H₃O⁺ made from water) at pH 5.28.', w);
+          }, null, 'Three flasks at their equivalence points: NaCl (Na⁺ and Cl⁻) at pH 7.00; NaCH₃COO (Na⁺ and CH₃COO⁻, with a CH₃COOH and an OH⁻ made from water) at pH 8.72; NH₄Cl (NH₄⁺ and Cl⁻, with an NH₃ and an H₃O⁺ made from water) at pH 5.28.', w);
           K.steps([
             { state: 1, eqn: 'HCl + NaOH → Na<sup>+</sup> + Cl<sup>−</sup> + H<sub>2</sub>O' },
             { state: 2, eqn: h('CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻') },

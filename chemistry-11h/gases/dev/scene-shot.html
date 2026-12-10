@@ -13,11 +13,16 @@
 <body>
   <!-- dev: one GasDraw scene at a fixed step after a few seconds of motion.
        scene-shot.html?scene=measureScene&f=3&h=450[&dark=1][&s=4]
-       a Part 2 experiment (GasLab): scene-shot.html?rig=A&f=1[&s=6][&dark=1]: Next step to reading f, then s seconds -->
+       a Part 2 experiment (GasLab): scene-shot.html?rig=A&f=1[&s=6][&dark=1]: Next step to reading f, then s seconds
+       Part 2's table (?lab=task) and the five experiments side by side (?lab=summary&s=5)
+       a Part 3 law (GasLaws): scene-shot.html?law=boyle&f=4&x=V&y=P[&s=4]: every reading up to f taken, then back to f
+       the laws sliding into PV = nRT: scene-shot.html?together=1&f=2.5
+       Part 8's energy curve at a temperature: scene-shot.html?kt=0.4&h=340 (0 coldest to 1 hottest) -->
   <script src="../../../ap-chemistry-12/acids-bases/assets/ab-draw.js"></script>
   <script src="../../stoichiometry/assets/st-draw.js"></script>
   <script src="../assets/gas-draw.js"></script>
   <script src="../assets/gas-lab.js"></script>
+  <script src="../assets/gas-laws.js"></script>
   <script>
     const q = new URLSearchParams(location.search);
     if (q.get('dark')) document.documentElement.dataset.theme = 'dark';
@@ -25,11 +30,27 @@
       const h = +(q.get('h') || 350), f = +(q.get('f') || 0), secs = +(q.get('s') || 4);
       const cv = document.createElement('canvas'); cv.width = 1520; cv.height = h * 2; document.body.appendChild(cv);
       const g = cv.getContext('2d'), st = GasDraw.state();
+      if (q.get('lab') === 'task') { cv.height = GasLab.TASK_H * 2; g.setTransform(2, 0, 0, 2, 0, 0); GasLab.taskScene(g, 760, GasLab.TASK_H); return; }
+      if (q.get('lab') === 'summary') {
+        cv.height = GasLab.SUM_H * 2; const d = GasLab.summary();
+        for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); d(g, 760, GasLab.SUM_H, i / 60, 1 / 60); }
+        return;
+      }
+      if (q.get('together')) { cv.height = GasLaws.TOGETHER_H * 2; g.setTransform(2, 0, 0, 2, 0, 0); GasLaws.together(g, 760, GasLaws.TOGETHER_H, f); return; }
+      if (q.get('law')) {
+        cv.height = GasLaws.H * 2; const R = GasLaws.rig(q.get('law'));
+        if (q.get('x')) R.setAxis('x', q.get('x')); if (q.get('y')) R.setAxis('y', q.get('y'));
+        const step = n => { for (let i = 0; i < n; i++) { g.setTransform(2, 0, 0, 2, 0, 0); R.draw(g, 760, GasLaws.H, i / 60); } };
+        for (let k = 1; k <= f; k++) { R.go(k); step(90); }
+        step(secs * 60);
+        return;
+      }
       if (q.get('rig')) {
-        cv.height = GasLab.H * 2; const R = GasLab.rig(q.get('rig')); R.goTo(f);
+        cv.height = GasLab.H * 2; const R = GasLab.rig(q.get('rig')); R.tiles = !q.has('bare'); R.goTo(f);
         for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); R.draw(g, 760, GasLab.H, i / 60, 1 / 60); }
         return;
       }
+      if (q.get('kt')) { for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); GasDraw.energyScene(g, 760, h, i / 60, st, +q.get('kt')); } return; }
       for (let i = 0; i <= secs * 60; i++) { g.setTransform(2, 0, 0, 2, 0, 0); GasDraw[q.get('scene')](g, 760, h, f, i / 60, st, q.get('pic') ? { pic: q.get('pic'), consts: ['n', 'T'], result: 'P₁V₁ = P₂V₂', s1: 'sea level', s2: 'Mile High' } : q.get('arg')); }
     });
   </script>

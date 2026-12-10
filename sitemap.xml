@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://atomicsimulations.ca/</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://atomicsimulations.ca/about/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/kinetics/</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/acids-bases/</loc><lastmod>2026-11-29</lastmod></url>
@@ -8,7 +9,7 @@
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/acids-bases/acid-base-equilibrium.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/acids-bases/titration-curves.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/acids-bases/indicators-buffers.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://atomicsimulations.ca/chemistry-11h/</loc><lastmod>2026-11-13</lastmod></url>
+  <url><loc>https://atomicsimulations.ca/chemistry-11h/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://atomicsimulations.ca/other/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://atomicsimulations.ca/other/efs-reflection/</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://atomicsimulations.ca/ap-chemistry-12/kinetics/maxwell-boltzmann.html</loc><lastmod>2026-10-30</lastmod></url>
@@ -42,6 +43,7 @@
   <url><loc>https://atomicsimulations.ca/chemistry-11h/stoichiometry/solubility-net-ionic.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://atomicsimulations.ca/chemistry-11h/stoichiometry/acids-bases.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://atomicsimulations.ca/chemistry-11h/stoichiometry/redox.html</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://atomicsimulations.ca/chemistry-11h/gases/guide.html</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://atomicsimulations.ca/chemistry-11h/atomic-structure/</loc><lastmod>2026-10-30</lastmod></url>
   <url><loc>https://atomicsimulations.ca/chemistry-11h/atomic-structure/01-nucleus-isotopes.html</loc><lastmod>2026-10-30</lastmod></url>
   <url><loc>https://atomicsimulations.ca/chemistry-11h/atomic-structure/02-coulomb-ionization.html</loc><lastmod>2026-10-30</lastmod></url>

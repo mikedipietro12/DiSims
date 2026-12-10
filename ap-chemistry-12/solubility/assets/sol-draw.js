@@ -8,7 +8,11 @@
    0 … 1). In the solid, cations are drawn smaller than anions so the lattice still reads. */
 (function (global) {
   'use strict';
-  const INK = '#1d2433';
+  // INK follows the theme (outlines on the stage; assets/canvas-ink.js). INK_ON is ink drawn on a light object
+  // (an ion's label, a mark on the glass over the water), which stays dark in both themes.
+  const INK_ON = '#1d2433';
+  let INK;
+  CanvasInk.watch(() => { INK = CanvasInk.ink(); });
   let css = null;
   function tok(name, fallback) {
     if (!css && typeof getComputedStyle !== 'undefined') css = getComputedStyle(document.documentElement);
@@ -68,7 +72,7 @@
     g.lineWidth = Math.max(1, r * 0.1); g.strokeStyle = line; g.stroke();
     if (opts.label !== false && r >= 7) {
       const sym = ionInfo.sym;
-      g.fillStyle = light(base) ? INK : '#ffffff';
+      g.fillStyle = light(base) ? INK_ON : '#ffffff';
       g.font = `700 ${Math.round(r * (sym.length > 2 ? 0.62 : 0.82))}px "IBM Plex Sans", Helvetica, sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(sym, x, y + r * 0.06);
@@ -76,7 +80,7 @@
         g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "IBM Plex Sans", Helvetica, sans-serif`;
         g.lineWidth = 3; g.strokeStyle = '#ffffff';
         const qx = x + r * 0.78, qy = y - r * 0.72;
-        g.strokeText(ionInfo.q, qx, qy); g.fillStyle = INK; g.fillText(ionInfo.q, qx, qy);
+        g.strokeText(ionInfo.q, qx, qy); g.fillStyle = INK_ON; g.fillText(ionInfo.q, qx, qy);
       }
     }
     g.restore();
@@ -91,7 +95,7 @@
     grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.6, c.neutral); grad.addColorStop(1, shade(c.neutral, -0.15));
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
     g.lineWidth = Math.max(1, r * 0.1); g.strokeStyle = c.neutralLine; g.stroke();
-    g.fillStyle = INK; g.font = `700 ${Math.round(r * (label.length > 3 ? 0.55 : 0.7))}px "IBM Plex Sans", Helvetica, sans-serif`;
+    g.fillStyle = INK_ON; g.font = `700 ${Math.round(r * (label.length > 3 ? 0.55 : 0.7))}px "IBM Plex Sans", Helvetica, sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, x, y + r * 0.05);
     if (charge) {
       g.font = `700 ${Math.round(Math.max(10, r * 0.62))}px "IBM Plex Sans", Helvetica, sans-serif`;
@@ -137,7 +141,7 @@
     // shadow on the bench (opts.shadow false: a beaker lifted off the bench, e.g. tipped to pour)
     if (opts.shadow !== false) {
       const sh = g.createRadialGradient(G.cx, G.botY + G.ry * 0.4, 0, G.cx, G.botY + G.ry * 0.4, G.rx * 1.25);
-      sh.addColorStop(0, 'rgba(29,36,51,0.20)'); sh.addColorStop(1, 'rgba(29,36,51,0)');
+      sh.addColorStop(0, CanvasInk.inkA(0.20)); sh.addColorStop(1, CanvasInk.inkA(0));
       g.fillStyle = sh; g.beginPath(); g.ellipse(G.cx, G.botY + G.ry * 0.45, G.rx * 1.25, G.ry * 1.35, 0, 0, Math.PI * 2); g.fill();
     }
     // glass body
@@ -147,10 +151,10 @@
     g.fillStyle = body; g.fill();
     // inside floor
     g.beginPath(); g.ellipse(G.cx, G.botY, G.rx - 3, G.ry - 2, 0, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(29,36,51,0.06)'; g.fill();
+    g.fillStyle = CanvasInk.inkA(0.06); g.fill();
     // back half of the rim, seen through the glass
     g.beginPath(); g.ellipse(G.cx, G.topY, G.rx, G.ry, 0, Math.PI, Math.PI * 2);
-    g.strokeStyle = 'rgba(29,36,51,0.35)'; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = CanvasInk.inkA(0.35); g.lineWidth = 1.5; g.stroke();
     // liquid body and surface
     if (opts.liquid !== false) {
       const liq = opts.liquidColor || c.water;
@@ -195,7 +199,7 @@
     hl(G.cx + G.rx * 0.68, G.rx * 0.12, 0.4);
     // edge shading so the walls read as curved glass
     const eg = g.createLinearGradient(G.cx - G.rx, 0, G.cx + G.rx, 0);
-    eg.addColorStop(0, 'rgba(29,36,51,0.10)'); eg.addColorStop(0.08, 'rgba(29,36,51,0)'); eg.addColorStop(0.92, 'rgba(29,36,51,0)'); eg.addColorStop(1, 'rgba(29,36,51,0.12)');
+    eg.addColorStop(0, CanvasInk.inkA(0.10)); eg.addColorStop(0.08, CanvasInk.inkA(0)); eg.addColorStop(0.92, CanvasInk.inkA(0)); eg.addColorStop(1, CanvasInk.inkA(0.12));
     g.fillStyle = eg; g.fillRect(G.cx - G.rx, G.topY - G.ry, 2 * G.rx, G.botY - G.topY + 2 * G.ry);
     g.restore();
     // graduations on the front face, following its curve
@@ -217,12 +221,12 @@
     g.lineTo(G.cx + G.rx, G.topY); g.stroke();
     // thick glass at the base
     g.beginPath(); g.ellipse(G.cx, G.botY - 4, G.rx - 3, G.ry - 1, 0, 0.15, Math.PI - 0.15);
-    g.strokeStyle = 'rgba(29,36,51,0.18)'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = CanvasInk.inkA(0.18); g.lineWidth = 3; g.stroke();
     // rim: outer and inner edge (glass thickness)
     g.beginPath(); g.ellipse(G.cx, G.topY, G.rx, G.ry, 0, 0, Math.PI * 2);
     g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
     g.beginPath(); g.ellipse(G.cx, G.topY + 1, G.rx - 5, G.ry - 2.5, 0, 0, Math.PI * 2);
-    g.strokeStyle = 'rgba(29,36,51,0.3)'; g.lineWidth = 1.2; g.stroke();
+    g.strokeStyle = CanvasInk.inkA(0.3); g.lineWidth = 1.2; g.stroke();
     // pour spout on the left: the rim pinches out into a small lip that runs into the left wall
     if (opts.spout !== false) {
       const L = G.cx - G.rx, out = Math.max(10, G.rx * 0.11), th = 0.42;
@@ -240,7 +244,7 @@
       // the glass thickness inside the lip
       g.beginPath(); g.moveTo(back[0] + 3, back[1] + 2);
       g.quadraticCurveTo(L - out * 0.55, G.topY - G.ry * 0.05, L + 2, G.topY + G.ry * 0.45);
-      g.strokeStyle = 'rgba(29,36,51,0.3)'; g.lineWidth = 1.2; g.stroke();
+      g.strokeStyle = CanvasInk.inkA(0.3); g.lineWidth = 1.2; g.stroke();
     }
     g.restore();
   }
@@ -281,7 +285,7 @@
     g.globalAlpha = 1; g.fillStyle = latticePattern(g, salt, ions, colour); g.fillRect(x - w - 10, y - h - 10, 2 * w + 20, h + 40);
     // light from the top left
     const lg = g.createLinearGradient(x - w, y - h, x + w, y);
-    lg.addColorStop(0, 'rgba(255,255,255,0.35)'); lg.addColorStop(0.6, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(29,36,51,0.18)');
+    lg.addColorStop(0, 'rgba(255,255,255,0.35)'); lg.addColorStop(0.6, 'rgba(255,255,255,0)'); lg.addColorStop(1, CanvasInk.inkA(0.18));
     g.globalAlpha = 1; g.fillStyle = lg; g.fillRect(x - w - 10, y - h - 10, 2 * w + 20, h + 40);
     g.restore();
     path(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke();

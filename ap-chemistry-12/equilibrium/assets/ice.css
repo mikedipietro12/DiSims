@@ -10,7 +10,6 @@
 /* ---------- layout: text on the left, a wider stage on the right ---------- */
 /* Stage: the problem on top, then the ICE table with any picture under it, then the working.
    The stage is one fixed height and its content scrolls, so the footer (step buttons, bottom right) never moves. */
-.ice-guide .guide-layout{grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);}
 .ice-guide .guide-beat p{max-width:36rem;}
 .ice-stage{height:calc(100vh - 2rem);display:flex;flex-direction:column;overflow:hidden;}
 .ice-stage .guide-stage-head{align-items:center;flex:none;}
@@ -109,7 +108,7 @@
 .ice-input td.ice-cell .ice-val{display:none;}
 .ice-input td.ice-cell.is-revealed .ice-val{display:inline;}
 .ice-in{width:6.6rem;max-width:100%;font:inherit;font-size:1rem;font-weight:700;text-align:center;padding:0.35rem 0.3rem;
-  border:2px solid var(--line-strong);border-radius:8px;background:#ffffff;color:var(--ink);}
+  border:2px solid var(--line-strong);border-radius:8px;background:var(--tray);color:var(--ink);}
 .ice-in:focus{outline:3px solid var(--accent);outline-offset:1px;}
 .ice-input td.is-right .ice-in{border-color:var(--ice-right);background:var(--ice-right-soft);}
 .ice-input td.is-wrong .ice-in{border-color:var(--ice-wrong);background:var(--ice-wrong-soft);}
@@ -246,3 +245,12 @@ body.learn-mode .ice-summary{max-width:58rem;margin:0 auto;font-size:clamp(1.1re
   .ice th,.ice td{padding:0.35rem 0.4rem;}
   .ice-in{width:5.4rem;font-size:0.95rem;}
 }
+
+/* ---------- Dark mode (assets/theme.js; teacher, 2026-12-08: every Guide has one) ----------
+   Same panels as the Acids and Bases Guides, which share this file. */
+:root[data-theme="dark"]{--ice-right:#4fe08a;--ice-right-soft:#0f2a1b;--ice-wrong:#ff6b86;--ice-wrong-soft:#33141c;}
+:root[data-theme="dark"] .ice-problem{background:#141a2b;}
+:root[data-theme="dark"] .ice-problem.is-you{background:#2a1d12;}
+:root[data-theme="dark"] .ice td.is-new{background:#3a3214;}
+:root[data-theme="dark"] .ice-shift .btn.is-right,:root[data-theme="dark"] .ice-shift .btn.is-wrong{color:#0b1020;}
+:root[data-theme="dark"] .ig-track{background:linear-gradient(90deg,#1d3350,#3d2f17);}

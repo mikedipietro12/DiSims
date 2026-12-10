@@ -12,7 +12,8 @@
   'use strict';
 
   var R = global.EqReactions;
-  var INK = '#1d2433', DIM = '#5b6474';
+  var INK, DIM;
+  CanvasInk.watch(function () { INK = CanvasInk.ink(); DIM = CanvasInk.dim(); });   // dark mode: assets/canvas-ink.js
   var EMBER = '#e07a2e', TIDE = '#14918f';
   var MONO = '"IBM Plex Sans", Helvetica, sans-serif';
   var WINDOW = 30; // seconds of history shown
@@ -37,7 +38,7 @@
   }
 
   function frame(ctx, L, T, gw, gh) {
-    ctx.strokeStyle = 'rgba(29,36,51,0.25)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = CanvasInk.inkA(0.25); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + gh); ctx.lineTo(L + gw, T + gh); ctx.stroke();
   }
 
@@ -64,7 +65,7 @@
       ctx.font = '10px ' + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       for (var i = 0; i <= 4; i++) {
         var v = step * i, y = yAt(v);
-        ctx.strokeStyle = i === 0 ? 'rgba(29,36,51,0.25)' : 'rgba(29,36,51,0.08)';
+        ctx.strokeStyle = i === 0 ? CanvasInk.inkA(0.25) : CanvasInk.inkA(0.08);
         ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + gw, y); ctx.stroke();
         ctx.fillStyle = DIM; ctx.fillText(String(Math.round(v)), L - 6, y);
       }
