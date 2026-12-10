@@ -30,7 +30,7 @@
   const names = { hit: document.querySelector('#tHit .cr-test-name'), heat: document.getElementById('nHeat'), conduct: document.getElementById('nConduct'), water: document.getElementById('nWater') };
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let activeBeat = null, activeId = null, optionIdx = 0;
+  let activeBeat = null, activeId = null, optionIdx = 0, sceneKey = null;
 
   // Narrow screens: each section's text, then the stage under it (assets/guide-inline.js)
   const inline = GuideInline.attach({
@@ -101,6 +101,7 @@
     btn.water.disabled = s.wet === 1 || s.busy || s.heat !== 0 || s.melted;
     btn.water.title = s.heat !== 0 || s.melted ? 'Cool it first' : '';
     out.water.textContent = r.water || '';
+    if (sceneKey) swapText(formulas, CrystalStage.SCENES[sceneKey].formula + (wet ? ' in water' : ''));
 
     btn.reset.disabled = s.busy || heating || s.wet === 1;
 
@@ -136,10 +137,12 @@
     panel.classList.toggle('is-intro', !!view);
     controls.inert = !!view;
     if (view) {
+      sceneKey = null;
       stage.tiles(TILES[view]);
       swapText(formulas, '');
     } else {
       const opt = options[optionIdx] || options[0];
+      sceneKey = opt.key;
       stage.show(opt.key);
       swapText(formulas, CrystalStage.SCENES[opt.key].formula);
     }

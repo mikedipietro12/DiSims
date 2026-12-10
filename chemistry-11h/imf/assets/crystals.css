@@ -94,45 +94,18 @@ body.learn-mode .cr-guide .guide-stage-panel{
   .cr-test-out{min-height:0;font-size:0.78rem;text-align:right;}
 }
 
-/* drop it in water: the beaker (after StDraw.beaker), the water, and the piece dropped in */
-.cr-w-shadow{fill:rgba(29,36,51,0.1);}
-.cr-w-glass{fill:rgba(170,198,228,0.16);}
-.cr-w-water{fill:#8fc0e8;fill-opacity:0.36;}
-.cr-w-surf{fill:#d3e8f8;fill-opacity:0.75;stroke:#4f7393;stroke-opacity:0.55;stroke-width:1.1;}
-.cr-w-tint{fill:#d29a4a;}
-.cr-w-tick{fill:none;stroke:rgba(29,36,51,0.75);stroke-width:1.6;stroke-linecap:round;}
-.cr-w-inner{fill:none;stroke:rgba(29,36,51,0.3);stroke-width:1;}
-.cr-w-shine{stroke:rgba(255,255,255,0.85);stroke-width:11;stroke-linecap:round;}
-.cr-w-outline{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;}
-.cr-w-outline.is-inner{stroke-width:1.4;opacity:0.8;}
-.cr-w-lip{fill:rgba(222,232,244,0.95);}
-.cr-w-ripple{fill:none;stroke:#ffffff;stroke-width:2;}
-.cr-w-drop{fill:#b9daf3;stroke:#4f7393;stroke-width:1;}
-.cr-w-wisp{fill:none;stroke:#ffffff;stroke-width:3;stroke-linecap:round;stroke-opacity:0.8;}
-.cr-w-bubble{fill:rgba(255,255,255,0.55);stroke:rgba(29,36,51,0.55);stroke-width:1;}
-/* the piece: its colour comes from the drawing code (a real solid's colour), so its ink stays dark in both themes */
-.cr-w-edge{stroke:rgba(29,36,51,0.85);stroke-width:1.5;stroke-linejoin:round;}
-.cr-w-facet{fill:none;stroke:rgba(29,36,51,0.55);stroke-width:1.1;stroke-linejoin:round;}
-.cr-w-gleam{fill:none;stroke:#ffffff;stroke-opacity:0.85;stroke-width:2.2;stroke-linecap:round;}
-.cr-w-lit{fill:#ffffff;fill-opacity:0.4;}
-.cr-w-shade{fill:#1d2433;fill-opacity:0.14;}
+/* drop it in water: the liquid round the crystal (a faint tint), the surface over floating ice, water molecules */
+.cr-wet-bg{fill:#8fc0e8;fill-opacity:0.16;}
+.cr-wet-surf{stroke:#4f7393;stroke-width:2;stroke-opacity:0.6;}
+.cr-h2o-bond{stroke-width:3.2;}
 
 /* dark mode (assets/theme.js): a pale rim keeps dark atoms (C, I) apart from the tray */
 :root[data-theme="dark"] .cr-ball{stroke:rgba(200,208,222,0.6);}
 :root[data-theme="dark"] .cr-electrode{fill:#6b7385;}
 :root[data-theme="dark"] .cr-bulb.is-lit{fill:#fff3c9;stroke:#fff3c9;}
 :root[data-theme="dark"] .cr-tile{fill:var(--field);}
-:root[data-theme="dark"] .cr-w-shadow{fill:rgba(0,0,0,0.35);}
-:root[data-theme="dark"] .cr-w-glass{fill:rgba(150,185,235,0.06);}
-:root[data-theme="dark"] .cr-w-water{fill:#3a6aa8;fill-opacity:0.5;}
-:root[data-theme="dark"] .cr-w-surf{fill:#5f8cc4;fill-opacity:0.6;stroke:#cfe3ff;}
-:root[data-theme="dark"] .cr-w-tick{stroke:rgba(207,216,242,0.7);}
-:root[data-theme="dark"] .cr-w-inner{stroke:rgba(169,198,242,0.35);}
-:root[data-theme="dark"] .cr-w-shine{stroke:rgba(255,255,255,0.14);}
-:root[data-theme="dark"] .cr-w-outline{stroke-width:1.8;}
-:root[data-theme="dark"] .cr-w-lip{fill:rgba(190,210,245,0.16);}
-:root[data-theme="dark"] .cr-w-edge{stroke:rgba(200,208,222,0.75);}
-:root[data-theme="dark"] .cr-w-bubble{stroke:rgba(200,208,222,0.7);}
+:root[data-theme="dark"] .cr-wet-bg{fill:#3a6aa8;fill-opacity:0.2;}
+:root[data-theme="dark"] .cr-wet-surf{stroke:#cfe3ff;}
 
 @media (prefers-reduced-motion: reduce){
   .guide-stage-wrap svg.cr-svg{transition:none !important;}
