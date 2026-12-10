@@ -166,6 +166,9 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
 - Every public page's `<head>` carries: a descriptive `<title>` (`Topic Simulation | Course`),
   `meta description`, an absolute `canonical` URL, Open Graph / Twitter tags, and a JSON-LD
   `LearningResource` block. Copy them from an existing sim when adding a page.
+- **Google Analytics** (user, 2026-12-09; property G-R43GYK8H48). Every public page carries the Analytics snippet
+  just above the tab-icon links: copy it from `index.html`. It loads only when the hostname is atomicsimulations.ca,
+  so local copies and dev checks aren't counted. Dev-only (noindex) pages don't get it.
 - Every page (public or dev-only) links the water-molecule tab icon just before `</head>`:
   `/assets/icons/favicon.svg`, with `/assets/icons/favicon-32.png` and `/assets/icons/apple-touch-icon.png` as fallbacks.
 - Add each new public page to `sitemap.xml`. Dev-only pages (taste passes, screenshot harnesses)

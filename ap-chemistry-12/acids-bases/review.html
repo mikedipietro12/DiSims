@@ -22,6 +22,21 @@
   <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=20261208a">
   <link rel="stylesheet" href="assets/ab.css?v=20261209a">
   <script src="../../assets/theme.js"></script>
+  <!-- Google Analytics (G-R43GYK8H48): loads only on the live site, not on local copies -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    if (/(^|\.)atomicsimulations\.ca$/.test(location.hostname)) {
+      gtag('js', new Date());
+      gtag('config', 'G-R43GYK8H48');
+      (function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-R43GYK8H48';
+        document.head.appendChild(s);
+      })();
+    }
+  </script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
