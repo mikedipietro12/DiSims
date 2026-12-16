@@ -8,7 +8,9 @@
      current(),        // the section on show now
      go(el),           // show that section (the Guide's own goToBeat + scroll)
      label(el),        // optional: html for the menu item (default: the section's h2)
-     group(el)         // optional: a heading the item sits under (consecutive items share one)
+     group(el),        // optional: a heading the item sits under (consecutive items share one)
+     main(el)          // optional: true for a main section, set in bold (default: a .brief-beat, the
+                       // "Before we begin" that opens each Part, or a beat marked data-jump-main)
    });  */
 (function (global) {
   'use strict';
@@ -18,6 +20,7 @@
     const badge = o.badge;
     if (!badge || !o.beats || !o.beats.length) return;
     const labelOf = el => (o.label && o.label(el)) || (el.querySelector('h2') ? el.querySelector('h2').innerHTML : el.id);
+    const isMain = o.main || (el => el.classList.contains('brief-beat') || el.hasAttribute('data-jump-main'));
     let menu = null, items = [];
 
     badge.classList.add('jump-badge');
@@ -52,6 +55,7 @@
         lastGroup = g;
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'jump-item'; b.setAttribute('role', 'menuitem'); b.innerHTML = labelOf(el);
+        if (isMain(el)) b.classList.add('is-main');
         if (el === now) { b.classList.add('is-current'); b.setAttribute('aria-current', 'true'); }
         b.addEventListener('click', () => { close(false); o.go(el); });
         menu.appendChild(b); items.push(b);

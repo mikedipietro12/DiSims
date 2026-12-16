@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solubility lab beakers: contact sheet</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <style>
+    body{margin:0;background:#fff;font:600 13px "IBM Plex Sans",sans-serif;}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;}
+    figure{margin:0;border:1px solid #ccd;}
+    figcaption{padding:2px 6px;}
+    canvas{display:block;width:100%;}
+  </style>
+</head>
+<body>
+  <!-- The Sandbox's hidden solubility lab: each demo's beaker at chosen moments, on one screen.
+       ?at=1:2,1:12,…  (demo:seconds). Screenshot with .claude/scripts/run-page.sh … --shot -->
+  <div class="grid" id="grid"></div>
+  <script src="../assets/molecules.js?v=5"></script>
+  <script src="../assets/imf-engine.js?v=20261204a"></script>
+  <script src="../assets/mix-lab.js?v=dev"></script>
+  <script>
+(function () {
+  var q = new URLSearchParams(location.search).get('at') || '1:2,1:12,2:22,3:8,3:22,4:3,4:9,5:3,5:8,5:14,6:5,6:14';
+  q.split(',').forEach(function (p) {
+    var d = +p.split(':')[0], t = +p.split(':')[1];
+    var f = document.createElement('figure');
+    var c = document.createElement('canvas');
+    c.width = 600; c.height = 420;
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 420);
+    g.translate(-100, -20);
+    ImfMixLab._drawMacro(g, d - 1, t);
+    f.appendChild(c);
+    var cap = document.createElement('figcaption');
+    cap.textContent = d + '. ' + ImfMixLab.DEMOS[d - 1].tab + ' at ' + t + ' s';
+    f.appendChild(cap);
+    document.getElementById('grid').appendChild(f);
+  });
+})();
+  </script>
+</body>
+</html>

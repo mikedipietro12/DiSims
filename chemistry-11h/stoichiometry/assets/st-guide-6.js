@@ -87,7 +87,10 @@
     const AGENTS = {
       zn: { terms: ['Zn(s)', 'Cu²⁺(aq)', 'Zn²⁺(aq)', 'Cu(s)'], giver: 0, n: '2e⁻' },
       ag: { terms: ['Cu(s)', '2 Ag⁺(aq)', 'Cu²⁺(aq)', '2 Ag(s)'], giver: 0, n: '2e⁻' },
-      cl: { terms: ['Cl₂(aq)', '2 Br⁻(aq)', '2 Cl⁻(aq)', 'Br₂(aq)'], giver: 1, n: '2e⁻' }
+      cl: { terms: ['Cl₂(aq)', '2 Br⁻(aq)', '2 Cl⁻(aq)', 'Br₂(aq)'], giver: 1, n: '2e⁻' },
+      // more examples for the Chemistry 12 Electrochemistry Guide's review (ec-guide.js picks them)
+      mg: { terms: ['Mg(s)', '2 H⁺(aq)', 'Mg²⁺(aq)', 'H₂(g)'], giver: 0, n: '2e⁻' },
+      fe: { terms: ['2 Fe³⁺(aq)', 'Sn²⁺(aq)', '2 Fe²⁺(aq)', 'Sn⁴⁺(aq)'], giver: 1, n: '2e⁻' }
     };
 
     // ---------- oxidation numbers written over the elements ----------
@@ -364,10 +367,10 @@
       },
       'p23-leo': {
         load() {
-          const a = scene(230, (g, W, H, f, t) => D6.halves(g, W, H, 'zn', f, t), 'On the left, a Zn atom loses two electrons and is left as a Zn²⁺ ion: oxidation. On the right, a Cu²⁺ ion gains two electrons and becomes a Cu atom: reduction. ' +
-            'Then an arrow joins the two: the electrons the zinc lost are the electrons the copper(II) ion gained.');
+          const a = scene(230, (g, W, H, f, t) => D6.halves(g, W, H, 'zn', f, t), 'On the left, a Zn atom loses two electrons and is left as a Zn²⁺ ion: oxidation. ' +
+            'Then the same two electrons move across to a Cu²⁺ ion on the right, which gains them and becomes a Cu atom: reduction.');
           const show = halfRows([['Oxidation', 'ox', 'Zn(s) → Zn²⁺(aq) + {2e⁻}'], ['Reduction', 'red', 'Cu²⁺(aq) + {2e⁻} → Cu(s)'], ['Overall', 'all', 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)']]);
-          const st = [0, 1, 2, 3, 3];
+          const st = [0, 1, 2, 2, 2];
           S.stepper(L(4), i => { a.target = st[i + 1]; show(i >= 2 ? (i >= 3 ? 3 : 2) : i + 1, i >= 2); });
         }
       },

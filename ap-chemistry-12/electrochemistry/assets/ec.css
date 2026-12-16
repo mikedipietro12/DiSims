@@ -1,0 +1,60 @@
+/* Electrochemistry Guide (guide.html): the few pieces the suite look (suite.css, ice.css, ab.css, st.css) doesn't already
+   have. Oxidation is orange and reduction teal (--st-ox, --st-red from st.css), electrons yellow (--st-e). */
+
+/* the given: a reaction, large and centred in the top strip, over the picture */
+.ec-rxn{font-weight:700;line-height:1.4;text-align:center;font-size:1.3rem;padding:0.2rem 0.2rem 0.3rem;}
+body.learn-mode .ab-stage .ec-rxn{font-size:clamp(1.4rem,2.4vw,2.5rem);}
+
+/* "Start" on the picture itself, where it is waiting to run; "Run again" under it */
+.ec-start{min-width:7.5rem;}
+.ab-canvas-wrap.ec-has-start{position:relative;}
+.ec-start-on{position:absolute;z-index:2;margin:0;transform:translate(-50%,-50%);}
+body.learn-mode .ab-stage .ec-start-on{font-size:clamp(1rem,1.4vw,1.4rem);padding:0.6em 1.6em;}
+
+/* the step names in a worked balancing (Major atoms, O, H, charge; reduction, oxidation) */
+.ec-tag{display:inline-block;min-width:9.5em;margin-right:0.5em;font-weight:700;color:var(--dim);}
+.ec-tag.is-ox{color:var(--st-ox);}
+.ec-tag.is-red{color:var(--st-red);}
+.ec-eq{white-space:normal;}
+@media (max-width:860px){ .ec-tag{display:block;min-width:0;} }
+
+/* Will it react?: two species to mix */
+.ec-picks{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:0.6rem 1rem;}
+.ec-sel{display:flex;flex-direction:column;gap:0.25rem;font-weight:700;}
+.ec-sel-lab{font-family:var(--font-display);font-size:0.95rem;color:var(--dim);}
+.ec-sel select{font:inherit;font-family:var(--font-body);font-size:1.15rem;padding:0.4rem 0.6rem;min-width:9rem;border:2px solid var(--line-strong);
+  border-radius:var(--radius);background:var(--tray);color:var(--ink);}
+.ec-sel-plus{font-size:1.5rem;font-weight:700;padding-bottom:0.35rem;}
+body.learn-mode .ab-stage .ec-sel select{font-size:clamp(1.1rem,1.6vw,1.6rem);}
+
+/* the result under the picture: spontaneous or not, and the equation */
+.ec-result{font-size:1.15rem;line-height:1.45;padding:0.6rem 0.9rem;border-radius:var(--radius);border:2px solid var(--line-strong);text-align:center;}
+.ec-result.is-yes{border-color:var(--ab-right);}
+.ec-result.is-yes b:first-child{color:var(--ab-right);}
+.ec-result.is-no b:first-child{color:var(--ab-wrong);}
+.ec-result-n{display:block;font-weight:700;color:var(--ab-wrong);}
+.ec-swap{margin-top:0.5rem;}
+body.learn-mode .ab-stage .ec-result{font-size:clamp(1.15rem,1.8vw,1.9rem);}
+
+/* the cell builder: a row of metals for the anode, then one for the cathode */
+.ec-build{display:grid;gap:0.45rem;}
+.ec-chips{display:flex;flex-wrap:wrap;align-items:center;gap:0.35rem;}
+.ec-chips-lab{font-family:var(--font-display);font-weight:700;min-width:5.2rem;}
+.ec-chip{font:inherit;font-weight:700;min-width:2.8rem;padding:0.3rem 0.6rem;border:2px solid var(--line-strong);border-radius:var(--radius);
+  background:var(--tray);color:var(--ink);cursor:pointer;}
+.ec-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink);}
+.ec-chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+body.learn-mode .ab-stage .ec-chip{font-size:clamp(0.95rem,1.3vw,1.3rem);}
+
+/* Inside each beaker: the three views under the picture */
+.ec-view[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-ink);}
+.ab-canvas.is-tap{cursor:zoom-in;}
+
+/* short questions under a picture sit in one row, so the picture keeps the stage (AGENTS.md: stack, don't split) */
+.ab-cards.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (max-width:860px){ .ab-cards.cols-3{grid-template-columns:1fr;} }
+
+/* the split stage (molten NaCl, every possible half-reaction): the working down the right. A narrower label column, and
+   a hanging indent so a line that wraps stays under its equation, not under its label */
+body.learn-mode .ab-stage .ice-grid.is-side .ab-calc-line{padding-left:calc(7.2em + 0.5rem);text-indent:-7.2em;}
+body.learn-mode .ab-stage .ice-grid.is-side .ec-tag{min-width:7.2em;margin-right:0;text-indent:0;}

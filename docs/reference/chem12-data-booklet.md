@@ -3,7 +3,7 @@
 Source: BC Ministry of Education, *Chemistry 12 Data Booklet*, revised January 2000 (values from the CRC Handbook, 80th ed., 1999).
 This is the booklet students use in class. **Sims use these values so numbers match what students see.** Transcribed 2026-11-17.
 
-Booklet contents: 1 Periodic table · 2 Atomic masses · 3 Common ions · 4 Solubility of common compounds · 5 Ksp at 25 °C · 6 Relative strengths of acids and bases (Ka) · 7 Acid-base indicators · 8 Standard reduction potentials (not transcribed here).
+Booklet contents: 1 Periodic table · 2 Atomic masses · 3 Common ions · 4 Solubility of common compounds · 5 Ksp at 25 °C · 6 Relative strengths of acids and bases (Ka) · 7 Acid-base indicators · 8 Standard reduction potentials (transcribed 2026-12-14, below).
 
 ---
 
@@ -138,3 +138,72 @@ In aqueous solution at room temperature. Strongest acid at the top; conjugate ba
 | Indigo carmine | 11.4 – 13.0 | blue to yellow |
 
 (Ranges use an en dash here as in the booklet; student-facing copy should write "8.2 to 10.0".)
+
+---
+
+## Standard reduction potentials of half-cells (p. 8), for the electrochemistry unit
+
+Ionic concentrations are 1 M in water at 25 °C. Strongest oxidizing agent at the top left; strongest reducing agent at
+the bottom right. Transcribed 2026-12-14 from the same table printed in Hebden Chemistry 12, p. 336 (all 57 rows, in the
+booklet's order). The two rows marked † carry the booklet's **overpotential effect** bracket: in electrolysis, Cl⁻ and
+Br⁻ are oxidized before water (Hebden V.13). In code: `ap-chemistry-12/electrochemistry/assets/ec-chem.js` (`EcChem.TABLE`).
+
+| Oxidizing agent + electrons | ⇌ | Reducing agent | E° (V) |
+|---|---|---|---|
+| F₂(g) + 2e⁻ | ⇌ | 2 F⁻ | +2.87 |
+| S₂O₈²⁻ + 2e⁻ | ⇌ | 2 SO₄²⁻ | +2.01 |
+| H₂O₂ + 2 H⁺ + 2e⁻ | ⇌ | 2 H₂O | +1.78 |
+| MnO₄⁻ + 8 H⁺ + 5e⁻ | ⇌ | Mn²⁺ + 4 H₂O | +1.51 |
+| Au³⁺ + 3e⁻ | ⇌ | Au(s) | +1.50 |
+| BrO₃⁻ + 6 H⁺ + 5e⁻ | ⇌ | ½ Br₂(l) + 3 H₂O | +1.48 |
+| ClO₄⁻ + 8 H⁺ + 8e⁻ | ⇌ | Cl⁻ + 4 H₂O | +1.39 |
+| Cl₂(g) + 2e⁻ | ⇌ | 2 Cl⁻ | +1.36 |
+| Cr₂O₇²⁻ + 14 H⁺ + 6e⁻ | ⇌ | 2 Cr³⁺ + 7 H₂O | +1.23 |
+| ½ O₂(g) + 2 H⁺ + 2e⁻ | ⇌ | H₂O | +1.23 |
+| MnO₂(s) + 4 H⁺ + 2e⁻ | ⇌ | Mn²⁺ + 2 H₂O | +1.22 |
+| IO₃⁻ + 6 H⁺ + 5e⁻ | ⇌ | ½ I₂(s) + 3 H₂O | +1.20 |
+| Br₂(l) + 2e⁻ | ⇌ | 2 Br⁻ | +1.09 |
+| AuCl₄⁻ + 3e⁻ | ⇌ | Au(s) + 4 Cl⁻ | +1.00 |
+| NO₃⁻ + 4 H⁺ + 3e⁻ | ⇌ | NO(g) + 2 H₂O | +0.96 |
+| Hg²⁺ + 2e⁻ | ⇌ | Hg(l) | +0.85 |
+| ½ O₂(g) + 2 H⁺ (10⁻⁷ M) + 2e⁻ † | ⇌ | H₂O | +0.82 |
+| 2 NO₃⁻ + 4 H⁺ + 2e⁻ | ⇌ | N₂O₄(g) + 2 H₂O | +0.80 |
+| Ag⁺ + e⁻ | ⇌ | Ag(s) | +0.80 |
+| ½ Hg₂²⁺ + e⁻ | ⇌ | Hg(l) | +0.80 |
+| Fe³⁺ + e⁻ | ⇌ | Fe²⁺ | +0.77 |
+| O₂(g) + 2 H⁺ + 2e⁻ | ⇌ | H₂O₂ | +0.70 |
+| MnO₄⁻ + 2 H₂O + 3e⁻ | ⇌ | MnO₂(s) + 4 OH⁻ | +0.60 |
+| I₂(s) + 2e⁻ | ⇌ | 2 I⁻ | +0.54 |
+| Cu⁺ + e⁻ | ⇌ | Cu(s) | +0.52 |
+| H₂SO₃ + 4 H⁺ + 4e⁻ | ⇌ | S(s) + 3 H₂O | +0.45 |
+| Cu²⁺ + 2e⁻ | ⇌ | Cu(s) | +0.34 |
+| SO₄²⁻ + 4 H⁺ + 2e⁻ | ⇌ | H₂SO₃ + H₂O | +0.17 |
+| Cu²⁺ + e⁻ | ⇌ | Cu⁺ | +0.15 |
+| Sn⁴⁺ + 2e⁻ | ⇌ | Sn²⁺ | +0.15 |
+| S(s) + 2 H⁺ + 2e⁻ | ⇌ | H₂S(g) | +0.14 |
+| 2 H⁺ + 2e⁻ | ⇌ | H₂(g) | 0.00 |
+| Pb²⁺ + 2e⁻ | ⇌ | Pb(s) | −0.13 |
+| Sn²⁺ + 2e⁻ | ⇌ | Sn(s) | −0.14 |
+| Ni²⁺ + 2e⁻ | ⇌ | Ni(s) | −0.26 |
+| H₃PO₄ + 2 H⁺ + 2e⁻ | ⇌ | H₃PO₃ + H₂O | −0.28 |
+| Co²⁺ + 2e⁻ | ⇌ | Co(s) | −0.28 |
+| Se(s) + 2 H⁺ + 2e⁻ | ⇌ | H₂Se | −0.40 |
+| Cr³⁺ + e⁻ | ⇌ | Cr²⁺ | −0.41 |
+| 2 H₂O + 2e⁻ † | ⇌ | H₂(g) + 2 OH⁻ (10⁻⁷ M) | −0.41 |
+| Fe²⁺ + 2e⁻ | ⇌ | Fe(s) | −0.45 |
+| Ag₂S(s) + 2e⁻ | ⇌ | 2 Ag(s) + S²⁻ | −0.69 |
+| Cr³⁺ + 3e⁻ | ⇌ | Cr(s) | −0.74 |
+| Zn²⁺ + 2e⁻ | ⇌ | Zn(s) | −0.76 |
+| Te(s) + 2 H⁺ + 2e⁻ | ⇌ | H₂Te | −0.79 |
+| 2 H₂O + 2e⁻ | ⇌ | H₂(g) + 2 OH⁻ | −0.83 |
+| Mn²⁺ + 2e⁻ | ⇌ | Mn(s) | −1.19 |
+| Al³⁺ + 3e⁻ | ⇌ | Al(s) | −1.66 |
+| Mg²⁺ + 2e⁻ | ⇌ | Mg(s) | −2.37 |
+| Na⁺ + e⁻ | ⇌ | Na(s) | −2.71 |
+| Ca²⁺ + 2e⁻ | ⇌ | Ca(s) | −2.87 |
+| Sr²⁺ + 2e⁻ | ⇌ | Sr(s) | −2.89 |
+| Ba²⁺ + 2e⁻ | ⇌ | Ba(s) | −2.91 |
+| K⁺ + e⁻ | ⇌ | K(s) | −2.93 |
+| Rb⁺ + e⁻ | ⇌ | Rb(s) | −2.98 |
+| Cs⁺ + e⁻ | ⇌ | Cs(s) | −3.03 |
+| Li⁺ + e⁻ | ⇌ | Li(s) | −3.04 |

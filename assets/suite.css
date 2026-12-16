@@ -696,6 +696,7 @@ body.learn-mode .jump-badge[aria-expanded="true"]{background:var(--accent-soft);
   padding:0.4rem 0.6rem;border:0;border-radius:8px;background:none;cursor:pointer;
 }
 .jump-item:hover,.jump-item:focus-visible{background:var(--accent-soft);outline:none;}
+.jump-item.is-main{font-weight:700;}
 .jump-item.is-current{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);font-weight:700;}
 .jump-item sub,.jump-item sup{line-height:0;}
 body.learn-mode .guide-stage-panel .hud-quiet{visibility:hidden;}

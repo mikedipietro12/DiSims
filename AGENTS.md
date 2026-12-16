@@ -81,6 +81,12 @@ with more specific build rules; those add to this file, they don't replace it.
   take their ink and panel colours from `assets/canvas-ink.js`; ink drawn on a light object (an ion's label, a mark on
   the glass) stays dark in both themes. Check a Guide with
   `assets/dev/guide-consistency-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
+- **Inside the stage: stack, don't split** (user, 2026-12-10). A Guide's stage reads top to bottom: the given (the
+  balanced equation, the problem) large and centred in the top strip, the picture in the middle across the full width,
+  then the question card, choices or working under it. Don't set the picture beside a column of cards or working (a
+  left / right split, `is-side`): that is no longer a default for any Guide. Short questions under a picture sit in one
+  row (`cols-2`, `cols-3`) so the picture keeps the room. Kinetics Guide 1 is the model; older Guides that still split
+  (the Acids and Bases Guides 3 and 4, the ICE tables) change when the teacher asks.
 - **Guides on narrow screens alternate text and simulation** (user, 2026-11-27). At 860 px and under (phones and
   tablet portrait) each section's text is followed by its stage, then the next section's text, instead of the stage
   sitting at the top while the text scrolls under or away from it. `assets/guide-inline.js` does this for every
@@ -147,7 +153,8 @@ with more specific build rules; those add to this file, they don't replace it.
 
 The folders mirror the site (user, 2026-11-25): one folder per course hub, one subfolder per unit, sims inside.
 
-- `ap-chemistry-12/` → `kinetics/` (hub + collision theory, Maxwell–Boltzmann, Beer's law, `rate-laws/`),
+- `ap-chemistry-12/` → `kinetics/` (hub + `guide-1.html`, `rate-laws/`, and `sandboxes.html`, which lists the three sandboxes:
+  collision theory, the KE distribution (`maxwell-boltzmann.html`) and Beer's law),
   `equilibrium/` (intro suite + `le-chatelier.html`), `solubility/`, `acids-bases/` (hub + `titration.html`).
 - `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
 - `other/` → sims outside a course (`bc-tides.html`).

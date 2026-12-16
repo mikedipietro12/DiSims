@@ -17,6 +17,8 @@
 //   ?t=eq      Intro to Equilibrium: a sign prediction and Reveal, after a refresh
 //   ?t=bond    Bonding: shape practice and the polarity sort, after a refresh
 //   ?t=gas     Gas Chemistry Guide: a guess-the-graph card and a Your turn pick and typed answer, after a refresh
+//   ?t=kin     Kinetics Guide 1: a prediction card (Measuring rates), a homogeneous / heterogeneous card, and two Show the answer lines
+//   ?t=ec      Electrochemistry Guide: two Show the answer lines (its teaching sections have no question cards)
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
 const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
 const out = s => { log.textContent += s + '\n'; };
@@ -92,6 +94,53 @@ const TESTS = {
     check(/is-right/.test(before[0].cls) && before.some(x => /st-pick/.test(x.cls) && /is-right/.test(x.cls)), 'Your turn: a typed answer and a pick are checked');
     go('p4-turn'); same(before, snap(), 'Your turn: after moving to another section and back');
     await open(url); go('p4-turn'); same(before, snap(), 'Your turn: after a refresh');
+  },
+
+  // Kinetics Guide 1: a prediction card (surface area), a phase card, and a practice answer opened two lines
+  async kin() {
+    const url = '/ap-chemistry-12/kinetics/guide-1.html';
+    await open(url, 1200);
+    const go = (id, t) => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); if (t) a.load(id, t); };
+    const stage = () => w.__ab.stage;
+    const cards = () => [...stage().querySelectorAll('.ab-card')].map(c => ({ cls: c.className, pressed: [...c.querySelectorAll('.ab-opt')].map(b => b.getAttribute('aria-pressed')) }));
+    go('p11-measure', 'mass');
+    const opt = stage().querySelector('.ab-card .ab-opt:nth-child(2)');
+    check(!!opt, 'Measuring rates: found the prediction card');
+    if (!opt) return;
+    opt.click();
+    const c0 = cards();
+    check(/is-(in)?correct/.test(c0[0].cls), 'Measuring rates: the card was answered');
+    go('p12-surface', 'phase');
+    stage().querySelectorAll('.ab-card')[1].querySelector('.ab-opt').click();
+    const p0 = cards();
+    go('p11-prac');
+    const show = () => stage().querySelector('.st-prac .st-show');
+    show().click(); show().click();
+    const lines = () => [...stage().querySelectorAll('.st-prac .st-work')].map(x => ({ hidden: x.hidden, html: x.innerHTML }));
+    const l0 = lines();
+    check(l0.some(x => !x.hidden), 'Practice: an answer is open');
+    go('p12-list'); go('p11-measure', 'mass'); same(c0, cards(), 'Measuring rates card: after moving to another section and back');
+    await open(url, 1200);
+    go('p11-measure', 'mass'); same(c0, cards(), 'Measuring rates card: after a refresh');
+    go('p12-surface', 'phase'); same(p0, cards(), 'Phase card: after a refresh');
+    go('p11-prac'); same(l0, lines(), 'Practice answer lines: after a refresh');
+  },
+
+  // Electrochemistry Guide: a practice answer opened two lines (no question cards on its teaching sections)
+  async ec() {
+    const url = '/ap-chemistry-12/electrochemistry/guide.html';
+    await open(url, 1200);
+    const go = id => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); };
+    const stage = () => w.__ab.stage;
+    go('p52-prac');
+    const show = () => stage().querySelector('.st-prac .st-show');
+    show().click(); show().click();
+    const lines = () => [...stage().querySelectorAll('.st-prac .st-work')].map(x => ({ hidden: x.hidden, html: x.innerHTML }));
+    const l0 = lines();
+    check(l0.some(x => !x.hidden), 'Practice: an answer is open');
+    go('p52-zoom'); go('p52-prac'); same(l0, lines(), 'Practice answer lines: after moving to another section and back');
+    await open(url, 1200);
+    go('p52-prac'); same(l0, lines(), 'Practice answer lines: after a refresh');
   },
 
   // Acids and Bases review: a prediction card, then the matching game

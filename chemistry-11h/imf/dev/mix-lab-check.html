@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Solubility lab zoomed scenes: check</title>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <!-- Builds every zoomed scene of the Sandbox's hidden solubility lab (assets/mix-lab.js), runs it for 10 s of
+       sim time and reports: build and step times, molecules that left the stage, overlaps, NaN, and which forces
+       are drawn. Run with .claude/scripts/run-page.sh chemistry-11h/imf/dev/mix-lab-check.html -->
+  <pre id="out"></pre>
+  <script src="../assets/molecules.js?v=5"></script>
+  <script src="../assets/imf-engine.js?v=20261204a"></script>
+  <script src="../assets/mix-lab.js?v=dev"></script>
+  <script>
+(function () {
+  var out = [];
+  var L = ImfMixLab;
+  Object.keys(L.SCENES).forEach(function (key) {
+    var t0 = performance.now();
+    var S = L._build(key, 7);
+    var tb = performance.now() - t0;
+    t0 = performance.now();
+    for (var i = 0; i < 600; i++) L._advance(S, 1 / 60);
+    var ts = (performance.now() - t0) / 600;
+    var bad = 0, out_ = 0, worst = 0;
+    S.mols.forEach(function (m) {
+      if (!isFinite(m.x) || !isFinite(m.y) || !isFinite(m.a)) bad++;
+      if (!m.pinned && (m.x < -60 || m.x > 860 || m.y < -60 || m.y > 510)) out_++;
+    });
+    for (var a = 0; a < S.mols.length; a++) for (var b = a + 1; b < S.mols.length; b++) {
+      var A = S.mols[a], B = S.mols[b];
+      if (A.pinned && B.pinned) continue;
+      for (var p = 0; p < A.g.atoms.length; p++) for (var q = 0; q < B.g.atoms.length; q++) {
+        var x = A.g.atoms[p], y = B.g.atoms[q];
+        if (!x.phys || !y.phys) continue;
+        var g = Math.hypot(A.wx[p] - B.wx[q], A.wy[p] - B.wy[q]) - x.pr - y.pr;
+        if (g < worst) worst = g;
+      }
+    }
+    var kinds = {};
+    S.bridges.forEach(function (b) { kinds[b.kind] = (kinds[b.kind] || 0) + 1; });
+    var counts = {};
+    S.mols.forEach(function (m) { counts[m.kind] = (counts[m.kind] || 0) + 1; });
+    var need = S.spec.tags.map(function (t) { return t[0]; }).filter(function (k) { return !kinds[k]; });
+    var ok = !bad && !out_ && worst > -12 && !need.length && ts < 8;
+    out.push((ok ? 'PASS ' : 'FAIL ') + key + ': build ' + tb.toFixed(0) + ' ms, step ' + ts.toFixed(2) + ' ms, ' +
+      JSON.stringify(counts) + ', released ' + S.released + ', off-stage ' + out_ + ', NaN ' + bad +
+      ', worst overlap ' + worst.toFixed(1) + ', bridges ' + JSON.stringify(kinds) + (need.length ? ', missing tag ' + need.join(',') : ''));
+  });
+  document.getElementById('out').textContent = out.join('\n');
+
+  /* The page itself: hitbox → section, tabs, zooming in and out, back to the Sandbox */
+  var f = document.createElement('iframe');
+  f.style.cssText = 'width:1280px;height:900px;border:0';
+  f.src = '../sandbox.html';
+  document.body.appendChild(f);
+  function say(ok, msg) { out.push((ok ? 'PASS ' : 'FAIL ') + msg); document.getElementById('out').textContent = out.join('\n'); }
+  f.onload = function () {
+    var w = f.contentWindow, d = w.document, $ = function (id) { return d.getElementById(id); };
+    var hit = $('mixHit'), r = hit.getBoundingClientRect();
+    say(r.left === 0 && r.bottom === w.innerHeight && getComputedStyle(hit).opacity === '0', 'hitbox: invisible, bottom-left corner (' + r.width + '×' + r.height + ')');
+    say($('mixLab').hidden, 'section starts hidden');
+    hit.click();
+    say(!$('mixLab').hidden && $('sandboxMain').hidden, 'click on the hitbox opens the section and hides the Sandbox');
+    say($('mixTabs').children.length === 6, 'six mixture tabs');
+    $('mixTabs').children[3].click();
+    var lab = w.__imfMixLab;
+    lab._seek(9);
+    setTimeout(function () {
+      var btns = $('mixSpots').querySelectorAll('button');
+      say(btns.length === 3, 'mixture 4 at 9 s offers three zoom spots (' + btns.length + ')');
+      btns[1] && btns[1].click();
+      setTimeout(function () {
+        say(!$('mixOut').hidden && /hydrogen bonds/i.test($('mixCaption').textContent), 'zoom in: caption names the forces, Zoom out shows');
+        $('mixOut').click();
+        setTimeout(function () {
+          say($('mixOut').hidden && /What we saw/.test($('mixCaption').textContent), 'zoom out: back to the beaker');
+          $('mixBack').click();
+          say($('mixLab').hidden && !$('sandboxMain').hidden && !hit.hidden, 'back to the Sandbox');
+        }, 1500);
+      }, 1500);
+    }, 600);
+  };
+})();
+  </script>
+</body>
+</html>

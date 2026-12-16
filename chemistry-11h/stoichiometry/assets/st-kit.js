@@ -32,7 +32,7 @@
       let n = 0, part = 0, grp = null;
       items.forEach(it => {
         if (it.lead) { n++; part = 0; grp = el('div', 'st-group'); grp.appendChild(el('p', 'st-lead', n + '. ' + it.lead)); list.appendChild(grp); return; }
-        grp.appendChild(item(it, null, '(' + 'abcdefgh'[part++] + ')'));
+        grp.appendChild(item(it, null, '(' + 'abcdefghijklmnopqrstuvwxyz'[part++] + ')'));
       });
       return list;
     }

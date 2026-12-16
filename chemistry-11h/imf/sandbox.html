@@ -17,7 +17,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../assets/suite.css?v=20261208a">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="assets/mix-lab.css?v=20261215a">
   <script src="../../assets/theme.js?v=1"></script>
   <!-- Google Analytics (G-R43GYK8H48): loads only on the live site, not on local copies -->
   <script>
@@ -39,7 +40,7 @@
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 </head>
 <body>
-  <div class="module-wrap">
+  <div class="module-wrap" id="sandboxMain">
     <div class="top-nav">
       <a href="index.html" class="back-link">← IMF hub</a>
       <div class="mod-meta">Room 2 · Sandbox</div>
@@ -56,7 +57,6 @@
     <div class="sandbox-layout">
       <div class="sandbox-lead">
         <h1 id="sandboxTitle">Sandbox</h1>
-        <p>Pick two molecules and bring them close. Watch the shaped electron clouds - force names stay off on purpose.</p>
       </div>
 
       <div class="controls-row">
@@ -77,6 +77,36 @@
     </div>
 
   </div>
+
+  <!-- Hidden section: the solubility lab, replayed. Opened by the invisible square in the bottom-left corner. -->
+  <button type="button" class="mix-hit" id="mixHit" tabindex="-1" aria-hidden="true"></button>
+  <div class="module-wrap mix-lab" id="mixLab" hidden>
+    <div class="top-nav">
+      <button type="button" class="back-link mix-back" id="mixBack">← Back to the Sandbox</button>
+      <div class="mod-meta">Sandbox · Solubility lab</div>
+    </div>
+
+    <div class="sandbox-layout">
+      <div class="sandbox-lead">
+        <h1>Solubility lab: the molecules behind it</h1>
+      </div>
+
+      <div class="mix-tabs" id="mixTabs" role="group" aria-label="Mixtures"></div>
+
+      <div class="stage-wrap">
+        <canvas id="mixStage" role="img" aria-label="A beaker from the solubility lab."></canvas>
+      </div>
+      <div class="mix-under">
+        <div class="btn-row" id="mixSpots"></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="mixOut" hidden>Zoom out</button>
+          <button type="button" class="btn" id="mixReplay">Replay</button>
+        </div>
+      </div>
+      <div class="mix-caption" id="mixCaption" aria-live="polite"></div>
+    </div>
+  </div>
+
   <script src="assets/molecules.js?v=5"></script>
   <script src="assets/pairs.js?v=6"></script>
   <script src="assets/imf-engine.js?v=20261204a"></script>
@@ -137,6 +167,112 @@
   selB.addEventListener('change', applyPair);
 
   applyPair();
+})();
+  </script>
+  <script src="assets/mix-lab.js?v=20261215b"></script>
+  <script src="assets/imf-dissolve.js?v=20261215a"></script>
+  <script>
+/* The hidden section. On the way in, the Sandbox shakes, sinks and dissolves like the salt (window.imfDissolve, in
+   assets/imf-dissolve.js), then calls done() to swap the pages. Dev: ?dissolve=seconds plays it and holds that frame.
+   Dev / teacher link: sandbox.html?lab=N (1–6) opens the section on that mixture; add &t=seconds to jump the beaker
+   ahead (&still holds it there), &zoom=<spot key> to zoom straight in, &settle=seconds to run the zoomed view first. */
+(function () {
+  var hit = document.getElementById('mixHit');
+  var main = document.getElementById('sandboxMain');
+  var box = document.getElementById('mixLab');
+  var tabs = document.getElementById('mixTabs');
+  var spotsEl = document.getElementById('mixSpots');
+  var outBtn = document.getElementById('mixOut');
+  var caption = document.getElementById('mixCaption');
+  var canvas = document.getElementById('mixStage');
+  var lab = null;
+
+  function render(info) {
+    var d = info.d;
+    Array.prototype.forEach.call(tabs.children, function (b, i) {
+      b.setAttribute('aria-pressed', i === info.demo ? 'true' : 'false');
+    });
+    outBtn.hidden = !info.zoom;
+    spotsEl.innerHTML = '';
+    if (info.zoom) {
+      var sp = d.spots.filter(function (s) { return s.key === info.zoom; })[0];
+      caption.innerHTML = '<h2>' + d.tab + ': ' + sp.label.toLowerCase() + '</h2>' + sp.text;
+      canvas.setAttribute('aria-label', 'Zoomed in on the molecules: ' + sp.label + '. ' + caption.textContent);
+    } else {
+      caption.innerHTML = '<h2>' + d.tab + '</h2>' + d.saw;
+      canvas.setAttribute('aria-label', 'A beaker: ' + d.tab + '. ' + caption.textContent);
+      var on = info.spots.filter(function (s) { return s.on; });
+      if (on.length) {
+        var lbl = document.createElement('span');
+        lbl.className = 'mix-zoom-label';
+        lbl.textContent = 'Zoom in:';
+        spotsEl.appendChild(lbl);
+      }
+      on.forEach(function (s) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn';
+        b.textContent = s.label;
+        b.addEventListener('click', function () { lab.zoomTo(s.key); });
+        spotsEl.appendChild(b);
+      });
+    }
+  }
+
+  function ensureLab() {
+    if (lab) return lab;
+    ImfMixLab.DEMOS.forEach(function (d, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn';
+      b.textContent = (i + 1) + '. ' + d.tab;
+      b.addEventListener('click', function () { lab.setDemo(i); });
+      tabs.appendChild(b);
+    });
+    lab = ImfMixLab.create({ canvas: canvas, onChange: render });
+    window.__imfMixLab = lab;
+    return lab;
+  }
+
+  function show(demo) {
+    main.hidden = true;
+    hit.hidden = true;
+    box.hidden = false;
+    window.scrollTo(0, 0);
+    if (window.__imfStage) window.__imfStage.stop();
+    ensureLab();
+    lab.setDemo(demo || 0);
+    lab.start();
+  }
+  function hide() {
+    lab.stop();
+    box.hidden = true;
+    main.hidden = false;
+    hit.hidden = false;
+    if (window.__imfStage) window.__imfStage.start();
+  }
+
+  hit.addEventListener('click', function () {
+    var go = typeof window.imfDissolve === 'function' ? window.imfDissolve : function (done) { done(); };
+    go(function () { show(0); });
+  });
+  document.getElementById('mixBack').addEventListener('click', hide);
+  document.getElementById('mixReplay').addEventListener('click', function () { lab.replay(); });
+  outBtn.addEventListener('click', function () { lab.zoomOut(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lab && !box.hidden) lab.zoomOut();
+  });
+
+  var q = new URLSearchParams(location.search);
+  if (q.has('lab')) {
+    show(Math.max(0, (parseInt(q.get('lab'), 10) || 1) - 1));
+    if (q.has('t')) lab._seek(parseFloat(q.get('t')));
+    if (q.has('still')) lab._freeze(true);
+    if (q.has('zoom')) {
+      lab.zoomTo(q.get('zoom'));
+      if (q.has('settle')) lab._settle(parseFloat(q.get('settle')));
+    }
+  }
 })();
   </script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>

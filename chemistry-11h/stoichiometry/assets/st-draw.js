@@ -78,12 +78,12 @@
   // beaker works in any sim), one white shine; a flat teal balance with a pale display.
   // A beaker: x, y = left edge and rim (top) of the glass; surf = y of the liquid surface (null: empty); liq = { col, a }.
   // o: { inside(): particles, clipped to the liquid · tick: px between graduation marks (default h / 8) · ticks: false for none ·
-  //      shadow: false }
+  //      shadow: false · spout: false for a plain round rim }
   function beaker(g, p, x, y, w, h, surf, liq, o) {
     o = o || {};
     const x1 = x + w, bot = y + h, cx = x + w / 2, ry = clamp(w * 0.055, 3, 10), r = Math.min(18, w * 0.13);
     const wall = w > 80 ? 3.5 : 2.5, bi = Math.max(4, Math.min(8, h * 0.035));   // the glass's thickness: walls, then a heavier base
-    const L = Math.max(2, w * 0.025), sp = Math.max(6, w * 0.06), lipW = Math.max(2.5, w * 0.028);   // lip overhang, spout, lip band
+    const L = Math.max(2, w * 0.025), sp = o.spout === false ? 0 : Math.max(6, w * 0.06), lipW = Math.max(2.5, w * 0.028);   // lip overhang, spout, lip band
     const faint = hexA(p.dark ? '#a9c6f2' : '#1d2433', p.dark ? 0.35 : 0.3);
     const glass = p.dark ? 'rgba(150,185,235,0.06)' : 'rgba(170,198,228,0.16)';
     // the rim: an ellipse round the mouth, a little wider than the walls, drawn out on the left into the pouring spout.

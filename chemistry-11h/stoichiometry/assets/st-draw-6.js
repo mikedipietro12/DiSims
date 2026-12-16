@@ -292,6 +292,8 @@
       eFly(g, p, ax + e.ux * R * 0.5 + perp[0] * o, ay + e.uy * R * 0.5 + perp[1] * o, ix + perp[0] * o, iy + perp[1] * o, 16 * (j ? 1 : -1), u);
     });
   }
+  // znOpt.spout: false draws the tank's beaker with no spout (the AP 12 Electrochemistry Guide, teacher 2026-12-14)
+  const ZN_OPT = { spout: true };
   function znTank(g, W, H, f, t) {
     const p = pal(); bg(g, W, H, p);
     if (!znSim.S || t < znSim.lastT - 1e-3 || (f < 0.5 && znSim.S.went)) znSim.S = znBuild(t);   // a new canvas, or back to the start
@@ -299,7 +301,7 @@
     znStep(S, f, dt);
     const box = S.box;
     const cuLeft = S.b.parts.filter(q => q.kind === 'Cu').length + S.ev.filter(e => e.k < 1.05).length;
-    beaker(g, p, ZN.bx, ZN.top, ZN.bw, ZN.bot - ZN.top, ZN.surf, { col: WATER(p), a: p.dark ? 0.32 : 0.28 }, { inside: () => {
+    beaker(g, p, ZN.bx, ZN.top, ZN.bw, ZN.bot - ZN.top, ZN.surf, { col: WATER(p), a: p.dark ? 0.32 : 0.28 }, { spout: ZN_OPT.spout, inside: () => {
       // the blue of the Cu²⁺, fading as it is used up
       g.fillStyle = hexA(CUSO4, (p.dark ? 0.3 : 0.24) * cuLeft / ZN.n); g.fillRect(ZN.bx, ZN.surf - 12, ZN.bw, ZN.bot - ZN.surf + 12);
       for (let i = 0; i < 24; i++) {   // the water: faint, drifting
@@ -369,8 +371,8 @@
   }
 
   // ---------- the half-reactions as particles ----------
-  // 'zn': 1 oxidation: a Zn atom loses two electrons and is left as Zn²⁺ · 2 reduction: a Cu²⁺ gains two electrons and
-  //       becomes a Cu atom · 3 the arrow: the electrons the Zn lost are the ones the Cu²⁺ gained
+  // 'zn': 1 oxidation: a Zn atom loses two electrons and is left as Zn²⁺ · 2 reduction: the same two electrons move on to
+  //       the Cu²⁺, which becomes a Cu atom
   // 'ag': 1 a Cu atom loses two electrons · 2 one Ag⁺ gains one of them · 3 a second Ag⁺ gains the other (× 2)
   function halves(g, W, H, key, f, t) {
     const p = pal(); bg(g, W, H, p);
@@ -378,32 +380,19 @@
     const lab = (s0, x, a, col) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; text(g, s0, x, y + 70, col || p.accent, 18, 700); g.restore(); };
     const e1 = ease(clamp(f, 0, 1)), e2 = ease(clamp(f - 1, 0, 1)), e3 = ease(clamp(f - 2, 0, 1));
     if (key === 'zn') {
-      const xz = 150, xc = 610, wl = 300, wr = 460;
+      const xz = 150, xc = 610, wl = 300;
       // the two halves, on their own sides of a faint divide
       g.save(); g.strokeStyle = hexA(p.dark ? '#cfd8f2' : '#1d2433', 0.18); g.setLineDash([6, 8]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2, 24); g.lineTo(W / 2, H - 18); g.stroke(); g.restore();
       const m1 = ease(seg(f, 0.45, 0.95)), m2 = ease(seg(f, 1.5, 1.95));
       metalAtom(g, p, 'Zn', xz, y + bob(0), lerp(R, ionR(s), m1), 1 - m1, 1 - m1 * 3); ion(g, p, 'Zn', xz, y + bob(0), s, m1);
       ion(g, p, 'Cu', xc, y + bob(1), s, 1 - m2); metalAtom(g, p, 'Cu', xc, y + bob(1), lerp(ionR(s), R, m2), m2, (m2 - 0.5) * 2);
-      // oxidation: the electrons leave the Zn atom and wait beside it
+      // oxidation: the electrons leave the Zn atom and wait beside it; reduction: the same two electrons go on and join the Cu²⁺
       [0, 1].forEach(j => {
-        const dy = j ? 9 : -9, u = ease(seg(f, 0.05 + j * 0.1, 0.55 + j * 0.1));
-        if (f < 2 && u > 0) { const q = arcPt(xz + 14, y + dy, wl, y + dy, j ? -12 : 12, u); electron(g, p, q[0], q[1] + bob(2 + j) * 0.5, 1); }
-        // reduction: two electrons come in and join the Cu²⁺
-        const v = ease(seg(f, 1.05 + j * 0.1, 1.5 + j * 0.1));
-        if (f > 1 && v < 1) { const q = arcPt(wr, y + dy, xc - 14, y + dy, j ? -12 : 12, v); electron(g, p, q[0], q[1], seg(f, 1, 1.12)); }
+        const dy = j ? 9 : -9, u = ease(seg(f, 0.05 + j * 0.1, 0.55 + j * 0.1)), v = ease(seg(f, 1.05 + j * 0.1, 1.5 + j * 0.1));
+        if (v <= 0) { if (u > 0) { const q = arcPt(xz + 14, y + dy, wl, y + dy, j ? -12 : 12, u); electron(g, p, q[0], q[1] + bob(2 + j) * 0.5, 1); } }
+        else if (v < 1) { const q = arcPt(wl, y + dy, xc - 14, y + dy, j ? -16 : 16, v); electron(g, p, q[0], q[1] + bob(2 + j) * 0.5 * (1 - v), 1); }
       });
-      if (f >= 2) [0, 1].forEach(j => electron(g, p, wl, y + (j ? 9 : -9) + bob(2 + j) * 0.5, 1));
-      text(g, '2e⁻', wl, y - 26, p.ink, 15, 700); g.save(); g.globalAlpha = seg(f, 1, 1.2); text(g, '2e⁻', wr, y - 26, p.ink, 15, 700); g.restore();
       lab('oxidation', xz + 70, seg(f, 0.5, 1), OXC(p)); lab('reduction', xc - 70, seg(f, 1.5, 2), REDC(p));
-      // the same electrons: an arrow from the ones lost to the ones gained
-      if (e3 > 0.01) {
-        g.save(); g.globalAlpha = e3; g.strokeStyle = ELINE(p); g.lineWidth = 3; g.lineCap = 'round';
-        g.beginPath(); for (let i = 0; i <= 30; i++) { const q = arcPt(wl, y - 40, wr, y - 40, 34, i / 30 * e3); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke();
-        const q1 = arcPt(wl, y - 40, wr, y - 40, 34, 0.96 * e3), q2 = arcPt(wl, y - 40, wr, y - 40, 34, e3), a = Math.atan2(q2[1] - q1[1], q2[0] - q1[0]);
-        g.fillStyle = ELINE(p); g.beginPath(); g.moveTo(q2[0] + Math.cos(a) * 4, q2[1] + Math.sin(a) * 4);
-        g.lineTo(q2[0] - Math.cos(a - 0.5) * 12, q2[1] - Math.sin(a - 0.5) * 12); g.lineTo(q2[0] - Math.cos(a + 0.5) * 12, q2[1] - Math.sin(a + 0.5) * 12); g.closePath(); g.fill();
-        g.restore();
-      }
       return;
     }
     // 'ag': one Cu atom, two Ag⁺
@@ -759,6 +748,6 @@
     tag(g, p, 'mine', 128, 128, 150, 152, 1, 'right');
   }
 
-  global.StDraw6 = { znBeaker, znTank, znState: () => znSim.S, compare, halves, silverTree, rankLab, plate, rankHit, rankResult, reacts,
+  global.StDraw6 = { znOpt: ZN_OPT, znBeaker, znTank, znState: () => znSim.S, compare, halves, silverTree, rankLab, plate, rankHit, rankResult, reacts,
     RK_METALS, RK_IONS, RK_NAME, ACTIVITY, rust, boat, mine, metalAtom, electron };
 })(window);

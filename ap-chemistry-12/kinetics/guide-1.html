@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kinetics Guide 1: Rates and Collision Theory | AP Chemistry 12</title>
+  <meta name="description" content="Guided lessons on reaction rates: measuring and graphing rates, average and instantaneous rates, rate stoichiometry, collision theory and the factors that change a rate, PE and KE diagrams, activation energy, reaction mechanisms and catalysts.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/ap-chemistry-12/kinetics/guide-1.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Kinetics Guide 1: Rates and Collision Theory | AP Chemistry 12">
+  <meta property="og:description" content="Guided lessons on reaction rates: measuring and graphing rates, average and instantaneous rates, rate stoichiometry, collision theory and the factors that change a rate, PE and KE diagrams, activation energy, reaction mechanisms and catalysts.">
+  <meta property="og:url" content="https://atomicsimulations.ca/ap-chemistry-12/kinetics/guide-1.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Kinetics Guide 1: Rates and Collision Theory | AP Chemistry 12", "url": "https://atomicsimulations.ca/ap-chemistry-12/kinetics/guide-1.html", "description": "Guided lessons on reaction rates: measuring and graphing rates, average and instantaneous rates, rate stoichiometry, collision theory and the factors that change a rate, PE and KE diagrams, activation energy, reaction mechanisms and catalysts.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 12", "about": "Chemistry"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=20261208a">
+  <link rel="stylesheet" href="../acids-bases/assets/ab.css?v=20261209a">
+  <link rel="stylesheet" href="../../chemistry-11h/stoichiometry/assets/st.css?v=27">
+  <link rel="stylesheet" href="assets/kin.css?v=4">
+  <script src="../../assets/theme.js"></script>
+  <!-- Google Analytics (G-R43GYK8H48): loads only on the live site, not on local copies -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    if (/(^|\.)atomicsimulations\.ca$/.test(location.hostname)) {
+      gtag('js', new Date());
+      gtag('config', 'G-R43GYK8H48');
+      (function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-R43GYK8H48';
+        document.head.appendChild(s);
+      })();
+    }
+  </script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide st-guide">
+    <div class="top-nav">
+      <a href="index.html" class="back-link">← Kinetics</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Unit 1 · Kinetics · Guide 1</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Rates and Collision Theory</h1>
+      <p>Some reactions are over in a flash, and some take years. In this guide, we will learn how to measure how fast a reaction goes, why particles must collide to react, what changes the rate, and why many reactions happen in a series of steps.</p>
+      <p class="guide-hero-note">Each Part is one lesson, with practice questions at the end. Answers stay until this tab is closed.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p11-brief"><span class="pp-title">Part 1.1: Reactions and Rates</span><span class="pp-teaser">What a rate is, rate stoichiometry, graphing reactions, average and instantaneous rates, and how we measure rates.</span></a>
+      <a href="#p12-brief"><span class="pp-title">Part 1.2: Collision Theory and Factors Affecting Rates</span><span class="pp-teaser">Six factors at the lab bench and as particles, then orientation and kinetic energy.</span></a>
+      <a href="#p13-brief"><span class="pp-title">Part 1.3: Energy Diagrams</span><span class="pp-teaser">Bond energy, ΔH, the KE distribution, activation energy, and reading a PE diagram.</span></a>
+      <a href="#p14-brief"><span class="pp-title">Part 1.4: Reaction Mechanisms</span><span class="pp-teaser">Steps that add up, intermediates, the rate-determining step, and catalysts.</span></a>
+      <a href="#p15-labs"><span class="pp-title">Part 1.5: Rate Labs</span><span class="pp-teaser">Rate labs from past years.</span></a>
+    </nav>
+
+    <!-- Each Part: Before we begin runs the full page width, then its sections with the stage beside them.
+         The one stage moves into the dock of the Part being read (ab-guide.js). -->
+    <!-- ================= Part 1.1 ================= -->
+    <section class="guide-part" id="part-1" aria-labelledby="p11-title">
+    <article class="guide-beat brief-beat" id="p11-brief" data-nav="Part 1.1: Before we begin" data-badge="Part 1.1: Before we begin">
+      <h2 id="p11-title">Part 1.1: Reactions and Rates</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will review the components of a reaction and how to “read” reactions.</li>
+            <li>We will independently assess our understanding of reaction “speeds”.</li>
+            <li>We will discuss our current understanding of “rates” and connect concepts of rates to specific chemistry applications.</li>
+            <li>We will discuss ways of measuring the rates of reaction.</li>
+            <li>We will discuss the importance of measuring rates of reactions.</li>
+            <li>We will use stoichiometry to communicate rates of a reaction.</li>
+            <li>We will cover rates and the stoichiometry of rates.</li>
+            <li>We will look at instantaneous vs. average rates.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and Predicting:</strong> We will make observations of real reactions and identify our own questions related to rates.</li>
+            <li><strong>Planning and Conducting:</strong> We will collaboratively plan, select, and use appropriate investigation methods to collect reliable rate data.</li>
+            <li><strong>Processing and Analyzing:</strong> We will construct, analyze, and interpret graphs, models, and diagrams.</li>
+            <li><strong>Processing and Analyzing:</strong> We will analyze cause-and-effect relationships in reactions, and how (theoretically and practically) to graph them.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p11-review" data-nav="Reviewing reactions" data-badge="Reviewing reactions">
+          <h2>Reviewing Reactions</h2>
+          <p>Last year, we learned how to write and balance chemical equations. This unit is about how fast reactions happen.</p>
+          <p>Talk with a partner about these four questions. We will share our answers as a class.</p>
+          <ol>
+            <li>What is a reaction? What are the different parts? Can you write one from memory?</li>
+            <li>What is an example of a “fast” reaction? What about a “slow” reaction?</li>
+            <li>What is a “rate”? What are some examples outside of chemistry?</li>
+            <li>How and why do we need to measure rates in chemistry? Can you think of a practical example?</li>
+          </ol>
+          <p><strong>Kinetics:</strong> the study of how fast reactions happen, and the steps they take.</p>
+          <p>Click the “Next step” button to bring in two examples: a sparkler and a rusting nail. They are the same reaction, iron reacting with oxygen, but one takes seconds and the other takes weeks. Keep clicking to light up each part of the equation.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-rate" data-nav="What is a rate?" data-badge="What is a rate?">
+          <h2>What Is a Rate?</h2>
+          <p><strong>Rate:</strong> how much something changes in a certain amount of time.</p>
+          <p><strong>Rate of reaction:</strong> the change in the amount of a reactant or product, divided by the time it took.<br>
+          rate = change in amount ÷ change in time</p>
+          <p>The amount can be a mass (g), a volume of gas (mL), moles (mol) or a concentration (mol/L). That means a rate can be in g/min, mL/s, mol/s or mol/L·s.</p>
+          <p>We change between rate units with unit analysis, the same way we did in stoichiometry.</p>
+          <p>In the simulation, click the “Next step” button to see some rates from everyday life. The four in the corners have a “per”, but they are not rates:</p>
+          <ul>
+            <li><strong>$/kg:</strong> the cost of each kilogram, not each unit of time.</li>
+            <li><strong>points/game:</strong> the points in each game, however long the game takes.</li>
+            <li><strong>people/km²:</strong> how many people live on each square kilometre of land.</li>
+            <li><strong>min/km:</strong> close to a rate. It has a time in it, but the time is on top. It is a speed flipped over.</li>
+          </ul>
+          <p>Then click the “Rate of a reaction” tab to work through the Mg example, and try the “Time from a rate” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-stoich" data-nav="Rates and stoichiometry" data-badge="Rates and stoichiometry">
+          <h2>Rates and Stoichiometry</h2>
+          <p>The coefficients in a balanced equation give the mole ratio. Reactants are used and products are made in that ratio, so their rates are in that same ratio.</p>
+          <p>For example: in 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O, water is made twice as fast as O<sub>2</sub> is used.</p>
+          <p><strong>Mole ratio:</strong> a conversion factor in our unit analysis, just like last year.</p>
+          <p>In the simulation, click the “Next step” button to work through each example.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-graph" data-nav="Graphing reactions" data-badge="Graphing reactions">
+          <h2>Graphing Reactions</h2>
+          <p>We can follow a reaction by measuring the amount of a reactant or product every so often, then graphing it against time.</p>
+          <p>In the simulation, click the “Next step” button to see [H<sub>2</sub>] measured every 100 s, then the line through the readings. Before the last step, answer these three questions in your notebook:</p>
+          <ol>
+            <li>Is this a graph of a reactant or a product? How do you know?</li>
+            <li>Write a balanced equation that has H<sub>2</sub> as a reactant or a product.</li>
+            <li>Graph the “other side” of your reaction.</li>
+          </ol>
+          <p>Then click the “Draw the other side” tab. Draw your curve on the blank graph, then click “Show the real curve”.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-inst" data-nav="Average vs instantaneous rate" data-badge="Average vs instantaneous rate">
+          <h2>Average vs Instantaneous Rate</h2>
+          <p><strong>Average rate:</strong> the rate over a stretch of time. On a graph, it is the slope of a straight line joining two readings.<br>
+          <strong>Instantaneous rate:</strong> the rate at one moment. On a graph, it is the slope of the tangent: a line that just touches the curve at that point.</p>
+          <p>On a graph of a reactant, both slopes are negative, because the reactant is being used up.</p>
+          <p>A reaction is fastest at the start, when there is the most reactant. As the reactants are used up, it slows down, so the tangent gets flatter.</p>
+          <p>In the simulation, hover over or tap any reading to see both rates. Click the “Next step” button to see the instantaneous rate at 100 s and at 400 s, then the average rate for the whole run.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-four" data-nav="Are these rate graphs?" data-badge="Are these rate graphs?">
+          <h2>Are These Rate Graphs?</h2>
+          <p>Here are four more sets of data from different experiments. Discuss with a partner:</p>
+          <ol>
+            <li>What is the same, or different, about these graphs and the ones before?</li>
+            <li>Which ones are rate graphs, or close to rate graphs?</li>
+            <li>Can we calculate an average rate from any of them?</li>
+          </ol>
+          <p>In the simulation, click any graph to make it larger. On the volume of H<sub>2</sub> graph, hover over or tap a reading to see its rates.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-measure" data-nav="Measuring rates" data-badge="Measuring rates">
+          <h2>Measuring Rates</h2>
+          <p>To measure a rate, we pick something that changes as the reaction goes, then measure it over time.</p>
+          <p><strong>What we can measure:</strong> mass, the volume or pressure of a gas, colour, pH, conductivity and temperature.</p>
+          <p>We have digital sensors for each of these in our lab. Each one takes a reading every few seconds, so the graph draws itself while the reaction goes.</p>
+          <p>In the simulation, pick a sensor. Predict whether its reading will go up or down, then click the “Start” button to run the reaction.</p>
+        </article>
+
+        <article class="guide-beat" id="p11-copper" data-nav="Measuring one reaction" data-badge="Measuring one reaction">
+          <h2>Measuring One Reaction Every Way</h2>
+          <p>Most reactions change more than one thing, so we can often measure the same rate in several ways.</p>
+          <p><strong>For example:</strong> a copper penny in concentrated nitric acid. The penny dissolves, the solution turns blue-green as Cu<sup>2+</sup> ions are made, brown NO<sub>2</sub> gas comes off, and the beaker gets warm.</p>
+          <p>In the simulation, pick a sensor. Predict whether its reading will go up or down, then click the “Start” button to run the reaction. Which sensors would not work for this reaction, and why?</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p11-prac" data-nav="Practice: rates" data-badge="Practice: rates">
+          <h2>Practice: Rates</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it one line at a time.</p>
+          <p><strong>Practice in Hebden:</strong> questions 1 to 9 and 17 to 19.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 1.2 ================= -->
+    <section class="guide-part part-start" id="part-2" aria-labelledby="p12-title">
+    <article class="guide-beat brief-beat" id="p12-brief" data-nav="Part 1.2: Before we begin" data-badge="Part 1.2: Before we begin">
+      <h2 id="p12-title">Part 1.2: Collision Theory and Factors Affecting Rates</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will consider different factors which could speed up or slow down a chemical reaction based on collision theory.</li>
+            <li>We will discuss the differences we may see in a homogeneous or heterogeneous mixture reaction.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and Predicting:</strong> We will make observations and identify our own questions about collision theory.</li>
+            <li><strong>Processing and Analyzing:</strong> We will analyze cause-and-effect relationships between different factors and rates.</li>
+            <li><strong>Applying and Innovating:</strong> We will implement multiple strategies to solve problems in relation to rates in real life.</li>
+            <li><strong>Communicating:</strong> We will formulate a mental or theoretical model to describe collision theory.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p12-list" data-nav="What could change a rate?" data-badge="What could change a rate?">
+          <h2>What Could Change a Rate?</h2>
+          <p>Some reactions are fast and some are slow. We can also make the same reaction go faster or slower.</p>
+          <p>Talk with a partner: what could we change to speed up a reaction?</p>
+          <p>In the simulation, click the “Next step” button to see the six factors we will look at. Click a factor to go to its section.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-surface" data-nav="Surface area" data-badge="Surface area">
+          <h2>Surface Area</h2>
+          <p><strong>Surface area:</strong> how much of a solid is on the outside, where other particles can hit it.</p>
+          <p>Only the particles on the surface of a solid can react. Breaking a solid into smaller pieces puts more of its particles on the surface, so the reaction goes faster.</p>
+          <p><strong>The state of the reactants</strong> also changes the rate. From fastest to slowest: (aq) &gt; (g) &gt; (l) &gt; (s).</p>
+          <ul>
+            <li><strong>(aq):</strong> the ions are already apart and spread through the water, so they meet often.</li>
+            <li><strong>(g):</strong> the particles move fast and mix easily, but they are far apart.</li>
+            <li><strong>(l):</strong> the particles are close together, but they move past one another slowly.</li>
+            <li><strong>(s):</strong> the particles are locked in place. Only the ones on the outside can be hit.</li>
+          </ul>
+          <p><strong>Homogeneous reaction:</strong> all the reactants are in the same phase (all gases, or all dissolved in one solution).<br>
+          <strong>Heterogeneous reaction:</strong> the reactants are in different phases (a solid and a solution, or a solid and a gas). They react only where they touch, so surface area only matters for a heterogeneous reaction.</p>
+          <p>In the simulation, a sea shell and the same mass of powder are both CaCO₃. Click “Start” and watch which fizzes faster. The bottom shows the same thing as particles. H₃O⁺ can only hit the CaCO₃ on the outside of the solid. When a hit reacts, that CaCO₃ leaves the solid and CO₂ floats up and out. The “Which state is fastest?” tab brings in the four states one at a time, fastest first. Then try the “Homogeneous or heterogeneous?” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-temp" data-nav="Temperature" data-badge="Temperature">
+          <h2>Temperature</h2>
+          <p><strong>Temperature:</strong> tells us how fast the particles are moving on average.</p>
+          <p>Hotter particles move faster, so they collide more often and they hit harder. More of the collisions have enough energy to react.</p>
+          <p>In the simulation, click “Start” and watch which tablet is used up first. The bottom shows the same thing as particles. When H₃O⁺ and HCO₃⁻ collide hard enough, they react: they become H₂O and a CO₂ that floats out.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-nature" data-nav="Nature of the reactants" data-badge="Nature of the reactants">
+          <h2>Nature of the Reactants</h2>
+          <p>Some substances react faster than others because of what they are.</p>
+          <p><strong>Reactive metals:</strong> Li, Na and K all react with water, faster going down the group. The outer electron is farther from the nucleus, so it is held less tightly and is lost more easily.<br>
+          <strong>Bonds to break:</strong> a reaction that only moves electrons between ions is fast. A reaction that must break many strong bonds is slow.</p>
+          <p>In the simulation, click “Start” and watch which metal reacts fastest. Then try the “Bonds to break” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-pressure" data-nav="Pressure" data-badge="Pressure">
+          <h2>Pressure</h2>
+          <p>For a gas, pressure and concentration go together. Pushing a gas into a smaller volume puts the same particles closer together, so they collide more often.</p>
+          <p>Pressure only changes the rate of a reaction that has gases in it.</p>
+          <p>In the simulation, click “Start” and watch the violet I₂ in both syringes. It fades as the I₂ is used up. The bottom shows the same gas as particles. When H₂ and I₂ collide hard enough, they react to make two HI.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-conc" data-nav="Concentration" data-badge="Concentration">
+          <h2>Concentration</h2>
+          <p><strong>Concentration:</strong> how many particles are dissolved in a given volume (mol/L).</p>
+          <p>A more concentrated solution has more particles in the same space, so there are more collisions each second.</p>
+          <p>In the simulation, click “Start” and watch which piece of Mg is used up first. The bottom shows the same thing as particles. When an H₃O⁺ hit on the Mg reacts, that Mg leaves the metal and H₂ floats up and out.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-cat" data-nav="Catalysts" data-badge="Catalysts">
+          <h2>Catalysts</h2>
+          <p><strong>Catalyst:</strong> a substance that speeds up a reaction without being used up.</p>
+          <p>For example: MnO<sub>2</sub> speeds up the breakdown of hydrogen peroxide, 2 H<sub>2</sub>O<sub>2</sub> → 2 H<sub>2</sub>O + O<sub>2</sub>. A glowing splint relights in the oxygen.</p>
+          <p>We will see how a catalyst works in Part 1.4.</p>
+          <p>In the simulation, click “Start” and watch which gives off O<sub>2</sub> faster. The bottom shows the same thing as particles. H<sub>2</sub>O<sub>2</sub> that hits the MnO<sub>2</sub> breaks down to H<sub>2</sub>O, and O<sub>2</sub> floats out. The MnO<sub>2</sub> is left as it was.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-collide" data-nav="Collision theory" data-badge="Collision theory">
+          <h2>Collision Theory</h2>
+          <p><strong>Collision theory:</strong> particles must collide to react. Anything that makes collisions happen more often speeds up a reaction.</p>
+          <p>But not every collision works.<br>
+          <strong>Effective collision:</strong> a collision that makes products.</p>
+          <p>For a collision to be effective, the particles must hit:</p>
+          <ol>
+            <li>with the correct orientation, and</li>
+            <li>with enough kinetic energy.</li>
+          </ol>
+          <p>In the simulation, click the “Start” button. A yellow flash marks an effective collision: H<sub>2</sub> and I<sub>2</sub> make two HI.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-orient" data-nav="Correct orientation" data-badge="Correct orientation">
+          <h2>Correct Orientation</h2>
+          <p>The particles must hit with the right parts touching.</p>
+          <p>For example: for H<sub>2</sub> + I<sub>2</sub> → 2 HI, the two molecules must meet side on, so each H atom can bond to an I atom. If they meet end on, they bounce apart.</p>
+          <p>In the simulation, three different reactions collide at the same moment and pause as they touch. On “Lined up” the right atoms touch and every pair reacts. On “Not lined up” the same pairs meet the wrong way round (the atoms that touch are circled) and bounce apart.</p>
+        </article>
+
+        <article class="guide-beat" id="p12-energy" data-nav="Enough kinetic energy" data-badge="Enough kinetic energy">
+          <h2>Enough Kinetic Energy</h2>
+          <p>The particles must also hit hard enough to break their old bonds.</p>
+          <p><strong>Activation energy (E<sub>a</sub>):</strong> the minimum energy a collision needs to be effective.</p>
+          <p>Raising the temperature gives more collisions and harder collisions. Only part of the speed-up comes from more collisions: most of it comes from more collisions having at least E<sub>a</sub>.</p>
+          <p>In the simulation, compare the first two tabs. The bar shows the energy of the collision against E<sub>a</sub>. Then try the “Heated” tab. To try other conditions, open the <a href="collision-theory.html">Collision Theory Sandbox</a>.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p12-prac" data-nav="Practice: collision theory" data-badge="Practice: collision theory">
+          <h2>Practice: Collision Theory</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it.</p>
+          <p><strong>Practice in Hebden:</strong> questions 10 to 16 and 20 to 22.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 1.3 ================= -->
+    <section class="guide-part part-start" id="part-3" aria-labelledby="p13-title">
+    <article class="guide-beat brief-beat" id="p13-brief" data-nav="Part 1.3: Before we begin" data-badge="Part 1.3: Before we begin">
+      <h2 id="p13-title">Part 1.3: Energy Diagrams</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will review the components of a potential energy diagram and “collision theory”.</li>
+            <li>We will learn about kinetic energy diagrams and look at the relationship between KE and PE diagrams.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and Analyzing:</strong> We will construct, analyze, and interpret graphs and models based on PE and KE.</li>
+            <li><strong>Evaluating:</strong> We will evaluate the validity and limitations of PE and KE diagrams.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p13-pe" data-nav="Potential energy and bonds" data-badge="Potential energy and bonds">
+          <h2>Potential Energy and Bonds</h2>
+          <p><strong>Kinetic energy (KE):</strong> the energy of moving particles.<br>
+          <strong>Potential energy (PE):</strong> stored energy, in bonds and in the attractions between particles.</p>
+          <p><strong>Bond energy:</strong> the energy needed to break a bond. The same amount is released when that bond forms.</p>
+          <p>For example: H<sub>2</sub> + 436 kJ → 2 H, and 2 H → H<sub>2</sub> + 436 kJ.</p>
+          <p>In the simulation, click the “Next step” button to bring two H atoms together, then pull them apart.</p>
+        </article>
+
+        <article class="guide-beat" id="p13-dh" data-nav="Enthalpy and ΔH" data-badge="Enthalpy and ΔH">
+          <h2>Enthalpy and ΔH</h2>
+          <p><strong>Enthalpy (H):</strong> the total potential energy of a substance.<br>
+          <strong>ΔH:</strong> the change in enthalpy, ΔH = H<sub>products</sub> − H<sub>reactants</sub>.</p>
+          <p><strong>Exothermic:</strong> heat is released, so ΔH is negative. The heat term is on the right of the equation, and the surroundings get warmer.<br>
+          <strong>Endothermic:</strong> heat is taken in, so ΔH is positive. The heat term is on the left, and the surroundings get cooler.</p>
+          <p>In the simulation, click the “Next step” button, then try the “Endothermic” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p13-ke" data-nav="The KE distribution" data-badge="The KE distribution">
+          <h2>The KE Distribution</h2>
+          <p>The particles in a sample do not all move at the same speed. A KE distribution shows how many particles have each amount of kinetic energy.</p>
+          <p><strong>Higher temperature:</strong> the curve moves right and flattens, so more particles have at least E<sub>a</sub>.</p>
+          <p>Only the particles past the E<sub>a</sub> line can react when they collide. That is why a small rise in temperature can make a big difference to the rate.</p>
+          <p>Our curve is stretched so we can see the tail. In real life, only about 3 in a billion particles have at least this E<sub>a</sub> at 25 °C.</p>
+          <p>In the simulation, move the temperature slider from 25 °C to 35 °C.</p>
+        </article>
+
+        <article class="guide-beat" id="p13-ea" data-nav="Activation energy" data-badge="Activation energy">
+          <h2>Activation Energy and the Activated Complex</h2>
+          <p>As two particles come together, they slow down: their kinetic energy turns into potential energy as their electrons repel. KE + PE stays the same.</p>
+          <p><strong>Activated complex:</strong> the unstable arrangement of atoms at the top of the PE hill, partway between the reactants and the products.</p>
+          <p><strong>Not enough KE:</strong> the particles stop before the top and bounce apart.<br>
+          <strong>Enough KE:</strong> they reach the activated complex and go on to make products.</p>
+          <p>In the simulation, compare the three tabs.</p>
+        </article>
+
+        <article class="guide-beat" id="p13-side" data-nav="The KE curve beside the PE diagram" data-badge="The KE curve beside the PE diagram">
+          <h2>The KE Curve beside the PE Diagram</h2>
+          <p>We can turn the KE curve on its side and put it beside the PE diagram, so both share one energy axis. The E<sub>a</sub> line runs across both.</p>
+          <p>Heating moves the KE curve, but not the hill. More particles have enough energy to get over it.</p>
+          <p>In the simulation, click the “Next step” button to heat from 25 °C to 35 °C.</p>
+        </article>
+
+        <article class="guide-beat" id="p13-read" data-nav="Reading a PE diagram" data-badge="Reading a PE diagram">
+          <h2>Reading a PE Diagram</h2>
+          <p><strong>E<sub>a</sub>(forward):</strong> from the reactants up to the activated complex.<br>
+          <strong>E<sub>a</sub>(reverse):</strong> from the products up to the activated complex.<br>
+          <strong>ΔH:</strong> the products minus the reactants.</p>
+          <p>In the simulation, answer the three questions, then click the “Next step” button to check.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p13-prac" data-nav="Practice: energy diagrams" data-badge="Practice: energy diagrams">
+          <h2>Practice: Energy Diagrams</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it.</p>
+          <p><strong>Practice in Hebden:</strong> questions 23 to 45.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 1.4 ================= -->
+    <section class="guide-part part-start" id="part-4" aria-labelledby="p14-title">
+    <article class="guide-beat brief-beat" id="p14-brief" data-nav="Part 1.4: Before we begin" data-badge="Part 1.4: Before we begin">
+      <h2 id="p14-title">Part 1.4: Reaction Mechanisms</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will see how chemical reactions may be broken into multi-step processes.</li>
+            <li>We will learn the definition of an intermediate and a catalyst, and apply these definitions to PE and KE diagrams.</li>
+            <li>We will practice putting together reaction mechanisms to understand how these may apply to real world examples.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and Analyzing:</strong> We will seek and analyze patterns, including relationships between variables in multiple-step reactions.</li>
+            <li><strong>Evaluating:</strong> We will consider the changes in knowledge over time as tools and technologies have developed with regards to catalyzed reactions.</li>
+            <li><strong>Applying and Innovating:</strong> We will consider the roles of scientists in innovating our chemical processes.</li>
+            <li><strong>Applying and Innovating:</strong> We will consider the social, ethical, and environmental implications of catalyzed reactions.</li>
+            <li><strong>Communicating:</strong> We will communicate our scientific ideas and perhaps suggest a course of action.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p14-why" data-nav="Why steps?" data-badge="Why steps?">
+          <h2>Why Do Reactions Happen in Steps?</h2>
+          <p>A collision of three particles at the same moment is about 1000 times less likely than a collision of two. Four at once almost never happens.</p>
+          <p>That means a reaction with many reactant particles cannot happen in one collision. It happens in a series of steps, each one a collision of one or two particles.</p>
+          <p>In the simulation, predict, then click the “Start” button to count the two-particle and three-particle collisions.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-add" data-nav="Steps add up" data-badge="Steps add up">
+          <h2>Steps Add Up</h2>
+          <p>Look at the overall reaction 4 HBr + O<sub>2</sub> → 2 H<sub>2</sub>O + 2 Br<sub>2</sub>. To happen in one step, 5 molecules would have to collide at the same moment and rearrange their atoms. That is impossible, so the reaction has to happen in a series of steps.</p>
+          <p><strong>Reaction mechanism:</strong> the series of steps a reaction goes through.<br>
+          <strong>Elementary process:</strong> one step in a mechanism.</p>
+          <p>When we add the steps together, anything that shows up on both sides cancels, and we are left with the overall reaction.</p>
+          <p>In the simulation, click the “Next step” button to bring the 5 molecules together, then to watch each step as a collision of 2 molecules, then to add the steps and cancel.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-inter" data-nav="Intermediates" data-badge="Intermediates">
+          <h2>Intermediates</h2>
+          <p><strong>Intermediate:</strong> a species that is made in one step, then used up in a later step. It starts as a product, then ends as a reactant.</p>
+          <p>An intermediate does not show up in the overall reaction, and only a small amount of it is there at any time.</p>
+          <p>In the simulation, click the “Next step” button to mark the two intermediates.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-rds" data-nav="The rate-determining step" data-badge="The rate-determining step">
+          <h2>The Rate-Determining Step</h2>
+          <p><strong>Rate-determining step:</strong> the slowest step in a mechanism. The overall reaction can go no faster than this step.</p>
+          <p>Speeding up a fast step does not change the overall rate. Speeding up the slow step does.</p>
+          <p>In the simulation, each step lets particles through at its own speed. Compare the three tabs.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-complex" data-nav="The activated complex of a step" data-badge="The activated complex of a step">
+          <h2>The Activated Complex of a Step</h2>
+          <p>Each step has its own activated complex. Its formula has every atom of that step’s reactants.</p>
+          <p>For example: in HBr + O<sub>2</sub> → HOOBr, the activated complex is HO<sub>2</sub>Br.</p>
+          <p>In the simulation, watch the atoms of each step bunch together into the activated complex, then move apart into the products. Click the “Next step” button to go to the next step, then try the question to see step 3.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-pe" data-nav="PE diagram of a mechanism" data-badge="PE diagram of a mechanism">
+          <h2>The PE Diagram of a Mechanism</h2>
+          <p>Each step has its own hump on the PE diagram, and the intermediates sit in the dips between them.</p>
+          <p><strong>E<sub>a</sub> of a step:</strong> from that step’s reactants up to its activated complex.</p>
+          <p>The step with the largest E<sub>a</sub> is the slowest: the rate-determining step.</p>
+          <p>In the simulation, click the “Next step” button to look at each step.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-cat" data-nav="Catalysts lower Ea" data-badge="Catalysts lower Ea">
+          <h2>Catalysts Lower E<sub>a</sub></h2>
+          <p>A catalyst gives the reaction a different mechanism, with a lower activation energy.</p>
+          <p>More particles have at least the lower E<sub>a</sub>, so more collisions are effective. The forward and reverse reactions both speed up.</p>
+          <p>ΔH does not change: the reactants and products are the same.</p>
+          <p>In the simulation, click the “Next step” button, then try the “KE curve” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-catmech" data-nav="A catalyst in a mechanism" data-badge="A catalyst in a mechanism">
+          <h2>A Catalyst in a Mechanism</h2>
+          <p><strong>Catalyst:</strong> used in an early step, then made again in a later step. It starts as a reactant, then ends as a product.<br>
+          <strong>Intermediate:</strong> made first, then used.</p>
+          <p>Neither one shows up in the overall reaction.</p>
+          <p>For example: OCl<sup>−</sup> + I<sup>−</sup> → OI<sup>−</sup> + Cl<sup>−</sup> happens in three steps, with water as the catalyst.</p>
+          <p>In the simulation, click the “Next step” button to add the steps and find the catalyst and the intermediates.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-real" data-nav="Catalysts in real life" data-badge="Catalysts in real life">
+          <h2>Catalysts in Real Life</h2>
+          <p><strong>The ozone layer:</strong> Cl atoms from CFCs catalyze the breakdown of ozone. One Cl atom can break down thousands of O<sub>3</sub> molecules.<br>
+          <strong>Catalytic converters:</strong> Pt, Pd and Rh in a car’s exhaust system help turn CO and NO into CO<sub>2</sub> and N<sub>2</sub>.<br>
+          <strong>Enzymes:</strong> the catalysts in living things. For example: maltase breaks maltose down into glucose.<br>
+          <strong>Sulfuric acid:</strong> V<sub>2</sub>O<sub>5</sub> catalyzes 2 SO<sub>2</sub> + O<sub>2</sub> → 2 SO<sub>3</sub>, a step in making H<sub>2</sub>SO<sub>4</sub>.<br>
+          <strong>Acid catalysis:</strong> H<sup>+</sup> is used in an early step, then made again later.</p>
+          <p>In the simulation, try each tab. For each mechanism, click the “Next step” button to find the catalyst.</p>
+        </article>
+
+        <article class="guide-beat" id="p14-turn" data-nav="Your turn: the missing step" data-badge="Your turn: the missing step">
+          <h2>Your Turn: The Missing Step</h2>
+          <p>2 I<sup>−</sup> + H<sub>2</sub>O<sub>2</sub> + 2 H<sup>+</sup> → I<sub>2</sub> + 2 H<sub>2</sub>O happens in three steps. Steps 1 and 3 are given.</p>
+          <p>In your notebook, work out step 2. It must use what step 1 makes, and make what the overall reaction needs. Then find the intermediates.</p>
+          <p>In the simulation, click the “Next step” button to check.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p14-prac" data-nav="Practice: mechanisms" data-badge="Practice: mechanisms">
+          <h2>Practice: Mechanisms</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it.</p>
+          <p><strong>Practice in Hebden:</strong> questions 46 to 63.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 1.5 ================= -->
+    <section class="guide-part part-start" id="part-5" aria-labelledby="p15-title">
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat guide-beat-end" id="p15-labs" data-nav="Part 1.5: Rate labs" data-badge="Part 1.5: Rate labs">
+          <h2 id="p15-title">Part 1.5: Rate Labs</h2>
+          <p>Now we start our own rate labs. Looking at labs from past years helps us see what a strong lab looks like.</p>
+          <p>Open a folder to read the rate labs from that year.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=2"></script>
+  <script src="../acids-bases/assets/ab-chem.js?v=4"></script>
+  <script src="../acids-bases/assets/ab-draw.js?v=20261203a"></script>
+  <script src="../acids-bases/assets/ab-ui.js?v=20261207a"></script>
+  <script src="../solubility/assets/sol-ui.js?v=26"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-chem.js?v=2"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-kit.js?v=7"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-draw.js?v=13"></script>
+  <script src="assets/kin-chem.js?v=1"></script>
+  <script src="assets/kin-lab.js?v=1"></script>
+  <script src="assets/kin-draw.js?v=2"></script>
+  <script src="assets/kin-draw-2.js?v=5"></script>
+  <script src="assets/kin-guide.js?v=14"></script>
+  <script src="../acids-bases/assets/ab-guide.js?v=20261209a"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

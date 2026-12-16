@@ -1,0 +1,43 @@
+/* IMF Sandbox, hidden section: the solubility lab, replayed (assets/mix-lab.js). */
+
+/* The way in: an invisible square in the bottom-left corner of the Sandbox. No icon, no hint, no cursor change,
+   not in the tab order: only people who know it's there find it. */
+.mix-hit{
+  position:fixed;left:0;bottom:0;z-index:40;
+  width:56px;height:56px;padding:0;margin:0;
+  border:0;background:transparent;opacity:0;cursor:default;
+}
+
+.mix-lab .sandbox-lead h1{margin:0.2rem 0 0.5rem;}
+.mix-back{
+  font:inherit;background:none;border:0;padding:0;cursor:pointer;
+}
+.mix-tabs{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.mix-tabs .btn{font-size:0.86rem;padding:0.5rem 0.8rem;}
+
+.mix-lab .stage-wrap canvas{
+  height:auto;
+  aspect-ratio:16 / 9;
+  max-height:74vh;
+  cursor:default;
+}
+.mix-under{
+  display:flex;flex-wrap:wrap;gap:0.6rem 1rem;
+  align-items:center;justify-content:space-between;
+}
+.mix-zoom-label{
+  font-family:var(--font-body);
+  font-size:0.85rem;font-weight:600;color:var(--dim);
+}
+.mix-caption{
+  font-family:var(--font-body);
+  max-width:72ch;
+  min-height:5.5rem;
+}
+.mix-caption h2{
+  font-family:var(--font-display);
+  font-size:1.1rem;
+  margin:0 0 0.4rem;
+}
+.mix-caption p{margin:0 0 0.55rem;line-height:1.55;color:var(--ink-soft);}
+.mix-caption b{color:var(--ink);}

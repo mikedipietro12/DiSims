@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electrochemistry Guide: Redox, Cells and Electrolysis | AP Chemistry 12</title>
+  <!-- In development: not linked from a hub, not in sitemap.xml, no Analytics. Going live adds the head tags
+       (canonical, Open Graph, JSON-LD, Analytics) copied from ../kinetics/guide-1.html, a hub card and a sitemap entry. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Guided lessons on electrochemistry: the table of standard reduction potentials, predicting redox reactions, electrochemical cells, E°cell, the hydrogen half-cell, electrolysis and electroplating.">
+  <meta name="author" content="M DiPietro">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="../equilibrium/assets/ice.css?v=20261208a">
+  <link rel="stylesheet" href="../acids-bases/assets/ab.css?v=20261209a">
+  <link rel="stylesheet" href="../../chemistry-11h/stoichiometry/assets/st.css?v=27">
+  <link rel="stylesheet" href="assets/ec.css?v=4">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide st-guide">
+    <div class="top-nav">
+      <a href="../index.html" class="back-link">← AP Chemistry 12</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Unit 5 · Electrochemistry</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Electrochemistry</h1>
+      <p>Every battery we use runs on a redox reaction. In this guide, we will use the table of standard reduction potentials to predict which reactions happen, build cells that turn a redox reaction into electricity, then use electricity to force reactions that would not happen on their own.</p>
+      <p class="guide-hero-note">Each Part is one lesson, with practice questions at the end. Answers stay until this tab is closed.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#p51-brief"><span class="pp-title">Part 5.1: Rediscovering the Redox Table</span><span class="pp-teaser">Redox, oxidation numbers, the table of standard reduction potentials, and predicting reactions.</span></a>
+      <a href="#p52-brief"><span class="pp-title">Part 5.2: Electrochemical Cells</span><span class="pp-teaser">The parts of a cell, inside each beaker, the hydrogen half-cell, E°cell, building our own cells, and which reaction goes first.</span></a>
+      <a href="#p53-brief"><span class="pp-title">Part 5.3: Electrolytic Cells</span><span class="pp-teaser">Electrolysis of molten salts and solutions, the chloride exception, and electroplating.</span></a>
+    </nav>
+
+    <!-- Each Part: Before we begin runs the full page width, then its sections with the stage beside them.
+         The one stage moves into the dock of the Part being read (ab-guide.js). -->
+    <!-- ================= Part 5.1 ================= -->
+    <section class="guide-part" id="part-1" aria-labelledby="p51-title">
+    <article class="guide-beat brief-beat" id="p51-brief" data-nav="Part 5.1: Before we begin" data-badge="Part 5.1: Before we begin">
+      <h2 id="p51-title">Part 5.1: Rediscovering the Redox Table</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will review how we use the redox table to predict spontaneous vs. non-spontaneous reactions.</li>
+            <li>We will review how we write half-reactions, balance half-reactions, and predict whether reactions will occur.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and Predicting:</strong> We will rediscover our curiosities about spontaneous and non-spontaneous reactions as they relate to small reactions.</li>
+            <li><strong>Questioning and Predicting:</strong> We will make observations of redox reactions to understand what we see when these types of reactions occur.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p51-copper" data-nav="Why doesn’t copper dissolve in HCl?" data-badge="Why doesn’t copper dissolve in HCl?">
+          <h2>Why Doesn’t Copper Dissolve in HCl?</h2>
+          <p>Acids dissolve metals. Or do they? Copper sits in hydrochloric acid for days and nothing happens, but it dissolves quickly in nitric acid.</p>
+          <p>Both acids have H<sup>+</sup> in them. So what is different?</p>
+          <p>Before we start: which acid will dissolve the copper? In the simulation, click the “Start” button and watch both beakers. We will come back to this question once we have the redox table.</p>
+        </article>
+
+        <article class="guide-beat" id="p51-redox" data-nav="Redox: a quick review" data-badge="Redox: a quick review">
+          <h2>Redox: A Quick Review</h2>
+          <p>Last year, we learned that a redox reaction is a reaction where electrons move from one particle to another.</p>
+          <p><strong>Oxidation:</strong> a loss of electrons.<br>
+          <strong>Reduction:</strong> a gain of electrons.<br>
+          <strong>Half-reaction:</strong> one half of a redox reaction: the oxidation, or the reduction, with its electrons written in.</p>
+          <p><strong>Oxidizing agent:</strong> the species that is reduced. It causes something else to be oxidized.<br>
+          <strong>Reducing agent:</strong> the species that is oxidized.</p>
+          <p>In the simulation, click the “Next step” button to see the electrons move, then try each tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p51-onum" data-nav="Oxidation numbers" data-badge="Oxidation numbers">
+          <h2>Oxidation Numbers</h2>
+          <p><strong>Oxidation number:</strong> the charge an atom would have if all of its bonds were ionic. It lets us follow the electrons in molecules and polyatomic ions.</p>
+          <p>An atom whose oxidation number goes up is oxidized. An atom whose oxidation number goes down is reduced.</p>
+          <p>In the simulation, click the “Next step” button to go through the rules, then try each tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p51-table" data-nav="From a spot plate to a table" data-badge="From a spot plate to a table">
+          <h2>From a Spot Plate to a Table</h2>
+          <p>Last year, we put metals in solutions of metal ions on a spot plate and ranked them by which ones reacted.</p>
+          <p>The table of standard reduction potentials is the same ranking, done for many more half-reactions. It is in our Data Booklet.</p>
+          <p><strong>Every half-reaction is written as a reduction.</strong> Read left to right, it is a reduction. Read right to left, it is an oxidation.<br>
+          <strong>Left side:</strong> oxidizing agents. The strongest is at the top.<br>
+          <strong>Right side:</strong> reducing agents. The strongest is at the bottom.<br>
+          <strong>E°:</strong> the standard reduction potential, in volts. We will use it in Part 5.2.</p>
+          <p>Some species, such as Fe<sup>2+</sup> and Sn<sup>2+</sup>, are on both sides. They can be oxidized or reduced.</p>
+          <p>In the simulation, look at our spot plate results, then click the “The table” tab and the “Next step” button to see our ranking grow into the table.</p>
+        </article>
+
+        <article class="guide-beat" id="p51-react" data-nav="Will it react?" data-badge="Will it react?">
+          <h2>Will It React?</h2>
+          <p>To predict a redox reaction, we find the reduction (on the left side) and the oxidation (on the right side).</p>
+          <p><strong>Spontaneous:</strong> the reaction happens on its own. This is when the oxidizing agent is <strong>above</strong> the reducing agent on the table.<br>
+          <strong>Not spontaneous:</strong> the oxidizing agent is below the reducing agent. No reaction.</p>
+          <p>Two oxidizing agents (or two reducing agents) can’t react with each other: one of them has to give up electrons.</p>
+          <p>In the simulation, pick two species to mix. Before looking at the table, predict whether they will react.</p>
+        </article>
+
+        <article class="guide-beat" id="p51-back" data-nav="Back to copper and acid" data-badge="Back to copper and acid">
+          <h2>Back to Copper and Acid</h2>
+          <p>Now we can answer our first question.</p>
+          <p><strong>In HCl:</strong> the only oxidizing agent is H<sup>+</sup>, and it is below Cu on the table. No reaction.<br>
+          <strong>In HNO<sub>3</sub>:</strong> NO<sub>3</sub><sup>−</sup> with H<sup>+</sup> is above Cu on the table. Copper is oxidized, and the NO<sub>3</sub><sup>−</sup> is reduced to NO gas, which turns brown in the air.</p>
+          <p>That means it is the nitrate, not the H<sup>+</sup>, that dissolves the copper.</p>
+          <p>In the simulation, compare the two tabs.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p51-prac" data-nav="Practice: the redox table" data-badge="Practice: the redox table">
+          <h2>Practice: The Redox Table</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it one line at a time.</p>
+          <p><strong>Practice in Hebden:</strong> questions 1 to 13.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.2 ================= -->
+    <section class="guide-part" id="part-2" aria-labelledby="p52-title">
+    <article class="guide-beat brief-beat" id="p52-brief" data-nav="Part 5.2: Before we begin" data-badge="Part 5.2: Before we begin">
+      <h2 id="p52-title">Part 5.2: Electrochemical Cells</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will explain the relationship between the physical components of an electrochemical cell and the overall operational principles of the cell.</li>
+            <li>We will look at how each component of an electrochemical cell (electrodes, solutions in the half-cells, salt bridge, voltage / current measuring device) plays a specific role in the overall functioning of the cell.</li>
+            <li>We will look at how the operational characteristics of the cell (galvanic vs. electrolytic, direction of electron flow, reactions occurring in each half-cell, change in electrode mass, evolution of a gas at an electrode, ion flow through the salt bridge) can be described at both the macroscopic and particulate levels.</li>
+            <li>We will use our understanding of ΔG and K to see how galvanic (sometimes called voltaic) cells involve a thermodynamically favoured reaction, whereas electrolytic cells involve a thermodynamically unfavoured reaction.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and Predicting:</strong> We will formulate hypotheses and predict multiple outcomes as they pertain to the parts of an electrochemical cell.</li>
+            <li><strong>Planning and Conducting:</strong> We will collectively plan, select, and use appropriate investigation methods to learn about the inner workings of an electrochemical cell.</li>
+            <li><strong>Processing and Analyzing:</strong> We will construct, analyze and interpret models and diagrams of electrochemical cells.</li>
+            <li><strong>Processing and Analyzing:</strong> We will use our previous knowledge of scientific concepts to draw conclusions that are consistent with evidence in changing electrochemical cells.</li>
+            <li><strong>Applying and Innovating:</strong> We will implement multiple strategies to solve problems in real-life applications.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p52-split" data-nav="From one beaker to two" data-badge="From one beaker to two">
+          <h2>From One Beaker to Two</h2>
+          <p>When we put zinc in copper(II) sulphate, electrons move straight from the zinc atoms to the Cu<sup>2+</sup> ions touching them. The energy is released as heat, and we can’t use it.</p>
+          <p>If we put the oxidation and the reduction in separate beakers, the electrons have to travel through a wire to get from one to the other. A moving stream of electrons is an electric current, and that we can use.</p>
+          <p><strong>Electrochemical cell:</strong> a spontaneous redox reaction split into two half-cells, so the electrons move through a wire. It turns chemical energy into electrical energy. Also called a galvanic or voltaic cell.</p>
+          <p>In the simulation, click the “Next step” button to split the reaction into two beakers. Watch the voltmeter. What do we need to add before it works?</p>
+        </article>
+
+        <article class="guide-beat" id="p52-parts" data-nav="The parts of a cell" data-badge="The parts of a cell">
+          <h2>The Parts of a Cell</h2>
+          <p><strong>Half-cell:</strong> one electrode in a solution of its own ions.<br>
+          <strong>Electrode:</strong> the solid that carries electrons into or out of a half-cell.<br>
+          <strong>Anode:</strong> the electrode where oxidation happens.<br>
+          <strong>Cathode:</strong> the electrode where reduction happens.<br>
+          <strong>Salt bridge:</strong> a tube of a salt solution, such as KNO<sub>3</sub>, that joins the half-cells. Its ions move to keep each beaker neutral.<br>
+          <strong>Voltmeter:</strong> measures the voltage of the cell.</p>
+          <p><strong>Recall:</strong> An Ox and a Red Cat. <strong>An</strong>ode: <strong>ox</strong>idation. <strong>Red</strong>uction: <strong>cat</strong>hode.</p>
+          <p>Electrons move through the wire, from the anode to the cathode. They never move through the solution. Ions move through the salt bridge: cations toward the cathode, anions toward the anode.</p>
+          <p>Before each step, predict: which metal is the anode? Which way do the electrons move through the wire? Which way do the NO<sub>3</sub><sup>−</sup> ions move in the salt bridge?</p>
+          <p>In the simulation, click the “Next step” button to name the electrodes, then again to turn the cell on.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-zoom" data-nav="Inside each beaker" data-badge="Inside each beaker">
+          <h2>Inside Each Beaker</h2>
+          <p>As the cell runs, we can see the zinc electrode get thinner and the copper electrode get thicker. The blue of the Cu<sup>2+</sup> solution fades.</p>
+          <p><strong>At the anode:</strong> Zn atoms on the surface lose 2 electrons each and go into the solution as Zn<sup>2+</sup> ions. The electrons go into the wire. The anode loses mass.<br>
+          <strong>At the cathode:</strong> electrons from the wire spread out over the surface of the copper. When a Cu<sup>2+</sup> ion touches the surface, it gains 2 of those electrons and becomes a Cu atom in the metal. The cathode gains mass.</p>
+          <p>In the simulation, click a beaker to look at its electrode up close. Click again to go back to the whole cell.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-she" data-nav="The hydrogen half-cell" data-badge="The hydrogen half-cell">
+          <h2>The Hydrogen Half-Cell</h2>
+          <p>We can’t measure the voltage of one half-cell on its own. We can only measure the difference between two. So we compare every half-cell to the same one.</p>
+          <p><strong>Standard hydrogen half-cell:</strong> H<sub>2</sub> gas bubbled over platinum in 1.0 M H<sup>+</sup>, at 25 °C. Its E° is set to 0.00 V.</p>
+          <p>Every E° on the table is the voltage of that half-cell measured against the hydrogen half-cell, under standard conditions (1.0 M, 101.3 kPa, 25 °C).</p>
+          <p>For example: zinc against hydrogen reads 0.76 V, with zinc as the anode, so zinc’s E° is −0.76 V.</p>
+          <p>In the simulation, compare the two tabs. The hydrogen half-cell stays in the same beaker; only the other half-cell changes. Which electrode is the anode in each, and which way do the electrons move?</p>
+        </article>
+
+        <article class="guide-beat" id="p52-ecell" data-nav="Calculating E°cell" data-badge="Calculating E°cell">
+          <h2>Calculating E°cell</h2>
+          <p><strong>E°cell:</strong> the voltage of a cell under standard conditions. It is the gap between the two half-reactions on the table.</p>
+          <p>E°cell = E°<sub>red</sub> − E°<sub>ox</sub></p>
+          <p>We use both E° values exactly as they are on the table. We don’t flip the sign of the oxidation, and we never multiply an E° when we multiply a half-reaction.</p>
+          <p><strong>Positive E°cell:</strong> spontaneous.<br>
+          <strong>Negative E°cell:</strong> not spontaneous.</p>
+          <p>In the simulation, click the “Next step” button to find E°cell for each tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-build" data-nav="Build a cell" data-badge="Build a cell">
+          <h2>Build a Cell</h2>
+          <p>Now we can design our own cells. For any two half-cells, the one higher on the table is the cathode.</p>
+          <p>In the simulation, pick two half-cells. Before looking, predict which one will be the anode, which way the electrons will move, and E°cell.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-limits" data-nav="What E° doesn’t tell us" data-badge="What E° doesn’t tell us">
+          <h2>What E° Doesn’t Tell Us</h2>
+          <p><strong>Size:</strong> the voltage doesn’t depend on how big the electrodes are. A bigger cell can push more electrons in total, but at the same voltage.</p>
+          <p><strong>Speed:</strong> a positive E°cell tells us a reaction is spontaneous, not how fast it goes. For example: aluminum has a thin layer of Al<sub>2</sub>O<sub>3</sub> on its surface, so it barely reacts with Cu<sup>2+</sup> at first, even though E°cell is +2.00 V.</p>
+          <p>In the simulation, click the “Next step” button to lift the zinc strip partway out, then look at the “How fast” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-rundown" data-nav="Cells run down" data-badge="Cells run down">
+          <h2>Cells Run Down</h2>
+          <p>As a cell runs, the reactants are used up and the products build up. The reaction slows, and the voltage drops.</p>
+          <p>When the reaction reaches equilibrium, the voltage is 0 V. The cell is “dead”.</p>
+          <p><strong>Recall:</strong> this is Le Chatelier’s principle. Using up Cu<sup>2+</sup> (a reactant) and making Zn<sup>2+</sup> (a product) both shift the reaction to the left.</p>
+          <p>In the simulation, click the “Start” button and watch the two half-reactions move toward each other.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-prefer" data-nav="Which reaction goes first?" data-badge="Which reaction goes first?">
+          <h2>Which Reaction Goes First?</h2>
+          <p>When a beaker has many species in it, more than one reaction could happen. The one that happens is between the strongest oxidizing agent and the strongest reducing agent present.</p>
+          <p><strong>Step 1:</strong> list every species present. Break ionic compounds into their ions, and include H<sub>2</sub>O for a solution.<br>
+          <strong>Step 2:</strong> start at the top of the left side of the table and look down. The first species on our list is the one reduced.<br>
+          <strong>Step 3:</strong> start at the bottom of the right side of the table and look up. The first species on our list is the one oxidized.</p>
+          <p><strong>Spectator ions:</strong> ions that are so hard to reduce or oxidize that they usually don’t react, such as Na<sup>+</sup>, K<sup>+</sup>, Ca<sup>2+</sup>, Mg<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup> (in a neutral solution) and Cl<sup>−</sup>.</p>
+          <p>In the simulation, click the “Next step” button to look down the table, then up it. Then try each tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p52-types" data-nav="Electrochemical vs electrolytic" data-badge="Electrochemical vs electrolytic">
+          <h2>Electrochemical vs Electrolytic Cells</h2>
+          <p><strong>Electrochemical cell:</strong> a spontaneous reaction makes electricity. E°cell is positive.<br>
+          <strong>Electrolytic cell:</strong> electricity forces a non-spontaneous reaction to happen. E°cell is negative, so we need a power supply of at least that voltage.</p>
+          <p>If we replace the voltmeter with a power supply set higher than 1.10 V, we can push the Zn | Cu reaction backwards. The electrode names swap with it: oxidation still happens at the anode.</p>
+          <p>We will look at electrolytic cells in Part 5.3.</p>
+          <p>In the simulation, compare the two tabs.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p52-prac" data-nav="Practice: electrochemical cells" data-badge="Practice: electrochemical cells">
+          <h2>Practice: Electrochemical Cells</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it one line at a time.</p>
+          <p><strong>Practice in Hebden:</strong> questions 34 to 48.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 5.3 ================= -->
+    <section class="guide-part" id="part-3" aria-labelledby="p53-title">
+    <article class="guide-beat brief-beat" id="p53-brief" data-nav="Part 5.3: Before we begin" data-badge="Part 5.3: Before we begin">
+      <h2 id="p53-title">Part 5.3: Electrolytic Cells</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will look at the chemical reactions which require energy to function.</li>
+            <li>We will understand (using ΔG and K) why some reactions need to use electrical energy to run.</li>
+            <li>We will look at the practical applications of using energy to “force” a reaction to happen.</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Questioning and Predicting:</strong> We will predict the products at each electrode of an electrolytic cell, using every half-reaction that could happen.</li>
+            <li><strong>Planning and Conducting:</strong> We will connect what we see in the electrolysis lab (colour changes, gas, a new coating on an electrode) to the half-reactions happening at each electrode.</li>
+            <li><strong>Processing and Analyzing:</strong> We will compare electrochemical and electrolytic cells and explain why one needs an outside source of energy.</li>
+            <li><strong>Applying and Innovating:</strong> We will design an electroplating cell for a real object.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+
+        <article class="guide-beat" id="p53-molten" data-nav="Electrolysis of a molten salt" data-badge="Electrolysis of a molten salt">
+          <h2>Electrolysis of a Molten Salt</h2>
+          <p>In Part 5.2, a spontaneous reaction made electricity. Now we go the other way: we use electricity to force a non-spontaneous reaction to happen.</p>
+          <p><strong>Electrolysis:</strong> using electrical energy to cause a chemical change in a molten ionic compound or a solution of ions.<br>
+          <strong>Electrolytic cell:</strong> the set-up where electrolysis happens. E°cell is negative, so a power supply has to push the electrons.<br>
+          <strong>Inert electrode:</strong> an electrode that doesn’t react, such as carbon or platinum.</p>
+          <p>When NaCl melts, its ions are free to move. The only species present are Na<sup>+</sup> and Cl<sup>−</sup>. Na<sup>+</sup> is reduced at the cathode, and Cl<sup>−</sup> is oxidized at the anode.</p>
+          <p>There is no salt bridge. Na<sup>+</sup> and Cl<sup>−</sup> don’t react on their own, so they can be in the same container.</p>
+          <p><strong>Recall:</strong> An Ox and a Red Cat still works. Electrons still move through the wire from the anode to the cathode, but now the power supply pushes them.</p>
+          <p>In the simulation, click the “Turn on” button, then the “Next step” button to work out the minimum voltage.</p>
+        </article>
+
+        <article class="guide-beat" id="p53-water" data-nav="Electrolysis of aqueous KI" data-badge="Electrolysis of aqueous KI">
+          <h2>Electrolysis of Aqueous KI</h2>
+          <p>In a solution, there is one more species to think about: water. Water can be reduced, and it can be oxidized.</p>
+          <p><strong>Neutral solution:</strong> use the two water half-reactions marked 10<sup>−7</sup> M on the table (+0.82 V and −0.41 V).<br>
+          <strong>Acidic solution:</strong> use the water half-reactions with 1 M H<sup>+</sup> (+1.23 V and 0.00 V).</p>
+          <p>For KI(aq), the species are K<sup>+</sup>, I<sup>−</sup> and H<sub>2</sub>O. We write out every half-reaction that could happen, and the voltage each pair would need.</p>
+          <p><strong>The pair that needs the least voltage is the one that happens.</strong> That is the highest reduction and the lowest oxidation, the same rule as before.</p>
+          <p>In the lab, we add phenolphthalein to the solution. Before turning it on, predict: what will we see at each electrode?</p>
+          <p>In the simulation, click the “Turn on” button and watch each electrode. Click a side of the beaker to look at it up close. Then look at the “Every possible half-reaction” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p53-exc" data-nav="The chloride and bromide exception" data-badge="The chloride and bromide exception">
+          <h2>The Chloride and Bromide Exception</h2>
+          <p>When we electrolyze NaCl(aq), the table says water should be oxidized at the anode, giving O<sub>2</sub>. But in the lab, we get Cl<sub>2</sub>.</p>
+          <p><strong>The exception:</strong> when a solution with Cl<sup>−</sup> or Br<sup>−</sup> in it is electrolyzed, Cl<sub>2</sub> or Br<sub>2</sub> forms at the anode instead of O<sub>2</sub>. On our table, this is the bracket labelled “overpotential effect”.</p>
+          <p>We don’t need to know why this happens. We just need to remember it.</p>
+          <p>In the simulation, click the “Next step” button to go through the half-reactions, then look at the “In the lab” tab.</p>
+        </article>
+
+        <article class="guide-beat" id="p53-plate" data-nav="Electroplating" data-badge="Electroplating">
+          <h2>Electroplating</h2>
+          <p><strong>Electroplating:</strong> using electrolysis to coat an object with a thin layer of metal.</p>
+          <p><strong>Cathode:</strong> the object we want to plate. The metal ions are reduced onto its surface.<br>
+          <strong>Solution:</strong> has ions of the plating metal in it, such as Cu<sup>2+</sup> from CuSO<sub>4</sub>.<br>
+          <strong>Anode:</strong> a strip of the plating metal. It is oxidized, so new ions go into the solution as fast as they plate out.</p>
+          <p>Cations still move toward the cathode, and anions toward the anode.</p>
+          <p>The same half-reaction runs at both electrodes, so E°cell = 0.00 V. In theory, a very small voltage is enough.</p>
+          <p>In the simulation, click the “Turn on” button to plate copper onto a key. Then look at the “Every possible half-reaction” tab.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="p53-prac" data-nav="Practice: electrolytic cells" data-badge="Practice: electrolytic cells">
+          <h2>Practice: Electrolytic Cells</h2>
+          <p>Now it is your turn. Work each question in your notebook, then click “Show the answer” to check it one line at a time.</p>
+          <p><strong>Practice in Hebden:</strong> questions 64 to 76.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=2"></script>
+  <script src="../acids-bases/assets/ab-chem.js?v=4"></script>
+  <script src="../acids-bases/assets/ab-draw.js?v=20261203a"></script>
+  <script src="../acids-bases/assets/ab-ui.js?v=20261207a"></script>
+  <script src="../solubility/assets/sol-ui.js?v=26"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-chem.js?v=2"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-kit.js?v=8"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-draw.js?v=14"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-draw-4.js?v=7"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-draw-6.js?v=4"></script>
+  <script src="../../chemistry-11h/stoichiometry/assets/st-guide-6.js?v=4"></script>
+  <script src="assets/ec-chem.js?v=3"></script>
+  <script src="assets/ec-draw.js?v=20"></script>
+  <script src="assets/ec-guide.js?v=16"></script>
+  <script src="../acids-bases/assets/ab-guide.js?v=20261209a"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>
