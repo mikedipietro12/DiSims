@@ -1,6 +1,6 @@
 # Design State: Intro to Equilibrium (AP Chem 12)
 
-_Last updated: 2026-11-20 (ICE Tables page added)_
+_Last updated: 2026-12-16 (Guide split into Parts with Before we begin)_
 
 ## Brief
 - **Problem:** AP Chem 12 students reach Le Châtelier without ΔH/ΔS/ΔG or reversibility/rates groundwork
@@ -120,6 +120,8 @@ _Last updated: 2026-11-20 (ICE Tables page added)_
 | 2026-11-20 | user | ICE steps: each calculation fills its own table cell on the same step (calculation → table, next calculation → table), not all calculations first. Example A's Your turn has no answer boxes (worked on paper, then Show the answer) | Teacher presents the steps live |
 | 2026-11-20 | user | "Show full explanation" checkbox, small, bottom left of the stage footer (moved from a switch in the stage head), off by default (remembered per browser). Off: notes, bulb captions and how-to lines hidden; prose lines and table-row lines show a `brief` (e.g. "O₂: ½ × 0.250 = +0.125") | Teacher explains aloud in presentation; students at home switch it on |
 | 2026-11-27 | user | **Cancelled units are struck with a diagonal line**, not a line through the middle (`.ua-x`, shared by every suite's unit analysis; AGENTS.md updated) | "a diagonal line, rather than a horizontal line, it's confusing some kids when over certain letters" |
+| 2026-12-16 | user + builder | New beat `#beat-exchange` "Speeding up one direction" (TOC "Speed up one side") between Rates meet and Around us. Live scene `exchange` in its own file `assets/eq-exchange.js` (registered through new `EqScenes.register`; a scene with `mount(el)` builds its own controls in `g-sceneCtl`). Two liquid metaball blobs, reactants **blue** `#3b7ddd` / products **red** `#dd4a3d` (user's choice; a deliberate exception to the red = δ+ reservation, like the thermometer), swap orbs: forward arcs over the top, reverse under, orbs shift colour on the way; live ⇌ half-arrows; spring-back slider (centre = Equal rates, right = increase forward rate, left = reverse; glides back ~4 s after letting go). Steady rate 1.25 orbs/s each way (about two orbs out on each path); 46 orbs, start 16 / 30; a blob never drops below 3. Counts: an orb counts toward its destination from the moment it leaves, and at equal rates the two directions leave in pairs, so the numbers freeze exactly when the slider is back on Equal rates. Drawn with a WebGL 2 shader offscreen (height h = √(1 − 1/f) for sphere shading; soft falloff for blob bodies and orbs still inside a blob, so no nubs or pits), copied onto the 2D picture canvas; plain circles without WebGL 2 | Taste pass `rate-exchange-taste.html`: three looks (Lava lamp, Cells, Toy Box), user picked Lava lamp and asked for no nubs and two orbs mid-path at equal rates. Headless: Guide consistency, inline (23 slots), keys and answer-keep checks pass; stepped model holds counts still at equal rates for 10 s after each push |
+| 2026-12-16 | user + builder | Guide moves to the Parts layout the other units use (Kinetics Guide 1, Acids and Bases): the gated "Before you begin" briefing and its "Enter the guide →" button are gone, and the beat TOC is replaced by a clickable Part picker (four cards with teasers). Each Part is a `section.guide-part` that opens with a full-width Before we begin block (`#p1-brief` … `#p4-brief`: intentions and competencies side by side, unchanged wording, competency names in bold instead of mono caps), then its beats with a `.stage-dock`; the one stage moves into the dock of the Part being read. Parts: 1 = Start → Four cases, 2 = Both arrows → Around us, 3 = State functions → Limits, 4 = Rate law puzzle → Next. Before we begin hands the stage to the beat after it while scrolling; in presentation view it is its own slide (`#briefSlide`) and a bold item in the jump menu. `#beat-…` links still open on their beat; `?start` is no longer needed | User: match the other units' integrated intentions and competencies. Checks: guide-consistency 7/7, guide-inline 7/7, answer-keep (eq) 3/3, guide-keys (eq) pass; headless walk through all four Parts and presentation view, no console errors |
 
 ## Open Questions
 See `DISCOVERY.md`.
@@ -134,6 +136,7 @@ See `DISCOVERY.md`.
 | Plan | `docs/designpowers/plans/2026-10-30-equilibrium-intro-plan.md` | Approved |
 | Taste | `docs/designpowers/taste/2026-10-30-equilibrium-intro-taste.md` | Approved |
 | Taste comparison (dev page) | `taste-directions.html` | Reference only - not linked from hub |
+| Rate-exchange taste pass (dev page) | `rate-exchange-taste.html` | Archive - not linked from hub; Lava lamp chosen (`?all` shows the three looks) |
 
 ## Design Debt Register
 

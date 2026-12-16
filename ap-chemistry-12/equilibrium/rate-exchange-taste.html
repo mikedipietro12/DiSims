@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taste Pass · Rate Exchange · Intro to Equilibrium</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="assets/eq-intro.css?v=20261208a">
+  <script src="../../assets/theme.js?v=1"></script>
+  <script src="../../assets/chem-text.js" defer></script>
+  <style>
+/* Dev-only taste page (not linked from the hub). Three looks for the rate-exchange picture that will sit
+   between "When the rates meet" and "Equilibrium is all around you". Same model in each: two blobs swap
+   orbs; the slider tips one rate up, then glides back to "Equal rates" on its own. */
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.2rem;}
+@media (max-width:1150px){.dirs{grid-template-columns:minmax(0,640px);}}
+.dir{background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);box-shadow:var(--key-drop);
+  padding:1rem 1rem 1.1rem;display:flex;flex-direction:column;gap:0.7rem;min-width:0;}
+.dir h2{font-size:1.3rem;letter-spacing:-0.02em;}
+.dir .why{font-size:0.88rem;color:var(--dim);min-height:4.2em;}
+.stage{position:relative;aspect-ratio:520/380;border:2px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;background:var(--tray);}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+/* Spring-back rate slider: centre notch = equal rates, ink fill grows from the centre toward the thumb */
+.rate-ctl{display:flex;flex-direction:column;gap:0.25rem;}
+.rate-ctl input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:2.4rem;background:transparent;cursor:grab;
+  --lo:50%;--hi:50%;
+}
+.rate-ctl input[type="range"]:active{cursor:grabbing;}
+.rate-ctl input[type="range"]:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px;}
+.rate-ctl input[type="range"]::-webkit-slider-runnable-track{
+  height:12px;border-radius:999px;border:2px solid var(--line-strong);
+  background:
+    linear-gradient(var(--ink),var(--ink)) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(90deg,transparent var(--lo),var(--ink) var(--lo),var(--ink) var(--hi),transparent var(--hi)),
+    var(--field);
+}
+.rate-ctl input[type="range"]::-moz-range-track{
+  height:12px;border-radius:999px;border:2px solid var(--line-strong);
+  background:
+    linear-gradient(var(--ink),var(--ink)) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(90deg,transparent var(--lo),var(--ink) var(--lo),var(--ink) var(--hi),transparent var(--hi)),
+    var(--field);
+}
+.rate-ctl input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;
+  background:var(--tray);border:2px solid var(--line-strong);box-shadow:var(--key-drop);
+}
+.rate-ctl input[type="range"]::-moz-range-thumb{
+  width:26px;height:26px;border-radius:50%;background:var(--tray);border:2px solid var(--line-strong);box-shadow:var(--key-drop);
+}
+.rate-ends{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.82rem;font-weight:600;color:var(--dim);margin-top:-0.2rem;}
+.rate-mid{align-self:center;font-size:0.82rem;font-weight:600;color:var(--dim);margin-bottom:-0.45rem;transition:color .3s;}
+.rate-ends .on,.rate-mid.on{color:var(--ink);}
+.dir-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:0.8rem;}
+.live{font-size:0.88rem;color:var(--ink-soft);min-height:2.6em;}
+.dir-foot .btn{padding:0.4rem 0.7rem;font-size:0.82rem;white-space:nowrap;}
+.palette{display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;margin-top:0.9rem;font-size:0.9rem;color:var(--dim);}
+.palette .seg .btn{padding:0.4rem 0.75rem;font-size:0.85rem;}
+.nogl{padding:1rem;font-size:0.9rem;color:var(--dim);}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap">
+    <div class="top-nav">
+      <a href="guide.html#beat-rates" class="back-link">← Guide: When the rates meet</a>
+      <div class="mod-meta">Taste pass · dev only</div>
+    </div>
+    <h1 style="font-size:2.2rem;letter-spacing:-0.03em;">Two blobs, two rates</h1>
+    <p style="color:var(--dim);max-width:62rem;margin-top:0.4rem;">The reactant blob (left) starts smaller than the product blob (right), and orbs cross both ways at the same rate, so neither blob changes size. Drag a slider to tip one rate up. Let go and it glides back to <strong>Equal rates</strong>, and the blobs hold their new sizes. Forward orbs take the top path (left to right), reverse orbs the bottom path, like the two halves of ⇌.</p>
+    <div class="palette">
+      <span>Colours:</span>
+      <div class="seg" role="group" aria-label="Blob colours">
+        <button type="button" class="btn" data-pal="br" aria-pressed="true">Blue and red</button>
+        <button type="button" class="btn" data-pal="et" aria-pressed="false">Ember and tide (suite A ⇌ B)</button>
+      </div>
+    </div>
+    <div class="dirs" id="dirs"></div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- directions ---------------- */
+  var DIRS = [
+    { id: 'lava', name: 'A · Lava lamp', style: 0,
+      why: 'Glossy liquid blobs. Each orb buds off as a droplet, takes on the new colour as it travels, and melts into the other blob. Rates show as the two half-arrows of ⇌ at the top.' },
+    { id: 'cell', name: 'B · Cells', style: 1,
+      why: 'See-through membranes with the orbs inside, so the amount is countable as well as visible. Each orb leaves in its own little bubble that pinches off and fuses with the other cell.' },
+    { id: 'toy', name: 'C · Toy Box', style: 2,
+      why: 'Flat fill, ink outline and a white highlight, like the ice cube and ocean scenes. The two paths are drawn as the halves of ⇌, and each path gets thicker as its rate goes up.' }
+  ];
+
+  var PAL = {
+    br: { a: '#3b7ddd', b: '#dd4a3d', aName: 'blue', bName: 'red' },
+    et: { a: '#e07a2e', b: '#14918f', aName: 'ember', bName: 'tide' }
+  };
+  var pal = PAL.br;
+
+  /* ---------------- model ---------------- */
+  var TOTAL = 46, START_A = 16;
+  var R0 = 1.25;         // orbs per second each way at equal rates (about two on each path at once)
+  var GAIN = 3.5;        // slider at the end: that rate ×(1 + GAIN)
+  var TRAVEL = 2.4;      // seconds per crossing
+  var MIN_KEEP = 3;      // a blob never empties (nothing left to react)
+  var TAU = 1.5;         // glide back to the middle (s)
+  var IDLE = 0.45;       // pause after letting go before the glide starts
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function smooth(e0, e1, x) { var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+
+  function Sim() { this.reset(); }
+  Sim.prototype.reset = function () {
+    this.n = [START_A, TOTAL - START_A];
+    this.vis = this.n.slice();
+    this.orbs = [[], []];
+    for (var side = 0; side < 2; side++) for (var i = 0; i < this.n[side]; i++) {
+      var a = rand(0, Math.PI * 2), r = Math.sqrt(Math.random()) * 0.6;
+      this.orbs[side].push({ x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0 });   // in units of the blob radius
+    }
+    this.trav = [];
+    this.acc = [rand(0, 0.5), rand(0.3, 0.8)];
+    this.thr = [rand(0.88, 1.12), rand(0.88, 1.12)];
+    this.s = 0; this.held = false; this.idle = 99;
+    this.rateVis = [R0, R0];
+    this.time = 0;
+    this.lastPush = -99; this.pushed = false;
+    // Start mid-exchange: each path already carries its steady share of orbs, evenly spaced
+    var inFlight = Math.round(R0 * TRAVEL);
+    for (side = 0; side < 2; side++) for (i = 0; i < inFlight; i++) {
+      this.spawn(side);
+      this.trav[this.trav.length - 1].p = (i + 0.5) / inFlight;
+    }
+  };
+  Sim.prototype.avail = function (side) { return clamp((this.n[side] - MIN_KEEP) / 3, 0, 1); };
+  Sim.prototype.rates = function () {
+    return [
+      R0 * (1 + GAIN * Math.max(this.s, 0)) * this.avail(0),
+      R0 * (1 + GAIN * Math.max(-this.s, 0)) * this.avail(1)
+    ];
+  };
+  Sim.prototype.step = function (dt) {
+    this.time += dt;
+    if (!this.held) {
+      this.idle += dt;
+      if (this.idle > IDLE && this.s !== 0) {
+        var ds = this.s * dt / TAU + Math.sign(this.s) * 0.025 * dt;
+        this.s = Math.abs(ds) >= Math.abs(this.s) ? 0 : this.s - ds;
+      }
+    }
+    if (Math.abs(this.s) > 0.04) { this.pushed = true; this.lastPush = this.time; }
+    var r = this.rates();
+    for (var side = 0; side < 2; side++) {
+      this.rateVis[side] += (r[side] - this.rateVis[side]) * Math.min(1, dt * 4);
+      this.acc[side] += r[side] * dt;
+      if (this.acc[side] >= this.thr[side] && this.n[side] > MIN_KEEP) {
+        this.acc[side] -= this.thr[side];
+        this.thr[side] = rand(0.88, 1.12);
+        this.spawn(side);
+      }
+    }
+    for (var i = this.trav.length - 1; i >= 0; i--) {
+      var t = this.trav[i];
+      t.p += dt / t.dur;
+      if (t.p >= 1) {
+        var dest = 1 - t.from;
+        this.n[dest]++;
+        this.orbs[dest].push({ x: t.endX, y: t.endY, vx: 0, vy: 0 });
+        this.trav.splice(i, 1);
+      }
+    }
+    for (side = 0; side < 2; side++) this.vis[side] += (this.n[side] - this.vis[side]) * Math.min(1, dt * 2.6);
+    this.jostle(dt);
+  };
+  // Pull the orb nearest the exit (top right for forward, bottom left for reverse)
+  Sim.prototype.spawn = function (side) {
+    var ex = side === 0 ? 0.6 : -0.6, ey = side === 0 ? -0.6 : 0.6;
+    var list = this.orbs[side], best = 0, bd = 1e9;
+    for (var i = 0; i < list.length; i++) {
+      var d = (list[i].x - ex) * (list[i].x - ex) + (list[i].y - ey) * (list[i].y - ey);
+      if (d < bd) { bd = d; best = i; }
+    }
+    var o = list.splice(best, 1)[0] || { x: 0, y: 0 };
+    this.n[side]--;
+    var ea = rand(0, Math.PI * 2), er = Math.sqrt(Math.random()) * 0.5;
+    this.trav.push({ from: side, p: 0, dur: TRAVEL * rand(0.92, 1.08), sx: o.x, sy: o.y,
+      endX: (side === 0 ? -0.55 : 0.55) * 0.5 + Math.cos(ea) * er * 0.4, endY: Math.sin(ea) * er * 0.4 });
+  };
+  // Orbs inside a blob: jitter, keep apart, stay inside (units of blob radius, so they scale with it)
+  Sim.prototype.jostle = function (dt) {
+    for (var side = 0; side < 2; side++) {
+      var L = this.orbs[side], n = Math.max(1, this.vis[side]);
+      var ro = 0.55 / Math.sqrt(n);     // orb radius relative to blob radius (area share)
+      var lim = 1.0 - ro;
+      for (var i = 0; i < L.length; i++) {
+        var o = L[i];
+        o.vx += rand(-1, 1) * dt * 1.6; o.vy += rand(-1, 1) * dt * 1.6;
+        for (var j = i + 1; j < L.length; j++) {
+          var q = L[j], dx = o.x - q.x, dy = o.y - q.y, d2 = dx * dx + dy * dy, m = 2.15 * ro;
+          if (d2 < m * m && d2 > 1e-6) {
+            var d = Math.sqrt(d2), push = (m - d) / d * 9 * dt;
+            o.vx += dx * push; o.vy += dy * push; q.vx -= dx * push; q.vy -= dy * push;
+          }
+        }
+        var rr = Math.hypot(o.x, o.y);
+        if (rr > lim) { o.vx -= o.x / rr * (rr - lim) * 30 * dt; o.vy -= o.y / rr * (rr - lim) * 30 * dt; }
+        o.vx *= Math.pow(0.12, dt); o.vy *= Math.pow(0.12, dt);
+        o.x += o.vx * dt; o.y += o.vy * dt;
+        rr = Math.hypot(o.x, o.y);
+        if (rr > lim * 1.08) { o.x *= lim * 1.08 / rr; o.y *= lim * 1.08 / rr; o.vx *= 0.5; o.vy *= 0.5; }
+      }
+    }
+  };
+  Sim.prototype.sentence = function () {
+    if (this.s > 0.04) return 'Forward rate is faster: more orbs cross to the right than come back, so the products grow and the reactants shrink.';
+    if (this.s < -0.04) return 'Reverse rate is faster: more orbs cross to the left than go right, so the reactants grow and the products shrink.';
+    if (this.pushed && this.time - this.lastPush < 6) return 'Rates are equal again. Orbs still cross both ways, but the amounts have stopped changing at their new sizes.';
+    return 'Equal rates: for every orb that goes right, one comes back left, so neither blob changes size.';
+  };
+
+  /* ---------------- WebGL metaballs ---------------- */
+  var MAXB = 64;
+  var VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var FS = [
+    '#version 300 es',
+    'precision highp float;',
+    'uniform vec2 uRes;uniform float uPx;uniform vec4 uB[' + MAXB + '];uniform int uN;',
+    'uniform vec3 uCA,uCB,uInk,uTray;uniform int uStyle;',
+    'out vec4 o;',
+    'void main(){',
+    '  vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);',
+    '  float f=0.;vec2 g=vec2(0.);float tw=0.;',
+    // w packs colour and softness: w = colour (0..1) + 2 × q, softness = q / 50. Soft = a flat-topped
+    // falloff with the same edge (blob bodies, and orbs still inside a blob), so nothing inside a blob
+    // leaves a pit or a nub; sharp = a true sphere (orbs out in the open)
+    '  for(int i=0;i<' + MAXB + ';i++){ if(i>=uN) break; vec4 b=uB[i]; vec2 d=p-b.xy;',
+    '    float r2=b.z*b.z; float q=floor(b.w*0.5); float soft=q/50.; float tc=b.w-2.*q;',
+    '    float d2=dot(d,d)+1.+soft*0.6*r2; float k=1.+soft*0.6;',
+    '    float c=k*r2/d2; f+=c; g+=-2.*k*r2*d/(d2*d2); tw+=c*tc; }',
+    '  if(f<0.3){o=vec4(0.);return;}',
+    '  float t=clamp(tw/f,0.,1.);',
+    '  float gl=clamp(length(g),1e-6,0.5); vec2 gd=g/max(length(g),1e-6);',             // gd points inward
+    '  float dist=(f-1.)/gl;',                                  // ≈ device px inside the edge
+    '  float a=clamp(dist/uPx+0.5,0.,1.);',
+    '  vec3 base=mix(uCA,uCB,t); base+=vec3(0.16)*sin(3.14159*t); vec3 col;',
+    '  if(uStyle==0){',                                         // lava lamp: height from the field itself
+    // h = sqrt(1 − 1/f) is an exact sphere for one ball and a smooth surface where balls merge,
+    // so there are no ridges round the lobes and no nub at a ball's centre (both came from the
+    // distance-to-edge estimate). The slope comes from the analytic field gradient.
+    '    float fs=f-0.0;',
+    '    float h=sqrt(clamp(1.-1./fs,0.,1.));',
+    '    vec2 dh=g/(2.*max(h,0.05)*fs*fs);',
+    '    vec3 n=normalize(vec3(-dh*26.*uPx,1.));',
+    '    vec3 L=normalize(vec3(-0.45,-0.6,0.8));',
+    '    float di=max(dot(n,L),0.);',
+    '    float sp=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),16.);',
+    '    col=base*(0.5+0.6*di)+vec3(1.)*sp*0.32;',
+    '    col=mix(col,base*0.72,smoothstep(1.8*uPx,0.,dist)*0.4);',
+    '  } else if(uStyle==1){',                                  // cell: see-through fill + membrane
+    '    float m=3.2*uPx;',
+    '    vec3 inner=mix(mix(base,uTray,0.55),mix(base,uTray,0.86),smoothstep(0.,30.*uPx,dist));',
+    '    col=mix(base*0.88,inner,smoothstep(m-0.8*uPx,m+0.8*uPx,dist));',
+    '    a*=mix(1.,0.92,smoothstep(m,m+4.*uPx,dist));',
+    '  } else {',                                               // toy box: flat, ink rim, white highlight
+    '    float w=2.6*uPx;',
+    '    col=mix(uInk,base,smoothstep(w-0.7*uPx,w+0.7*uPx,dist));',
+    '    float band=smoothstep(w+2.*uPx,w+3.*uPx,dist)*(1.-smoothstep(w+6.5*uPx,w+7.5*uPx,dist));',
+    '    float side=smoothstep(0.45,0.8,dot(-gd,normalize(vec2(-0.6,-0.8))));',
+    '    col=mix(col,vec3(1.),band*side*0.85);',
+    '  }',
+    '  o=vec4(col*a,a);',
+    '}'
+  ].join('\n');
+
+  function hexRGB(h) {
+    h = (h || '').trim();
+    if (h[0] !== '#') return [0.11, 0.14, 0.2];
+    if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+    return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+  }
+  function mixHex(a, b, t) {
+    var A = hexRGB(a), B = hexRGB(b);
+    return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round((A[i] + (B[i] - A[i]) * t) * 255); }).join(',') + ')';
+  }
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function GLLayer(canvas) {
+    var gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) { this.ok = false; return; }
+    function sh(type, src) {
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    var pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.u = {};
+    ['uRes', 'uPx', 'uB', 'uN', 'uCA', 'uCB', 'uInk', 'uTray', 'uStyle'].forEach(function (k) { this.u[k] = gl.getUniformLocation(pr, k); }, this);
+    this.gl = gl; this.canvas = canvas; this.ok = true; this.arr = new Float32Array(MAXB * 4);
+  }
+  GLLayer.prototype.draw = function (balls, style, dpr) {
+    var gl = this.gl, c = this.canvas, u = this.u, n = Math.min(balls.length, MAXB);
+    gl.viewport(0, 0, c.width, c.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    for (var i = 0; i < n; i++) {
+      var b = balls[i];
+      this.arr[i * 4] = b[0] * dpr; this.arr[i * 4 + 1] = b[1] * dpr; this.arr[i * 4 + 2] = b[2] * dpr; this.arr[i * 4 + 3] = b[3];
+    }
+    gl.uniform2f(u.uRes, c.width, c.height);
+    gl.uniform1f(u.uPx, dpr);
+    gl.uniform4fv(u.uB, this.arr);
+    gl.uniform1i(u.uN, n);
+    gl.uniform3fv(u.uCA, hexRGB(pal.a)); gl.uniform3fv(u.uCB, hexRGB(pal.b));
+    gl.uniform3fv(u.uInk, hexRGB(cssVar('--ink'))); gl.uniform3fv(u.uTray, hexRGB(cssVar('--tray')));
+    gl.uniform1i(u.uStyle, style);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  /* ---------------- one direction card ---------------- */
+  function Card(dir, host) {
+    var el = document.createElement('section');
+    el.className = 'dir';
+    el.innerHTML =
+      '<h2>' + dir.name + '</h2><p class="why">' + dir.why + '</p>' +
+      '<div class="stage"><canvas class="under" aria-hidden="true"></canvas><canvas class="gl" role="img"></canvas><canvas class="over" aria-hidden="true"></canvas></div>' +
+      '<div class="rate-ctl">' +
+      '  <span class="rate-mid">Equal rates</span>' +
+      '  <input type="range" min="-100" max="100" step="1" value="0" aria-label="Rate balance. Middle is equal rates. Right increases the forward rate, left increases the reverse rate. Lets go back to the middle on its own.">' +
+      '  <div class="rate-ends" aria-hidden="true"><span>← Increase reverse rate</span><span>Increase forward rate →</span></div>' +
+      '</div>' +
+      '<div class="dir-foot"><p class="live" aria-live="polite"></p><button type="button" class="btn">Start over</button></div>';
+    host.appendChild(el);
+    this.dir = dir;
+    this.sim = new Sim();
+    this.under = el.querySelector('.under'); this.over = el.querySelector('.over');
+    this.glc = el.querySelector('.gl');
+    this.layer = new GLLayer(this.glc);
+    if (!this.layer.ok) el.querySelector('.stage').insertAdjacentHTML('beforeend', '<p class="nogl">This look needs WebGL 2.</p>');
+    this.input = el.querySelector('input');
+    this.ends = el.querySelectorAll('.rate-ends span');
+    this.mid = el.querySelector('.rate-mid');
+    this.live = el.querySelector('.live');
+    this.lastSentence = '';
+    var self = this, sim = this.sim, inp = this.input;
+    inp.addEventListener('pointerdown', function () { sim.held = true; });
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(function (ev) {
+      inp.addEventListener(ev, function () { sim.held = false; sim.idle = 0; });
+    });
+    window.addEventListener('pointerup', function () { if (sim.held) { sim.held = false; sim.idle = 0; } });
+    inp.addEventListener('input', function () { sim.s = inp.value / 100; sim.idle = 0; });
+    el.querySelector('.dir-foot .btn').addEventListener('click', function () { sim.reset(); inp.value = 0; });
+    this.paintSlider();
+  }
+  Card.prototype.paintSlider = function () {
+    var s = this.sim.s, pct = 50 + s * 50;
+    if (!this.sim.held) this.input.value = Math.round(s * 100);
+    this.input.style.setProperty('--lo', Math.min(50, pct) + '%');
+    this.input.style.setProperty('--hi', Math.max(50, pct) + '%');
+    this.ends[0].classList.toggle('on', s < -0.04);
+    this.mid.classList.toggle('on', Math.abs(s) <= 0.04);
+    this.ends[1].classList.toggle('on', s > 0.04);
+    this.input.setAttribute('aria-valuetext', Math.abs(s) <= 0.04 ? 'Equal rates' : (s > 0 ? 'Forward rate increased' : 'Reverse rate increased'));
+  };
+  function sizeCanvas(c, dpr) {
+    var w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  }
+  Card.prototype.frame = function (dt) {
+    var sim = this.sim, dir = this.dir, style = dir.style;
+    sim.step(dt);
+    this.paintSlider();
+    var sent = sim.sentence();
+    if (sent !== this.lastSentence) { this.lastSentence = sent; this.live.textContent = sent; }
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [this.under, this.glc, this.over].forEach(function (c) { sizeCanvas(c, dpr); });
+    var w = this.under.clientWidth, h = this.under.clientHeight;
+    var S = Math.min(w / 520, h / 380), F = Math.max(S, 0.95);
+    var cy = h * 0.5, cx = [w * 0.25, w * 0.75];
+    var R = [7.2 * S * Math.sqrt(Math.max(sim.vis[0], 0.5)), 7.2 * S * Math.sqrt(Math.max(sim.vis[1], 0.5))];
+    var T = sim.time;
+
+    // Paths: forward arcs over the top, reverse under the bottom (the two halves of ⇌)
+    var arcH = h * 0.38;
+    function pathPt(from, p) {
+      var x0 = cx[from], x2 = cx[1 - from], y0 = cy, ctrlY = from === 0 ? cy - arcH : cy + arcH;
+      var q = 1 - p;
+      return [q * q * x0 + 2 * q * p * (w * 0.5) + p * p * x2, q * q * y0 + 2 * q * p * ctrlY + p * p * cy];
+    }
+
+    var balls = [], solids = [];
+    // Blob bodies: a core plus five drifting lobes
+    for (var side = 0; side < 2; side++) {
+      var rc = R[side], wv = side + 100;   // colour + 2 × 50: fully soft (a blob body)
+      balls.push([cx[side], cy, rc * 0.98, wv]);
+      for (var k = 0; k < 5; k++) {
+        var ang = k * 1.2566 + 0.55 * Math.sin(T * 0.31 + k * 1.7 + side * 2) + T * (side ? -0.09 : 0.11);
+        var dd = rc * 0.58 * (1 + 0.22 * Math.sin(T * 0.71 + k * 2.1 + side * 3));
+        var lr = rc * 0.36 * (1 + 0.2 * Math.sin(T * 0.93 + k * 1.3 + side));
+        balls.push([cx[side] + Math.cos(ang) * dd, cy + Math.sin(ang) * dd, lr, wv]);
+      }
+    }
+    // Travellers: start at the orb's spot inside the source, end inside the destination
+    var orbR = function (side) { return R[side] * 0.55 / Math.sqrt(Math.max(1, sim.vis[side])); };
+    var travR = 9.5 * S;
+    sim.trav.forEach(function (t) {
+      var p = t.p, pe = 0.35 * p + 0.65 * (0.5 - 0.5 * Math.cos(Math.PI * p));
+      var src = t.from, dst = 1 - src;
+      var a = pathPt(src, pe);
+      // blend the start (inside the source) and the end (inside the destination) into the path
+      var inS = 1 - smooth(0, 0.22, pe), inD = smooth(0.78, 1, pe);
+      var sx = cx[src] + t.sx * R[src], sy = cy + t.sy * R[src];
+      var ex = cx[dst] + t.endX * R[dst], ey = cy + t.endY * R[dst];
+      var x = a[0] + (sx - cx[src]) * inS + (ex - cx[dst]) * inD;
+      var y = a[1] + (sy - cy) * inS + (ey - cy) * inD;
+      var col = smooth(0.18, 0.92, pe);
+      var tcol = src === 0 ? col : 1 - col;
+      var rad = style === 1 ? travR * 1.25 : travR;
+      var soft = Math.max(1 - smooth(0.04, 0.26, pe), smooth(0.74, 0.96, pe));   // soft while inside a blob
+      balls.push([x, y, rad, Math.min(tcol, 0.999) + 2 * Math.round(soft * 50)]);
+      solids.push({ x: x, y: y, t: tcol, r: style === 1 ? orbR(dst) * (0.5 + 0.5 * (src === 0 ? 1 : 1)) : 0 });
+    });
+
+    // ---- under layer: paths, rate arrows, labels
+    var u = this.under.getContext('2d');
+    u.setTransform(dpr, 0, 0, dpr, 0, 0);
+    u.clearRect(0, 0, w, h);
+    var INK = cssVar('--ink'), DIM = cssVar('--dim');
+    if (style === 2) {
+      for (side = 0; side < 2; side++) {
+        var rate = sim.rateVis[side];
+        var lw = (1.6 + 2.4 * (rate - R0 * 0.5) / R0 * 0.55) * S;
+        lw = clamp(lw, 1.2 * S, 9 * S);
+        u.save();
+        u.strokeStyle = INK; u.globalAlpha = 0.55; u.lineWidth = lw; u.lineCap = 'round';
+        u.setLineDash([2 * S + lw * 0.2, 7 * S + lw]);
+        u.lineDashOffset = -T * 22 * S * (rate / R0);
+        u.beginPath();
+        var p0 = 0.17, p1 = 0.83;
+        for (var q = p0; q <= p1 + 1e-6; q += 0.01) { var pt = pathPt(side, q); if (q === p0) u.moveTo(pt[0], pt[1]); else u.lineTo(pt[0], pt[1]); }
+        u.stroke();
+        u.setLineDash([]); u.globalAlpha = 0.85;
+        // arrowhead at the end
+        var e1 = pathPt(side, p1 + 0.03), e0 = pathPt(side, p1 - 0.02);
+        var ang2 = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]), ah = (7 + lw * 0.9) * S / Math.max(S, 0.7) * Math.min(1, S + 0.2);
+        u.fillStyle = INK; u.beginPath();
+        u.moveTo(e1[0] + Math.cos(ang2) * ah * 0.4, e1[1] + Math.sin(ang2) * ah * 0.4);
+        u.lineTo(e1[0] - Math.cos(ang2 - 0.5) * ah, e1[1] - Math.sin(ang2 - 0.5) * ah);
+        u.lineTo(e1[0] - Math.cos(ang2 + 0.5) * ah, e1[1] - Math.sin(ang2 + 0.5) * ah);
+        u.closePath(); u.fill();
+        u.restore();
+        var mid = pathPt(side, 0.5);
+        u.fillStyle = DIM; u.font = '600 ' + Math.round(13 * F) + 'px "IBM Plex Sans", Helvetica, sans-serif';
+        u.textAlign = 'center'; u.textBaseline = side === 0 ? 'bottom' : 'top';
+        u.fillText(side === 0 ? 'forward' : 'reverse', mid[0], mid[1] + (side === 0 ? -lw - 6 * S : lw + 6 * S));
+      }
+    } else {
+      // ⇌ with live half-arrows at the top: length follows each rate
+      var mx = w * 0.5, my = 46 * S, base = 34 * S, per = 15 * S;
+      for (side = 0; side < 2; side++) {
+        var len = clamp(base + per * (sim.rateVis[side] - R0) / R0 * 1.4, 18 * S, w * 0.42);
+        var yy = my + (side === 0 ? -5 : 5) * S, dir2 = side === 0 ? 1 : -1;
+        var xs = mx - dir2 * len, xe = mx + dir2 * len;
+        u.strokeStyle = INK; u.lineWidth = 2.4 * S; u.lineCap = 'round';
+        u.beginPath(); u.moveTo(xs, yy); u.lineTo(xe, yy);
+        u.lineTo(xe - dir2 * 9 * S, yy + (side === 0 ? -7 : 7) * S); u.stroke();
+        u.fillStyle = DIM; u.font = '600 ' + Math.round(13 * F) + 'px "IBM Plex Sans", Helvetica, sans-serif';
+        u.textAlign = 'center'; u.textBaseline = side === 0 ? 'bottom' : 'top';
+        u.fillText(side === 0 ? 'forward' : 'reverse', mx, yy + (side === 0 ? -10 : 10) * S);
+      }
+    }
+    // Amount labels under each blob
+    u.textAlign = 'center'; u.textBaseline = 'alphabetic';
+    for (side = 0; side < 2; side++) {
+      var lx = cx[side], ly = h - 20 * S;
+      u.fillStyle = INK; u.font = '700 ' + Math.round(26 * F) + 'px "Space Grotesk", Helvetica, sans-serif';
+      u.fillText(String(sim.n[side]), lx, ly - 18 * F);
+      u.fillStyle = DIM; u.font = '600 ' + Math.round(13 * F) + 'px "IBM Plex Sans", Helvetica, sans-serif';
+      u.fillText(side === 0 ? 'reactants' : 'products', lx, ly);
+    }
+
+    // ---- blobs
+    if (this.layer.ok) this.layer.draw(balls, style, dpr);
+    this.glc.setAttribute('aria-label', 'Reactant blob with ' + sim.n[0] + ' orbs and product blob with ' + sim.n[1] + ' orbs. ' + sim.sentence());
+
+    // ---- over layer: orbs inside the cells (style B)
+    var o = this.over.getContext('2d');
+    o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.clearRect(0, 0, w, h);
+    if (style === 1) {
+      var ink = INK;
+      for (side = 0; side < 2; side++) {
+        var r = orbR(side) * 1.0, colS = side === 0 ? pal.a : pal.b;
+        sim.orbs[side].forEach(function (q) {
+          orb(o, cx[side] + q.x * R[side], cy + q.y * R[side], r, colS, ink, S);
+        });
+      }
+      solids.forEach(function (sd) {
+        var rr = (orbR(0) + orbR(1)) * 0.5;
+        orb(o, sd.x, sd.y, rr, mixHex(pal.a, pal.b, sd.t), ink, S);
+      });
+    }
+  };
+  function orb(ctx, x, y, r, col, ink, S) {
+    var g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.45, col); g.addColorStop(1, col);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = Math.max(1, 1.2 * S); ctx.strokeStyle = 'rgba(29,36,51,0.45)'; ctx.stroke();
+  }
+
+  /* ---------------- boot ---------------- */
+  var host = document.getElementById('dirs');
+  // Lava lamp was picked (2026-12-16); ?all shows the three looks side by side again
+  var only = new URLSearchParams(location.search).has('all') ? null : (new URLSearchParams(location.search).get('only') || 'lava');
+  if (only) { DIRS = DIRS.filter(function (d) { return d.id === only; }); host.style.gridTemplateColumns = 'minmax(0,760px)'; }
+  var cards = DIRS.map(function (d) { return new Card(d, host); });
+  document.querySelectorAll('[data-pal]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pal = PAL[b.dataset.pal];
+      document.querySelectorAll('[data-pal]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  // Dev hook for headless checks: ?push=1 (or -1) holds every slider there for ?hold seconds, then lets go
+  var qs = new URLSearchParams(location.search), push = parseFloat(qs.get('push'));
+  if (qs.get('theme')) document.documentElement.setAttribute('data-theme', qs.get('theme'));
+  if (push) {
+    cards.forEach(function (c) { c.sim.s = clamp(push, -1, 1); c.sim.held = true; c.input.value = Math.round(c.sim.s * 100); });
+    if (!qs.get('t')) setTimeout(function () { cards.forEach(function (c) { c.sim.held = false; c.sim.idle = 0; }); }, 1000 * (parseFloat(qs.get('hold')) || 1.5));
+  }
+  var preT = parseFloat(qs.get('t'));
+  if (preT) {
+    var holdT = parseFloat(qs.get('hold')) || 0;
+    for (var f = 0; f < preT * 60; f++) cards.forEach(function (c) {
+      if (push && f / 60 >= holdT && c.sim.held) { c.sim.held = false; c.sim.idle = 0; }
+      c.frame(1 / 60);
+    });
+  }
+  var last = performance.now();
+  function loop(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    cards.forEach(function (c) { c.frame(dt); });
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  window.__rateTaste = { cards: cards, step: function (sec) { for (var i = 0; i < sec * 60; i++) cards.forEach(function (c) { c.frame(1 / 60); }); } };
+})();
+</script>
+</body>
+</html>

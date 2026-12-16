@@ -7,6 +7,7 @@
  *   blood - the four carbonic acid equilibria, written large and small with each breath. Regular breathing / panic attack / exercise.
  *   eluni / elbi / eldbl - one elementary step in a box (A →, A + B →, 2A →); double A to see the rate go ×2, ×2 or ×4.
  *   kmag - A ⇌ B with K = 0.001 … 1000: the size of K sets which side the equilibrium mix is mostly made of.
+ *   exchange - two blobs swapping orbs, with a spring-back rate slider (its own file: eq-exchange.js).
  *
  * Unlike the looping pictures, these keep state: change a condition and the particles settle
  * into a new balance, then change it back and they return. Crossings happen one particle at a
@@ -1508,5 +1509,7 @@
     bottle: { hw: hw, bore: bore, glassPath: glassPath, drawGlass: drawGlass, drawFront: drawFront, cap: cap, co2: co2 },
     has: function (id) { return !!MAKERS[id]; },
     create: function (id, canvas, opts) { return MAKERS[id](canvas, opts || {}); },
+    // scenes kept in their own file (eq-exchange.js) add themselves here
+    register: function (id, maker) { MAKERS[id] = maker; },
   };
 })(window);

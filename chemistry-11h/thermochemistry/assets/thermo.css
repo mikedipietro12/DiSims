@@ -1,0 +1,18 @@
+/* Thermochemistry Guide (guide.html): the few pieces the Unit 4 and 5 look (ab.css, st.css) doesn't already have. */
+
+/* heat is always red (teacher, 2026-12-15; AGENTS.md), in the text as on the stage */
+.th-heat{color:#e0301e;}
+:root[data-theme="dark"] .th-heat{color:#ff5a3c;}
+
+/* each Part opens with its title across the page, above its sections and the stage */
+.th-part-head{margin:0 0 1.2rem;padding-top:0.4rem;}
+.th-part-head h2{font-family:var(--font-display);font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:700;letter-spacing:-0.03em;line-height:1.1;}
+.ab-guide .guide-part.part-start{margin-top:3.4rem;}
+.ab-guide .guide-part.section-start{margin-top:4.6rem;}
+body.learn-mode .th-part-head{display:none;}
+
+/* the types of enthalpy (Part 6.3) */
+.th-table{border-collapse:collapse;margin:0.4rem 0 0.9rem;font-variant-numeric:tabular-nums;max-width:38rem;width:100%;}
+.th-table th,.th-table td{padding:0.35rem 0.55rem;border-bottom:1px solid var(--line);text-align:left;color:var(--ink-soft);font-size:0.95rem;}
+.th-table thead th{border-bottom:2px solid var(--line-strong);color:var(--ink);}
+.th-table td:last-child{white-space:nowrap;font-weight:700;color:var(--ink);}

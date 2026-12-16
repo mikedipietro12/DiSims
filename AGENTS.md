@@ -126,6 +126,10 @@ with more specific build rules; those add to this file, they don't replace it.
   Ions inside a solid take the solid's real colour; a yellow solid is a paler yellow than the anion yellow
   (PbI₂ `#f6e39a`, user 2026-11-20), so solid and dissolved never look alike. Tokens live in `ap-chemistry-12/solubility/assets/sol.css`; the
   acids and bases unit reuses them.
+- **Heat is always red** (user, 2026-12-15, Thermochemistry). Heat is drawn as red heat waves (light `#e0301e`, dark
+  `#ff5a3c`) that always move **toward whatever absorbs it**; each wave has a small head so the direction reads in a
+  still frame. No blue for "energy in": one heat colour, the direction carries in or out. `chemistry-11h/thermochemistry/
+  taste-directions.html` (`heatWave`) is the model.
 - **Lab equipment references** (user, 2026-12-02). Look at `private/design-refs/` before drawing glassware or a
   balance in a sim. The images are the teacher's picks from the web: reference only, never copy them, trace them or
   put their branding (LabSolv) into the site. What to take from each:

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taste Pass · Thermochemistry</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <script src="../../assets/theme.js"></script>
+  <style>
+/* Dev-only taste page (not linked from the hub). The unit keeps the Unit 4 / 5 look (Acids and Bases look, Illustrated
+   objects; teacher, 2026-12-15). This page only shows the NEW thermochemistry scenes. Every number comes from
+   docs/reference/thermo-data.md. */
+.lead{color:var(--dim);max-width:62rem;line-height:1.55;}
+.lead + .lead{margin-top:0.5rem;}
+.controls{display:flex;flex-wrap:wrap;gap:0.7rem 1.8rem;margin:1.1rem 0 0.2rem;}
+.seg{display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;}
+.seg .seg-lab{font-weight:700;margin-right:0.2rem;font-family:var(--font-display);}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem 1.6rem;margin-top:1.2rem;}
+.scene{min-width:0;}
+.scene h2{font-size:1.1rem;margin:0 0 0.2rem;}
+.scene .sub{font-size:0.9rem;color:var(--dim);margin:0 0 0.5rem;line-height:1.45;}
+.scene canvas{display:block;width:100%;height:auto;border-radius:var(--radius);border:1.5px solid var(--line);cursor:pointer;}
+.note{margin-top:2rem;max-width:62rem;background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);padding:1rem 1.2rem;box-shadow:var(--key-drop);}
+.note h2{font-size:1.2rem;margin-bottom:0.4rem;}
+.note p,.note li{color:var(--ink-soft);line-height:1.5;font-size:0.95rem;}
+.note ol{margin:0.4rem 0 0 1.2rem;}
+.note li + li{margin-top:0.3rem;}
+@media (max-width:1100px){.scenes{grid-template-columns:1fr;max-width:40rem;}}
+  </style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap">
+    <div class="top-nav">
+      <a href="../index.html" class="back-link">← Chemistry 11H</a>
+      <div class="mod-meta">Taste pass · dev only</div>
+    </div>
+    <h1 style="font-size:2.2rem;letter-spacing:-0.03em;margin-bottom:0.4rem;">Taste: Thermochemistry</h1>
+    <p class="lead">The unit keeps the Unit 4 and 5 look (ink and spheres in light mode, night lab in dark mode). This page shows only the new thermochemistry scenes, so we can choose how energy, thermometers and the bond energy tally look before building. Every number is real and comes from our data file.</p>
+    <p class="lead">Round 2, with the teacher's picks (2026-12-15): heat drawn as red heat waves moving toward whatever absorbs it, molecules that ride the curve, a digital probe, the bond energy staircase, and a ladder only for the first Hess's law example. The moon button (top right) shows dark mode. Tap any scene to restart it.</p>
+    <div class="scenes" id="scenes"></div>
+
+    <div class="note">
+      <h2>Picks (teacher, 2026-12-15)</h2>
+      <ol>
+        <li><b>Heat is always red</b>, drawn as <b>heat waves</b> that move toward whatever absorbs it (hand → pack, element → water, solid → water, bomb → water, into a bond that breaks, out of a bond that forms). No blue for "energy in"; the direction of the waves carries it.</li>
+        <li><b>Up and over:</b> the molecules ride the curve.</li>
+        <li><b>Thermometer:</b> a digital probe with a reader on the bench.</li>
+        <li><b>Bond energy:</b> the break, rearrange, form animation with the staircase.</li>
+        <li><b>Hess's law:</b> a ladder for the first example only. After that, the flipped equation actually flips and its sign turns over; a doubled equation grows its coefficients and its ΔH doubles.</li>
+        <li><b>The hand</b> redrawn: it grips the pack, fingers over the top and the thumb round the side.</li>
+      </ol>
+    </div>
+  </div>
+<script src="../../ap-chemistry-12/acids-bases/assets/ab-draw.js"></script>
+<script src="../stoichiometry/assets/st-draw.js"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.AbDraw, SD = window.StDraw;
+  const { ball, ring, rrect, hexA, shade, mix, ease, clamp, rnd, circ } = A;
+  const AT = SD.AT;
+
+  // ---------- text with Unicode subscripts drawn as smaller, lowered digits (as on the Gas taste page) ----------
+  const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+  const SUBL = { 'ₐ': 'a' };
+  function runs(s) { const out = []; [...s].forEach(c => { const d = SUBS.indexOf(c), sub = d >= 0 || !!SUBL[c], ch = SUBL[c] || (d >= 0 ? String(d) : c), l = out[out.length - 1]; if (l && l.sub === sub) l.s += ch; else out.push({ s: ch, sub }); }); return out; }
+  function measure(g, s, size, w) {
+    g.save(); let W = 0; runs(s).forEach(q => { g.font = (w || 700) + ' ' + (q.sub ? size * 0.66 : size) + 'px ' + A.FONT; W += g.measureText(q.s).width; }); g.restore(); return W;
+  }
+  function text(g, s, x, y, col, size, weight, align, base) {
+    const w = measure(g, s, size, weight || 700); let cx = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+    g.save(); g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = base || 'alphabetic';
+    runs(s).forEach(q => { g.font = (weight || 700) + ' ' + (q.sub ? size * 0.66 : size) + 'px ' + A.FONT; g.fillText(q.s, cx, q.sub ? y + size * 0.2 : y); cx += g.measureText(q.s).width; });
+    g.restore(); return w;
+  }
+
+  // ---------- choices (dev hooks: ?flow= ?ride= ?thermo= ?tally= ?t= ?theme=) ----------
+  const qs = new URLSearchParams(location.search);
+  const S = {
+    flow: qs.get('flow') === 'bars' ? 'bars' : 'packets',
+    ride: qs.get('ride') === 'dot' ? 'dot' : 'mol',
+    thermo: qs.get('thermo') === 'glass' ? 'glass' : 'probe',
+    tally: qs.get('tally') === 'bars' ? 'bars' : 'stairs'
+  };
+
+  function pal() {
+    const p = SD.pal();
+    // heat is always red, and always moves toward what absorbs it (teacher, 2026-12-15): no blue for "energy in"
+    p.heat = p.dark ? '#ff5a3c' : '#e0301e';
+    p.out = p.heat; p.in = p.heat;
+    p.foam = p.dark ? '#d7dbe3' : '#fbfaf6';
+    p.steel = p.dark ? '#8d97ad' : '#b7c0cc';
+    p.skin = p.dark ? '#c99d7d' : '#f2cba8';
+    p.water = p.dark ? '#1d4f8a' : '#bfe0f5';
+    return p;
+  }
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (u, a, b) => clamp((u - a) / (b - a), 0, 1);
+  const fix = (x, d) => x.toFixed(d);
+  const kJ = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' kJ';
+  const inkOn = p => p.dark ? '#1d2433' : '#1d2433';   // ink on a light object stays dark in both themes
+
+  function outline(g, p, w) { SD.outline(g, p, w); }
+  function varrow(g, x, y1, y2, col, w, label, side, lcol) {
+    if (Math.abs(y2 - y1) < 2) return;
+    const dir = Math.sign(y2 - y1), hh = Math.min(10, Math.abs(y2 - y1) * 0.45);
+    g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 2.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y1); g.lineTo(x, y2 - dir * hh); g.stroke();
+    g.beginPath(); g.moveTo(x, y2); g.lineTo(x - 6, y2 - dir * hh); g.lineTo(x + 6, y2 - dir * hh); g.closePath(); g.fill(); g.restore();
+    if (label) text(g, label, x + (side === 'left' ? -9 : 9), (y1 + y2) / 2 + 4, lcol || col, 11.5, 700, side === 'left' ? 'right' : 'left');
+  }
+  function harrow(g, x1, y, x2, col, w) {
+    const dir = Math.sign(x2 - x1);
+    g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w || 2.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x1, y); g.lineTo(x2 - dir * 9, y); g.stroke();
+    g.beginPath(); g.moveTo(x2, y); g.lineTo(x2 - dir * 10, y - 5.5); g.lineTo(x2 - dir * 10, y + 5.5); g.closePath(); g.fill(); g.restore();
+  }
+  // a packet of energy: a small glowing bead
+  function bead(g, p, x, y, col, a) {
+    g.save(); g.globalAlpha *= a == null ? 1 : a;
+    const gr = g.createRadialGradient(x, y, 0, x, y, 10); gr.addColorStop(0, hexA(col, 0.55)); gr.addColorStop(1, hexA(col, 0));
+    g.fillStyle = gr; circ(g, x, y, 10);
+    g.fillStyle = col; circ(g, x, y, 3.6); g.fillStyle = 'rgba(255,255,255,0.85)'; circ(g, x - 1, y - 1, 1.3); g.restore();
+  }
+  // heat waves: short wavy strokes travelling from (x1, y1) toward (x2, y2), the absorber. Each has a small head at its
+  // leading end, so the direction reads in a still frame too. a: overall strength (0..1).
+  function heatWave(g, p, x1, y1, x2, y2, t, a, o) {
+    o = o || {}; if (a <= 0) return;
+    const n = o.n || 2, sp = o.speed || 0.55, L = o.len || 24, A = o.amp || 3.2, lam = o.lam || 9;
+    const dx = x2 - x1, dy = y2 - y1, D = Math.hypot(dx, dy) || 1, ux = dx / D, uy = dy / D, nx = -uy, ny = ux;
+    for (let i = 0; i < n; i++) {
+      const f = ((t * sp + i / n + (o.off || 0)) % 1 + 1) % 1, cx = x1 + dx * f, cy = y1 + dy * f, al = a * Math.sin(Math.PI * f);
+      if (al <= 0.02) continue;
+      g.save(); g.globalAlpha *= al; g.strokeStyle = o.col || p.heat; g.lineWidth = o.w || 2.3; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (p.dark) { g.shadowColor = o.col || p.heat; g.shadowBlur = 6; }
+      g.beginPath();
+      for (let k = 0; k <= L; k += 1) {
+        const w = A * Math.sin((k / lam) * Math.PI * 2 - t * 9) * Math.sin(Math.PI * k / L) ** 0.5;
+        const px = cx + ux * (k - L / 2) + nx * w, py = cy + uy * (k - L / 2) + ny * w;
+        k ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+      const hx = cx + ux * (L / 2 + 2), hy = cy + uy * (L / 2 + 2);   // the head
+      g.beginPath(); g.moveTo(hx - ux * 6 + nx * 4.5, hy - uy * 6 + ny * 4.5); g.lineTo(hx, hy); g.lineTo(hx - ux * 6 - nx * 4.5, hy - uy * 6 - ny * 4.5); g.stroke();
+      g.restore();
+    }
+  }
+  // a stream of packets along path(u) between t0 and t1
+  function stream(g, p, path, n, t, t0, t1, col, speed) {
+    if (t < t0) return;
+    for (let i = 0; i < n; i++) {
+      const born = t0 + i / n / (speed || 0.5); if (t < born) continue;
+      const u = ((t - born) * (speed || 0.5)) % 1, last = t1 + (1 - u) / (speed || 0.5);
+      if (t > t1 && (t - born) * (speed || 0.5) >= Math.floor((t1 - born) * (speed || 0.5)) + 1) continue;
+      const q = path(u), a = Math.min(1, u * 6, (1 - u) * 6);
+      bead(g, p, q.x, q.y, col, a);
+    }
+  }
+  // two bars that always add to the same total: the system and the surroundings
+  function pairBars(g, p, x, y, h, sys, sur, labs) {
+    const bw = 26, gap = 34;
+    [[sys, labs[0]], [sur, labs[1]]].forEach(([v, lab], i) => {
+      const bx = x + i * (bw + gap);
+      g.save(); g.fillStyle = p.track; rrect(g, bx, y, bw, h, 6); g.fill();
+      const fh = h * v; const gr = g.createLinearGradient(0, y + h - fh, 0, y + h);
+      const col = i ? p.dim : p.accent;
+      gr.addColorStop(0, shade(col, 0.25)); gr.addColorStop(1, col);
+      g.fillStyle = gr; rrect(g, bx, y + h - fh, bw, fh, 6); g.fill(); g.restore();
+      text(g, lab, bx + bw / 2, y + h + 15, p.ink, 10.5, 700);
+    });
+    g.save(); g.strokeStyle = p.dim; g.setLineDash([3, 3]); g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x - 4, y - 8); g.lineTo(x + 2 * bw + gap + 4, y - 8); g.stroke(); g.restore();
+    text(g, 'total stays the same', x + bw + gap / 2, y - 13, p.dim, 10, 700);
+  }
+  function thermoReading(g, p, x, y, T) {
+    g.save(); g.fillStyle = p.dark ? '#131c33' : '#ffffff'; g.strokeStyle = p.dark ? '#3a4a70' : '#1d2433'; g.lineWidth = 1.6;
+    rrect(g, x - 38, y - 15, 76, 24, 6); g.fill(); g.stroke(); g.restore();
+    text(g, fix(T, 2) + ' °C', x, y + 2, p.ink, 13, 700);
+  }
+  // a thermometer standing at (x, top..bot), reading T between lo and hi over the visible scale
+  function thermometer(g, p, x, top, bot, T, lo, hi, probeBox) {
+    if (S.thermo === 'glass') {
+      const w = 9, k = clamp((T - lo) / (hi - lo), 0, 1), colTop = lerp(bot - 6, top + 14, k);
+      g.save(); g.fillStyle = p.dark ? 'rgba(200,220,255,0.16)' : 'rgba(235,243,252,0.95)'; rrect(g, x - w / 2, top, w, bot - top, 4.5); g.fill();
+      g.fillStyle = '#d62828'; g.fillRect(x - 1.6, colTop, 3.2, bot - colTop);
+      outline(g, p, 1.6); rrect(g, x - w / 2, top, w, bot - top, 4.5); g.stroke(); g.restore();
+      g.save(); g.strokeStyle = hexA(p.dark ? '#cfd8f2' : '#1d2433', 0.7); g.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) { const yy = lerp(bot - 6, top + 14, i / 10); g.beginPath(); g.moveTo(x + w / 2, yy); g.lineTo(x + w / 2 + (i % 5 ? 3 : 6), yy); g.stroke(); }
+      g.restore();
+      thermoReading(g, p, x + 50, top + 20, T);
+    } else {
+      // a steel probe, a cable, and a digital reader on the bench
+      g.save(); const gr = g.createLinearGradient(x - 3, 0, x + 3, 0); gr.addColorStop(0, shade(p.steel, -0.25)); gr.addColorStop(0.5, shade(p.steel, 0.4)); gr.addColorStop(1, shade(p.steel, -0.2));
+      g.fillStyle = gr; rrect(g, x - 2.6, top + 18, 5.2, bot - top - 18, 2.6); g.fill();
+      g.fillStyle = p.dark ? '#2a3550' : '#2b2f38'; rrect(g, x - 5, top, 10, 22, 3); g.fill(); g.restore();
+      const bx = probeBox.x, by = probeBox.y;
+      g.save(); g.strokeStyle = p.dark ? '#5a6584' : '#2b2f38'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, top);
+      g.bezierCurveTo(x, top - 26, bx + 40, by - 50, bx, by - 22); g.stroke(); g.restore();
+      g.save(); g.fillStyle = p.dark ? '#26324d' : '#2f6fd0'; rrect(g, bx - 44, by - 22, 88, 46, 8); g.fill();
+      g.fillStyle = p.dark ? '#a9d6e6' : '#d6eef6'; rrect(g, bx - 36, by - 15, 72, 24, 4); g.fill(); g.restore();
+      text(g, fix(T, 2), bx + 6, by + 3, '#12293a', 14, 700, 'center');
+      text(g, '°C', bx + 30, by + 3, '#12293a', 8.5, 700, 'center');
+    }
+  }
+
+  // ========== scene 1: an ice pack in your hand (6.1) ==========
+  // An open hand, palm up, seen from above: five fingers spread, the cold pack lying across the palm. The parts are drawn
+  // as one silhouette (a wide ink pass first, then the skin), so there are no seams between the fingers and the palm.
+  // Heat leaves the hand and moves into the pack.
+  // Proportions after a real hand: the middle finger about as long as the palm, the fingers about a fifth as wide as
+  // they are long and narrowing to the tip, the thumb set low on the palm's side.
+  const HAND = {
+    palm: { x: 168, y: 182, w: 136, h: 124, r: 38 },
+    fingers: [ // base x, base y (at the palm's top edge), length, width at the base, angle (radians, 0 = straight up)
+      [187, 192, 106, 25, -0.15], [218, 188, 122, 26, -0.04], [249, 190, 112, 25, 0.07], [279, 198, 88, 22, 0.19]],
+    thumb: [178, 268, 100, 28, -0.82]
+  };
+  function capsule(g, x, y, len, w, ang) {   // a finger from its base (x, y), pointing along ang, narrowing to a round tip
+    const wt = w * 0.8;
+    g.save(); g.translate(x, y); g.rotate(ang); g.beginPath();
+    g.moveTo(-w / 2, 0); g.lineTo(-wt / 2, -len + wt / 2); g.arc(0, -len + wt / 2, wt / 2, Math.PI, 0); g.lineTo(w / 2, 0); g.closePath(); g.restore();
+  }
+  function handShape(g, add) {
+    const P = HAND.palm;
+    add(() => { rrect(g, P.x, P.y, P.w, P.h, P.r); });
+    add(() => { g.beginPath(); g.moveTo(P.x + 22, P.y + P.h - 10); g.lineTo(P.x + 30, 360); g.lineTo(P.x + P.w - 26, 360); g.lineTo(P.x + P.w - 14, P.y + P.h - 10); g.closePath(); });   // the wrist
+    HAND.fingers.forEach(f => add(() => capsule(g, f[0], f[1] + 18, f[2] + 18, f[3], f[4])));
+    const T = HAND.thumb; add(() => capsule(g, T[0] + 18, T[1] + 8, T[2] + 18, T[3], T[4]));
+  }
+  function drawHand(g, p, skin) {
+    const ink = p.dark ? '#7a5642' : '#3a2418';
+    handShape(g, fn => { g.save(); fn(); g.strokeStyle = ink; g.lineWidth = 4.4; g.lineJoin = 'round'; g.stroke(); g.restore(); });
+    const gr = g.createLinearGradient(120, 0, 330, 0); gr.addColorStop(0, shade(skin, -0.06)); gr.addColorStop(0.5, shade(skin, 0.06)); gr.addColorStop(1, shade(skin, -0.1));
+    handShape(g, fn => { g.save(); fn(); g.fillStyle = gr; g.fill(); g.restore(); });
+    // creases: two across each finger, the thumb's joint, the palm lines (mostly under the pack)
+    g.save(); g.strokeStyle = hexA(ink, 0.38); g.lineWidth = 1.3; g.lineCap = 'round';
+    HAND.fingers.forEach(f => { [0.5, 0.76].forEach(k => { g.save(); g.translate(f[0], f[1]); g.rotate(f[4]);
+      g.beginPath(); g.moveTo(-f[3] * 0.3, -f[2] * k); g.quadraticCurveTo(0, -f[2] * k + 2.2, f[3] * 0.3, -f[2] * k); g.stroke(); g.restore(); }); });
+    const T = HAND.thumb; g.save(); g.translate(T[0], T[1]); g.rotate(T[4]); g.beginPath(); g.moveTo(-T[3] * 0.3, -T[2] * 0.55); g.quadraticCurveTo(0, -T[2] * 0.55 + 3, T[3] * 0.3, -T[2] * 0.55); g.stroke(); g.restore();
+    g.beginPath(); g.moveTo(182, 290); g.quadraticCurveTo(232, 280, 292, 286); g.stroke();
+    g.beginPath(); g.moveTo(196, 326); g.quadraticCurveTo(236, 332, 276, 326); g.stroke();
+    g.restore();
+    // fingertip pads, a touch lighter
+    g.save(); HAND.fingers.forEach(f => { g.save(); g.translate(f[0], f[1]); g.rotate(f[4]); g.fillStyle = hexA('#ffffff', 0.18);
+      g.beginPath(); g.ellipse(0, -f[2] + f[3] * 0.5, f[3] * 0.26, f[3] * 0.36, 0, 0, 7); g.fill(); g.restore(); }); g.restore();
+  }
+  function sceneIcePack(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 10, flowK = seg(u, 1, 7), frost = ease(flowK);
+    const skin = mix(p.skin, p.dark ? '#a9b7cf' : '#dfe6ef', frost * 0.22);
+    drawHand(g, p, skin);
+    // the cold pack: a crimped pouch lying across the palm, a little turned
+    const pw = 184, ph = 78, cx0 = 236, cy0 = 238;
+    g.save(); g.translate(cx0, cy0); g.rotate(-0.07);
+    g.fillStyle = p.dark ? 'rgba(0,0,0,0.35)' : 'rgba(29,36,51,0.16)'; rrect(g, -pw / 2 + 4, -ph / 2 + 7, pw, ph, 8); g.fill();
+    g.beginPath(); g.moveTo(-pw / 2 + 8, -ph / 2);
+    for (let i = 0; i <= 8; i++) g.lineTo(-pw / 2 + 8 + (pw - 16) * i / 8, -ph / 2 + (i % 2 ? 0 : 1.5));
+    for (let i = 0; i <= 10; i++) g.lineTo(pw / 2 - (i % 2 ? 0 : 6), -ph / 2 + ph * i / 10);
+    for (let i = 8; i >= 0; i--) g.lineTo(-pw / 2 + 8 + (pw - 16) * i / 8, ph / 2 - (i % 2 ? 0 : 1.5));
+    for (let i = 10; i >= 0; i--) g.lineTo(-pw / 2 + (i % 2 ? 0 : 6), -ph / 2 + ph * i / 10);
+    g.closePath();
+    const pg = g.createLinearGradient(0, -ph / 2, 0, ph / 2);
+    pg.addColorStop(0, mix('#f4f9fe', '#d9effc', frost)); pg.addColorStop(1, mix('#e3eef8', '#bfe2f8', frost));
+    g.fillStyle = pg; g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-pw / 2 + 20, -ph / 2 + 12); g.lineTo(pw / 2 - 44, -ph / 2 + 10); g.stroke();
+    for (let i = 0; i < 16; i++) {   // crystals dissolving inside
+      const x = -pw / 2 + 24 + rnd(i, 3) * (pw - 48), y = -ph / 2 + 22 + rnd(i, 4) * (ph - 40), sz = (1 - frost * 0.85) * (3.5 + rnd(i, 5) * 3);
+      if (sz < 0.6) continue;
+      g.save(); g.translate(x, y); g.rotate(rnd(i, 6) * 3); g.fillStyle = '#ffffff'; g.strokeStyle = hexA('#1d2433', 0.45); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, -sz); g.lineTo(sz, 0); g.lineTo(0, sz); g.lineTo(-sz, 0); g.closePath(); g.fill(); g.stroke(); g.restore();
+    }
+    text(g, 'COLD PACK', 0, ph / 2 - 12, hexA('#1d2433', 0.45 + 0.2 * frost), 12, 700);
+    g.restore();
+    // heat leaves the hand and moves into the pack (toward what absorbs it): from the fingers, the thumb and the palm
+    const hk = seg(u, 1, 1.5) * (1 - seg(u, 7, 7.6));
+    HAND.fingers.forEach((f, i) => { const tx = f[0] + Math.sin(f[4]) * 64, ty = f[1] - 64; heatWave(g, p, tx, ty, lerp(tx, cx0, 0.15), cy0 - ph / 2 + 8, u, hk, { n: 1, off: i * 0.27, len: 18 }); });
+    heatWave(g, p, 110, 214, cx0 - pw / 2 + 14, 232, u, hk, { n: 1, off: 0.6, len: 18 });
+    [0, 1, 2].forEach(k => heatWave(g, p, 200 + k * 36, 318, 204 + k * 34, cy0 + ph / 2 - 8, u, hk, { n: 1, off: k * 0.33 + 0.1, len: 18 }));
+    // the system boundary and labels
+    g.save(); g.translate(cx0, cy0); g.rotate(-0.07); g.strokeStyle = p.accent; g.lineWidth = 1.6; g.setLineDash([6, 5]); rrect(g, -pw / 2 - 12, -ph / 2 - 12, pw + 24, ph + 24, 12); g.stroke(); g.restore();
+    text(g, 'system: the cold pack', 352, 204, p.accent, 12, 700, 'left');
+    text(g, 'surroundings: your hand', 352, 318, p.dim, 12, 700, 'left');
+    g.save(); g.globalAlpha = hk; text(g, 'heat', 352, 246, p.heat, 13, 700, 'left'); text(g, 'hand → pack', 352, 262, p.heat, 11, 700, 'left'); g.restore();
+    g.save(); g.globalAlpha = seg(u, 7, 7.6); text(g, 'The pack gets colder; your hand loses the same energy.', W / 2, 30, p.ink, 12.5, 700); g.restore();
+  }
+
+  // ========== scene 2: a kettle boiling (6.1) ==========
+  function sceneKettle(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 12, heat = seg(u, 1, 8), Tw = lerp(20, 100, ease(heat)), boil = seg(u, 7.4, 8);
+    // the wall socket and the cord
+    g.save(); g.fillStyle = p.dark ? '#26324d' : '#eef1f6'; rrect(g, 20, 150, 44, 60, 8); g.fill(); outline(g, p, 1.8); rrect(g, 20, 150, 44, 60, 8); g.stroke(); g.restore();
+    g.save(); g.fillStyle = p.ink; [[35, 172], [49, 172]].forEach(q => { rrect(g, q[0] - 2, q[1] - 6, 4, 12, 2); g.fill(); }); g.restore();
+    const cord = u2 => { const x0 = 64, y0 = 186, x1 = 196, y1 = 292; return { x: lerp(x0, x1, u2), y: lerp(y0, y1, u2) + Math.sin(u2 * Math.PI) * 26 }; };
+    g.save(); g.strokeStyle = p.dark ? '#5a6584' : '#2b2f38'; g.lineWidth = 3.4; g.beginPath();
+    for (let i = 0; i <= 30; i++) { const q = cord(i / 30); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); g.restore();
+    // the base
+    g.save(); g.fillStyle = p.dark ? '#2b3550' : '#3a4150'; rrect(g, 190, 284, 190, 22, 9); g.fill(); g.restore();
+    g.save(); g.fillStyle = Tw > 21 ? mix('#3fbf5f', '#ffb020', 0) : '#7a8596'; circ(g, 360, 295, 3.5); g.restore();
+    // a glass kettle: the water is the system
+    const kx = 204, ky = 112, kw = 162, kh = 168, bot = ky + kh;
+    const body = () => { g.beginPath(); g.moveTo(kx + 14, ky); g.lineTo(kx + kw - 14, ky); g.quadraticCurveTo(kx + kw, bot - 60, kx + kw - 2, bot - 10); g.quadraticCurveTo(kx + kw - 4, bot, kx + kw - 16, bot);
+      g.lineTo(kx + 16, bot); g.quadraticCurveTo(kx + 4, bot, kx + 2, bot - 10); g.quadraticCurveTo(kx, bot - 60, kx + 14, ky); g.closePath(); };
+    g.save(); body(); g.fillStyle = p.dark ? 'rgba(150,185,235,0.07)' : 'rgba(170,198,228,0.18)'; g.fill(); g.clip();
+    const surf = ky + 52;
+    g.fillStyle = hexA(mix(p.water, p.dark ? '#2f6db0' : '#9fd0f0', heat * 0.3), p.dark ? 0.85 : 0.8); g.fillRect(kx - 4, surf, kw + 8, kh);
+    // bubbles: a few on the element, then a rolling boil
+    const nb = Math.round(4 + 26 * heat * heat);
+    for (let i = 0; i < nb; i++) {
+      const sp = 0.25 + rnd(i, 8) * 0.5, life = ((u * sp + rnd(i, 9)) % 1), x = kx + 18 + rnd(i, 10) * (kw - 36) + Math.sin(u * 3 + i) * 3;
+      const y = lerp(bot - 14, surf + 6, life * (0.3 + heat * 0.7)), r = 1.5 + rnd(i, 11) * 2.5 + heat * 2 * life;
+      g.strokeStyle = hexA('#ffffff', 0.85); g.lineWidth = 1.3; g.fillStyle = hexA('#ffffff', 0.25); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+    }
+    g.restore();
+    // the heating element glows
+    g.save(); g.strokeStyle = mix(p.dark ? '#5a6584' : '#7a8596', '#ff5a1f', ease(heat)); g.lineWidth = 3; g.beginPath(); g.ellipse(kx + kw / 2, bot - 8, kw * 0.34, 4, 0, 0, 7); g.stroke(); g.restore();
+    // the glass, lid, handle and spout
+    g.save(); outline(g, p, 2.2); body(); g.stroke();
+    g.restore();
+    // the spout: a triangle off the top of the right wall, its point out and a little up
+    const spA = [kx + kw - 13, ky + 4], spB = [kx + kw - 9, ky + 36], spT = [kx + kw + 26, ky - 2];
+    g.save(); g.beginPath(); g.moveTo(spA[0], spA[1]); g.lineTo(spT[0], spT[1]); g.lineTo(spB[0], spB[1]); g.closePath();
+    g.fillStyle = p.dark ? 'rgba(150,185,235,0.1)' : 'rgba(205,222,240,0.85)'; g.fill(); outline(g, p, 2.2); g.lineJoin = 'round'; g.stroke(); g.restore();
+    g.save(); g.strokeStyle = hexA(p.dark ? '#a9c6f2' : '#1d2433', 0.3); g.lineWidth = 1; g.beginPath(); g.moveTo(spA[0] + 4, spA[1] + 6); g.lineTo(spT[0] - 8, spT[1] + 4); g.stroke(); g.restore();
+    g.save(); outline(g, p, 2.2);
+    g.lineWidth = p.dark ? 1.5 : 6; g.strokeStyle = p.dark ? '#7fb4ff' : '#3a4150'; g.beginPath(); g.moveTo(kx + 6, ky + 26); g.bezierCurveTo(kx - 46, ky + 30, kx - 46, bot - 40, kx + 4, bot - 34); g.stroke(); g.restore();
+    g.save(); g.fillStyle = p.dark ? '#2b3550' : '#3a4150'; rrect(g, kx + 8, ky - 10, kw - 16, 12, 5); g.fill(); rrect(g, kx + kw / 2 - 12, ky - 18, 24, 9, 4); g.fill(); g.restore();
+    g.save(); g.strokeStyle = p.dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.85)'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(kx + kw - 24, ky + 30); g.lineTo(kx + kw - 22, bot - 30); g.stroke(); g.restore();
+    // steam from the spout
+    if (boil > 0) for (let i = 0; i < 6; i++) {
+      const life = ((u * 0.6 + i / 6) % 1), x = kx + kw + 30 + life * 28 + Math.sin(life * 8 + i) * 6, y = ky - 10 - life * 70;
+      g.save(); g.globalAlpha = boil * (1 - life) * 0.75; g.fillStyle = p.dark ? '#c9d6ee' : '#ffffff'; g.strokeStyle = hexA(p.dark ? '#c9d6ee' : '#9aa6b8', 0.7); g.lineWidth = 1.2;
+      g.beginPath(); g.arc(x, y, 7 + life * 12, 0, 7); g.fill(); g.stroke(); g.restore();
+    }
+    // the system boundary round the water
+    g.save(); g.strokeStyle = p.accent; g.lineWidth = 1.6; g.setLineDash([6, 5]); rrect(g, kx - 8, surf - 10, kw + 16, bot - surf + 14, 12); g.stroke(); g.restore();
+    text(g, 'system: the water', kx + kw / 2, 92, p.accent, 12, 700);
+    thermoReading(g, p, 444, 170, Tw);
+    text(g, 'water', 444, 194, p.dim, 10.5, 700);
+    // energy: electrical, along the cord, into the water
+    const hk = seg(u, 1, 1.5) * (1 - seg(u, 9, 9.6));
+    [-0.3, -0.1, 0.1, 0.3].forEach((f, i) => heatWave(g, p, kx + kw / 2 + f * kw, bot - 14, kx + kw / 2 + f * kw * 0.7, surf + 30, u, hk, { n: 2, off: i * 0.21, len: 20 }));
+    text(g, 'electrical energy → thermal energy', 26, 40, p.ink, 12.5, 700, 'left');
+    g.save(); g.globalAlpha = hk; text(g, 'heat', kx + kw + 12, bot - 30, p.heat, 13, 700, 'left'); text(g, 'element → water', kx + kw + 12, bot - 14, p.heat, 11, 700, 'left'); g.restore();
+  }
+
+  // ========== scene 3: up and over (6.2), H₂ + Cl₂ → 2 HCl, ΔH = −184.6 kJ ==========
+  const UP = { R: 0.62, P: 0.84, A: 0.4 };   // levels as fractions of the plot height (from the top)
+  function curveY(s) { // energy (0 = top, 1 = bottom) along the path s in [0, 1]
+    const base = lerp(UP.R, UP.P, ease(seg(s, 0.32, 0.72)));
+    return base - UP.A * Math.exp(-Math.pow((s - 0.5) / 0.13, 2));
+  }
+  function upAtoms(g, p, cx, cy, k, r) { // the four atoms at reaction progress k (0 reactants, 0.5 complex, 1 products)
+    const d = r * 2.1, a = k < 0.5 ? ease(k / 0.5) : 1, b = k > 0.5 ? ease((k - 0.5) / 0.5) : 0;
+    // reactants: H–H on the left, Cl–Cl on the right (both upright); complex: a square; products: two H–Cl, one up, one down
+    const R = { Ha: [-d * 1.3, -r * 1.05], Hb: [-d * 1.3, r * 1.05], Ca: [d * 1.3, -r * 1.45], Cb: [d * 1.3, r * 1.45] };
+    const C = { Ha: [-d * 0.55, -d * 0.62], Hb: [-d * 0.55, d * 0.62], Ca: [d * 0.6, -d * 0.62], Cb: [d * 0.6, d * 0.62] };
+    const Pp = { Ha: [-d * 0.62, -d * 1.4], Hb: [-d * 0.62, d * 1.4], Ca: [d * 0.62, -d * 1.4], Cb: [d * 0.62, d * 1.4] };
+    const pos = {};
+    Object.keys(R).forEach(key => { const q = R[key].map((v, i) => lerp(v, C[key][i], a)).map((v, i) => lerp(v, Pp[key][i], b)); pos[key] = [cx + q[0], cy + q[1]]; });
+    const old = k < 0.38 ? 1 : k < 0.62 ? 0.5 : 0, nw = k < 0.38 ? 0 : k < 0.62 ? 0.5 : 1;
+    const bond = (A1, B1, f) => { if (f <= 0) return; g.save(); g.strokeStyle = p.dark ? '#cfd8f2' : '#1d2433'; g.lineWidth = 3; if (f < 1) g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(pos[A1][0], pos[A1][1]); g.lineTo(pos[B1][0], pos[B1][1]); g.stroke(); g.restore(); };
+    bond('Ha', 'Hb', old); bond('Ca', 'Cb', old); bond('Ha', 'Ca', nw); bond('Hb', 'Cb', nw);
+    [['Ha', 'H'], ['Hb', 'H'], ['Ca', 'Cl'], ['Cb', 'Cl']].forEach(([key, el]) => SD.sphere(g, p, pos[key][0], pos[key][1], el === 'H' ? r * 0.8 : r * 1.05, AT[el], el, '#1d2433'));
+  }
+  function sceneUpOver(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 13, x0 = 70, x1 = W - 30, yT = 92, yB = H - 50, X = s => lerp(x0, x1, s), Y = e => lerp(yT, yB, e);
+    text(g, 'H₂(g) + Cl₂(g) → 2 HCl(g)', W / 2, 26, p.ink, 15, 700);
+    // axes
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x0 - 18, yT - 10); g.lineTo(x0 - 18, yB + 12); g.lineTo(x1, yB + 12); g.stroke(); g.restore();
+    g.save(); g.translate(x0 - 32, (yT + yB) / 2); g.rotate(-Math.PI / 2); text(g, 'potential energy', 0, 0, p.dim, 11, 700); g.restore();
+    text(g, 'reaction progress →', (x0 + x1) / 2, yB + 32, p.dim, 11, 700);
+    // the curve draws itself
+    const drawn = seg(u, 0.2, 1.4);
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath();
+    for (let i = 0; i <= 120 * drawn; i++) { const s = i / 120; i ? g.lineTo(X(s), Y(curveY(s))) : g.moveTo(X(s), Y(curveY(s))); } g.stroke(); g.restore();
+    const ride = clamp(seg(u, 2, 4.6) * 0.5 + seg(u, 5.3, 7.6) * 0.5, 0, 1), s = lerp(0.07, 0.93, ride);
+    const peakE = Math.min.apply(null, Array.from({ length: 101 }, (_, i) => curveY(i / 100)));
+    if (S.ride === 'mol') {
+      const k = ride;
+      upAtoms(g, p, X(s), Y(curveY(s)) - 34 - 14 * ease(seg(k, 0.5, 1)), k, 9);
+      if (ride > 0.42 && ride < 0.58) { g.save(); g.strokeStyle = p.dim; g.setLineDash([4, 4]); g.lineWidth = 1.2; rrect(g, X(s) - 36, Y(curveY(s)) - 68, 72, 66, 8); g.stroke(); g.restore(); }
+    } else {
+      upAtoms(g, p, X(0.1), Y(UP.R) - 36, 0, 10);
+      if (ride >= 0.5) upAtoms(g, p, X(0.5), Y(peakE) - 38, 0.5, 10);
+      if (ride >= 1) upAtoms(g, p, X(0.9), Y(UP.P) - 40, 1, 10);
+      if (u > 2 && ride < 1) { g.save(); g.fillStyle = p.accent; g.shadowColor = p.accent; g.shadowBlur = 10; circ(g, X(s), Y(curveY(s)), 7); g.restore(); }
+    }
+    // labels, one at a time
+    const lab = (s0, at, str, x, y, col, al) => { const a = seg(u, at, at + 0.5); if (a <= 0) return; g.save(); g.globalAlpha = a; text(g, str, x, y, col || p.ink, 12, 700, al || 'center'); g.restore(); };
+    lab(0, 1.6, 'reactants', X(0.1), Y(UP.R) + 22);
+    lab(0, 4.6, 'activated complex', X(0.5) + 52, Y(peakE) - 4, p.dim, 'left');
+    lab(0, 7.6, 'products', X(0.9), Y(UP.P) + 22);
+    const ea = seg(u, 8.4, 9);
+    if (ea > 0) {
+      g.save(); g.globalAlpha = ea; g.strokeStyle = p.dim; g.setLineDash([3, 4]); g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(X(0.04), Y(UP.R)); g.lineTo(X(0.34), Y(UP.R)); g.stroke();
+      g.beginPath(); g.moveTo(X(0.32), Y(peakE)); g.lineTo(X(0.5), Y(peakE)); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = ea; varrow(g, X(0.33), Y(UP.R), Y(peakE), p.ink, 2.2, 'Eₐ', 'left'); g.restore();
+    }
+    const dh = seg(u, 9.4, 10);
+    if (dh > 0) {
+      g.save(); g.globalAlpha = dh; g.strokeStyle = p.dim; g.setLineDash([3, 4]); g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(X(0.66), Y(UP.R)); g.lineTo(X(0.8), Y(UP.R)); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = dh; varrow(g, X(0.78), Y(UP.R), Y(UP.P), p.out, 2.8); g.restore();
+      g.save(); g.globalAlpha = dh; text(g, 'ΔH', X(0.78) - 8, (Y(UP.R) + Y(UP.P)) / 2 + 4, p.out, 12.5, 700, 'right');
+      text(g, 'ΔH = −184.6 kJ', x1, 62, p.out, 13, 700, 'right'); text(g, 'heat released: exothermic', x1, 78, p.out, 11, 700, 'right'); g.restore();
+    }
+  }
+
+  // ========== scene 4: the coffee cup calorimeter (6.5), AgNO₃ + NaCl ==========
+  function cupT(u) { const k = u < 2.4 ? 0 : 1 - Math.exp(-(u - 2.4) / 1.1); return 22.5 + (26.41 - 22.5) * k; }
+  function sceneCup(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 14, T = cupT(u), pour = seg(u, 0.8, 2.6);
+    text(g, 'AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)', W / 2, 24, p.ink, 13.5, 700);
+    // the cups: two nested foam cups with a lid
+    const cx = 128, top = 128, bot = 300, tw = 150, bw = 108;
+    g.save(); g.fillStyle = p.dark ? 'rgba(0,0,0,0.35)' : 'rgba(29,36,51,0.1)'; g.beginPath(); g.ellipse(cx + 5, bot + 2, bw * 0.6, 5, 0, 0, 7); g.fill(); g.restore();
+    const cup = (dx, dy, s) => { g.beginPath(); g.moveTo(cx - tw / 2 * s + dx, top + dy); g.lineTo(cx + tw / 2 * s + dx, top + dy); g.lineTo(cx + bw / 2 * s + dx, bot); g.lineTo(cx - bw / 2 * s + dx, bot); g.closePath(); };
+    g.save(); cup(0, 0, 1); const fg = g.createLinearGradient(cx - tw / 2, 0, cx + tw / 2, 0);
+    fg.addColorStop(0, shade(p.foam, -0.08)); fg.addColorStop(0.45, p.foam); fg.addColorStop(1, shade(p.foam, -0.12)); g.fillStyle = fg; g.fill();
+    g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.stroke(); g.restore();
+    g.save(); g.strokeStyle = hexA('#1d2433', 0.35); g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - tw / 2 + 4, top + 12); g.lineTo(cx + tw / 2 - 4, top + 12); g.stroke(); g.restore();   // the inner cup's rim
+    // the lid, lifted while the second solution goes in
+    const lift = Math.sin(Math.PI * seg(u, 0.5, 2.9)) * 22;
+    g.save(); g.fillStyle = p.dark ? '#c3c9d6' : '#eef0f3'; rrect(g, cx - tw / 2 - 6, top - 10 - lift, tw + 12, 12, 5); g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.8; g.stroke(); g.restore();
+    // the second solution (NaCl) poured from a beaker
+    if (pour > 0 && pour < 1) {
+      const tilt = Math.sin(Math.PI * pour) * 1.0, bx = cx - 66, by = 52;
+      g.save(); g.translate(bx, by); g.rotate(tilt);
+      SD.beaker(g, p, -26, -34, 52, 60, -34 + 60 * (0.45 + 0.4 * (1 - pour)), { col: '#d8eaf7', a: 0.85 }, { shadow: false, ticks: false });
+      g.restore();
+      if (tilt > 0.6) { g.save(); g.strokeStyle = hexA('#9fd0f0', 0.9); g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx - 34, by - 6); g.quadraticCurveTo(cx - 36, top - 40, cx - 30, top - 8 - lift); g.stroke(); g.restore(); }
+    }
+    // stirrer and thermometer through the lid
+    const bob = Math.sin(u * 7) * 6 * seg(u, 2.4, 3) * (1 - seg(u, 8, 9));
+    g.save(); g.strokeStyle = p.dark ? '#cfd8f2' : '#4a5160'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx - 22, top - 60 + bob); g.lineTo(cx - 22, top + 6); g.stroke(); g.restore();
+    g.save(); g.strokeStyle = p.dark ? '#cfd8f2' : '#4a5160'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(cx - 22, top - 62 + bob, 6, 3, 0, 0, 7); g.stroke(); g.restore();
+    thermometer(g, p, cx + 22, top - 76, top + 6, T, 20, 30, { x: 236, y: 92 });
+    // zoom ring: Ag⁺ and Cl⁻ come together into AgCl(s); energy goes out into the water
+    const zx = 290, zy = 214, zr = 52;
+    g.save(); g.strokeStyle = p.dim; g.lineWidth = 1.2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(cx + 40, zy); g.lineTo(zx - zr, zy); g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.fillStyle = hexA(p.water, p.dark ? 0.9 : 0.85); g.fill(); g.clip();
+    const solid = seg(u, 2.6, 6.5), nIons = 6;
+    for (let i = 0; i < nIons; i++) {
+      const lx = zx + ((i % 3) - 1) * 15, ly = zy + 14 + Math.floor(i / 3) * 14;   // places in the solid
+      const fx = zx + (rnd(i, 21) - 0.5) * 2 * zr * 0.7 + Math.sin(u * 1.3 + i) * 6, fy = zy + (rnd(i, 22) - 0.5) * 2 * zr * 0.7 + Math.cos(u * 1.1 + i) * 6;
+      const joinAt = i / nIons, k = ease(seg(solid, joinAt * 0.8, joinAt * 0.8 + 0.25)), isAg = (i + Math.floor(i / 3)) % 2 === 0;
+      const show = isAg || pour > 0.3; if (!show) continue;
+      const x = lerp(fx, lx, k), y = lerp(fy, ly, k);
+      const col = k > 0.98 ? (p.dark ? '#e9edf3' : '#dfe3ea') : isAg ? A.C.cation : A.C.anion;
+      SD.sphere(g, p, x, y, isAg ? 7 : 8.5, col, k > 0.98 ? '' : isAg ? 'Ag⁺' : 'Cl⁻', '#1d2433');
+    }
+    const hk = seg(u, 3, 3.5) * (1 - seg(u, 8, 8.6));
+    [-2.4, -1.6, -0.8, -0.2].forEach((an, i) => heatWave(g, p, zx + Math.cos(an) * 20, zy + 18 + Math.sin(an) * 16, zx + Math.cos(an) * 50, zy + 18 + Math.sin(an) * 50, u, hk, { n: 1, off: i * 0.25, len: 16, amp: 2.6 }));
+    g.restore();
+    g.save(); outline(g, p, 2); g.beginPath(); g.arc(zx, zy, zr, 0, 7); g.stroke(); g.restore();
+    g.save(); g.globalAlpha = hk; text(g, 'heat: solid → water', zx, zy - zr - 8, p.heat, 11.5, 700); g.restore();
+    text(g, 'Ag⁺(aq) + Cl⁻(aq) → AgCl(s)', zx, zy + zr + 17, p.ink, 11, 700);
+    // the temperature trace
+    const gx = 384, gy = 66, gw = 114, gh = 104, Tl = 22, Th = 27, tl = 0, th = 12;
+    const GX = s => gx + (s - tl) / (th - tl) * gw, GY = v => gy + gh - (v - Tl) / (Th - Tl) * gh;
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(gx, gy - 6); g.lineTo(gx, gy + gh); g.lineTo(gx + gw + 6, gy + gh); g.stroke(); g.restore();
+    [22, 24, 26].forEach(v => text(g, String(v), gx - 5, GY(v) + 3.5, p.dim, 9.5, 600, 'right'));
+    text(g, 'T (°C)', gx - 8, gy - 12, p.dim, 10, 700, 'left'); text(g, 'time', gx + gw / 2, gy + gh + 16, p.dim, 10, 700);
+    g.save(); g.strokeStyle = p.out; g.lineWidth = 2.6; g.beginPath();
+    for (let s2 = 0; s2 <= Math.min(u, th); s2 += 0.05) { const yy = GY(cupT(s2)); s2 ? g.lineTo(GX(s2), yy) : g.moveTo(GX(s2), yy); } g.stroke(); g.restore();
+    const dT = seg(u, 9.2, 9.8);
+    if (dT > 0) {
+      g.save(); g.globalAlpha = dT; varrow(g, gx + gw + 2, GY(22.5), GY(26.41), p.ink, 1.8); g.restore();
+      g.save(); g.globalAlpha = dT; text(g, 'ΔT = 3.91 °C', gx + gw / 2, gy + gh + 34, p.ink, 12, 700);
+      text(g, 'Q = (1000.0 g)(4.18 J/(g·°C))(3.91 °C) = 16.3 kJ', W - 14, 322, p.ink, 10.5, 600, 'right');
+      text(g, 'ΔH = −Q ÷ mol = −16.3 kJ ÷ 0.250 mol = −65.4 kJ/mol', W - 14, 342, p.out, 10.5, 700, 'right'); g.restore();
+    }
+    
+  }
+
+  // ========== scene 5: the bomb calorimeter (6.5) ==========
+  function sceneBomb(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 13, fire = seg(u, 2, 2.4), rise = 1 - Math.exp(-Math.max(0, u - 2.2) / 1.6), T = 22 + 2.64 * rise;
+    // the insulated jacket, the water bucket, the bomb
+    const jx = 120, jy = 92, jw = 260, jh = 220;
+    g.save(); g.fillStyle = p.dark ? '#26324d' : '#dfe4ea'; rrect(g, jx, jy, jw, jh, 18); g.fill(); outline(g, p, 2.2); rrect(g, jx, jy, jw, jh, 18); g.stroke(); g.restore();
+    const bx = jx + 22, by = jy + 22, bw = jw - 44, bh = jh - 40;
+    g.save(); g.fillStyle = hexA(p.water, p.dark ? 0.95 : 0.9); rrect(g, bx, by, bw, bh, 10); g.fill(); g.clip();
+    // heat spreading out from the bomb through the water
+    const hk = seg(u, 2.4, 2.9) * (1 - seg(u, 9, 10));
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { const an = i / 8 * Math.PI * 2 + 0.2, cx0 = bx + bw / 2, cy0 = by + bh * 0.6;
+      heatWave(g, p, cx0 + Math.cos(an) * 48, cy0 + Math.sin(an) * 58, cx0 + Math.cos(an) * 96, cy0 + Math.sin(an) * 84, u, hk, { n: 1, off: i * 0.13, len: 18 }); });
+    g.restore();
+    g.save(); outline(g, p, 1.8); rrect(g, bx, by, bw, bh, 10); g.stroke(); g.restore();
+    // the steel bomb, with a cut-away window onto the sample cup
+    const ox = bx + bw / 2, oy = by + bh * 0.6, ow = 74, oh = 104;
+    g.save(); const sg = g.createLinearGradient(ox - ow / 2, 0, ox + ow / 2, 0);
+    sg.addColorStop(0, shade(p.steel, -0.3)); sg.addColorStop(0.4, shade(p.steel, 0.35)); sg.addColorStop(1, shade(p.steel, -0.25));
+    g.fillStyle = sg; rrect(g, ox - ow / 2, oy - oh / 2, ow, oh, 20); g.fill(); outline(g, p, 2); rrect(g, ox - ow / 2, oy - oh / 2, ow, oh, 20); g.stroke(); g.restore();
+    g.save(); g.fillStyle = p.dark ? '#0b1020' : '#2b2f38'; rrect(g, ox - ow / 2 + 6, oy - oh / 2 - 8, ow - 12, 12, 4); g.fill(); g.restore();
+    g.save(); g.fillStyle = p.dark ? '#141c30' : '#3a4150'; g.beginPath(); g.arc(ox, oy + 6, 24, 0, 7); g.fill(); g.restore();
+    g.save(); g.strokeStyle = p.steel; g.lineWidth = 2; g.beginPath(); g.moveTo(ox - 14, oy + 22); g.lineTo(ox + 14, oy + 22); g.lineTo(ox + 10, oy + 14); g.lineTo(ox - 10, oy + 14); g.closePath(); g.stroke(); g.restore();
+    g.save(); g.fillStyle = fire > 0 && u < 2.9 ? '#ffd257' : '#f4f6f8'; circ(g, ox, oy + 11, 5); g.restore();   // the sample pellet
+    g.save(); g.strokeStyle = mix(p.dark ? '#5a6584' : '#7a8596', '#ff5a1f', fire * (1 - seg(u, 2.6, 3.2))); g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(ox - 12, oy - 18); g.quadraticCurveTo(ox, oy, ox + 12, oy - 18); g.stroke(); g.restore();
+    if (fire > 0 && u < 3.4) {   // the flash inside the bomb
+      const f = seg(u, 2, 3.4); g.save(); g.globalAlpha = 1 - f; const fl = g.createRadialGradient(ox, oy + 6, 0, ox, oy + 6, 30);
+      fl.addColorStop(0, '#fffbe6'); fl.addColorStop(0.4, '#ffb020'); fl.addColorStop(1, 'rgba(255,90,31,0)'); g.fillStyle = fl; circ(g, ox, oy + 6, 30); g.restore();
+    }
+    g.save(); outline(g, p, 1.6); g.beginPath(); g.arc(ox, oy + 6, 24, 0, 7); g.stroke(); g.restore();
+    // ignition wires to a small box
+    g.save(); g.strokeStyle = mix(p.dark ? '#8f9ab8' : '#4a5160', '#ff5a1f', fire * (1 - seg(u, 2.6, 3.2))); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(ox - 14, oy - oh / 2 - 8); g.bezierCurveTo(ox - 20, jy - 30, 70, jy - 20, 62, 190); g.stroke();
+    g.beginPath(); g.moveTo(ox + 14, oy - oh / 2 - 8); g.bezierCurveTo(ox + 8, jy - 44, 80, jy - 34, 74, 190); g.stroke(); g.restore();
+    g.save(); g.fillStyle = p.dark ? '#26324d' : '#3a4150'; rrect(g, 36, 190, 64, 40, 7); g.fill(); g.fillStyle = fire > 0 && u < 3 ? '#ff5a1f' : '#7a8596'; circ(g, 68, 210, 7); g.restore();
+    text(g, 'ignite', 68, 246, p.dim, 10.5, 700);
+    g.save(); g.globalAlpha = hk; text(g, 'heat: bomb → water', bx + bw / 2, jy + jh + 22, p.heat, 12, 700); g.restore();
+    // the stirrer
+    g.save(); g.strokeStyle = p.dark ? '#cfd8f2' : '#4a5160'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(bx + bw - 26, jy - 26); g.lineTo(bx + bw - 26, by + bh - 20); g.stroke();
+    const sp = u * 9; g.lineWidth = 3; g.beginPath(); g.moveTo(bx + bw - 26 - 10 * Math.cos(sp), by + bh - 20); g.lineTo(bx + bw - 26 + 10 * Math.cos(sp), by + bh - 20); g.stroke(); g.restore();
+    g.save(); g.fillStyle = p.dark ? '#2b3550' : '#3a4150'; rrect(g, bx + bw - 40, jy - 42, 28, 18, 5); g.fill(); g.restore();
+    thermometer(g, p, bx + 30, jy - 50, by + 70, T, 20, 26, { x: 452, y: 150 });
+    text(g, 'C(cal) = 10.0 kJ/°C', 452, 214, p.ink, 11, 700);
+    const dT = seg(u, 8, 8.6);
+    if (dT > 0) { g.save(); g.globalAlpha = dT; text(g, 'ΔT = 2.64 °C', 452, 238, p.ink, 12, 700); text(g, 'Q = (10.0 kJ/°C)(2.64 °C)', 452, 258, p.ink, 10.5, 600); text(g, '= 26.4 kJ', 452, 274, p.out, 11, 700); g.restore(); }
+    text(g, '1.000 g benzoic acid burned in oxygen', W / 2, 26, p.ink, 13, 700);
+  }
+
+  // ========== ladders: Hess's law (6.6) and the direct method (6.8) ==========
+  // L: { x0, x1, yTop, yBot, lo, hi, levels: [{ v, x0, x1, lab, at, below, ext }], steps: [{ from, to, at, lab, x, side }], net }
+  // Levels are staggered segments, so each arrow has its own column and no label sits on an arrow.
+  function ladder(g, p, u, L) {
+    const Y = v => lerp(L.yBot, L.yTop, (v - L.lo) / (L.hi - L.lo));
+    g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(L.x0 - 12, L.yTop - 8); g.lineTo(L.x0 - 12, L.yBot + 8); g.stroke(); g.restore();
+    g.save(); g.translate(L.x0 - 24, (L.yTop + L.yBot) / 2); g.rotate(-Math.PI / 2); text(g, 'enthalpy (kJ)', 0, 0, p.dim, 10.5, 700); g.restore();
+    L.levels.forEach(lv => {
+      const a = seg(u, lv.at, lv.at + 0.4); if (a <= 0) return;
+      g.save(); g.globalAlpha = a; g.strokeStyle = p.ink; g.lineWidth = 2.6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(lv.x0, Y(lv.v)); g.lineTo(lv.x1, Y(lv.v)); g.stroke();
+      if (lv.ext) { g.setLineDash([3, 4]); g.lineWidth = 1.2; g.strokeStyle = p.dim; g.beginPath(); g.moveTo(lv.x1 + 4, Y(lv.v)); g.lineTo(lv.ext, Y(lv.v)); g.stroke(); }
+      g.restore();
+      g.save(); g.globalAlpha = a; text(g, lv.lab, lv.x0, Y(lv.v) + (lv.below ? 16 : -7), p.ink, 11, 700, 'left'); g.restore();
+      if (lv.zero) { g.save(); g.globalAlpha = a; text(g, '0', L.x0 - 16, Y(0) + 4, p.dim, 9.5, 600, 'right'); g.restore(); }
+    });
+    L.steps.forEach(st => {
+      const a = seg(u, st.at, st.at + 0.9); if (a <= 0) return;
+      const y1 = Y(st.from), y2 = lerp(y1, Y(st.to), ease(a)), col = st.to < st.from ? p.out : p.in;
+      varrow(g, st.x, y1, y2, col, 2.8, a > 0.9 ? st.lab : '', st.side || 'right');
+    });
+    if (L.net) {
+      const a = seg(u, L.net.at, L.net.at + 0.9); if (a > 0) {
+        const y1 = Y(L.net.from), y2 = lerp(y1, Y(L.net.to), ease(a)), col = L.net.to < L.net.from ? p.out : p.in;
+        g.save(); g.setLineDash([5, 4]); g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath(); g.moveTo(L.net.x, y1); g.lineTo(L.net.x, y2 - Math.sign(y2 - y1) * 8); g.stroke(); g.restore();
+        if (a > 0.9) { varrow(g, L.net.x, y2 - Math.sign(y2 - y1) * 9, y2, col, 2.4); text(g, L.net.lab, L.net.x + (L.net.side === 'left' ? -9 : 9), (y1 + y2) / 2 + 4, col, 12.5, 700, L.net.side === 'left' ? 'right' : 'left'); }
+      }
+    }
+  }
+  // an equation as tokens; struck tokens get a diagonal line (like the struck units)
+  function eqn(g, p, x, y, toks, size, col, strikeA) {
+    let cx = x;
+    toks.forEach(tk => {
+      const s = typeof tk === 'string' ? tk : tk.s, w = measure(g, s, size, 700);
+      text(g, s, cx, y, (tk.col) || col || p.ink, size, 700, 'left');
+      if (tk.x && strikeA > 0) { g.save(); g.globalAlpha = strikeA; g.strokeStyle = p.wrong; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx - 1, y + 3); g.lineTo(cx - 1 + (w + 2) * strikeA, y + 3 - (size + 2) * strikeA); g.stroke(); g.restore(); }
+      cx += w + size * 0.3;
+    });
+    return cx - x;
+  }
+  function sceneHess(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 17, sz = 12, X0 = 22;
+    text(g, 'Mg(s) + ½ O₂(g) → MgO(s)   ΔH = ?', W / 2, 28, p.ink, 15, 700);
+    const strike = seg(u, 9, 10), flip = seg(u, 4.4, 5.2);
+    const rows = [
+      { at: 1, toks: ['(1)', 'Mg(s)', '+', { s: '2 HCl(aq)', x: 1 }, '→', { s: 'MgCl₂(aq)', x: 1 }, '+', { s: 'H₂(g)', x: 1 }], dh: '−466.9 kJ', col: p.out },
+      { at: 3, toks: ['(2)', 'MgO(s)', '+', '2 HCl(aq)', '→', 'MgCl₂(aq)', '+', 'H₂O(l)'], dh: '−150.9 kJ', col: p.out,
+        flipped: ['(2)', { s: 'MgCl₂(aq)', x: 1 }, '+', { s: 'H₂O(l)', x: 1 }, '→', 'MgO(s)', '+', { s: '2 HCl(aq)', x: 1 }], dh2: '+150.9 kJ  (flipped)', col2: p.in },
+      { at: 2, toks: ['(3)', { s: 'H₂(g)', x: 1 }, '+', '½ O₂(g)', '→', { s: 'H₂O(l)', x: 1 }], dh: '−285.8 kJ', col: p.out }
+    ];
+    rows.forEach((r, i) => {
+      const a = seg(u, r.at, r.at + 0.5); if (a <= 0) return;
+      const y = 62 + i * 26;
+      g.save(); g.globalAlpha = a;
+      if (r.flipped && flip > 0) {
+        g.save(); g.globalAlpha = a * (1 - ease(flip)); eqn(g, p, X0, y, r.toks, sz); text(g, r.dh, W - 18, y, r.col, 12, 700, 'right'); g.restore();
+        g.save(); g.globalAlpha = a * ease(flip); eqn(g, p, X0, y, r.flipped, sz, null, strike); text(g, r.dh2, W - 18, y, r.col2, 12, 700, 'right'); g.restore();
+      } else {
+        eqn(g, p, X0, y, r.toks, sz, null, r.flipped ? 0 : strike); text(g, r.dh, W - 18, y, r.col, 12, 700, 'right');
+      }
+      g.restore();
+    });
+    const sumA = seg(u, 10.5, 11.2);
+    if (sumA > 0) {
+      g.save(); g.globalAlpha = sumA; g.strokeStyle = p.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0, 128); g.lineTo(W - 18, 128); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = sumA; eqn(g, p, X0 + 26, 148, ['Mg(s)', '+', '½ O₂(g)', '→', 'MgO(s)'], 12.5);
+      text(g, 'ΔH = −601.8 kJ', W - 18, 148, p.out, 13, 700, 'right'); g.restore();
+    }
+    ladder(g, p, u, {
+      x0: 72, x1: 500, yTop: 192, yBot: 410, lo: -780, hi: 10,
+      levels: [
+        { v: 0, lab: 'Mg + ½ O₂ + 2 HCl', at: 1, x0: 72, x1: 230, ext: 470, zero: true },
+        { v: -466.9, lab: 'MgCl₂ + H₂ + ½ O₂', at: 1.6, x0: 180, x1: 330, below: true },
+        { v: -752.7, lab: 'MgCl₂ + H₂O', at: 2.6, x0: 280, x1: 420, below: true },
+        { v: -601.8, lab: 'MgO + 2 HCl', at: 5.2, x0: 380, x1: 500 }
+      ],
+      steps: [
+        { from: 0, to: -466.9, at: 1.4, lab: '(1) −466.9', x: 208 },
+        { from: -466.9, to: -752.7, at: 2.4, lab: '(3) −285.8', x: 308 },
+        { from: -752.7, to: -601.8, at: 5.8, lab: '(2) +150.9', x: 400 }
+      ],
+      net: { from: 0, to: -601.8, at: 11.2, lab: '−601.8', x: 480, side: 'left' }
+    });
+  }
+  function sceneDirect(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 13;
+    text(g, 'CaCO₃(s) → CaO(s) + CO₂(g)   ΔH° = ?', W / 2, 28, p.ink, 15, 700);
+    ladder(g, p, u, {
+      x0: 72, x1: 500, yTop: 70, yBot: 286, lo: -1250, hi: 20,
+      levels: [
+        { v: 0, lab: 'Ca(s) + C(graphite) + 3/2 O₂(g): the elements', at: 0.6, x0: 72, x1: 470, zero: true },
+        { v: -1206.9, lab: 'CaCO₃(s)', at: 1.2, x0: 100, x1: 250, below: true, ext: 470 },
+        { v: -1029.1, lab: 'CaO(s) + CO₂(g)', at: 4.2, x0: 290, x1: 490 }
+      ],
+      steps: [
+        { from: -1206.9, to: 0, at: 2, lab: '+1206.9', x: 200, side: 'right' },
+        { from: 0, to: -1029.1, at: 4.6, lab: '−635.6 + (−393.5)', x: 430, side: 'left' }
+      ],
+      net: { from: -1206.9, to: -1029.1, at: 7.2, lab: '+177.8', x: 466, side: 'right' }
+    });
+    const a = seg(u, 8.2, 8.8);
+    if (a > 0) {
+      g.save(); g.globalAlpha = a;
+      text(g, 'ΔH° = Σ nΔH°f(products) − Σ nΔH°f(reactants)', W / 2, 322, p.ink, 12, 700);
+      text(g, '= [−635.6 + (−393.5)] − (−1206.9) = +177.8 kJ', W / 2, 344, p.in, 12.5, 700);
+      text(g, 'heat absorbed: endothermic', W / 2, 364, p.in, 11, 700);
+      g.restore();
+    }
+  }
+
+  // ========== Hess's law without a ladder: equations that flip and double (6.6, every example after the first) ==========
+  // C(graphite) + 2 H₂(g) → CH₄(g) from three combustions (values from thermo-data.md):
+  // (1) as written · (2) × 2 · (3) flipped. −393.5 + 2(−285.8) + 890.5 = −74.6 kJ, ΔH°f of CH₄.
+  // Each token keeps its identity, so a flip moves the two sides past each other and a × 2 grows each coefficient in place.
+  function rowLayout(g, toks, x, size, key, wide) {   // x of each token in a state ('a' before, 'b' after); wide: room for both
+    const out = {}; let cx = x;
+    toks.slice().sort((m, n) => m[key + 'i'] - n[key + 'i']).forEach(tk => {
+      out[tk.id] = cx; cx += (wide ? Math.max(measure(g, tk.a, size, 700), measure(g, tk.b, size, 700)) : measure(g, tk[key], size, 700)) + size * 0.32; });
+    return out;
+  }
+  function drawRow(g, p, toks, x, y, size, k, opt) {
+    // a flip moves every token at once; a × 2 first makes room (the terms spread to their new places), then each
+    // changed term swaps in place: the old one lifts away, the new one rises into the line
+    const A0 = rowLayout(g, toks, x, size, 'a'), B0 = rowLayout(g, toks, x, size, 'b'), M0 = rowLayout(g, toks, x, size, 'b', true);
+    const e = opt.grow ? ease(seg(k, 0, 0.35)) : ease(k), sw = opt.grow ? ease(seg(k, 0.35, 0.8)) : 1, se = ease(seg(k, 0.8, 1));
+    toks.forEach(tk => {
+      const xa = A0[tk.id], xb = B0[tk.id], xx = opt.grow ? lerp(lerp(xa, M0[tk.id], e), xb, se) : lerp(xa, xb, e);
+      const arc = opt.flip ? Math.sin(Math.PI * e) * 15 * (tk.side === 'L' ? -1 : tk.side === 'R' ? 1 : 0) : 0;
+      if (tk.a === tk.b || !opt.grow) { text(g, k < 1 && opt.grow ? tk.a : tk.b, xx, y + arc, p.ink, size, 700, 'left'); }
+      else if (sw <= 0) { text(g, tk.a, xx, y, p.ink, size, 700, 'left'); }
+      else {
+        g.save(); g.globalAlpha *= 1 - sw; text(g, tk.a, xx, y - 10 * sw, p.ink, size, 700, 'left'); g.restore();
+        g.save(); g.globalAlpha *= sw; text(g, tk.b, xx, y + 10 * (1 - sw), sw < 1 ? p.heat : p.ink, size, 700, 'left'); g.restore();
+      }
+      if (tk.x && opt.strike > 0) { const w = measure(g, tk.b, size, 700); g.save(); g.globalAlpha *= opt.strike; g.strokeStyle = p.wrong; g.lineWidth = 1.7;
+        g.beginPath(); g.moveTo(xx - 1, y + 3); g.lineTo(xx - 1 + (w + 2) * opt.strike, y + 3 - (size + 2) * opt.strike); g.stroke(); g.restore(); }
+    });
+  }
+  function cardFlip(g, p, x, y, a, b, k, size, colA, colB) {   // the ΔH value turns over like a card, the new sign on its back
+    const sc = Math.abs(Math.cos(Math.PI * k)), s1 = k < 0.5 ? a : b;
+    g.save(); g.translate(x, y - size * 0.35); g.scale(1, Math.max(0.04, sc)); text(g, s1, 0, size * 0.35, k < 0.5 ? colA : colB, size, 700, 'right'); g.restore();
+  }
+  function sceneFlip(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 18, sz = 13, X0 = 60, XR = W - 20;
+    text(g, 'C(graphite) + 2 H₂(g) → CH₄(g)   ΔH = ?', W / 2, 28, p.ink, 15, 700);
+    const fl = seg(u, 2.6, 4.2), sg = seg(u, 4.6, 5.4), m2 = seg(u, 6.6, 7.2), gr = seg(u, 7.4, 8.4), dh2 = seg(u, 8.6, 9.4), st = seg(u, 10.4, 11.4), sum = seg(u, 12, 12.6);
+    const T = (id, a, b, ai, bi, side, x) => ({ id, a, b, ai, bi, side, x });
+    const r1 = [T(1, 'C(graphite)', 'C(graphite)', 0, 0), T(2, '+', '+', 1, 1), T(3, 'O₂(g)', 'O₂(g)', 2, 2, null, 1), T(4, '→', '→', 3, 3), T(5, 'CO₂(g)', 'CO₂(g)', 4, 4, null, 1)];
+    const r2 = [T(1, 'H₂(g)', '2 H₂(g)', 0, 0), T(2, '+', '+', 1, 1), T(3, '½ O₂(g)', 'O₂(g)', 2, 2, null, 1), T(4, '→', '→', 3, 3), T(5, 'H₂O(l)', '2 H₂O(l)', 4, 4, null, 1)];
+    const r3 = [T(1, 'CH₄(g)', 'CH₄(g)', 0, 4, 'L'), T(2, '+', '+', 1, 5, 'L'), T(3, '2 O₂(g)', '2 O₂(g)', 2, 6, 'L', 1), T(4, '→', '→', 3, 3),
+                T(5, 'CO₂(g)', 'CO₂(g)', 4, 0, 'R', 1), T(6, '+', '+', 5, 1, 'R'), T(7, '2 H₂O(l)', '2 H₂O(l)', 6, 2, 'R', 1)];
+    const ys = [74, 118, 162];
+    text(g, '(1)', X0 - 34, ys[0], p.dim, sz, 700, 'left'); text(g, '(2)', X0 - 34, ys[1], p.dim, sz, 700, 'left'); text(g, '(3)', X0 - 34, ys[2], p.dim, sz, 700, 'left');
+    drawRow(g, p, r1, X0, ys[0], sz, 1, { strike: st });
+    // (2): "2 ×" arrives, then each coefficient doubles in place
+    const pre = 30 * ease(m2);
+    if (m2 > 0) { g.save(); g.globalAlpha = m2; text(g, '2 ×', X0 - 2, ys[1], p.heat, sz, 700, 'left'); g.restore(); }
+    drawRow(g, p, r2, X0 + pre, ys[1], sz, gr, { grow: true, strike: st });
+    // (3): the two sides swap past each other, then the sign of ΔH turns over
+    drawRow(g, p, r3, X0, ys[2], sz, fl, { flip: true, strike: st });
+    text(g, '−393.5 kJ', XR, ys[0], p.ink, sz, 700, 'right');
+    if (dh2 <= 0) text(g, '−285.8 kJ', XR, ys[1], p.ink, sz, 700, 'right');
+    else { g.save(); g.globalAlpha = 1 - ease(dh2); text(g, '−285.8 kJ', XR, ys[1], p.ink, sz, 700, 'right'); g.restore();
+      g.save(); g.globalAlpha = ease(dh2); text(g, '−571.6 kJ', XR, ys[1], dh2 < 1 ? p.heat : p.ink, sz, 700, 'right'); g.restore();
+      g.save(); g.globalAlpha = ease(dh2); text(g, '2 × (−285.8 kJ)', XR, ys[1] + 18, p.heat, 11, 700, 'right'); g.restore(); }
+    cardFlip(g, p, XR, ys[2], '−890.5 kJ', '+890.5 kJ', sg, sz, p.ink, sg > 0 && sg < 1 ? p.heat : p.ink);
+    if (sg >= 1) text(g, 'flipped: the sign changes', XR, ys[2] + 18, p.heat, 11, 700, 'right');
+    if (sum > 0) {
+      g.save(); g.globalAlpha = sum; g.strokeStyle = p.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X0 - 34, 196); g.lineTo(XR, 196); g.stroke(); g.restore();
+      g.save(); g.globalAlpha = sum;
+      text(g, 'C(graphite) + 2 H₂(g) → CH₄(g)', X0, 222, p.ink, sz, 700, 'left');
+      text(g, '−393.5 + (−571.6) + 890.5', XR, 222, p.ink, 12, 600, 'right');
+      text(g, 'ΔH = −74.6 kJ', XR, 248, p.heat, 14, 700, 'right');
+      g.restore();
+    }
+  }
+
+  // ========== scene 7: bond energy, CH₄ + 2 O₂ → CO₂ + 2 H₂O ==========
+  const BE = { CH: 415, OO2: 498, CO2: 804, OH: 464 };
+  // atoms: C, H1..H4, O1..O4. positions in three states: reactants, apart, products
+  const ATM = ['C', 'H', 'H', 'H', 'H', 'O', 'O', 'O', 'O'];
+  const POS = {
+    r: [[74, 256], [74, 222], [74, 290], [40, 256], [108, 256], [168, 216], [206, 216], [168, 296], [206, 296]],
+    a: [[60, 120], [30, 160], [110, 96], [148, 150], [250, 104], [196, 140], [88, 176], [238, 170], [276, 136]],
+    p: [[90, 256], [176, 214], [230, 214], [176, 302], [230, 302], [52, 256], [128, 256], [203, 232], [203, 282]]
+  };
+  const BREAK = [[0, 1, 1, BE.CH], [0, 2, 1, BE.CH], [0, 3, 1, BE.CH], [0, 4, 1, BE.CH], [5, 6, 2, BE.OO2], [7, 8, 2, BE.OO2]];
+  const FORM = [[0, 5, 2, BE.CO2], [0, 6, 2, BE.CO2], [7, 1, 1, BE.OH], [7, 2, 1, BE.OH], [8, 3, 1, BE.OH], [8, 4, 1, BE.OH]];
+  const tB = i => 1.2 + i * 0.75, tF = i => 8.4 + i * 0.75;   // when each bond breaks / forms
+  function sceneBonds(g, W, H, t) {
+    const p = pal(); SD.bg(g, W, H, p);
+    const u = t % 17;
+    text(g, 'CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(g)', W / 2, 26, p.ink, 13.5, 700);
+    const apart = ease(seg(u, 5.8, 6.8)), toP = ease(seg(u, 7, 8.2));
+    const pos = POS.r.map((q, i) => {
+      const a1 = [lerp(q[0], POS.a[i][0], apart), lerp(q[1], POS.a[i][1], apart)];
+      return [lerp(a1[0], POS.p[i][0], toP) + Math.sin(u * 2 + i) * 2 * apart * (1 - toP), lerp(a1[1], POS.p[i][1], toP) + Math.cos(u * 2.3 + i) * 2 * apart * (1 - toP)];
+    });
+    const stick = (i, j, n, alpha, col) => {
+      if (alpha <= 0) return;
+      const dx = pos[j][0] - pos[i][0], dy = pos[j][1] - pos[i][1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 3.2, ny = dx / L * 3.2;
+      g.save(); g.globalAlpha = alpha; g.strokeStyle = col || (p.dark ? '#cfd8f2' : '#1d2433'); g.lineWidth = 2.6;
+      for (let k = 0; k < n; k++) { const o = n === 1 ? 0 : (k - 0.5) * 2; g.beginPath(); g.moveTo(pos[i][0] + nx * o, pos[i][1] + ny * o); g.lineTo(pos[j][0] + nx * o, pos[j][1] + ny * o); g.stroke(); }
+      g.restore();
+    };
+    BREAK.forEach((b, i) => { const k = seg(u, tB(i), tB(i) + 0.35); stick(b[0], b[1], b[2], 1 - k);
+      const hb = seg(u, tB(i) - 0.5, tB(i)) * (1 - seg(u, tB(i) + 0.2, tB(i) + 0.45)); if (hb > 0) { const mx = (pos[b[0]][0] + pos[b[1]][0]) / 2, my = (pos[b[0]][1] + pos[b[1]][1]) / 2;
+        heatWave(g, p, mx - 4, my - 40, mx - 1, my - 10, u, hb, { n: 1, len: 16, speed: 1.4 }); heatWave(g, p, mx + 4, my + 40, mx + 1, my + 10, u, hb, { n: 1, len: 16, speed: 1.4, off: 0.5 }); } });
+    FORM.forEach((b, i) => { const k = seg(u, tF(i), tF(i) + 0.35); stick(b[0], b[1], b[2], k);
+      const hf = seg(u, tF(i), tF(i) + 0.25) * (1 - seg(u, tF(i) + 0.6, tF(i) + 0.9)); if (hf > 0) { const mx = (pos[b[0]][0] + pos[b[1]][0]) / 2, my = (pos[b[0]][1] + pos[b[1]][1]) / 2;
+        heatWave(g, p, mx - 1, my - 10, mx - 4, my - 42, u, hf, { n: 1, len: 16, speed: 1.4 }); heatWave(g, p, mx + 1, my + 10, mx + 4, my + 42, u, hf, { n: 1, len: 16, speed: 1.4, off: 0.5 }); } });
+    pos.forEach((q, i) => SD.sphere(g, p, q[0], q[1], ATM[i] === 'H' ? 9 : 12.5, AT[ATM[i]], ATM[i], ATM[i] === 'C' ? '#ffffff' : '#1d2433'));
+    const stage = u < 1 ? 'reactants' : u < 6 ? 'breaking bonds: heat absorbed' : u < 8.3 ? 'separate atoms' : u < 13 ? 'forming bonds: heat released' : 'products';
+    text(g, stage, 150, 340, u >= 1 && u < 6 ? p.in : u >= 8.3 && u < 13 ? p.out : p.ink, 12.5, 700);
+    // the tally
+    const broken = BREAK.reduce((s, b, i) => s + b[3] * seg(u, tB(i), tB(i) + 0.35), 0);
+    const formed = FORM.reduce((s, b, i) => s + b[3] * seg(u, tF(i), tF(i) + 0.35), 0);
+    const x0 = 330, x1 = 506, yT = 60, yB = 310, lo = -1000, hi = 2800, Y = v => lerp(yB, yT, (v - lo) / (hi - lo));
+    if (S.tally === 'stairs') {
+      g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 - 8, yT - 6); g.lineTo(x0 - 8, yB + 6); g.stroke(); g.restore();
+      g.save(); g.strokeStyle = p.dim; g.setLineDash([3, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(x0 - 8, Y(0)); g.lineTo(x1, Y(0)); g.stroke(); g.restore();
+      text(g, '0', x0 - 12, Y(0) + 4, p.dim, 9.5, 600, 'right');
+      const dx = (x1 - x0) / 13; let e = 0, x = x0;
+      g.save(); g.lineWidth = 2.6; g.lineCap = 'round';
+      const step = (dv, k, col) => { if (k <= 0) return false; g.strokeStyle = p.ink; g.beginPath(); g.moveTo(x, Y(e)); g.lineTo(x + dx, Y(e)); g.stroke(); x += dx;
+        g.strokeStyle = col; g.beginPath(); g.moveTo(x, Y(e)); g.lineTo(x, Y(e + dv * k)); g.stroke(); e += dv * k; return k >= 1; };
+      let go = true;
+      BREAK.forEach((b, i) => { if (go) go = step(b[3], seg(u, tB(i), tB(i) + 0.35), p.in); });
+      if (go) FORM.forEach((b, i) => { if (go) go = step(-b[3], seg(u, tF(i), tF(i) + 0.35), p.out); });
+      g.strokeStyle = p.ink; g.beginPath(); g.moveTo(x, Y(e)); g.lineTo(x + dx * 0.8, Y(e)); g.stroke(); g.restore();
+      text(g, 'energy', x0 - 14, yT - 10, p.dim, 10, 700, 'left');
+    } else {
+      const bw = 36, bx1 = x0 + 10, bx2 = x0 + 70, h = v => (yB - yT - 30) * v / 3600;
+      g.save(); g.fillStyle = p.track; rrect(g, bx1, yT + 10, bw, yB - yT - 30, 6); g.fill(); rrect(g, bx2, yT + 10, bw, yB - yT - 30, 6); g.fill(); g.restore();
+      g.save(); g.fillStyle = p.in; rrect(g, bx1, yB - 20 - h(broken), bw, Math.max(1, h(broken)), 6); g.fill(); g.fillStyle = p.out; rrect(g, bx2, yB - 20 - h(formed), bw, Math.max(1, h(formed)), 6); g.fill(); g.restore();
+      text(g, 'in', bx1 + bw / 2, yB - 4, p.in, 11, 700); text(g, 'out', bx2 + bw / 2, yB - 4, p.out, 11, 700);
+      text(g, String(Math.round(broken)), bx1 + bw / 2, yB - 26 - h(broken), p.in, 11, 700);
+      text(g, String(Math.round(formed)), bx2 + bw / 2, yB - 26 - h(formed), p.out, 11, 700);
+    }
+    text(g, 'broken: +' + Math.round(broken) + ' kJ (absorbed)', x1, yB + 26, p.heat, 11.5, 700, 'right');
+    text(g, 'formed: ' + (Math.round(formed) ? '−' : '') + Math.round(formed) + ' kJ (released)', x1, yB + 42, p.heat, 11.5, 700, 'right');
+    const res = seg(u, 13, 13.6);
+    if (res > 0) { g.save(); g.globalAlpha = res; text(g, 'ΔH ≈ 2656 − 3464 = −808 kJ', x1, 50, p.out, 12.5, 700, 'right'); g.restore(); }
+  }
+
+  // ---------- build the page ----------
+  const SCENES = [
+    { title: 'System and surroundings: an ice pack', sub: 'Squeeze the pack and the crystals dissolve. Heat moves from your hand (the surroundings) into the pack (the system), so the pack gets colder.', fn: sceneIcePack, h: 340, uses: 'flow' },
+    { title: 'Electrical to thermal: a kettle boiling', sub: 'Electrical energy comes in along the cord; heat moves from the element into the water (the system) until it boils at 100 °C.', fn: sceneKettle, h: 340, uses: 'flow' },
+    { title: 'Up and over', sub: 'H₂ + Cl₂ climb to the activated complex, then come down as 2 HCl. ΔH = 2 × (−92.3 kJ) = −184.6 kJ, from the formation table. Eₐ is drawn but not given a number.', fn: sceneUpOver, h: 340, uses: 'ride' },
+    { title: 'The coffee cup calorimeter', sub: 'Our replacement for the BaSO₄ problem: 500.0 mL of 0.500 mol/L AgNO₃ and 500.0 mL of 0.500 mol/L NaCl, 22.50 → 26.41 °C. 0.250 mol AgCl, ΔH = −65.4 kJ/mol.', fn: sceneCup, h: 360, uses: 'thermo' },
+    { title: 'The bomb calorimeter', sub: '1.000 g of benzoic acid (26.4 kJ/g, the standard used to calibrate a bomb) burned in a calorimeter of 10.0 kJ/°C. The water warms by 2.64 °C.', fn: sceneBomb, h: 340, uses: 'thermo' },
+    { title: "Hess's law, the first example: a ladder", sub: 'ΔH°f of MgO from three reactions we can measure. Only the first Hess example gets a ladder. The ladder lands at −601.8 kJ, the value in the table.', fn: sceneHess, h: 430 },
+    { title: "Hess's law, every example after: flip and double", sub: 'ΔH°f of CH₄ from three combustions. (3) flips, so its sign turns over; (2) is doubled, so its ΔH doubles. Then what is on both sides cancels: −74.6 kJ, the value in the table.', fn: sceneFlip, h: 270 },
+    { title: 'Bond energy: break, then form', sub: 'Heat moves into every bond in CH₄ and 2 O₂ as it breaks, then out of every bond in CO₂ and 2 H₂O as it forms. C=O in CO₂ = 804 kJ/mol.', fn: sceneBonds, h: 370, uses: 'tally' },
+    { title: 'The direct method: down to the elements and back up', sub: 'Take CaCO₃ apart into its elements (+1206.9 kJ), then build CaO and CO₂ (−1029.1 kJ). Values from the plan\'s formation table.', fn: sceneDirect, h: 380 }
+  ];
+  const W = 520, items = [], host = document.getElementById('scenes');
+  SCENES.forEach(Sc => {
+    const el = document.createElement('section'); el.className = 'scene';
+    el.innerHTML = '<h2></h2><p class="sub"></p>';
+    el.querySelector('h2').textContent = Sc.title; el.querySelector('.sub').textContent = Sc.sub;
+    const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = Sc.h * 2;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', Sc.title); el.appendChild(cv);
+    host.appendChild(el);
+    const it = { cv, g: cv.getContext('2d'), Sc, t0: performance.now() };
+    cv.addEventListener('click', () => { it.t0 = performance.now(); });
+    items.push(it);
+  });
+  const T0 = qs.has('t') ? +qs.get('t') : null;
+  function frame(now) {
+    items.forEach(it => { const t = T0 !== null ? T0 : (now - it.t0) / 1000; it.g.setTransform(2, 0, 0, 2, 0, 0); it.Sc.fn(it.g, W, it.Sc.h, t); });
+    requestAnimationFrame(frame);
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(frame));
+})();
+</script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

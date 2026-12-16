@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermochemistry Guide: Calorimetry, Hess's Law, Bond Energy and the Direct Method | Chemistry 11H</title>
+  <meta name="description" content="Guided lessons on thermochemistry: system and surroundings, energy diagrams, types of enthalpy, Q = mcΔT, coffee cup and bomb calorimetry, Hess's law, bond energy and the direct method.">
+  <meta name="author" content="M DiPietro">
+  <!-- dev only until the teacher says to wire it up: noindex, no Analytics, not linked from the hub, not in the sitemap -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://atomicsimulations.ca/chemistry-11h/thermochemistry/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Thermochemistry Guide: Calorimetry, Hess's Law, Bond Energy and the Direct Method | Chemistry 11H">
+  <meta property="og:description" content="Guided lessons on thermochemistry: system and surroundings, energy diagrams, types of enthalpy, Q = mcΔT, coffee cup and bomb calorimetry, Hess's law, bond energy and the direct method.">
+  <meta property="og:url" content="https://atomicsimulations.ca/chemistry-11h/thermochemistry/guide.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Thermochemistry Guide: Calorimetry, Hess's Law, Bond Energy and the Direct Method | Chemistry 11H", "url": "https://atomicsimulations.ca/chemistry-11h/thermochemistry/guide.html", "description": "Guided lessons on thermochemistry: system and surroundings, energy diagrams, types of enthalpy, Q = mcΔT, coffee cup and bomb calorimetry, Hess's law, bond energy and the direct method.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 11", "about": "Chemistry"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=20261208a">
+  <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=20261209a">
+  <link rel="stylesheet" href="../stoichiometry/assets/st.css?v=27">
+  <link rel="stylesheet" href="assets/thermo.css?v=1">
+  <script src="../../assets/theme.js"></script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap guide-wrap ab-guide st-guide">
+    <div class="top-nav">
+      <a href="../index.html" class="back-link">← Chemistry 11H</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Unit 6 · Thermochemistry</div>
+        <div class="learn-controls">
+          <button type="button" class="btn learn-step" id="learnPrev" aria-label="Previous step">‹</button>
+          <button type="button" class="btn learn-step" id="learnNext" aria-label="Next step">›</button>
+          <button type="button" class="learn-toggle" id="learnToggle" aria-pressed="false" aria-keyshortcuts="P" title="Presentation view (press P)"><span class="learn-switch" aria-hidden="true"></span>Presentation view</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="guide-hero">
+      <h1 id="guideTitle" tabindex="-1">Thermochemistry</h1>
+      <p>Every reaction gives off energy or takes it in. In this guide, we will find out how much, three ways: we will measure it in the lab, add it up from reactions and bonds we already know, and calculate it from tables. When we do it right, all three give the same answer.</p>
+      <p class="guide-hero-note">Each Part is one lesson. Practice questions come at the end of each section.</p>
+    </header>
+
+    <nav class="guide-toc part-picker" aria-label="Guide Parts">
+      <a href="#s1-brief"><span class="pp-title">Section 1: Lab Methods</span><span class="pp-teaser">Measuring the change in energy with a calorimeter, Parts 6.1 to 6.5.</span></a>
+      <a href="#p1-system"><span class="pp-title">Part 6.1: Intro to Thermo</span><span class="pp-teaser">System and surroundings, the first law, and the types of energy.</span></a>
+      <a href="#p2-upover"><span class="pp-title">Part 6.2: Endo and Exo Graphs</span><span class="pp-teaser">Up and over: the activated complex, E<sub>a</sub> and ΔH.</span></a>
+      <a href="#p3-types"><span class="pp-title">Part 6.3: Types of Enthalpy</span><span class="pp-teaser">Five kinds of enthalpy change, then the standard enthalpy of formation.</span></a>
+      <a href="#p4-same"><span class="pp-title">Part 6.4: Q = mcΔT Review</span><span class="pp-teaser">Specific heat, and solving for any one of the variables.</span></a>
+      <a href="#p5-cup"><span class="pp-title">Part 6.5: Calorimetry</span><span class="pp-teaser">Coffee cup and bomb calorimeters, from a temperature change to ΔH.</span></a>
+    </nav>
+
+    <!-- Section 1 opens with its Before we begin (full width). Each Part has its own title, its sections and a dock for
+         the one stage, which moves into the dock of the Part being read (ab-guide.js). -->
+    <!-- ================= Section 1, Part 6.1 ================= -->
+    <section class="guide-part" id="part-1" aria-labelledby="s1-title">
+    <article class="guide-beat brief-beat" id="s1-brief" data-nav="Section 1: Before we begin" data-badge="Section 1: Before we begin">
+      <h2 id="s1-title">Section 1: Lab Methods for Calculating the Change in Energy</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will understand the difference between the system and the surroundings. (6.1)</li>
+            <li>We will learn the different types of energy. (6.1)</li>
+            <li>We will learn the different types of systems. (6.1)</li>
+            <li>We will graph reactions that involve heat. (6.2, 6.3)</li>
+            <li>We will look at demo reactions and talk about heat stoichiometrically. (6.2, 6.3)</li>
+            <li>We will use Q = mcΔT for the labs this year. (6.4)</li>
+            <li>We will see that specific heats are different, and that water’s is the one we use in calorimetry. (6.4)</li>
+            <li>We will use small scale calorimetry to find the change in energy of a reaction. (6.5)</li>
+            <li>We will use those experiments for Hess’s law, in real life and on paper. (6.5)</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and analyzing data and information:</strong> I can analyze how E<sub>system</sub> and E<sub>surroundings</sub> are related. (6.1)</li>
+            <li><strong>Processing and analyzing data and information:</strong> I can construct, analyze and interpret graphs, models and diagrams. (6.2, 6.3)</li>
+            <li><strong>Planning and conducting:</strong> I can plan, select and use investigation methods, including lab experiments, to collect reliable data. (6.4, 6.5)</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <header class="th-part-head"><h2>Part 6.1: Intro to Thermo</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p1-system" data-nav="6.1 System and surroundings" data-badge="6.1 System and surroundings">
+          <h2>System and Surroundings</h2>
+          <p>Thermochemistry is the study of the energy that goes in or out during a chemical reaction or a change of state. To keep track of it, we split the world in two.</p>
+          <p><strong>System:</strong> the part we are studying, for example the reaction, or the soup in a pot.<br>
+          <strong>Surroundings:</strong> everything else, for example the pot, the stove and the air in the room.</p>
+          <p>Energy moves across the boundary between them. Depending on the boundary, matter can move across it too.<br>
+          <strong>Open system:</strong> energy and matter can both leave or come in.<br>
+          <strong>Closed system:</strong> energy can leave or come in, but matter can’t.<br>
+          <strong>Isolated system:</strong> neither energy nor matter can leave or come in.</p>
+          <p>In the simulation, click the “Next step” button to see soup as an open, a closed and an isolated system. Then try the three cards under it.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-first" data-nav="6.1 The first law" data-badge="6.1 The first law">
+          <h2>The First Law of Thermodynamics</h2>
+          <p><strong>First law of thermodynamics:</strong> energy can’t be made or destroyed, only moved from one place to another or changed from one type to another.</p>
+          <p>That means whatever energy the system loses, the surroundings gain, and whatever the system gains, the surroundings lose:<br>
+          <strong>ΔE<sub>system</sub> = −ΔE<sub>surroundings</sub></strong></p>
+          <p><strong>Ice pack:</strong> the pack (the system) takes heat in from your hand (the surroundings). The pack gets colder because heat leaves your hand.<br>
+          <strong>Kettle:</strong> electrical energy is changed to thermal energy, and heat moves from the element into the water until it boils.<br>
+          <strong>Car engine:</strong> the chemical energy in the fuel is changed to thermal energy, and then to motion. Most of the energy leaves as heat, which is why an engine needs coolant.</p>
+          <p>In the simulation, click the “Next step” button to start each one. Use the tabs to switch between the ice pack, the kettle and the car engine.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-types" data-nav="6.1 Types of energy" data-badge="6.1 Types of energy">
+          <h2>Types of Energy</h2>
+          <p>Energy comes in many types, and it changes from one to another all the time.</p>
+          <p><strong>Radiant:</strong> energy carried by light, for example sunlight reaching a leaf.<br>
+          <strong>Thermal:</strong> energy from the motion of particles, for example a hot pan.<br>
+          <strong>Chemical:</strong> energy stored in the bonds of a substance, for example the head of a match.<br>
+          <strong>Nuclear:</strong> energy stored in the nucleus of an atom, for example nuclei joining in the Sun.<br>
+          <strong>Potential:</strong> stored energy because of position, for example water held behind a dam.</p>
+          <p>In the simulation, click the “Next step” button to see an example of each type.</p>
+        </article>
+
+        <article class="guide-beat" id="p1-focus" data-nav="6.1 Thermal and chemical" data-badge="6.1 Thermal and chemical">
+          <h2>Thermal and Chemical Energy</h2>
+          <p>In this unit, we will use two of these types the most.</p>
+          <p><strong>Thermal energy:</strong> the faster the particles move, the more thermal energy they have, and the higher the temperature.<br>
+          <strong>Chemical energy:</strong> energy stored in bonds. When a reaction breaks bonds and forms new ones, some of that energy can be released as heat, or heat can be taken in.</p>
+          <p><strong>Heat (q):</strong> thermal energy that moves from something hotter to something colder.<br>
+          <strong>Enthalpy change (ΔH):</strong> the heat that goes in or out during a reaction (at constant pressure).</p>
+          <p>In the simulation, click the “Next step” button to see thermal energy in a pan of water, then chemical energy released when methane burns.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock">
+      <aside class="guide-stage-panel ice-stage ab-stage" id="stage" aria-label="Interactive stage">
+        <div class="guide-stage-head">
+          <p class="force-badge" id="badge" aria-live="polite"></p>
+        </div>
+        <div class="ice-grid" id="grid">
+          <div class="ice-top" id="top"></div>
+          <div class="ice-left" id="left"></div>
+          <div class="ice-right" id="right"></div>
+        </div>
+        <div class="ice-foot">
+          <div class="ice-foot-l" id="footL"></div>
+          <div class="ice-foot-r" id="footR"></div>
+        </div>
+      </aside>
+      </div>
+    </div>
+    </section>
+
+    <!-- ================= Part 6.2 ================= -->
+    <section class="guide-part part-start" id="part-2" aria-labelledby="p2-title">
+    <header class="th-part-head"><h2 id="p2-title">Part 6.2: Endo and Exo Graphs</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p2-upover" data-nav="6.2 Up and over" data-badge="6.2 Up and over">
+          <h2>Up and Over</h2>
+          <p>Last year, we learned that a reaction is either exothermic or endothermic. Now we will see what happens along the way.</p>
+          <p>Before the reactants can become products, their bonds have to stretch and loosen. That takes energy, so every reaction first climbs uphill.<br>
+          <strong>Activated complex:</strong> the arrangement at the very top, where the old bonds are breaking and the new ones are forming.<br>
+          <strong>Activation energy (E<sub>a</sub>):</strong> the energy needed to climb from the reactants to the activated complex.<br>
+          <strong>Enthalpy change (ΔH):</strong> the energy of the products minus the energy of the reactants.</p>
+          <p><strong>Exothermic:</strong> the products end lower than the reactants. Heat is released and ΔH is negative.<br>
+          <strong>Endothermic:</strong> the products end higher than the reactants. Heat is absorbed and ΔH is positive.</p>
+          <p>In the simulation, click the “Next step” button to watch the molecules go up and over. Use the tabs to switch between an exothermic and an endothermic reaction.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-demo" data-nav="6.2 Two demo reactions" data-badge="6.2 Two demo reactions">
+          <h2>Two Demo Reactions</h2>
+          <p><strong>Magnesium in hydrochloric acid:</strong> the beaker gets warm. The reaction releases heat into the water, so it is exothermic.<br>
+          <strong>Ammonium nitrate dissolving in water:</strong> the beaker gets cold enough to frost. The dissolving solid takes heat in from the water, so it is endothermic. This is the reaction inside a cold pack.</p>
+          <p>We can write the heat two ways in a thermochemical equation:<br>
+          <strong>ΔH beside the equation:</strong> negative for exothermic, positive for endothermic.<br>
+          <strong>Heat as a term:</strong> on the product side when heat is released, on the reactant side when heat is absorbed.</p>
+          <p>ΔH is for the moles in the balanced equation. That means we can use it like a mole ratio: 466.9 kJ is released for every 1 mol of Mg that reacts.</p>
+          <p>In the simulation, click the “Next step” button to run each reaction and write its equation both ways.</p>
+        </article>
+
+        <article class="guide-beat" id="p2-sign" data-nav="6.2 Determine the sign" data-badge="6.2 Determine the sign">
+          <h2>Some Thoughts and Review: Determine the Sign</h2>
+          <p>For each change, decide whether heat is absorbed (ΔH &gt; 0) or released (ΔH &lt; 0).</p>
+          <p><strong>Think about:</strong> are bonds or attractions breaking (energy in), or forming (energy out)? Is something going from a solid or liquid to a gas (energy in)?</p>
+          <p>In the simulation, click an answer on each card. It turns green when it is right, and tells us why.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 6.3 ================= -->
+    <section class="guide-part part-start" id="part-3" aria-labelledby="p3-title">
+    <header class="th-part-head"><h2 id="p3-title">Part 6.3: Types of Enthalpy</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p3-types" data-nav="6.3 Types of enthalpy" data-badge="6.3 Types of enthalpy">
+          <h2>Types of Enthalpy</h2>
+          <p>Some enthalpy changes come up so often that they have their own names.</p>
+          <table class="th-table">
+            <thead><tr><th>Type</th><th>Example</th><th>ΔH</th></tr></thead>
+            <tbody>
+              <tr><td>Neutralization</td><td>HCl(aq) + NaOH(aq) → NaCl(aq) + H<sub>2</sub>O(l)</td><td>−56.2 kJ/mol</td></tr>
+              <tr><td>Ionization</td><td>H<sub>2</sub>O(l) → H<sup>+</sup>(aq) + OH<sup>−</sup>(aq)</td><td>+56.2 kJ/mol</td></tr>
+              <tr><td>Fusion</td><td>H<sub>2</sub>O(s) → H<sub>2</sub>O(l)</td><td>+6.01 kJ/mol</td></tr>
+              <tr><td>Vaporization</td><td>H<sub>2</sub>O(l) → H<sub>2</sub>O(g)</td><td>+44.0 kJ/mol</td></tr>
+              <tr><td>Reaction</td><td>MgCl<sub>2</sub>(s) + 2 Na(l) → 2 NaCl(s) + Mg(s)</td><td>−180.2 kJ</td></tr>
+            </tbody>
+          </table>
+          <p><strong>Recall:</strong> ionization is neutralization in reverse, so it has the same size of ΔH with the opposite sign.</p>
+          <p>In the simulation, click the “Next step” button to see each type.</p>
+        </article>
+
+        <article class="guide-beat" id="p3-formation" data-nav="6.3 Enthalpy of formation" data-badge="6.3 Enthalpy of formation">
+          <h2>Standard Enthalpy of Formation</h2>
+          <p><strong>Standard enthalpy of formation (ΔH°<sub>f</sub>):</strong> the enthalpy change when 1 mol of a compound forms from its elements in their standard states.</p>
+          <p><strong>Standard (°):</strong> measured at 25 °C and 1 atm.<br>
+          <strong>Standard state:</strong> how the element is found at 25 °C and 1 atm, for example O<sub>2</sub>(g), C(graphite), Ca(s), Hg(l).<br>
+          <strong>Elements:</strong> an element in its standard state has ΔH°<sub>f</sub> = 0, because there is nothing to form.</p>
+          <p>A formation equation always makes exactly 1 mol of the compound, so fractions are fine:<br>
+          H<sub>2</sub>(g) + ½ O<sub>2</sub>(g) → H<sub>2</sub>O(l)   ΔH°<sub>f</sub> = −285.8 kJ/mol</p>
+          <p>In the simulation, click the “Next step” button to see three formation equations. Then try the “Which is a formation equation?” tab.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 6.4 ================= -->
+    <section class="guide-part part-start" id="part-4" aria-labelledby="p4-title">
+    <header class="th-part-head"><h2 id="p4-title">Part 6.4: Q = mcΔT Review</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p4-same" data-nav="6.4 Specific heat" data-badge="6.4 Specific heat">
+          <h2>Same Heat, Different ΔT</h2>
+          <p>Last year, we learned that the heat a substance takes in depends on three things:</p>
+          <p><strong>Q = mcΔT</strong><br>
+          <strong>Q:</strong> heat, in J<br>
+          <strong>m:</strong> mass, in g<br>
+          <strong>c:</strong> specific heat, in J/(g·°C)<br>
+          <strong>ΔT:</strong> change in temperature, T<sub>final</sub> − T<sub>initial</sub>, in °C</p>
+          <p><strong>Specific heat:</strong> the energy needed to warm 1 g of a substance by 1 °C. Every substance has its own.</p>
+          <p>Water’s specific heat, 4.18 J/(g·°C), is large, so water can take in a lot of heat without its temperature changing much. That is why we use water to catch the heat in a calorimeter.</p>
+          <p>In the simulation, click the “Next step” button to give the same heat to water, aluminium and copper.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-ex" data-nav="6.4 Worked examples" data-badge="6.4 Worked examples">
+          <h2>Worked Examples</h2>
+          <p><strong>Heating water:</strong> we find the mass of the water from its volume (1.00 g/mL), then substitute into Q = mcΔT.</p>
+          <p><strong>A hot copper block:</strong> the heat the copper loses is the heat the water gains. We find Q for the water, then use it to find c for the copper.</p>
+          <p><strong>Recall:</strong> when something cools, ΔT is negative, so Q is negative too.</p>
+          <p>In the simulation, click the “Next step” button to work through each example. Use the tabs to switch between them.</p>
+        </article>
+
+        <article class="guide-beat" id="p4-find" data-nav="6.4 Find the missing variable" data-badge="6.4 Find the missing variable">
+          <h2>Find the Missing Variable</h2>
+          <p>In a lab, we measure what we can and calculate the rest. The picture shows what we measured, and a “?” for what we need to find.</p>
+          <p>We rearrange Q = mcΔT for the missing variable first, then substitute the numbers with their units:<br>
+          m = Q ÷ cΔT   ·   c = Q ÷ mΔT   ·   ΔT = Q ÷ mc</p>
+          <p>In the simulation, click the “Next step” button to turn on the heater and work through each one. Use the tabs to find Q, m and ΔT.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 6.5 ================= -->
+    <section class="guide-part part-start" id="part-5" aria-labelledby="p5-title">
+    <header class="th-part-head"><h2 id="p5-title">Part 6.5: Calorimetry</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p5-cup" data-nav="6.5 Coffee cup calorimeter" data-badge="6.5 Coffee cup calorimeter">
+          <h2>The Coffee Cup Calorimeter</h2>
+          <p><strong>Calorimeter:</strong> a container that keeps the heat of a reaction inside, so we can measure it.</p>
+          <p><strong>Coffee cup calorimeter:</strong> two foam cups, one inside the other, with a lid, a stirrer and a temperature probe. The reaction is the system and the water is the surroundings.</p>
+          <p>We can’t measure the heat of the reaction directly, but we can measure the water. By the first law, the heat the water gains is the heat the reaction loses:<br>
+          <strong>Q = mcΔT</strong> for the water, then <strong>ΔH = −Q ÷ mol</strong> for the reaction.</p>
+          <p>The minus sign says the energy went the other way. The water got warmer (Q is positive), so the reaction released heat (ΔH is negative).</p>
+          <p>In the simulation, click the “Next step” button to mix the two solutions and work out ΔH.</p>
+        </article>
+
+        <article class="guide-beat" id="p5-bomb" data-nav="6.5 Bomb calorimeter" data-badge="6.5 Bomb calorimeter">
+          <h2>The Bomb Calorimeter</h2>
+          <p><strong>Bomb calorimeter:</strong> a sealed steel container (the bomb) full of oxygen, sitting in a bucket of water inside an insulated jacket. A spark burns the sample, and the heat moves out of the bomb into the water.</p>
+          <p>The steel, the bucket and the water all warm up, so we don’t use one mass and one c. We use the heat capacity of the whole calorimeter instead:<br>
+          <strong>C<sub>cal</sub>:</strong> the heat needed to warm the whole calorimeter by 1 °C, in kJ/°C.<br>
+          <strong>Q = C<sub>cal</sub>ΔT</strong></p>
+          <p>In the simulation, click the “Next step” button to burn the sample and work out ΔH.</p>
+        </article>
+
+        <article class="guide-beat" id="p5-mg" data-nav="6.5 Mg and MgO" data-badge="6.5 Mg and MgO">
+          <h2>Magnesium and Magnesium Oxide</h2>
+          <p>Burning magnesium in oxygen makes MgO, but the flame is so hot and bright that it would melt a coffee cup. So we can’t measure ΔH°<sub>f</sub> of MgO directly.</p>
+          <p>What we can measure is Mg in HCl, and MgO in HCl. In Part 6.6, we will use these two results with the formation of water to find ΔH°<sub>f</sub> of MgO. That is Hess’s law.</p>
+          <p>In the simulation, click the “Next step” button to work through each one. Use the tabs to switch between them.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="s1-practice" data-nav="Practice: Section 1" data-badge="Practice: Section 1">
+          <h2>Practice: Lab Methods</h2>
+          <p>Now it is your turn. Use c = 4.18 J/(g·°C) and 1.00 g/mL for water and dilute solutions.</p>
+          <p>Work each problem in your notebook, then click “Show the answer” to check it one line at a time.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+  </div>
+
+  <script src="../../assets/suite-chrome.js?v=2"></script>
+  <script src="../../assets/section-jump.js?v=2"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-chem.js?v=4"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-draw.js?v=20261203a"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-ui.js?v=20261207a"></script>
+  <script src="../../ap-chemistry-12/solubility/assets/sol-ui.js?v=26"></script>
+  <script src="../../assets/answer-keep.js?v=1"></script>
+  <script src="../../assets/guide-inline.js?v=1"></script>
+  <script src="../stoichiometry/assets/st-chem.js?v=2"></script>
+  <script src="../stoichiometry/assets/st-kit.js?v=7"></script>
+  <script src="../stoichiometry/assets/st-draw.js?v=13"></script>
+  <script src="assets/thermo-draw.js?v=2"></script>
+  <script src="assets/thermo-draw-lab.js?v=2"></script>
+  <script src="assets/thermo-guide.js?v=2"></script>
+  <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=20261209a"></script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

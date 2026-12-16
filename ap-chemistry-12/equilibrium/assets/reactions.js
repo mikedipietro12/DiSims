@@ -138,6 +138,8 @@
       context: 'A real one: NO₂ + F₂ → NO₂F + F happens in a single collision, so rate = k[NO₂][F₂]. That is step 1 of the puzzle reaction, and it is exactly the rate law the experiment found.' },
     { id: 'eldbl', beat: 'elementary', title: 'Two of the same', eq: '2A → products', dH: null, dS: null,
       context: 'A real one: NO₂ + NO₂ → NO₃ + NO, so rate = k[NO₂]².' },
+    { id: 'exchange', beat: 'exchange', title: 'Two blobs, two rates', eq: 'reactants ⇌ products', dH: null, dS: null,
+      context: 'Each blob stands for all the particles on one side of the equation, and each orb is one particle reacting. A real reaction has far more particles, but the rule is the same: equal rates mean the amounts stop changing.' },
     { id: 'kmag', beat: 'kmag', title: 'The size of K', eq: 'A ⇌ B', dH: null, dS: null,
       context: 'Real ones at 25 °C: 2H₂ + O₂ ⇌ 2H₂O has K about 10⁸⁰, so hydrogen and oxygen that react end up as essentially all water. N₂ + O₂ ⇌ 2NO has K about 10⁻³⁰, so the nitrogen and oxygen in air make almost no NO. The box holds only 40 particles, so K = 1000 shows up as all B, with an A now and then.' },
   ];

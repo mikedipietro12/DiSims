@@ -19,6 +19,7 @@
 //   ?t=gas     Gas Chemistry Guide: a guess-the-graph card and a Your turn pick and typed answer, after a refresh
 //   ?t=kin     Kinetics Guide 1: a prediction card (Measuring rates), a homogeneous / heterogeneous card, and two Show the answer lines
 //   ?t=ec      Electrochemistry Guide: two Show the answer lines (its teaching sections have no question cards)
+//   ?t=thermo  Thermochemistry Guide: a sign card (6.2), a formation card (6.3) and two Show the answer lines
 const q = new URLSearchParams(location.search), f = document.getElementById('f'), log = document.getElementById('log');
 const OK = 'PA' + 'SS', NO = 'FA' + 'IL';
 const out = s => { log.textContent += s + '\n'; };
@@ -124,6 +125,36 @@ const TESTS = {
     go('p11-measure', 'mass'); same(c0, cards(), 'Measuring rates card: after a refresh');
     go('p12-surface', 'phase'); same(p0, cards(), 'Phase card: after a refresh');
     go('p11-prac'); same(l0, lines(), 'Practice answer lines: after a refresh');
+  },
+
+  // Thermochemistry Guide (Chemistry 11H Unit 6): a sign card in 6.2, a formation card in 6.3, a section 1 practice answer
+  async thermo() {
+    const url = '/chemistry-11h/thermochemistry/guide.html';
+    await open(url, 1200);
+    const go = (id, t) => { const a = w.__ab; a.apply(a.beats[0], true); a.apply(a.beats.find(b => b.id === id), true); if (t) a.load(id, t); };
+    const stage = () => w.__ab.stage;
+    const cards = () => [...stage().querySelectorAll('.ab-card')].map(c => ({ cls: c.className, pressed: [...c.querySelectorAll('.ab-opt')].map(b => b.getAttribute('aria-pressed')) }));
+    go('p2-sign');
+    const opt = stage().querySelector('.ab-card .ab-opt');
+    check(!!opt, '6.2 sign: found a card');
+    if (!opt) return;
+    opt.click();
+    const c0 = cards();
+    check(/is-(in)?correct/.test(c0[0].cls), '6.2 sign: the card was answered');
+    go('p3-formation', 'check');
+    stage().querySelectorAll('.ab-card')[1].querySelector('.ab-opt').click();
+    const f0 = cards();
+    go('s1-practice');
+    const show = () => stage().querySelector('.st-prac .st-show');
+    show().click(); show().click();
+    const lines = () => [...stage().querySelectorAll('.st-prac .st-work')].map(x => ({ hidden: x.hidden, html: x.innerHTML }));
+    const l0 = lines();
+    check(l0.some(x => !x.hidden), 'Practice: an answer is open');
+    go('p1-system'); go('p2-sign'); same(c0, cards(), '6.2 sign card: after moving to another section and back');
+    await open(url, 1200);
+    go('p2-sign'); same(c0, cards(), '6.2 sign card: after a refresh');
+    go('p3-formation', 'check'); same(f0, cards(), '6.3 formation card: after a refresh');
+    go('s1-practice'); same(l0, lines(), 'Practice answer lines: after a refresh');
   },
 
   // Electrochemistry Guide: a practice answer opened two lines (no question cards on its teaching sections)

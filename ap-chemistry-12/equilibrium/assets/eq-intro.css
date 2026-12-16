@@ -113,6 +113,35 @@
 .g-scene-ctl .field{margin:0;}
 .g-scene-ctl .btn{padding:0.42rem 0.75rem;font-size:0.86rem;}
 .g-scene .g-step-text{min-height:3em;}
+/* Rate-exchange slider (eq-exchange.js): springs back to the centre notch, "Equal rates".
+   Ink fill grows from the centre toward the thumb. */
+.rate-ctl{display:flex;flex-direction:column;gap:0.25rem;flex:1 1 16rem;min-width:0;}
+.rate-ctl input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;background:transparent;cursor:grab;--lo:50%;--hi:50%;}
+.rate-ctl input[type="range"]:active{cursor:grabbing;}
+.rate-ctl input[type="range"]:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px;}
+.rate-ctl input[type="range"]::-webkit-slider-runnable-track{
+  height:12px;border-radius:999px;border:2px solid var(--line-strong);
+  background:
+    linear-gradient(var(--ink),var(--ink)) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(90deg,transparent var(--lo),var(--ink) var(--lo),var(--ink) var(--hi),transparent var(--hi)),
+    var(--field);
+}
+.rate-ctl input[type="range"]::-moz-range-track{
+  height:12px;border-radius:999px;border:2px solid var(--line-strong);
+  background:
+    linear-gradient(var(--ink),var(--ink)) 50% 50% / 2px 100% no-repeat,
+    linear-gradient(90deg,transparent var(--lo),var(--ink) var(--lo),var(--ink) var(--hi),transparent var(--hi)),
+    var(--field);
+}
+.rate-ctl input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;
+  background:var(--tray);border:2px solid var(--line-strong);box-shadow:var(--key-drop);
+}
+.rate-ctl input[type="range"]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--tray);border:2px solid var(--line-strong);box-shadow:var(--key-drop);}
+.rate-mid{align-self:center;font-size:0.82rem;font-weight:600;color:var(--dim);margin-bottom:-0.45rem;transition:color .3s;}
+.rate-ends{display:flex;justify-content:space-between;gap:0.5rem;font-size:0.82rem;font-weight:600;color:var(--dim);margin-top:-0.2rem;}
+.rate-ends .on,.rate-mid.on{color:var(--ink);}
+body.learn-mode .rate-mid,body.learn-mode .rate-ends{font-size:1rem;}
 .g-case-seg{display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;margin-bottom:0.5rem;}
 .g-case-seg .btn{font-family:var(--font-mono);font-size:0.85rem;padding:0.45rem 0.5rem;}
 .g-cases .g-step-text{min-height:3em;}
@@ -177,30 +206,40 @@
 .card-context{font-size:0.9rem;color:var(--ink-soft);margin-top:0.6rem;}
 .btn:disabled{opacity:0.55;cursor:default;transform:none;}
 
-/* ---------- Guide briefing: intentions + competencies before Enter (Unit 1b pattern) ---------- */
-.briefing{margin:0.4rem 0 1rem;}
-.briefing[hidden],#guideContent[hidden]{display:none;}
-.briefing h1{font-size:clamp(2rem,4.4vw,2.7rem);letter-spacing:-0.025em;line-height:1.05;margin:0.25rem 0 0.5rem;}
-.briefing-lead{font-size:1.12rem;line-height:1.55;color:var(--ink-soft);margin:0 0 1.4rem;}
-.briefing-part{border-top:1px solid var(--line-strong);padding:1.1rem 0 1.3rem;}
-.briefing-part h2{font-size:1.3rem;letter-spacing:-0.015em;margin:0 0 0.9rem;display:flex;align-items:baseline;gap:0.7rem;flex-wrap:wrap;}
-.briefing-num{font-family:var(--font-mono);font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);}
-.briefing-columns{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 2.4rem;align-items:start;}
-.briefing-block{border-left:4px solid var(--accent);padding:0.1rem 0 0.1rem 1rem;}
-.briefing-block.cc{border-left-color:var(--ink);}
-.briefing-label{font-family:var(--font-mono);font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin:0 0 0.4rem;}
-.briefing-block.cc .briefing-label{color:var(--ink);}
-.briefing ul{list-style:none;margin:0;padding:0;}
-.briefing li{position:relative;padding-left:1.4rem;margin:0.5rem 0;font-size:1rem;line-height:1.5;color:var(--ink-soft);}
-.briefing li::before{content:'\25B8';position:absolute;left:0;color:var(--accent);}
-.briefing-cc li::before{color:var(--ink);}
-.briefing .cc-name{display:block;font-family:var(--font-mono);font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:0.1rem;}
-.briefing-actions{display:flex;justify-content:flex-end;border-top:1px solid var(--line-strong);padding-top:1.2rem;}
-.briefing-actions .btn{font-size:1.02rem;padding:0.7rem 1.3rem;}
+/* ---------- Parts: a clickable Part picker, then each Part opens with Before we begin (Kinetics / Acids and Bases pattern) ---------- */
+.eq-guide .part-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.8rem;margin-bottom:2rem;}
+.eq-guide .part-picker a{display:flex;flex-direction:column;gap:0.3rem;padding:0.85rem 1rem 0.95rem;font-family:var(--font-body);font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink);text-decoration:none;
+  background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius);box-shadow:var(--key-drop);}
+.eq-guide .part-picker a:hover{background:var(--accent-soft);}
+.eq-guide .pp-title{font-weight:700;line-height:1.25;}
+.eq-guide .pp-teaser{font-size:0.88rem;color:var(--ink-soft);line-height:1.4;}
+@media (max-width:1100px){ .eq-guide .part-picker{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width:600px){ .eq-guide .part-picker{grid-template-columns:1fr;} }
+/* Before we begin spans the page above the two columns; the stage starts beside the first beat after it */
+body:not(.learn-mode) .eq-guide .brief-beat{background:var(--tray);border:2px solid var(--line-strong);border-radius:var(--radius-lg);
+  box-shadow:0 4px 0 var(--ink);padding:1.4rem 1.5rem 1.6rem;min-height:0;margin:0 0 1.6rem;}
+.eq-guide .brief-beat h2{margin-top:0;}
+.eq-guide .guide-rail > .guide-beat:first-child{border-top:none;padding-top:0.4rem;}
+.eq-guide .part-start{margin-top:2.6rem;}
+/* each Part's dock holds the one stage while that Part is read; the dock itself takes no room in the grid */
+.eq-guide .stage-dock{display:contents;}
+.eq-guide .brief-cols{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:0.8rem;}
+@media (min-width:861px){ .eq-guide .brief-beat .brief-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem;} }
+.eq-guide .brief-block{border-left:4px solid var(--accent);padding:0.1rem 0 0.1rem 1rem;}
+.eq-guide .brief-block.cc{border-left-color:var(--ink);}
+.eq-guide .brief-block h3{font-size:1rem;margin:0 0 0.35rem;}
+.eq-guide .brief-block ul{margin:0;padding-left:1.1rem;}
+.eq-guide .brief-block li{margin:0.35rem 0;color:var(--ink-soft);line-height:1.45;}
+.eq-guide .brief-block li strong{color:var(--ink);}
+/* Presentation view: Before we begin is a slide on the stage */
+.eq-brief-slide[hidden]{display:none;}
+.eq-brief-slide{display:flex;flex-direction:column;gap:0.6rem;padding:0.4rem 0.2rem;}
+.eq-brief-title{font-size:clamp(1.6rem,2.6vw,2.4rem);margin:0;}
+.eq-brief-slide .brief-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;}
+body.learn-mode .eq-brief-slide{max-height:calc(100vh - 6rem);overflow:auto;}
+body.learn-mode .eq-brief-slide .brief-block h3{font-size:clamp(1.1rem,1.5vw,1.45rem);}
+body.learn-mode .eq-brief-slide .brief-block li{font-size:clamp(1.05rem,1.5vw,1.4rem);}
 #guideTitle:focus{outline:none;}
-@media (max-width:760px){
-  .briefing-columns{grid-template-columns:1fr;}
-}
 
 @media (max-width:860px){
   .eq-guide .guide-layout{grid-template-columns:1fr;}
@@ -211,9 +250,8 @@
 }
 
 /* ---------- Learn mode (shared rules live in suite.css; these cover this Guide's extras) ----------
-   No briefing; the stage panel fills the screen and the canvas takes the space its controls leave
+   The stage panel fills the screen and the canvas takes the space its controls leave
    (guide.html sets --stage-h); explanation text under the stage is hidden so the teacher narrates. */
-body.learn-mode .briefing{display:none;}
 body.learn-mode .eq-stage{max-height:none;overflow:visible;}
 body.learn-mode .g-step-text,
 body.learn-mode .card-context,
