@@ -1,6 +1,6 @@
 # Design State: Electrochemistry (AP Chem 12, Unit 5)
 
-_Last updated: 2026-12-15 (Parts 5.1 to 5.3 built, dev-only)_
+_Last updated: 2026-12-15 (Parts 5.1 to 5.3 built, live: unit hub + Guide)_
 
 ## Brief
 - **Problem:** predict redox from the table, build it into a cell, force it backwards with electricity, and put numbers on
@@ -37,7 +37,7 @@ _Last updated: 2026-12-15 (Parts 5.1 to 5.3 built, dev-only)_
 2. The teacher looks at Part 5.3
 3. Part 5.4: ΔG°, K and E°cell; Faraday; corrosion; batteries, fuel cells and industry in BC
 4. Cell Builder sandbox (`cell-builder.html`), from `buildCell` in `ec-guide.js`
-5. Go-live wiring only when the teacher says: unit hub, head tags, sitemap, Analytics
+5. ~~Go-live wiring~~ done 2026-12-15. Add the Cell Builder card to `index.html` (and the sitemap) when it is built
 
 ## Decisions Log
 
@@ -75,3 +75,4 @@ _Last updated: 2026-12-15 (Parts 5.1 to 5.3 built, dev-only)_
 | 2026-12-15 | user | The exception step now shows the overpotential effect moving: the Cl⁻ oxidation slides from +1.36 V to just under the water oxidation, a dashed "overpotential effect" outline stays where it was with an arrow down, the other brackets fade and Cl⁻ with water's reduction (1.77 V) lights up. Replaces crossing out O₂ | "SHOW how the over potential effect drops the chlorine half equation UNDER the water half equation" |
 | 2026-12-15 | user | Every possible half-reaction split too (`.is-side`): the table / list on the left, every working line kept down the right, so the half-reactions and the overall equation are read together. In the split, working lines have a narrower label column and a hanging indent (ec.css) | "also split it, so the RHS is the steps being laid out … to make the overall especially" |
 | 2026-12-15 | user | Molten NaCl: the Na atoms collect around the cathode on both sides of the carbon, from the top of the melt down (12 places; the oldest fades when all are taken), instead of a row floating on the surface. Once the carbon is covered, Na⁺ touching the sodium already there gains its electron | "have the sodiums surround the carbon plate rather than making a straight line" |
+| 2026-12-15 | user | Gone live: unit hub `index.html` (one Guide card, the galvanic cell tile), the AP Chem 12 tile opens it (was Coming soon), the Guide gets canonical / Open Graph / JSON-LD / Analytics and loses noindex, back link goes to the unit hub, both pages in `sitemap.xml` | "wire in electrochemistry to the main page" |

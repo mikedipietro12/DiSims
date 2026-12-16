@@ -155,7 +155,8 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
 
 - `ap-chemistry-12/` → `kinetics/` (hub + `guide-1.html`, `rate-laws/`, and `sandboxes.html`, which lists the three sandboxes:
   collision theory, the KE distribution (`maxwell-boltzmann.html`) and Beer's law),
-  `equilibrium/` (intro suite + `le-chatelier.html`), `solubility/`, `acids-bases/` (hub + `titration.html`).
+  `equilibrium/` (intro suite + `le-chatelier.html`), `solubility/`, `acids-bases/` (hub + `titration.html`),
+  `electrochemistry/` (hub + `guide.html`).
 - `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
 - `other/` → sims outside a course (`bc-tides.html`).
 - `assets/` at the root holds files several suites share: `suite.css` and `suite-chrome.js` (the shared suite
