@@ -345,7 +345,8 @@
       'p2-expE': expSection('E'),
       'p2-summary': { load() { const draw = window.GasLab.summary(); K.canvas(window.GasLab.SUM_H, (g, W, H, t, dt) => draw(g, W, H, t, dt), null,
         'The five experiments, small, each running on its own. A, adding gas to a rigid flask: n independent, P dependent, V and T controlled. B, heating a rigid flask: T independent, P dependent, V and n controlled. C, adding gas to a balloon: n independent, V dependent, P and T controlled. D, heating a balloon: T independent, V dependent, P and n controlled. E, lowering the pressure outside a balloon: P independent, V dependent, T and n controlled.'); } },
-      'p2-five': { load() { show(300, GD.fiveScene, 5, 'Five small graphs, one per experiment. A: P against n, a straight line up, direct. B: P against T, direct. C: V against n, direct. D: V against T, direct. E: V against P, a curve down, inverse.'); } },
+      // Experiment A's line is there from the start (no slide starts blank, teacher 2026-12-16)
+      'p2-five': { load() { show(300, (g, W, H, f, t, st) => GD.fiveScene(g, W, H, f + 1, t, st), 4, 'Five small graphs, one per experiment, each line after the first drawn on its own step. A: P against n, a straight line up, direct. B: P against T, direct. C: V against n, direct. D: V against T, direct. E: V against P, a curve down, inverse.'); } },
       'p2-limits': { load() { show(320, GD.limitsScene, 3, 'Where the model breaks: a balloon given too much gas pops; a gas cooled far enough turns into a liquid; a gas squeezed hard leaves its particles taking up much of the space.'); } },
       'p2-practice': { load() { practice(PRAC_VARS); } },
       // Part 3
@@ -441,8 +442,10 @@
           b.addEventListener('click', () => { if (c[k] < 20) c[k]++; draw(); }); row.appendChild(b);
         });
         const e = el('button', 'btn btn-sm', 'Empty the box'); e.type = 'button'; e.addEventListener('click', () => { c.N2 = c.O2 = c.Ar = 0; draw(); }); row.appendChild(e);
-        const AIR = [{ N2: 0, O2: 0, Ar: 0 }, { N2: 12, O2: 0, Ar: 0 }, { N2: 12, O2: 6, Ar: 0 }, { N2: 12, O2: 6, Ar: 2 }];
-        S.stepper([{ state: 1 }, { state: 2 }, { state: 3 }], i => { Object.assign(c, AIR[i + 1]); a.target = i + 1; draw(); });
+        // the box starts with N₂ in it (no slide starts blank, teacher 2026-12-16); Next step adds O₂, then Ar
+        const AIR = [{ N2: 12, O2: 0, Ar: 0 }, { N2: 12, O2: 6, Ar: 0 }, { N2: 12, O2: 6, Ar: 2 }];
+        Object.assign(c, AIR[0]);
+        S.stepper([{ state: 1 }, { state: 2 }], i => { Object.assign(c, AIR[i + 1]); a.target = i + 1; draw(); });
         K.cur().mix = c;   // dev
         draw();
       } },
@@ -526,9 +529,9 @@
         cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
         K.cur().energy = { o, set, rng };   // dev: dev/guide-test.js
       } },
-      'p8-temp': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'N2', T: 300, lab: 'N₂ at 300 K' }, { g: 'N2', T: 1200, lab: 'N₂ at 1200 K', col: '#d9480f' }]), 2,
+      'p8-temp': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'N2', T: 300, lab: 'N₂ at 300 K' }, { g: 'N2', T: 1200, lab: 'N₂ at 1200 K', col: '#d9480f' }], { from: -1 }), 1,
         'Number of molecules against molecule speed for N₂. At 300 K the curve peaks near 420 m/s, u_rms 517 m/s. At 1200 K it is lower, wider and shifted right, u_rms 1034 m/s.'); } },
-      'p8-gases': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'CO2', T: 300 }, { g: 'N2', T: 300 }, { g: 'He', T: 300 }], { vmax: 3000 }), 3,
+      'p8-gases': { load() { show(340, (g, W, H, f, t, st) => GD.speedScene(g, W, H, f, t, st, [{ g: 'CO2', T: 300 }, { g: 'N2', T: 300 }, { g: 'He', T: 300 }], { vmax: 3000, from: -1 }), 2,
         'Number of molecules against molecule speed at 300 K. CO₂ is narrowest and slowest, u_rms 412 m/s; N₂ 517 m/s; He is the widest and fastest, u_rms 1368 m/s.'); } },
       // teacher, 2026-12-09: four curves on the left (CH₄ cold and hot, then He and Xe at the hot temperature); on the
       // right the equation with a temperature and a molar mass slider, T, M and u_rms growing and shrinking with their values
@@ -536,10 +539,11 @@
         const st = GD.state();
         const SETS = [{ g: 'CH4', T: 300, col: '#7a5cc7', lab: 'CH₄ at 300 K' }, { g: 'CH4', T: 1200, col: '#d9480f', lab: 'CH₄ at 1200 K' },
           { g: 'He', T: 1200, lab: 'He at 1200 K' }, { g: 'Xe', T: 1200, lab: 'Xe at 1200 K' }];
-        // teacher, 2026-12-09: the curves come in one at a time, on Next step
-        const a = S.scene(360, (g, W, H, f, t) => GD.speedScene(g, W, H, f, t, st, SETS, { vmax: 5000, scaleSets: SETS }),
-          'Number of molecules against molecule speed, four curves, one per step. CH₄ at 300 K, u_rms 684 m/s. CH₄ at 1200 K, four times the temperature: lower, wider, u_rms 1368 m/s, twice as fast. At 1200 K, He (4.0 g/mol) is the lowest and widest, u_rms 2735 m/s, and Xe (131.3 g/mol) is the tallest and narrowest, u_rms 477 m/s.');
-        S.steps([{ state: 1 }, { state: 2 }, { state: 3 }, { state: 4 }], a);
+        // teacher, 2026-12-09: the curves come in one at a time, on Next step. The first is there from the start
+        // (no slide starts blank, teacher 2026-12-16), so three steps bring the other three
+        const a = S.scene(360, (g, W, H, f, t) => GD.speedScene(g, W, H, f, t, st, SETS, { vmax: 5000, scaleSets: SETS, from: -1 }),
+          'Number of molecules against molecule speed, four curves: the first from the start, then one per step. CH₄ at 300 K, u_rms 684 m/s. CH₄ at 1200 K, four times the temperature: lower, wider, u_rms 1368 m/s, twice as fast. At 1200 K, He (4.0 g/mol) is the lowest and widest, u_rms 2735 m/s, and Xe (131.3 g/mol) is the tallest and narrowest, u_rms 477 m/s.');
+        S.steps([{ state: 1 }, { state: 2 }, { state: 3 }], a);
         K.grid.classList.add('is-side');
         const box = el('div', 'gas-urms'); right.appendChild(box);
         const v = k => '<span class="gas-v" data-v="' + k + '">';

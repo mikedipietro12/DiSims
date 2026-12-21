@@ -6,7 +6,7 @@
    Numbers: docs/reference/thermo-data.md. c = 4.18 J/(g·°C) and 1.00 g/mL for water and dilute solutions (teacher,
    2026-12-15). Q = mcΔT is a substitution (units struck as the last check); moles, mL → g and J → kJ are unit analysis;
    then ΔH = −Q ÷ mol on its own line. One extra digit is carried in Q so the answer rounds right.
-   This pass: section 1, Lab methods (Parts 6.1 to 6.5). */
+   Section 1, Lab methods (6.1 to 6.5); section 2, Stoichiometry methods (6.6, 6.7); section 3, Theoretical methods (6.8). */
 (function () {
   'use strict';
   const TD = window.ThermoDraw;
@@ -14,7 +14,7 @@
   const U0 = +new URLSearchParams(location.search).get('u') || 0;
 
   window.AbGuideMore = function (K) {
-    const { U, el, left } = K;
+    const { U, el, left, right } = K;
     const S = window.StKit(K);
     const { h, x, fr, qty, molFrac, practice, opt } = S;
     const chain = U.chain;
@@ -37,12 +37,53 @@
       S.steps(lines, a);
       return a;
     }
-    // a worked example, stacked: the problem, the picture, then the working one line at a time
+    // a worked example: the problem across the top, the picture on the left and the working on the right, so every
+    // line stays in view as it is written (teacher, 2026-12-16: all worked examples, in place of stacking the working
+    // under the picture). Presentation view sets them side by side (.th-side in thermo.css); the page view and narrow
+    // screens keep one column, the working under the picture.
     function example(o) {
-      left.appendChild(el('div', 'ab-calc-q st-calc-q', nb(o.q)));   // a number never parts from its unit
+      K.top.appendChild(el('div', 'ab-calc-q st-calc-q', nb(o.q)));   // a number never parts from its unit
       const a = pic(o.h, o.draw, o.aria);
       K.work(o.lines, a);
+      K.grid.classList.add('is-side', 'th-side');
+      Array.from(left.children).filter(c => !c.classList.contains('ab-canvas-wrap')).forEach(c => right.appendChild(c));
+      fitWork(o.lines);
     }
+    // The working as large as it can be with every line kept on one line (teacher, 2026-12-16): the largest font size
+    // at which every line fits the column's width without wrapping and, in presentation view (where the column has a
+    // fixed height), all of the lines fit its height. Measured on a hidden copy holding every line, so the size is set
+    // once and doesn't change as the lines come in; measured again when the column changes size. If even the smallest
+    // size can't keep a line whole (a phone), the lines wrap as usual.
+    function fitWork(lines) {
+      const box = right.querySelector('.ab-calc'); if (!box) return;
+      const html = lines.filter(l => l.eqn).map(l => '<div class="ab-calc-line">' + l.eqn + '</div>').join('');
+      let ro = null;
+      const fit = () => {
+        if (!box.isConnected) { if (ro) ro.disconnect(); return; }
+        const w = box.clientWidth; if (!w) return;
+        const learn = K.presenting(), side = learn && getComputedStyle(K.grid).display === 'grid';
+        let availH = Infinity;
+        if (side) { availH = right.clientHeight - 12; Array.from(right.children).forEach(c => { if (c !== box) availH -= c.offsetHeight; }); }
+        const m = box.cloneNode(false);
+        m.removeAttribute('style'); m.removeAttribute('aria-live'); m.classList.add('th-fit'); m.classList.remove('is-empty');
+        Object.assign(m.style, { position: 'fixed', left: '0', top: '0', visibility: 'hidden', pointerEvents: 'none', width: w + 'px', height: 'auto', minHeight: '0', maxHeight: 'none', overflow: 'visible' });
+        m.innerHTML = html; right.appendChild(m);
+        const fits = fs => { m.style.fontSize = fs + 'px'; return m.scrollWidth <= m.clientWidth + 0.5 && m.offsetHeight <= availH; };
+        let lo = 13, hi = learn ? 48 : 26;
+        if (!fits(lo)) { m.remove(); box.style.fontSize = ''; box.classList.remove('th-fit'); return; }
+        while (hi - lo > 0.25) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+        m.remove(); box.style.fontSize = lo.toFixed(2) + 'px'; box.classList.add('th-fit');
+      };
+      fit();
+      if (window.ResizeObserver) { let lastW = -1, lastH = -1; ro = new ResizeObserver(es => { const r = es[0].contentRect; if (Math.round(r.width) === lastW && Math.round(r.height) === lastH) return; lastW = Math.round(r.width); lastH = Math.round(r.height); fit(); }); ro.observe(right); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    }
+    // an equation written with Unicode sub- and superscripts (CH₄, H⁺), as HTML
+    const SUBD = '₀₁₂₃₄₅₆₇₈₉', SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const u2h = s => s.replace(/[₀-₉]+/g, m => '<sub>' + [...m].map(c => SUBD.indexOf(c)).join('') + '</sub>')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => '<sup>' + [...m].map(c => c === '⁺' ? '+' : c === '⁻' ? '−' : SUPD.indexOf(c)).join('') + '</sup>');
+    // a species that cancels in a Hess's law sum: struck on the last check, like a unit that cancels
+    const X = sp => '<span class="ua-step">' + x(u2h(sp)) + '</span>';
 
     // a number never parts from its unit at a line break
     const nb = q => q.replace(/(\d) (?=°C|mL\b|g\b|kJ|J\b|L\b|mol)/g, '$1&nbsp;');
@@ -91,6 +132,78 @@
         why: 'Melting takes heat in from the surroundings: ΔH = +6.01 kJ/mol. Burning and neutralization release heat.' }
     ];
 
+    // ---------- section 2 practice: Hess's law and bond energy (our own; answers checked in dev/guide-test.js) ----------
+    const given = (eqs) => eqs.map((e, i) => '<br>(' + (i + 1) + ') ' + u2h(e[0]) + '&emsp;ΔH = ' + e[1]).join('');
+    const PRAC_2 = [
+      { q: 'Find ΔH for C(diamond) → C(graphite), using:' + given([['C(graphite) + O₂(g) → CO₂(g)', '−393.5 kJ'], ['C(diamond) + O₂(g) → CO₂(g)', '−395.4 kJ']]),
+        work: ['(2) as written: ' + u2h('C(diamond) + O₂(g) → CO₂(g)') + '&emsp;ΔH = −395.4 kJ',
+          'Flip (1): ' + u2h('CO₂(g) → C(graphite) + O₂(g)') + '&emsp;ΔH = +393.5 kJ',
+          u2h('O₂(g) and CO₂(g) are on both sides, so they cancel: C(diamond) → C(graphite)'),
+          'ΔH = −395.4 kJ + 393.5 kJ = <b>−1.9 kJ</b>'] },
+      { q: 'Find ΔH for ' + u2h('2 S(s) + 3 O₂(g) → 2 SO₃(g)') + ', using:' + given([['S(s) + O₂(g) → SO₂(g)', '−296.1 kJ'], ['2 SO₂(g) + O₂(g) → 2 SO₃(g)', '−198.2 kJ']]),
+        work: ['Multiply (1) by 2: ' + u2h('2 S(s) + 2 O₂(g) → 2 SO₂(g)') + '&emsp;ΔH = 2 × (−296.1 kJ) = −592.2 kJ',
+          '(2) as written: ΔH = −198.2 kJ',
+          u2h('2 SO₂(g) cancels, and 2 O₂(g) + O₂(g) = 3 O₂(g): 2 S(s) + 3 O₂(g) → 2 SO₃(g)'),
+          'ΔH = −592.2 kJ + (−198.2 kJ) = <b>−790.4 kJ</b>'] },
+      { q: 'Find ΔH for ' + u2h('N₂(g) + 2 O₂(g) → 2 NO₂(g)') + ', using:' + given([['N₂(g) + O₂(g) → 2 NO(g)', '+180.8 kJ'], ['2 NO₂(g) → 2 NO(g) + O₂(g)', '+113.1 kJ']]),
+        work: ['(1) as written: ΔH = +180.8 kJ',
+          'Flip (2): ' + u2h('2 NO(g) + O₂(g) → 2 NO₂(g)') + '&emsp;ΔH = −113.1 kJ',
+          u2h('2 NO(g) cancels, and O₂(g) + O₂(g) = 2 O₂(g): N₂(g) + 2 O₂(g) → 2 NO₂(g)'),
+          'ΔH = 180.8 kJ + (−113.1 kJ) = <b>+67.7 kJ</b>'] },
+      { q: 'Find ΔH for ' + u2h('C₂H₄(g) + H₂(g) → C₂H₆(g)') + ', using:' + given([['C₂H₄(g) + 3 O₂(g) → 2 CO₂(g) + 2 H₂O(l)', '−1411.0 kJ'], ['C₂H₆(g) + 7/2 O₂(g) → 2 CO₂(g) + 3 H₂O(l)', '−1560.4 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ']]),
+        work: ['(1) and (3) as written: ΔH = −1411.0 kJ and −285.8 kJ',
+          'Flip (2): ' + u2h('2 CO₂(g) + 3 H₂O(l) → C₂H₆(g) + 7/2 O₂(g)') + '&emsp;ΔH = +1560.4 kJ',
+          u2h('Cancel 2 CO₂(g), 3 H₂O(l) (2 + 1) and 7/2 O₂(g) (3 + ½): C₂H₄(g) + H₂(g) → C₂H₆(g)'),
+          'ΔH = −1411.0 kJ + (−285.8 kJ) + 1560.4 kJ = <b>−136.4 kJ</b>'] },
+      { q: 'Use bond energies to estimate ΔH for ' + u2h('N₂(g) + 3 H₂(g) → 2 NH₃(g)') + '.',
+        work: ['Bonds broken: 1 N≡N + 3 H–H = 946 kJ + 3(436 kJ) = 2254 kJ', 'Bonds formed: 6 N–H = 6(390 kJ) = 2340 kJ',
+          'ΔH = 2254 kJ − 2340 kJ = <b>−86 kJ</b>'] },
+      { q: 'Use bond energies to estimate ΔH for ' + u2h('2 H₂(g) + O₂(g) → 2 H₂O(g)') + '.',
+        work: ['Bonds broken: 2 H–H + 1 O=O = 2(436 kJ) + 498 kJ = 1370 kJ', 'Bonds formed: 4 O–H = 4(464 kJ) = 1856 kJ',
+          'ΔH = 1370 kJ − 1856 kJ = <b>−486 kJ</b>'] },
+      { q: 'Breaking a chemical bond:', pick: ['releases energy', 'takes energy in'], correct: 1,
+        why: 'Energy has to go in to pull the two atoms apart. Forming the same bond releases the same amount of energy.' }
+    ];
+
+    // ---------- section 3 practice: the direct method (our own; answers checked in dev/guide-test.js) ----------
+    const dm = (r, pr, ans) => ['Σ nΔH°f(reactants) = ' + r, 'Σ nΔH°f(products) = ' + pr, 'ΔH° = Σ nΔH°f(products) − Σ nΔH°f(reactants) = ' + ans];
+    const PRAC_3 = [
+      { q: 'Use the direct method to find ΔH° for ' + u2h('2 CO(g) + O₂(g) → 2 CO₂(g)') + '.',
+        work: dm('2(−110.5 kJ) + 0 kJ = −221.0 kJ', '2(−393.5 kJ) = −787.0 kJ', '−787.0 kJ − (−221.0 kJ) = <b>−566.0 kJ</b>') },
+      { q: 'Use the direct method to find ΔH° for burning propane: ' + u2h('C₃H₈(g) + 5 O₂(g) → 3 CO₂(g) + 4 H₂O(l)') + '.',
+        work: dm('(−103.8 kJ) + 5(0 kJ) = −103.8 kJ', '3(−393.5 kJ) + 4(−285.8 kJ) = −2323.7 kJ', '−2323.7 kJ − (−103.8 kJ) = <b>−2219.9 kJ</b>') },
+      { q: 'Use the direct method to find ΔH° for ' + u2h('4 NH₃(g) + 5 O₂(g) → 4 NO(g) + 6 H₂O(g)') + '.',
+        work: dm('4(−46.3 kJ) + 5(0 kJ) = −185.2 kJ', '4(90.4 kJ) + 6(−241.8 kJ) = −1089.2 kJ', '−1089.2 kJ − (−185.2 kJ) = <b>−904.0 kJ</b>') },
+      { q: 'The thermite reaction welds railway tracks: ' + u2h('2 Al(s) + Fe₂O₃(s) → Al₂O₃(s) + 2 Fe(s)') + '. Find ΔH°.',
+        work: dm('2(0 kJ) + (−824.2 kJ) = −824.2 kJ', '(−1669.8 kJ) + 2(0 kJ) = −1669.8 kJ', '−1669.8 kJ − (−824.2 kJ) = <b>−845.6 kJ</b>') },
+      { q: 'Use the direct method to find ΔH° for burning methanol: ' + u2h('CH₃OH(l) + 3/2 O₂(g) → CO₂(g) + 2 H₂O(l)') + '.',
+        work: dm('(−239.2 kJ) + 3/2(0 kJ) = −239.2 kJ', '(−393.5 kJ) + 2(−285.8 kJ) = −965.1 kJ', '−965.1 kJ − (−239.2 kJ) = <b>−725.9 kJ</b>') },
+      { q: 'Find ΔH for ' + u2h('C₂H₄(g) + H₂(g) → C₂H₆(g)') + ' two ways: with the direct method, and with bond energies. Which answer is more reliable, and why?',
+        work: ['Direct method: Σ nΔH°f(reactants) = 52.4 kJ + 0 kJ = 52.4 kJ, and Σ nΔH°f(products) = −84.0 kJ',
+          'ΔH° = −84.0 kJ − 52.4 kJ = <b>−136.4 kJ</b>, the same as Hess’s law gave in Section 2',
+          'Bonds broken: 1 C=C + 4 C–H + 1 H–H = 611 kJ + 4(415 kJ) + 436 kJ = 2707 kJ',
+          'Bonds formed: 1 C–C + 6 C–H = 345 kJ + 6(415 kJ) = 2835 kJ',
+          'ΔH = 2707 kJ − 2835 kJ = <b>−128 kJ</b>',
+          'The direct method is more reliable: its ΔH°f values were measured for these compounds. Bond energies are averages over many molecules, so they give an estimate.'] },
+      { q: 'Write the formation equation for ' + u2h('NH₃(g)') + '. Why is ΔH°f of ' + u2h('N₂(g)') + ' zero?',
+        work: [u2h('½ N₂(g) + 3/2 H₂(g) → NH₃(g)') + '&emsp;ΔH°f = −46.3 kJ/mol',
+          u2h('N₂(g)') + ' is an element in its standard state. Nothing has to form, so ΔH°f = 0.'] }
+    ];
+
+    // ---------- the first law ----------
+    // ΔE(system) and ΔE(surroundings), each side in its colour on the stage (system indigo, surroundings teal), with a
+    // small red heat arrow flowing over the = sign toward whichever side takes the heat in. Each side carries its sign
+    // (teacher, 2026-12-16): the side that loses energy is negative, the side that gains it positive. into: the system
+    // takes heat in (endothermic: +ΔE system = −ΔE surroundings); otherwise exothermic (−ΔE system = +ΔE surroundings).
+    const flowEq = into => '<span class="th-flow ' + (into ? 'is-in' : 'is-out') + '">' +
+      '<span class="th-sys">' + (into ? '+' : '−') + 'ΔE<sub>system</sub></span> <span class="th-flow-mid">' +
+      '<svg class="th-flow-arrow" viewBox="0 0 64 16" aria-hidden="true" focusable="false">' +
+      '<svg x="2" y="0" width="49" height="16" viewBox="0 0 49 16" overflow="hidden"><path class="th-flow-wave" d="M-16 8 q4 -5.5 8 0' + ' t8 0'.repeat(9) + '"/></svg>' +
+      '<path class="th-flow-head" d="M51 2 L60 8 L51 14"/></svg>' +
+      '=</span> <span class="th-sur">' + (into ? '−' : '+') + 'ΔE<sub>surroundings</sub></span>' +
+      '<span class="sr-only">. Heat moves from the ' + (into ? 'surroundings into the system' : 'system into the surroundings') + '.</span></span>';
+    const flowLines = (into, change) => '<span class="th-eq-lines"><span>' + flowEq(into) + '</span>' + (change ? '<span>' + change + '</span>' : '') + '</span>';
+
     // ---------- cards ----------
     const SYS = [['Open', 'Closed', 'Isolated']];
     const sysCard = (q, k, why) => [q, opt(SYS[0], k), why];
@@ -102,25 +215,30 @@
     return {
       // ===== Part 6.1 =====
       'p1-system': { load() {
-        show(330, TD.systems, 3, 'Three pots of hot soup. Open: heat leaves through the sides into the air, and steam (matter) leaves from the top. Closed: a lid keeps the steam in, but heat still leaves through the pot and the lid. Isolated: a thermos lets neither heat nor matter out.');
+        // the three systems are on the stage from the start; Next step brings the three practice cards
+        pic(330, TD.systems, 'Three pots of hot soup. Open: heat leaves through the sides into the air, and steam (matter) leaves from the top. Closed: a lid keeps the steam in, but heat still leaves through the pot and the lid. Isolated: a thermos lets neither heat nor matter out.');
         S.cards([
           sysCard('A campfire', 0, 'Heat, smoke and gases all leave the fire.'),
           sysCard('A sealed bottle of cold water', 1, 'The water stays in, but heat moves through the plastic.'),
           sysCard('Hot soup in a capped thermos', 2, 'The cap keeps the soup in and the vacuum walls keep the heat in, at least for a while.')
         ], 3);
+        const set = right.lastElementChild; set.hidden = true;
+        const st = S.stepper([{}], i => { set.hidden = i < 0; });
+        // answers kept from earlier (assets/answer-keep.js, played back once this load returns): show the cards again
+        setTimeout(() => { if (set.isConnected && set.querySelector('.is-correct, .is-incorrect') && !st.index) st.next(); }, 0);
       } },
       'p1-first': {
         tabs: [['pack', 'Ice pack'], ['kettle', 'Kettle'], ['engine', 'Car engine']],
         load(tab) {
-          if (tab === 'pack') show(380, TD.icePack, [{ state: 1, eqn: 'ΔE<sub>system</sub> = −ΔE<sub>surroundings</sub>' }],
+          if (tab === 'pack') show(380, TD.icePack, [{ state: 1, eqn: flowLines(true) }],
             'An open hand holds a cold pack. The pack is squeezed and its crystals dissolve; heat moves from the hand into the pack, and the pack frosts over. The pack is the system, the hand is the surroundings.');
-          else if (tab === 'kettle') show(380, TD.kettle, [{ state: 1, eqn: 'electrical energy → thermal energy' }],
-            'A glass kettle plugged into the wall. Electrical energy comes along the cord; heat moves from the element into the water, which warms from 20 °C to 100 °C and boils. The water is the system.');
-          else show(380, TD.engine, [{ state: 1, eqn: 'chemical energy → thermal energy → motion' }],
-            'A car engine cylinder cut open. A spark lights the fuel and air above the piston; the burning gas pushes the piston down and turns the flywheel. Heat moves out through the cylinder walls into the coolant: most of the energy leaves as heat.');
+          else if (tab === 'kettle') show(380, TD.kettle, [{ state: 1, eqn: flowLines(true, 'electrical energy → thermal energy') }],
+            'A glass kettle plugged into the wall. Electrical energy comes along the cord; heat moves from the element into the water, which warms from 20 °C to 100 °C and boils. The water is the system; the element and the kettle are the surroundings.');
+          else show(380, TD.engine, [{ state: 1, eqn: flowLines(false, 'chemical energy → thermal energy → motion') }],
+            'A car engine cylinder cut open. A spark lights the fuel and air above the piston; the burning gas pushes the piston down and turns the flywheel. Heat moves out through the cylinder walls into the coolant: most of the energy leaves as heat. The fuel and air are the system; the cylinder and the coolant are the surroundings.');
         }
       },
-      'p1-types': { load() { show(300, TD.energyTypes, 5, 'Five kinds of energy, one at a time: radiant, sunlight reaching a leaf; thermal, a hot pan on a burner; chemical, a burning match; nuclear, two small nuclei joining in the Sun with a flash; potential, water held behind a dam falling through it.'); } },
+      'p1-types': { load() { pic(330, TD.energyTypes, 'Five kinds of energy, side by side. Radiant: sunlight travelling to the leaves of a plant. Thermal: a pan on a gas burner, heat moving from the flames into the pan. Chemical: a burning match, heat moving out of the flame into the air. Nuclear: inside the Sun, two small nuclei join into a larger one with a flash, and a neutron flies off. Potential: water held behind a dam falls through a pipe and turns a turbine at the foot of the dam.'); } },
       'p1-focus': { load() { show(320, TD.focus, 2, 'Left: thermal energy. Water particles in a pan over a burner move faster as heat moves in, and the probe climbs from 20 °C to 60 °C. Right: chemical energy. A methane molecule and two oxygen molecules burn: their bonds break and new ones form, making carbon dioxide and two water molecules, and heat moves out into the air.'); } },
 
       // ===== Part 6.2 =====
@@ -134,11 +252,14 @@
       'p2-demo': { load() {
         const a = pic(290, TD.demo, 'Two beakers. Left: magnesium ribbon fizzing in hydrochloric acid; heat moves from the reaction into the water and the probe climbs from 21.50 °C to 32.99 °C. Right: ammonium nitrate dissolving in water; heat moves from the water into the dissolving solid, the glass frosts and the probe falls from 22.0 °C to 6.6 °C.');
         K.work([
-          { state: 1, eqn: 'Mg(s) + 2 HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g)&emsp;ΔH = −466.9 kJ' },
-          { state: 1, eqn: 'Mg(s) + 2 HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g) + <b class="th-heat">466.9 kJ</b>' },
-          { state: 2, eqn: 'NH<sub>4</sub>NO<sub>3</sub>(s) → NH<sub>4</sub><sup>+</sup>(aq) + NO<sub>3</sub><sup>−</sup>(aq)&emsp;ΔH = +25.7 kJ' },
-          { state: 2, eqn: 'NH<sub>4</sub>NO<sub>3</sub>(s) + <b class="th-heat">25.7 kJ</b> → NH<sub>4</sub><sup>+</sup>(aq) + NO<sub>3</sub><sup>−</sup>(aq)' }
+          { state: 1, eqn: 'Mg(s) + 2 HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g)&emsp;<span class="th-nw">ΔH&nbsp;=&nbsp;−466.9&nbsp;kJ</span>' },
+          { state: 1, eqn: 'Mg(s) + 2 HCl(aq) → MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g) +&nbsp;<b class="th-heat">466.9&nbsp;kJ</b>' },
+          { state: 2, eqn: 'NH<sub>4</sub>NO<sub>3</sub>(s) → <span class="th-nw">NH<sub>4</sub><sup>+</sup>(aq)</span> + <span class="th-nw">NO<sub>3</sub><sup>−</sup>(aq)</span>&emsp;<span class="th-nw">ΔH&nbsp;=&nbsp;+25.7&nbsp;kJ</span>' },
+          { state: 2, eqn: 'NH<sub>4</sub>NO<sub>3</sub>(s) +&nbsp;<b class="th-heat">25.7&nbsp;kJ</b> → <span class="th-nw">NH<sub>4</sub><sup>+</sup>(aq)</span> + <span class="th-nw">NO<sub>3</sub><sup>−</sup>(aq)</span>' }
         ], a);
+        // each reaction's two equations under its own beaker: two columns, filled top to bottom (thermo.css)
+        const box = left.querySelector('.ab-calc');
+        if (box) box.classList.add('th-pair');
       } },
       'p2-sign': { load() {
         S.cards([
@@ -150,7 +271,7 @@
       } },
 
       // ===== Part 6.3 =====
-      'p3-types': { load() { show(320, TD.enthTypes, 5, 'Five types of enthalpy change, one at a time. Neutralization: H₃O⁺ and OH⁻ become two water molecules, −56.2 kJ/mol, heat released. Ionization of water: the reverse, +56.2 kJ/mol, heat absorbed. Fusion: an ice cube melts, +6.01 kJ/mol. Vaporization: water boils, +44.0 kJ/mol. A reaction: magnesium chloride and sodium in a crucible, −180.2 kJ, heat released.'); } },
+      'p3-types': { load() { pic(320, TD.enthTypes, 'Five types of enthalpy change, side by side. Neutralization: H₃O⁺ and OH⁻ become two water molecules, −56.2 kJ/mol, heat released. Ionization of water: the reverse, +56.2 kJ/mol, heat absorbed. Fusion: an ice cube melts, +6.01 kJ/mol. Vaporization: water boils, +44.0 kJ/mol. A reaction: magnesium chloride and sodium in a crucible, −180.2 kJ, heat released.'); } },
       'p3-formation': {
         tabs: [['eqs', 'Formation equations'], ['check', 'Which is a formation equation?']],
         load(tab) {
@@ -164,10 +285,23 @@
         }
       },
 
+      // a whole reaction from formation enthalpies: break the reactant up (opposite sign), form the products, add up
+      // the ladder is tall: in presentation view its picture fills the left half (loaded again on switching views)
+      'p3-whole': { relayout: true, load() {
+        example({ h: K.presenting() ? 680 : 440, draw: TD.wholeRxn, q: 'CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)&emsp;ΔH = ?',
+          aria: 'An enthalpy ladder. CaCO₃ sits low, at −1206.9 kJ; its elements sit at 0. Step 1: the CaCO₃ breaks up into Ca, C and O, rising to the elements\' level as heat moves in: +1206.9 kJ, the opposite sign of its enthalpy of formation. Step 2: Ca and O form CaO, dropping 635.6 kJ as heat moves out. Step 3: C and O₂ form CO₂, dropping 393.5 kJ more. Step 4: the products end 177.8 kJ above the CaCO₃: ΔH = +177.8 kJ, endothermic.',
+          lines: [
+            { state: 1, eqn: 'CaCO<sub>3</sub>(s) → Ca(s) + C(graphite) + 3/2 O<sub>2</sub>(g)&emsp;<span class="th-nw">ΔH = −(−1206.9 kJ)</span> = <b class="th-heat">+1206.9&nbsp;kJ</b>' },
+            { state: 2, eqn: 'Ca(s) + ½ O<sub>2</sub>(g) → CaO(s)&emsp;<span class="th-nw">ΔH°<sub>f</sub> = <b class="th-heat">−635.6&nbsp;kJ</b></span>' },
+            { state: 3, eqn: 'C(graphite) + O<sub>2</sub>(g) → CO<sub>2</sub>(g)&emsp;<span class="th-nw">ΔH°<sub>f</sub> = <b class="th-heat">−393.5&nbsp;kJ</b></span>' },
+            { state: 4, eqn: 'ΔH = (+1206.9 kJ) + (−635.6 kJ) + (−393.5 kJ) = <b>+177.8 kJ</b>' }
+          ] });
+      } },
+
       // ===== Part 6.4 =====
       'p4-same': { load() {
-        show(330, TD.sameHeat, [{ state: 1, eqn: 'ΔT: water 4.78 °C · aluminium 22.3 °C · copper 51.9 °C' }],
-          '100.0 g each of water, aluminium and copper on identical hot plates, each taking in 2.00 kJ of heat. The water warms from 20.0 °C to 24.8 °C, the aluminium to 42.3 °C and the copper to 71.9 °C.');
+        show(370, TD.sameHeat, 1,
+          '100.0 g each of water, aluminium and copper on identical hot plates, each taking in 2.00 kJ of heat. Above each thermometer, its ΔT. The water warms from 20.0 °C to 24.8 °C, ΔT = 4.78 °C; the aluminium to 42.3 °C, ΔT = 22.3 °C; the copper to 71.9 °C, ΔT = 51.9 °C.');
       } },
       'p4-ex': {
         tabs: [['kettle', 'Heating water'], ['copper', 'A hot copper block']],
@@ -266,7 +400,89 @@
             ] });
         }
       },
-      's1-practice': { load() { practice(PRAC_1.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } }
+      's1-practice': { load() { practice(PRAC_1.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } },
+
+      // ===== Section 2, Part 6.6: Hess's law =====
+      // the first example as a ladder (taste pick): ΔH°f of MgO from the two reactions measured in 6.5 and water's
+      // formation. What cancels is struck on the last check, like units that cancel.
+      'p6-mgo': { relayout: true, load() {
+        example({ h: K.presenting() ? 680 : 440, draw: TD.hessMgO,
+          q: 'Find ΔH for ' + u2h('Mg(s) + ½ O₂(g) → MgO(s)') + ', using:' + given([['Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)', '−466.9 kJ'], ['MgO(s) + 2 HCl(aq) → MgCl₂(aq) + H₂O(l)', '−150.9 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ']]),
+          aria: 'An enthalpy ladder. It starts at Mg + ½ O₂ + 2 HCl. Reaction (1) steps down 466.9 kJ to MgCl₂ + H₂ + ½ O₂. Reaction (3) steps down 285.8 kJ more, to MgCl₂ + H₂O. Reaction (2), flipped, steps back up 150.9 kJ to MgO + 2 HCl. From start to finish: ΔH = −601.8 kJ.',
+          lines: [
+            { state: 1, eqn: '(1)&emsp;' + u2h('Mg(s)') + ' + ' + X('2 HCl(aq)') + ' → ' + X('MgCl₂(aq)') + ' + ' + X('H₂(g)') + '&emsp;ΔH = −466.9 kJ' },
+            { state: 2, eqn: '(3)&emsp;' + X('H₂(g)') + ' + ' + u2h('½ O₂(g)') + ' → ' + X('H₂O(l)') + '&emsp;ΔH = −285.8 kJ' },
+            { state: 3, eqn: '(2) flipped&emsp;' + X('MgCl₂(aq)') + ' + ' + X('H₂O(l)') + ' → ' + u2h('MgO(s)') + ' + ' + X('2 HCl(aq)') + '&emsp;ΔH = +150.9 kJ' },
+            { state: 4, eqn: u2h('Mg(s) + ½ O₂(g) → MgO(s)') + '&emsp;ΔH = −466.9 kJ + (−285.8 kJ) + 150.9 kJ = <b>−601.8 kJ</b>' }
+          ] });
+      } },
+      // every example after: the equations flip and double on the stage (taste pick), the ΔH working on the right
+      'p6-paper': { relayout: true, load() {
+        example({ h: K.presenting() ? 600 : 420, draw: TD.hessCH4,
+          q: 'Find ΔH for ' + u2h('C(graphite) + 2 H₂(g) → CH₄(g)') + ', using:' + given([['C(graphite) + O₂(g) → CO₂(g)', '−393.5 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ'], ['CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)', '−890.5 kJ']]),
+          aria: 'The three equations, one under the other. Equation (3) flips: its two sides swap places, and its ΔH turns over from −890.5 kJ to +890.5 kJ. Equation (2) is multiplied by 2: each coefficient doubles, and its ΔH becomes −571.6 kJ. CO₂, 2 H₂O and 2 O₂ are on both sides, so they are crossed out. What is left adds up to C(graphite) + 2 H₂(g) → CH₄(g), ΔH = −74.6 kJ.',
+          lines: [
+            { state: 1, eqn: u2h('CH₄(g)') + ' has to be a product, so flip (3):&emsp;ΔH = +890.5 kJ' },
+            { state: 2, eqn: 'We need ' + u2h('2 H₂(g)') + ', so multiply (2) by 2:&emsp;ΔH = 2 × (−285.8 kJ) = −571.6 kJ' },
+            { state: 3, eqn: '(1) stays as written. Cancel what is on both sides: ' + u2h('CO₂(g), 2 H₂O(l), 2 O₂(g)') },
+            { state: 4, eqn: 'ΔH = −393.5 kJ + (−571.6 kJ) + 890.5 kJ = <b>−74.6 kJ</b>' }
+          ] });
+      } },
+
+      // ===== Part 6.7: Bond energy =====
+      'p7-lewis': { load() {
+        show(300, TD.lewisCH4, 2, 'Lewis structures for CH₄ + 2 O₂ → CO₂ + 2 H₂O. CH₄: carbon with four single bonds to hydrogen. O₂: a double bond, two lone pairs on each oxygen. CO₂: two double bonds, two lone pairs on each oxygen. H₂O: oxygen with two single bonds to hydrogen and two lone pairs. Step 1 counts the bonds broken: 4 C–H and 2 O=O. Step 2 counts the bonds formed: 2 C=O and 4 O–H.');
+      } },
+      'p7-bonds': {
+        tabs: [['ch4', 'Burning methane'], ['hcl', 'Hydrogen chloride']], relayout: true,
+        load(tab) {
+          const h = K.presenting() ? 560 : 420;
+          if (tab === 'ch4') example({ h, draw: TD.bondsCH4,
+            q: 'Use bond energies to estimate ΔH for ' + u2h('CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(g)') + '. Use C=O = 804 kJ/mol for ' + u2h('CO₂') + '.',
+            aria: 'CH₄ and two O₂ molecules. Step 1: heat moves into each bond as it breaks, four C–H and two O=O, and an energy staircase climbs 2656 kJ; the atoms drift apart. Step 2: the atoms move into CO₂ and two H₂O, and heat moves out of each new bond as it forms, two C=O and four O–H; the staircase drops 3464 kJ. Step 3: it ends 808 kJ below where it started, ΔH = −808 kJ.',
+            lines: [
+              { state: 1, eqn: 'Bonds broken: 4 C–H + 2 O=O = 4(415 kJ) + 2(498 kJ) = 2656 kJ' },
+              { state: 2, eqn: 'Bonds formed: 2 C=O + 4 O–H = 2(804 kJ) + 4(464 kJ) = 3464 kJ' },
+              { state: 3, eqn: 'ΔH = Σ broken − Σ formed = 2656 kJ − 3464 kJ = <b>−808 kJ</b>' }
+            ] });
+          else example({ h, draw: TD.bondsHCl,
+            q: 'Use bond energies to estimate ΔH for ' + u2h('H₂(g) + Cl₂(g) → 2 HCl(g)') + '.',
+            aria: 'H₂ and Cl₂. Step 1: heat moves into the H–H and Cl–Cl bonds as they break, and the staircase climbs 679 kJ. Step 2: the atoms pair up as two HCl molecules, and heat moves out of each H–Cl bond as it forms; the staircase drops 864 kJ. Step 3: ΔH = −185 kJ.',
+            lines: [
+              { state: 1, eqn: 'Bonds broken: 1 H–H + 1 Cl–Cl = 436 kJ + 243 kJ = 679 kJ' },
+              { state: 2, eqn: 'Bonds formed: 2 H–Cl = 2(432 kJ) = 864 kJ' },
+              { state: 3, eqn: 'ΔH = Σ broken − Σ formed = 679 kJ − 864 kJ = <b>−185 kJ</b>' }
+            ] });
+        }
+      },
+      'p7-estimate': { load() {
+        show(300, TD.estimate, 2, 'ΔH for burning methane, as three bars. Bond energies with C=O in CO₂ = 804 kJ/mol: −808 kJ. Bond energies with the average C=O, 741 kJ/mol: −682 kJ. The formation tables: −802.5 kJ.');
+      } },
+      's2-practice': { load() { practice(PRAC_2.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } },
+
+      // ===== Section 3, Part 6.8: The direct method =====
+      'p8-direct': {
+        tabs: [['ch4', 'Burning methane'], ['caco3', 'Limestone to lime'], ['eth', 'Burning ethanol']], relayout: true,
+        load(tab) {
+          const h = K.presenting() ? 640 : 440;
+          const rx = { ch4: ['CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(g)', TD.directCH4, '(−74.6 kJ) + 2(0 kJ) = −74.6 kJ', '(−393.5 kJ) + 2(−241.8 kJ) = −877.1 kJ', '−877.1 kJ − (−74.6 kJ) = <b>−802.5 kJ</b>'],
+            caco3: ['CaCO₃(s) → CaO(s) + CO₂(g)', TD.directCaCO3, '−1206.9 kJ', '(−635.6 kJ) + (−393.5 kJ) = −1029.1 kJ', '−1029.1 kJ − (−1206.9 kJ) = <b>+177.8 kJ</b>'],
+            eth: ['C₂H₅OH(l) + 3 O₂(g) → 2 CO₂(g) + 3 H₂O(l)', TD.directEthanol, '(−277.6 kJ) + 3(0 kJ) = −277.6 kJ', '2(−393.5 kJ) + 3(−285.8 kJ) = −1644.4 kJ', '−1644.4 kJ − (−277.6 kJ) = <b>−1366.8 kJ</b>'] }[tab];
+          example({ h, draw: rx[1],
+            q: 'Use the direct method to find ΔH° for ' + u2h(rx[0]) + '.',
+            aria: 'An enthalpy ladder with the elements at 0 kJ. Step 1: the reactants are broken up into their elements, an arrow up. Step 2: the elements form the products, an arrow down. Step 3: the reactants\' level is carried across, and ΔH° is the arrow from the reactants to the products: ' + rx[4].replace(/<[^>]+>/g, '').split(' = ').pop() + '.',
+            lines: [
+              { state: 0, eqn: 'ΔH° = Σ nΔH°f(products) − Σ nΔH°f(reactants)' },
+              { state: 1, eqn: 'Σ nΔH°f(reactants) = ' + rx[2] },
+              { state: 2, eqn: 'Σ nΔH°f(products) = ' + rx[3] },
+              { state: 3, eqn: 'ΔH° = ' + rx[4] }
+            ] });
+        }
+      },
+      'p8-compare': { load() {
+        show(330, TD.compare, 2, 'Three cards. Calorimetry: Mg in HCl measured −467 kJ/mol, the table gives −466.9. Hess’s law: ΔH°f of MgO from three reactions, −601.8 kJ/mol, the same as the table. Bond energy: burning CH₄, −808 kJ, against −802.5 kJ from the direct method.');
+      } },
+      's3-practice': { load() { practice(PRAC_3.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } }
     };
   };
 })();

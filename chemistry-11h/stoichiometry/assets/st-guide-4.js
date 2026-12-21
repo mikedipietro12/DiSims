@@ -43,14 +43,16 @@
       box.innerHTML =
         '<div class="st-look-f">' + u2h(R.f) + '</div>' +
         '<div class="st-look-ions st-look-step" data-s="1"><span class="st-look-ion is-cat">' + u2h(R.cat) + '</span><span class="st-look-plus">+</span><span class="st-look-ion is-an' + (R.an === 'OH⁻' ? ' is-oh' : '') + '">' + u2h(R.an) + '</span></div>' +
-        '<table class="st-look-table st-look-step" data-s="2"><thead><tr><th scope="col">Negative ions (anions)</th><th scope="col">Soluble with</th><th scope="col">Low solubility with</th></tr></thead>' +
+        '<table class="st-look-table st-look-step is-on" data-s="0"><thead><tr><th scope="col">Negative ions (anions)</th><th scope="col">Soluble with</th><th scope="col">Low solubility with</th></tr></thead>' +
         '<tbody><tr><th scope="row">' + u2h(R.row) + '</th><td data-c="sol">' + cell('sol', R.sol) + '</td><td data-c="low">' + cell('low', R.low) + '</td></tr></tbody></table>' +
         '<div class="st-look-verdict st-look-step ' + (low ? 'is-low' : 'is-sol') + '" data-s="3">' + (low ? 'Low solubility' : 'Soluble') + '<span class="st-look-arrow">→</span>' + u2h(R.f) + (low ? '(s)' : '(aq)') + '</div>';
       left.appendChild(box);
+      // the formula and its row of the table are there from the start (no slide starts blank, teacher 2026-12-16):
+      // Next step splits it into ions, then finds the ion in the row, then gives the answer
       S.stepper(L(3), i => {
         const n = i + 1;
         box.querySelectorAll('.st-look-step').forEach(e => e.classList.toggle('is-on', +e.dataset.s <= n));
-        box.classList.toggle('is-found', n >= 3);
+        box.classList.toggle('is-found', n >= 2);
       });
     }
 

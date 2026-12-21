@@ -122,7 +122,9 @@
       list.innerHTML = RULES.map(([t, exs], k) => '<li class="st-rule" data-k="' + k + '"><span class="st-rule-t">' + t + '</span><span class="st-rule-ex">' +
         exs.map(([parts, chg]) => '<span class="st-on-line">' + onF(parts.map(([e, n]) => [e, n]), chg, parts.map((q, i) => q[1] ? i : -1).filter(i => i >= 0)) + '</span>').join('') + '</span></li>').join('');
       left.appendChild(list);
-      S.stepper(L(RULES.length), i => list.querySelectorAll('.st-rule').forEach(r => { r.classList.toggle('is-on', +r.dataset.k <= i); r.classList.toggle('is-now', +r.dataset.k === i); }));
+      // every rule is on the stage from the start (no slide starts blank, teacher 2026-12-16); Next step outlines one at a time
+      list.querySelectorAll('.st-rule').forEach(r => r.classList.add('is-on'));
+      S.stepper(L(RULES.length), i => list.querySelectorAll('.st-rule').forEach(r => r.classList.toggle('is-now', +r.dataset.k === i)));
     }
     // a worked one: the numbers we know go up first, then the sum, then the one we were looking for
     const WORKED = {
@@ -360,9 +362,9 @@
       },
       'p23-compare': {
         load() {
-          const a = scene(290, D6.compare, 'Three panels, each repeating. Precipitation: an Ag⁺ ion and a Cl⁻ ion come together and stay together as white solid AgCl; ions pair up. ' +
+          // all three panels from the start, no steps (no slide starts blank, teacher 2026-12-16)
+          scene(290, (g, W, H, f, t) => D6.compare(g, W, H, 2, t), 'Three panels, each repeating. Precipitation: an Ag⁺ ion and a Cl⁻ ion come together and stay together as white solid AgCl; ions pair up. ' +
             'Acid-base: the H on an HF molecule moves to a water molecule, leaving F⁻ and H₃O⁺; a proton moves. Redox: two electrons move from a Zn atom to a Cu²⁺ ion, which leaves Zn²⁺ and a Cu atom; electrons move.');
-          steps([{ state: 1 }, { state: 2 }], a);
         }
       },
       'p23-leo': {

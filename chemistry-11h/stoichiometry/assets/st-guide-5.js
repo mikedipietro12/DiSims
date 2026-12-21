@@ -162,7 +162,8 @@
         RISK.map((r, i) => '<tr data-i="' + i + '"><th>' + u2h(r[0]) + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>').join('') + '</tbody>';
       left.appendChild(t);
       grid.classList.add('is-calc', 'st-mid');
-      S.stepper(RISK.map((_, i) => ({ state: i + 1 })), i => t.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('is-hidden', +r.dataset.i > i)));
+      // every solution is listed from the start (no slide starts blank, teacher 2026-12-16); each step fills in one row
+      S.stepper(RISK.map((_, i) => ({ state: i + 1 })), i => t.querySelectorAll('tbody tr').forEach(r => r.classList.toggle('is-open', +r.dataset.i > i)));
     }
 
     // ---------- the titration calculation (the demo's NaOH: AbTitration.C_NAOH, 0.1052 M) ----------

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equilibrium Rates Sandbox | AP Chemistry</title>
+  <meta name="description" content="Equilibrium rates sandbox. Set K, ΔH and the states of a reaction, then add or remove reactant or product, change the temperature or volume, or add a catalyst, and watch the forward and reverse rates shift and meet again.">
+  <meta name="author" content="M DiPietro">
+  <link rel="canonical" href="https://atomicsimulations.ca/ap-chemistry-12/equilibrium/rate-sandbox.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atomic Simulations">
+  <meta property="og:title" content="Equilibrium Rates Sandbox | AP Chemistry">
+  <meta property="og:description" content="Equilibrium rates sandbox. Set K, ΔH and the states of a reaction, then add or remove reactant or product, change the temperature or volume, or add a catalyst, and watch the forward and reverse rates shift and meet again.">
+  <meta property="og:url" content="https://atomicsimulations.ca/ap-chemistry-12/equilibrium/rate-sandbox.html">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Equilibrium Rates Sandbox | AP Chemistry", "url": "https://atomicsimulations.ca/ap-chemistry-12/equilibrium/rate-sandbox.html", "description": "Equilibrium rates sandbox. Set K, ΔH and the states of a reaction, then add or remove reactant or product, change the temperature or volume, or add a catalyst, and watch the forward and reverse rates shift and meet again.", "inLanguage": "en", "isAccessibleForFree": true, "learningResourceType": "Simulation", "author": {"@type": "Person", "name": "M DiPietro"}, "isPartOf": {"@type": "WebSite", "name": "Atomic Simulations", "url": "https://atomicsimulations.ca/"}, "educationalLevel": "Grade 12", "about": "Chemistry"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/suite.css?v=20261214a">
+  <link rel="stylesheet" href="assets/eq-intro.css?v=20261216c">
+  <link rel="stylesheet" href="assets/rate-sandbox.css?v=2">
+  <script src="../../assets/theme.js?v=1"></script>
+  <!-- Google Analytics (G-R43GYK8H48): loads only on the live site, not on local copies -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    if (/(^|\.)atomicsimulations\.ca$/.test(location.hostname)) {
+      gtag('js', new Date());
+      gtag('config', 'G-R43GYK8H48');
+      (function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-R43GYK8H48';
+        document.head.appendChild(s);
+      })();
+    }
+  </script>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+  <div class="module-wrap heat-wrap eq-wrap rs-wrap">
+    <div class="top-nav">
+      <a href="sandboxes.html" class="back-link">← Sandboxes</a>
+      <div class="top-nav-end">
+        <div class="mod-meta">Sandbox · Rates</div>
+      </div>
+    </div>
+
+    <nav class="room-switch" aria-label="Intro to Equilibrium rooms">
+      <a href="index.html" data-room="hub">Hub</a>
+      <a href="guide.html" data-room="guide">Guide</a>
+      <a href="sandboxes.html" data-room="sandbox" data-also="sandbox.html rate-sandbox.html">Sandboxes</a>
+      <a href="ice-tables.html" data-room="ice">ICE Tables</a>
+    </nav>
+
+    <div class="sandbox-layout">
+      <div class="sandbox-lead">
+        <h1>Rates Sandbox</h1>
+        <p>We set up our own reaction, then change it and watch what happens to the forward and reverse rates. For real reactions in a sealed vessel, open the <a href="sandbox.html">Vessel Sandbox</a>.</p>
+      </div>
+
+      <div class="stage-wrap rs-stage">
+        <div class="rs-given">
+          <div class="rs-eqn" id="rsEqn"></div>
+          <div class="rs-know" id="rsKNow"></div>
+        </div>
+        <button type="button" class="btn rs-open" id="rsOpen" aria-haspopup="dialog">⚙ Reaction settings</button>
+        <canvas id="rsStage" role="img" aria-label="Two blobs, the reactant on the left and the product on the right, trading orbs both ways."></canvas>
+      </div>
+
+      <div class="rs-under">
+        <div class="rs-controls">
+          <div class="rs-group">
+            <span class="rs-glabel" id="lblA">Reactant A</span>
+            <div class="btn-row" role="group" aria-labelledby="lblA">
+              <button type="button" class="btn" data-act="addA">Add</button>
+              <button type="button" class="btn" data-act="remA">Remove</button>
+            </div>
+          </div>
+          <div class="rs-group">
+            <span class="rs-glabel" id="lblB">Product B</span>
+            <div class="btn-row" role="group" aria-labelledby="lblB">
+              <button type="button" class="btn" data-act="addB">Add</button>
+              <button type="button" class="btn" data-act="remB">Remove</button>
+            </div>
+          </div>
+          <div class="rs-group rs-amt">
+            <label class="rs-glabel" for="rsAmt">How much · <output id="rsAmtOut" for="rsAmt">a lot</output></label>
+            <input type="range" id="rsAmt" min="0" max="4" step="1" value="2">
+            <div class="eq-range-ends" aria-hidden="true"><span>A little</span><span>A huge amount</span></div>
+          </div>
+          <div class="rs-group rs-temp">
+            <label class="rs-glabel" for="rsT">Temperature · <output id="rsTOut" for="rsT">298 K (25 °C)</output></label>
+            <input type="range" id="rsT" min="273" max="373" step="1" value="298">
+            <div class="eq-range-ends" aria-hidden="true"><span>273 K</span><span>373 K</span></div>
+          </div>
+          <div class="rs-group">
+            <span class="rs-glabel" id="lblV">Volume · <span id="rsVol">normal</span></span>
+            <div class="btn-row" role="group" aria-labelledby="lblV">
+              <button type="button" class="btn" data-act="volDown" id="rsVolDown">Decrease</button>
+              <button type="button" class="btn" data-act="volUp" id="rsVolUp">Increase</button>
+            </div>
+          </div>
+          <div class="rs-group">
+            <span class="rs-glabel">Catalyst</span>
+            <button type="button" class="btn" data-act="cat" id="rsCat" aria-pressed="false">Add catalyst</button>
+          </div>
+          <div class="rs-group">
+            <span class="rs-glabel">Run</span>
+            <div class="btn-row">
+              <button type="button" class="btn" id="rsPause" aria-pressed="false">❚❚ Pause</button>
+              <button type="button" class="btn" id="rsReset">Start over</button>
+            </div>
+          </div>
+        </div>
+        <section class="heat-curve rs-graph" aria-labelledby="rsGraphLbl">
+          <h2 class="gauge-label" id="rsGraphLbl">Rates over time</h2>
+          <div class="chart-box"><canvas id="rsGraph" role="img" aria-label="Line graph of the forward and reverse rates over time, with a mark at each change."></canvas></div>
+        </section>
+      </div>
+      <p class="sr-only" id="rsLive" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <dialog class="rs-dialog" id="rsDialog" aria-labelledby="rsDlgTitle">
+    <form id="rsForm">
+      <h2 id="rsDlgTitle">Reaction settings</h2>
+      <p class="rs-preview" id="rsPreview"></p>
+      <div class="rs-set">
+        <label for="rsK">Equilibrium constant · <output id="rsKOut" for="rsK">K<sub>eq</sub> = 1.0</output></label>
+        <input type="range" id="rsK" min="-2" max="2" step="0.1" value="0">
+        <div class="eq-range-ends" aria-hidden="true"><span>Favours reactants</span><span>Favours products</span></div>
+      </div>
+      <div class="rs-set">
+        <label for="rsH">Heat of reaction · <output id="rsHOut" for="rsH">ΔH = −40 kJ</output></label>
+        <input type="range" id="rsH" min="-200" max="200" step="10" value="-40">
+        <div class="eq-range-ends" aria-hidden="true"><span>Exothermic</span><span>Endothermic</span></div>
+      </div>
+      <div class="rs-sides" id="rsSides"></div>
+      <p class="rs-warn" id="rsWarn" role="status" hidden></p>
+      <div class="btn-row rs-dlg-btns">
+        <button type="button" class="btn" id="rsCancel">Close</button>
+        <button type="submit" class="btn primary" id="rsGo">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../../assets/suite-chrome.js?v=3"></script>
+  <script src="../../assets/canvas-ink.js?v=1"></script>
+  <script src="assets/eq-lava.js?v=1"></script>
+  <script src="assets/rate-sandbox.js?v=3"></script>
+  <script>RateSandbox.init();</script>
+  <script src="../../assets/chem-text.js?v=20261128a"></script>
+</body>
+</html>

@@ -34,8 +34,8 @@
 
     // every scene draws at in-between states and moments
     const cv = document.createElement('canvas'); cv.width = 1520; cv.height = 900; const g = cv.getContext('2d');
-    const scenes = [['systems', 3, 330], ['icePack', 1, 380], ['kettle', 1, 380], ['engine', 1, 380], ['energyTypes', 5, 300], ['focus', 2, 320],
-      ['upExo', 4, 360], ['upEndo', 4, 360], ['demo', 2, 340], ['enthTypes', 5, 320], ['formation', 4, 300], ['sameHeat', 1, 330], ['kettleEx', 1, 380],
+    const scenes = [['systems', 1, 330], ['icePack', 1, 380], ['kettle', 1, 380], ['engine', 1, 380], ['energyTypes', 0, 340], ['focus', 2, 320],
+      ['upExo', 4, 360], ['upEndo', 4, 360], ['demo', 2, 340], ['enthTypes', 5, 320], ['formation', 4, 300], ['wholeRxn', 4, 440], ['sameHeat', 1, 370], ['kettleEx', 1, 380],
       ['copperBlock', 1, 340], ['cupAgCl', 2, 380], ['cupMg', 2, 380], ['cupMgO', 2, 380], ['bomb', 2, 360]];
     ['Q', 'm', 'dT'].forEach(u => { TD['find_' + u] = TD.findVar({ m: 100, Q: 10, T1: 20, T2: 30, unknown: u }); scenes.push(['find_' + u, 1, 340]); });
     scenes.forEach(([name, max, H]) => {
@@ -76,6 +76,20 @@
     AB.apply(document.getElementById('s1-practice'), true);
     const items = document.querySelectorAll('#stage .st-item');
     ok(items.length === 9 && !document.querySelector('#stage .st-in') && document.querySelectorAll('#stage .st-show').length === 9, 'section 1 practice: 9 questions, each with Show the answer, no answer boxes');
+    // 6.1 (teacher, 2026-12-16): the systems are all loaded and the practice cards wait for Next step; Types of energy
+    // has no steps; the first law's equation is coloured, with its heat arrow pointing the right way on each tab
+    AB.apply(document.getElementById('p1-system'), true);
+    (function () {
+      const set = document.querySelector('#stage .ab-cards'), st = AB.cur().steps, hid = !!set && set.hidden;
+      st.next();
+      ok(hid && !set.hidden && set.querySelectorAll('.ab-card').length === 3 && st.length === 1, 'system and surroundings: the three cards come on the one Next step');
+    })();
+    AB.apply(document.getElementById('p1-types'), true);
+    ok(!AB.cur().steps && AB.cur().canvases.length === 1, 'types of energy: all loaded, no steps');
+    AB.apply(document.getElementById('p1-first'), true);
+    const dirs = ['pack', 'kettle', 'engine'].map(tab => { AB.load('p1-first', tab); AB.cur().steps.next(); const fl = document.querySelector('#stage .th-flow');
+      return fl && fl.querySelector('.th-sys') && fl.querySelector('.th-sur') && fl.querySelector('.th-flow-arrow') ? (fl.classList.contains('is-in') ? 'in' : 'out') + ' ' + fl.querySelector('.th-sys').textContent[0] + fl.querySelector('.th-sur').textContent[0] : 'missing'; });
+    ok(dirs.join(', ') === 'in +−, in +−, out −+', 'first law: coloured equation with a heat arrow, endothermic +ΔE sys = −ΔE surr for the pack and kettle, exothermic −ΔE sys = +ΔE surr for the engine (' + dirs.join(', ') + ')');
     // cards check themselves
     AB.apply(document.getElementById('p2-sign'), true);
     const cards = document.querySelectorAll('#stage .ab-card');

@@ -153,13 +153,15 @@
       ok(p.a.slice(0, 2).every((f, k) => (k === p.ai) === !soluble(...pair[f])), w + '(a) matches the solubility table');
     });
 
-    // reading the table: three steps, then the cation found
+    // reading the table: the row is there from the start; the ions, then the cation found, then the answer
     AB.apply(document.getElementById('p21-rules'), true);
     ['pbi2', 'cuso4', 'mgoh', 'nh4'].forEach(tab => {
-      AB.load('p21-rules', tab); const st = AB.cur().steps; st.reset(); st.next(); st.next();
-      const box = document.querySelector('#stage .st-look');
-      const before = !box.classList.contains('is-found'); st.next();
-      ok(before && box.classList.contains('is-found') && box.querySelector('.st-look-tok.is-hit'), 'reading the table / ' + tab + ': found on the third step');
+      AB.load('p21-rules', tab); const st = AB.cur().steps; st.reset();
+      const box = document.querySelector('#stage .st-look'), table = box.querySelector('.st-look-table'), verdict = box.querySelector('.st-look-verdict');
+      const start = table.classList.contains('is-on') && !box.classList.contains('is-found');
+      st.next(); const before = !box.classList.contains('is-found'); st.next();
+      const found = box.classList.contains('is-found') && box.querySelector('.st-look-tok.is-hit') && !verdict.classList.contains('is-on'); st.next();
+      ok(start && before && found && verdict.classList.contains('is-on'), 'reading the table / ' + tab + ': the row from the start, found on the second step, the answer on the third');
     });
 
     // the particle tank: run it for 40 s; every Pb²⁺ ends up in the solid with two I⁻

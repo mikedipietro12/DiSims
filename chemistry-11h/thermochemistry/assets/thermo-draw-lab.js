@@ -20,16 +20,18 @@
     g.lineTo(cx + w / 2 + 12, by - 10); g.lineTo(cx + w / 2, by); g.closePath(); g.fill(); outline(g, p, 1.6); g.beginPath(); g.moveTo(cx - w / 2, by); g.lineTo(cx - w / 2, by - h); g.lineTo(cx - w / 2 + 12, by - h - 10);
     g.lineTo(cx + w / 2 + 12, by - h - 10); g.lineTo(cx + w / 2 + 12, by - 10); g.lineTo(cx + w / 2, by); g.closePath(); g.stroke(); g.restore();
   }
-  const sameHeat = framed(760, 330, (g, W, H, k, p) => {
-    const t = k.t, u = run(k, 1), q = ease(seg(u, 0.4, 6.4)), by = 236;
-    text(g, 'heat added to each: ' + fix(2.00 * q, 2) + ' kJ', W / 2, 30, p.heat, 15, 700);
+  // each sample's ΔT sits above its thermometer's reading and grows as the heat goes in (teacher, 2026-12-16)
+  const sameHeat = framed(760, 370, (g, W, H, k, p) => {
+    const t = k.t, u = run(k, 1), q = ease(seg(u, 0.4, 6.4)), by = 264;
+    text(g, 'heat added to each: ' + fix(2.00 * q, 2) + ' kJ', W / 2, 24, p.heat, 15, 700);
     SAMPLES.forEach((s, i) => {
       const cx = 140 + i * 240, dT = 2000 / (100.0 * s[1]), T = 20 + dT * q;
       hotPlate(g, p, cx, by + 2, 150, u > 0.3 ? 1 : 0);
       if (s[2]) { block(g, p, cx - 6, by, 84, 56, s[2]); }
       else SD.beaker(g, p, cx - 44, by - 104, 88, 104, by - 60, WATER(p), { ticks: false });
       [-28, 0, 28].forEach((dx, j) => heatWave(g, p, cx + dx, by + 6, cx + dx, by - 24, t, u > 0.3 ? 1 : 0, { n: 1, off: j * 0.33, len: 14, speed: 0.8 }));
-      probe(g, p, cx + (s[2] ? 4 : 18), by - 150, by - (s[2] ? 40 : 18), T, { x: cx - 44, y: 84 }, 1);
+      probe(g, p, cx + (s[2] ? 4 : 18), by - 150, by - (s[2] ? 40 : 18), T, { x: cx - 44, y: 112 }, 1);
+      text(g, 'ΔT = ' + fix(dT * q, dT < 10 ? 2 : 1) + ' °C', cx - 44, 54, p.ink, 15, 700);
       text(g, s[0], cx, by + 56, p.ink, 15, 700);
       text(g, '100.0 g · c = ' + s[1] + ' J/(g·°C)', cx, by + 76, p.dim, 12, 700);
     });

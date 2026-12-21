@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Rates Sandbox check (dev)</title>
+  <style>html,body{margin:0;height:100%;} iframe{border:0;width:100%;height:100%;display:block;} #out{position:fixed;left:0;bottom:0;background:#fff;font:12px monospace;max-height:40%;overflow:auto;}</style>
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+</head>
+<body>
+<!--
+  Headless check for rate-sandbox.html, through .claude/scripts/run-page.sh:
+    .claude/scripts/run-page.sh ap-chemistry-12/equilibrium/dev/rate-sandbox-check.html --gl
+        pass / fail lines: pop-up opens on load, each change moves the rates the right way, no script errors
+    ...rate-sandbox-check.html?guide --gl
+        the Guide's exchange scene, which shares eq-lava.js
+    ...rate-sandbox-check.html?shot=dialog|run|heat|solid&theme=dark  --shot out.png 1280x900 --gl
+        the page itself in a given state, for a screenshot (no result lines)
+-->
+<iframe id="f"></iframe>
+<pre id="out"></pre>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), shot = q.get('shot'), theme = q.get('theme');
+  var lines = [], errs = [];
+  function log(ok, msg) { lines.push((ok ? 'P' + 'ASS ' : 'F' + 'AIL ') + msg); }
+  var f = document.getElementById('f'), guide = q.has('guide');
+  if (q.has('overflow')) f.style.width = (q.get('overflow') || '390') + 'px';
+  f.src = guide ? '../guide.html?theme=light' : '../rate-sandbox.html' + (theme ? '?theme=' + theme : '');
+  f.onload = function () {
+    var w = f.contentWindow;
+    w.addEventListener('error', function (e) { errs.push(e.message); });
+    setTimeout(function () {
+      var S = w.__rateSandbox, doc = w.document;
+      if (guide) {
+        // ?guide: the Guide's "Speeding up one direction" scene, now drawn through eq-lava.js
+        try {
+          w.__eqGuide.applyBeat('beat-exchange');
+          var sc = w.__eqGuide.scene();
+          log(!!w.EqLava && sc && sc.stats, 'Guide exchange scene loads with EqLava');
+          var a = sc.stats(); sc.push(1);
+          for (var i = 0; i < 300; i++) sc.update(1 / 60);
+          sc.release(); var b = sc.stats();
+          log(b.products > a.products, 'Guide: pushing forward grows the products (' + a.products + ' → ' + b.products + ')');
+          sc.draw();
+          var cv = doc.querySelector('#beat-exchange canvas, .g-stage canvas:not([hidden])') || doc.querySelector('canvas');
+          log(errs.length === 0, 'Guide: no script errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+        } catch (e) { log(false, 'Guide threw: ' + e.message); }
+        document.getElementById('out').textContent = lines.join('\n');
+        if (q.has('show')) document.getElementById('out').remove();
+        return;
+      }
+      if (q.has('overflow')) {
+        // which elements are wider than the page (narrow screens)
+        var W = doc.documentElement.clientWidth, wide = [];
+        doc.querySelectorAll('body *').forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.right > W + 1 && el.offsetParent !== null) wide.push((el.id || el.className || el.tagName) + ' right=' + Math.round(r.right) + ' w=' + Math.round(r.width));
+        });
+        log(wide.length === 0, 'nothing wider than ' + W + ' px' + (wide.length ? ': ' + wide.slice(0, 8).join(' | ') : ''));
+        document.getElementById('out').textContent = lines.join('\n');
+        return;
+      }
+      if (shot) {
+        if (shot === 'run') { S.start({}); S.run(6); S.rx().act('addA', 35); S.run(1.2); }
+        if (shot === 'colours') { S.start({ ac: 6, bc: 3 }); S.run(4); S.rx().act('remB', 20); S.run(2.5); }
+        if (shot === 'heat') { S.start({ dH: 120, a: 'aq', b: 'aq', an: 1, bn: 2, ac: 2, bc: 3, K: 0.1 }); S.run(5); S.rx().setT(360); S.run(1.5); }
+        if (shot === 'solid') { S.start({ a: 's', an: 1, b: 'g', bn: 2, dH: 40, ac: 4, bc: 5 }); S.run(4); S.rx().act('volDown'); S.run(2); }
+        if (shot === 'dialog2') { S.start({}); S.open(); }
+        if (shot === 'warn') { S.start({}); S.open(); doc.querySelector('.rs-side[data-side="0"] [data-coef="-1"]').click(); doc.querySelector('.rs-side[data-side="1"] [data-coef="1"]').click(); }
+        document.getElementById('out').remove();
+        return;
+      }
+      try {
+        log(doc.getElementById('rsDialog').open, 'settings pop-up is open on load');
+        log(doc.querySelector('.room-switch a[aria-current="page"]') && doc.querySelector('.room-switch a[aria-current="page"]').textContent === 'Sandboxes', 'room switch marks Sandboxes');
+        S.start({ K: 1, dH: -40, a: 'g', an: 2, b: 'g', bn: 1 });
+        log(!doc.getElementById('rsDialog').open, 'Start closes the pop-up');
+        log(/2 A\(g\)/.test(doc.getElementById('rsEqn').textContent) && /40 kJ/.test(doc.getElementById('rsEqn').textContent), 'equation strip: ' + doc.getElementById('rsEqn').textContent.trim());
+        var rx = S.rx(), st = S.run(4);
+        log(Math.abs(st.rates[0] - st.rates[1]) < 0.02, 'starts at equal rates');
+        rx.act('addA'); st = S.run(0.05);
+        log(st.rates[0] > st.rates[1] * 1.15, 'add A: forward rate jumps');
+        st = S.run(10);
+        log(Math.abs(st.rates[0] - st.rates[1]) / st.rates[0] < 0.03, 'add A: rates meet again');
+        var rc = st.rates[0]; rx.act('cat'); st = S.run(0.05);
+        log(st.rates[0] > 1.8 * rc && Math.abs(st.rates[0] - st.rates[1]) / st.rates[0] < 0.05, 'catalyst: both rates up, still equal');
+        rx.act('cat'); S.run(5);
+        var b0 = rx.state().x[1]; rx.act('volDown'); st = S.run(0.05);
+        log(st.rates[0] > st.rates[1], 'smaller volume: forward (more gas moles) faster');
+        st = S.run(10);
+        log(st.x[1] > b0 + 2, 'smaller volume: shifts to B (fewer gas moles)');
+        var K0 = rx.Keq(); b0 = st.x[1]; rx.setT(340); st = S.run(0.05);
+        log(st.rates[1] > st.rates[0] && st.K < K0, 'heat (exothermic): reverse faster, K_eq smaller');
+        st = S.run(10);
+        log(st.x[1] < b0 - 2, 'heat (exothermic): shifts to A');
+        S.start({ a: 's', an: 1, b: 'g', bn: 1, dH: 40 }); rx = S.rx(); S.run(4);
+        var r0 = rx.state().rates.slice(); rx.act('addA'); st = S.run(0.5);
+        log(Math.abs(st.rates[0] - r0[0]) < 0.01 && Math.abs(st.rates[1] - r0[1]) < 0.01, 'add solid A: no rate changes');
+        S.start({ a: 'aq', b: 'aq', an: 2, bn: 1, dH: -40 }); rx = S.rx(); S.run(4);
+        r0 = rx.state().rates.slice(); rx.act('volDown'); st = S.run(0.5);
+        log(Math.abs(st.rates[0] - r0[0]) < 0.01, 'volume with only (aq): no rate changes');
+        S.open();
+        var aq = doc.querySelector('.rs-side[data-side="0"] [data-state="s"]'), bq = doc.querySelector('.rs-side[data-side="1"] [data-state="l"]');
+        aq.click(); bq.click();
+        log(doc.getElementById('rsGo').disabled && !doc.getElementById('rsWarn').hidden, 'solid ⇌ liquid is refused');
+        var warn = doc.getElementById('rsWarn'), go = doc.getElementById('rsGo');
+        // back to 2 A(g) ⇌ B(g) + 40 kJ: entropy favours A, enthalpy favours B, so it is an equilibrium
+        doc.querySelector('.rs-side[data-side="0"] [data-state="g"]').click(); doc.querySelector('.rs-side[data-side="1"] [data-state="g"]').click();
+        log(warn.hidden && !go.disabled, '2 A(g) ⇌ B(g) + 40 kJ is allowed (tendencies oppose)');
+        // A(g) ⇌ 2 B(g) + 40 kJ: both favour products
+        doc.querySelector('.rs-side[data-side="0"] [data-coef="-1"]').click(); doc.querySelector('.rs-side[data-side="1"] [data-coef="1"]').click();
+        log(!warn.hidden && go.disabled && /goes to completion/.test(warn.textContent), 'A(g) ⇌ 2 B(g) + 40 kJ: "goes to completion", Start off');
+        // same, endothermic: heat on the reactant side, so the tendencies oppose again
+        var h = doc.getElementById('rsH'); h.value = 40; h.dispatchEvent(new w.Event('input'));
+        log(warn.hidden && !go.disabled, 'A(g) + 40 kJ ⇌ 2 B(g) is allowed');
+        // 2 A(g) + 40 kJ ⇌ B(g): both favour reactants
+        doc.querySelector('.rs-side[data-side="0"] [data-coef="1"]').click(); doc.querySelector('.rs-side[data-side="1"] [data-coef="-1"]').click();
+        log(!warn.hidden && go.disabled && /won.t occur/.test(warn.textContent), '2 A(g) + 40 kJ ⇌ B(g): "won\'t occur"');
+        doc.querySelector('.rs-side[data-side="0"] [data-coef="-1"]').click();
+        log(warn.hidden && !go.disabled, 'A(g) + 40 kJ ⇌ B(g) is allowed (equally random)');
+        doc.getElementById('rsCancel').click();
+        log(errs.length === 0, 'no script errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+      } catch (e) { log(false, 'threw: ' + e.message); }
+      document.getElementById('out').textContent = lines.join('\n');
+    }, 1500);
+  };
+})();
+</script>
+</body>
+</html>

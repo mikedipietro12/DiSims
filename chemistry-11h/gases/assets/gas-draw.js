@@ -979,11 +979,13 @@
     const p = pal(); bg(g, W, H, p);
     const gw = 118, gap = 30, x0 = (W - (5 * gw + 4 * gap)) / 2;
     FIVE.forEach(([e, xv, yv, expr, kind], k) => {
+      // the five labelled graphs are on the stage from the start (no slide starts blank, teacher 2026-12-16; the guide
+      // passes f + 1, so A's line is drawn too); each step draws one line, then its expression
       const a = seg(f, k + 0.1, k + 0.9), x = x0 + k * (gw + gap), y = 210;
-      withAlpha(g, 0.2 + 0.8 * a, () => {
-        text(g, 'Experiment ' + e, x + gw / 2, 50, p.ink, 15, 700);
-        g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 130); g.lineTo(x, y); g.lineTo(x + gw, y); g.stroke(); g.restore();
-        text(g, xv, x + gw, y + 18, p.dim, 13, 700, 'right'); text(g, yv, x - 8, y - 118, p.dim, 13, 700, 'right');
+      text(g, 'Experiment ' + e, x + gw / 2, 50, p.ink, 15, 700);
+      g.save(); g.strokeStyle = p.ink; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y - 130); g.lineTo(x, y); g.lineTo(x + gw, y); g.stroke(); g.restore();
+      text(g, xv, x + gw, y + 18, p.dim, 13, 700, 'right'); text(g, yv, x - 8, y - 118, p.dim, 13, 700, 'right');
+      if (a > 0) withAlpha(g, a, () => {
         g.save(); g.strokeStyle = kind === 'direct' ? p.dep : p.accent; g.lineWidth = 3; g.beginPath();
         if (kind === 'direct') { g.moveTo(x, y); g.lineTo(x + gw * a, y - 120 * a); }
         else for (let u = 0.12; u <= 0.12 + 0.88 * a; u += 0.01) { const xx = x + u * gw, yy = y - Math.min(125, 15 / u); u === 0.12 ? g.moveTo(xx, yy) : g.lineTo(xx, yy); }
@@ -997,7 +999,9 @@
   function limitsScene(g, W, H, f, t, st) {
     const p = pal(); bg(g, W, H, p); const dt = tick(st, t);
     const xs = [130, 380, 630], y = 160;
-    withAlpha(g, 0.25 + 0.75 * seg(f, 0.1, 0.9), () => {
+    // all three are on the stage from the start, as ordinary gases (no slide starts blank, teacher 2026-12-16);
+    // each step takes one past where the model holds
+    withAlpha(g, 1, () => {
       const k = seg(f, 0.2, 0.9), r = 50 + 34 * k;
       if (k < 0.92) balloon(g, p, xs[0], y - 20, r, { stringLen: 40 });
       else { // popped: pieces fly out
@@ -1006,7 +1010,7 @@
       }
       text(g, 'too much gas', xs[0], 300, p.ink, 14, 700);
     });
-    withAlpha(g, 0.25 + 0.75 * seg(f, 1.1, 1.9), () => {
+    withAlpha(g, 1, () => {
       const b = { type: 'rect', x: xs[1] - 80, y: 60, w: 160, h: 180 };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const k = seg(f, 1.2, 1.95), G = group(st, 'c', 'water', 10, b, 121, 8);
@@ -1018,7 +1022,7 @@
       g.save(); outline(g, p, 2.4); g.strokeRect(b.x, b.y, b.w, b.h); g.restore();
       text(g, 'too cold', xs[1], 300, p.ink, 14, 700);
     });
-    withAlpha(g, 0.25 + 0.75 * seg(f, 2.1, 2.9), () => {
+    withAlpha(g, 1, () => {
       const k = seg(f, 2.2, 2.95), h = 180 - 110 * k, b = { type: 'rect', x: xs[2] - 80, y: 240 - h, w: 160, h };
       g.save(); g.fillStyle = p.air; g.fillRect(b.x, b.y, b.w, b.h); g.restore();
       const G = group(st, 'p', 'gas', 14, { type: 'rect', x: xs[2] - 80, y: 60, w: 160, h: 180 }, 131, 11);

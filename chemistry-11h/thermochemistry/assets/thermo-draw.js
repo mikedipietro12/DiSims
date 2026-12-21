@@ -42,6 +42,9 @@
     p.soup = p.dark ? '#c9822c' : '#f0a63c';
     p.metal = p.dark ? '#3a4560' : '#4a5160';
     p.coil = p.dark ? '#5a6584' : '#7a8596';
+    // system and surroundings: one colour each, the same in the picture and in the equation under it (.th-sys, .th-sur)
+    p.sys = p.accent;
+    p.surr = p.dark ? '#3dd6c3' : '#0a8a7a';
     return p;
   }
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -182,31 +185,26 @@
     g.restore();
   }
   const systems = framed(760, 330, (g, W, H, k, p) => {
+    // all three systems are there from the start (teacher, 2026-12-16); the one step shows the practice cards
     const t = k.t, cols = [130, 380, 630], by = 238;
     const lab = [['open', 'heat and matter leave'], ['closed', 'heat leaves, matter stays'], ['isolated', 'nothing leaves']];
     cols.forEach((cx, i) => {
-      // the first pot is there from the start (system and surroundings); each step adds the next system
-      const a = i === 0 ? 1 : clamp(k.f - i, 0, 1), c = clamp(k.f - i, 0, 1); if (a <= 0) return;
-      fade(g, a, () => {
-        if (i < 2) {
-          pot(g, p, cx, by, i === 1, t, k.u, 1);
-          // the stove under each pot
-          hotPlate(g, p, cx, by + 2, 170, 0.8);
-          // heat leaves the pot into the air round it (the surroundings absorb it)
-          [[-1, 0.35], [1, 0.35], [-1, 0.75], [1, 0.75]].forEach(([sd, yy], j) => heatWave(g, p, cx + sd * 80, by - 92 * (1 - yy), cx + sd * 122, by - 92 * (1 - yy) - 10, t, 1, { n: 1, off: j * 0.27, len: 18 }));
-          if (i === 1) heatWave(g, p, cx, by - 140, cx, by - 182, t, 1, { n: 1, off: 0.5, len: 18 });
-        } else {
-          thermos(g, p, cx, by + 26);
-        }
-        fade(g, c, () => { text(g, lab[i][0], cx, 290, p.ink, 16, 700); text(g, lab[i][1], cx, 312, p.dim, 12.5, 700); });
-      });
+      if (i < 2) {
+        pot(g, p, cx, by, i === 1, t, k.u, 1);
+        // the stove under each pot
+        hotPlate(g, p, cx, by + 2, 170, 0.8);
+        // heat leaves the pot into the air round it (the surroundings absorb it)
+        [[-1, 0.35], [1, 0.35], [-1, 0.75], [1, 0.75]].forEach(([sd, yy], j) => heatWave(g, p, cx + sd * 80, by - 92 * (1 - yy), cx + sd * 122, by - 92 * (1 - yy) - 10, t, 1, { n: 1, off: j * 0.27, len: 18 }));
+        if (i === 1) heatWave(g, p, cx, by - 140, cx, by - 182, t, 1, { n: 1, off: 0.5, len: 18 });
+      } else {
+        thermos(g, p, cx, by + 26);
+      }
+      text(g, lab[i][0], cx, 290, p.ink, 16, 700); text(g, lab[i][1], cx, 312, p.dim, 12.5, 700);
     });
     // system and surroundings, named on the first pot
-    fade(g, 1, () => {
-      text(g, 'system: the soup', cols[0], 36, p.accent, 15, 700);
-      text(g, 'surroundings: the pot, the stove, the air', cols[0] + 6, 58, p.dim, 13, 700);
-      if (k.s >= 1) { text(g, 'steam (matter)', cols[0] + 62, 100, p.dim, 11, 700, 'left'); text(g, 'heat', cols[0] - 118, 150, p.heat, 12, 700, 'left'); }
-    });
+    text(g, 'system: the soup', cols[0], 36, p.sys, 15, 700);
+    text(g, 'surroundings: the pot, the stove, the air', cols[0] + 6, 58, p.surr, 13, 700);
+    text(g, 'steam (matter)', cols[0] + 62, 100, p.dim, 11, 700, 'left'); text(g, 'heat', cols[0] - 118, 150, p.heat, 12, 700, 'left');
   });
 
   // ========== 6.1 The first law: an ice pack in your hand ==========
@@ -274,8 +272,8 @@
     heatWave(g, p, 110, 214, cx0 - pw / 2 + 14, 232, t, hk, { n: 1, off: 0.6, len: 18 });
     [0, 1, 2].forEach(i => heatWave(g, p, 200 + i * 36, 318, 204 + i * 34, cy0 + ph / 2 - 8, t, hk, { n: 1, off: i * 0.33 + 0.1, len: 18 }));
     g.save(); g.translate(cx0, cy0); g.rotate(-0.07); g.strokeStyle = p.accent; g.lineWidth = 1.6; g.setLineDash([6, 5]); rrect(g, -pw / 2 - 12, -ph / 2 - 12, pw + 24, ph + 24, 12); g.stroke(); g.restore();
-    text(g, 'system: the cold pack', 352, 204, p.accent, 12, 700, 'left');
-    text(g, 'surroundings: your hand', 352, 318, p.dim, 12, 700, 'left');
+    text(g, 'system: the cold pack', 352, 204, p.sys, 12, 700, 'left');
+    text(g, 'surroundings: your hand', 352, 318, p.surr, 12, 700, 'left');
     fade(g, hk, () => { text(g, 'heat', 352, 246, p.heat, 13, 700, 'left'); text(g, 'hand → pack', 352, 262, p.heat, 11, 700, 'left'); });
   });
 
@@ -321,7 +319,11 @@
       g.beginPath(); g.arc(x, y, 7 + life * 12, 0, 7); g.fill(); g.stroke(); g.restore();
     }
     boundary(g, p, kx - 8, surf - 10, kw + 16, bot - surf + 14);
-    text(g, 'system: the water', kx + kw / 2, 330, p.accent, 12, 700);
+    if (o.surr) {   // 6.1: the system and the surroundings side by side under the kettle
+      const a = 'system: the water', b = 'surroundings: the element and the kettle', gap = 28;
+      const wa = measure(g, a, 12, 700), x0 = kx + kw / 2 - (wa + gap + measure(g, b, 12, 700)) / 2;
+      text(g, a, x0, 330, p.sys, 12, 700, 'left'); text(g, b, x0 + wa + gap, 330, p.surr, 12, 700, 'left');
+    } else text(g, 'system: the water', kx + kw / 2, 330, p.sys, 12, 700);
     // the water's temperature, on a probe through the lid
     probe(g, p, kx + kw - 44, ky - 40, bot - 24, Tw, { x: 76, y: 66 }, 1);
     if (o.label) text(g, o.label, 76, 104, p.dim, 11, 700);
@@ -329,13 +331,15 @@
     [-0.3, -0.1, 0.1, 0.3].forEach((f, i) => heatWave(g, p, kx + kw / 2 + f * kw, bot - 14, kx + kw / 2 + f * kw * 0.7, surf + 30, t, hk, { n: 2, off: i * 0.21, len: 20 }));
     fade(g, hk, () => { text(g, 'heat', kx + kw + 12, bot - 30, p.heat, 13, 700, 'left'); text(g, 'element → water', kx + kw + 12, bot - 14, p.heat, 11, 700, 'left'); });
   }
-  const kettle = framed(520, 340, (g, W, H, k, p) => kettleDraw(g, W, H, k, p));
+  const kettle = framed(520, 340, (g, W, H, k, p) => kettleDraw(g, W, H, k, p, { surr: true }));
 
   // ========== 6.1 a car engine: chemical → thermal → motion, most of it lost as heat ==========
   // One cylinder cut open: a spark plug, the fuel and air above the piston, a rod down to the crank and a flywheel.
   // Each time the piston reaches the top, the spark fires, the burning gas pushes the piston down and the flywheel
   // turns. Heat moves out through the cylinder walls into the coolant round them.
-  const engine = framed(520, 340, (g, W, H, k, p) => {
+  // The system is the fuel and air above the piston (a dashed boundary that moves with the piston); the surroundings are
+  // the cylinder and the coolant.
+  const engine = framed(560, 340, (g, W, H, k, p) => {
     const on = k.s >= 1, t = k.t, cx = 170, cy = 298, R = 26, L = 84;
     const th = on ? Math.max(0, k.u - 0.6) * 4.2 : 0;   // crank angle; 0 = piston at the top
     const pinY = cy - (R * Math.cos(th) + Math.sqrt(L * L - R * R * Math.sin(th) ** 2)), pinX = cx;
@@ -359,6 +363,8 @@
     // the cylinder walls
     g.save(); outline(g, p, 2.2); g.beginPath(); g.moveTo(cx - bore / 2, cTop); g.lineTo(cx - bore / 2, cBot); g.moveTo(cx + bore / 2, cTop); g.lineTo(cx + bore / 2, cBot);
     g.moveTo(cx - bore / 2, cTop); g.lineTo(cx + bore / 2, cTop); g.stroke(); g.restore();
+    // the system: the fuel and air above the piston
+    g.save(); g.strokeStyle = p.sys; g.lineWidth = 1.6; g.setLineDash([6, 5]); rrect(g, cx - bore / 2 + 5, cTop + 5, bore - 10, Math.max(8, pTop - cTop - 9), 6); g.stroke(); g.restore();
     // the spark plug
     g.save(); g.fillStyle = '#eef0f3'; rrect(g, cx - 7, cTop - 44, 14, 24, 4); g.fill(); outline(g, p, 1.6); rrect(g, cx - 7, cTop - 44, 14, 24, 4); g.stroke();
     g.fillStyle = p.metal; g.fillRect(cx - 4, cTop - 20, 8, 22); g.restore();
@@ -379,76 +385,241 @@
     if (on) { g.save(); g.strokeStyle = p.ink; g.lineWidth = 2.2; g.beginPath(); g.arc(cx, cy, 44, -0.6, 0.9); g.stroke();
       const ax = cx + Math.cos(0.9) * 44, ay = cy + Math.sin(0.9) * 44; g.fillStyle = p.ink; g.save(); g.translate(ax, ay); g.rotate(0.9 + Math.PI / 2); g.beginPath(); g.moveTo(7, 0); g.lineTo(-5, -6); g.lineTo(-5, 6); g.closePath(); g.fill(); g.restore(); g.restore(); }
     // labels
-    text(g, 'fuel + air', cx + bore / 2 + 60, cTop + 22, p.dim, 11.5, 700, 'left');
-    text(g, 'coolant', cx + bore / 2 + 60, cTop + 80, p.dim, 11.5, 700, 'left');
+    const lx = cx + bore / 2 + 60;
+    text(g, 'system: the fuel and air', lx, cTop + 14, p.sys, 12, 700, 'left');
+    text(g, 'surroundings: the cylinder', lx, cTop + 62, p.surr, 12, 700, 'left');
+    text(g, 'and the coolant', lx, cTop + 78, p.surr, 12, 700, 'left');
     text(g, 'motion', cx + 54, cy + 22, p.ink, 11.5, 700, 'left');
-    fade(g, hk, () => { text(g, 'heat', cx + bore / 2 + 60, cTop + 120, p.heat, 13, 700, 'left'); text(g, 'cylinder → coolant', cx + bore / 2 + 60, cTop + 136, p.heat, 11, 700, 'left');
-      text(g, 'most of the energy leaves as heat', 494, 300, p.heat, 11.5, 700, 'right'); });
+    fade(g, hk, () => { text(g, 'heat', lx, cTop + 122, p.heat, 13, 700, 'left'); text(g, 'burning fuel → coolant', lx, cTop + 138, p.heat, 11, 700, 'left');
+      text(g, 'most of the energy leaves as heat', lx, 300, p.heat, 11.5, 700, 'left'); });
   });
 
-  // ========== 6.1 Types of energy: five panels, one per step ==========
+  // ========== 6.1 Types of energy: five cards ==========
   function panelFrame(g, p, x, y, w, h) {
     g.save(); g.fillStyle = p.dark ? '#111a30' : '#f6f8fb'; rrect(g, x, y, w, h, 12); g.fill(); g.strokeStyle = p.dark ? '#2a3550' : '#d7dce4'; g.lineWidth = 1.4; rrect(g, x, y, w, h, 12); g.stroke(); g.restore();
   }
-  function sun(g, cx, cy, r, t) {
-    g.save(); const gr = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.9); gr.addColorStop(0, 'rgba(255,214,90,0.9)'); gr.addColorStop(1, 'rgba(255,214,90,0)');
-    g.fillStyle = gr; circ(g, cx, cy, r * 1.9); g.fillStyle = '#ffc93c'; circ(g, cx, cy, r); g.restore();
+  // All five are on the stage from the start, with no steps (teacher, 2026-12-16). Each card is a small scene in its own
+  // window (a sky, a kitchen wall, the inside of the Sun), shaded rather than flat, with its name under it.
+  const vgrad = (g, y1, y2, cols) => { const gr = g.createLinearGradient(0, y1, 0, y2); cols.forEach((c, i) => gr.addColorStop(i / (cols.length - 1), c)); return gr; };
+  // a shaded sphere: a highlight up and to the left, darker at the edge
+  function ball3(g, x, y, r, col, edge) {
+    g.save(); const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    gr.addColorStop(0, shade(col, 0.55)); gr.addColorStop(0.6, col); gr.addColorStop(1, shade(col, -0.35));
+    g.fillStyle = gr; circ(g, x, y, r); g.strokeStyle = edge || 'rgba(0,0,0,0.45)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.restore();
   }
-  function leaf(g, x, y, s, ang) {
-    g.save(); g.translate(x, y); g.rotate(ang); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * 0.5, -s * 0.42, s, 0); g.quadraticCurveTo(s * 0.5, s * 0.42, 0, 0); g.closePath();
-    g.fillStyle = '#4caf50'; g.fill(); g.strokeStyle = '#2b6b2e'; g.lineWidth = 1.6; g.stroke();
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 0.92, 0); g.stroke(); g.restore();
+  function typeCard(g, p, x, y, w, h) {
+    g.save(); if (!p.dark) { g.shadowColor = 'rgba(29,36,51,0.18)'; g.shadowBlur = 16; g.shadowOffsetY = 5; }
+    g.fillStyle = p.dark ? '#141d36' : '#ffffff'; rrect(g, x, y, w, h, 14); g.fill(); g.restore();
+    g.save(); g.strokeStyle = p.dark ? '#2c3858' : '#dde2ea'; g.lineWidth = 1.2; rrect(g, x, y, w, h, 14); g.stroke(); g.restore();
   }
-  function flame(g, x, y, s, t) {
-    g.save(); const fl = s * (1 + Math.sin(t * 13) * 0.06);
-    g.beginPath(); g.moveTo(x, y - fl * 1.6); g.bezierCurveTo(x + fl * 0.75, y - fl * 0.6, x + fl * 0.5, y + fl * 0.3, x, y + fl * 0.3); g.bezierCurveTo(x - fl * 0.5, y + fl * 0.3, x - fl * 0.75, y - fl * 0.6, x, y - fl * 1.6);
-    const gr = g.createLinearGradient(0, y - fl * 1.6, 0, y + fl * 0.3); gr.addColorStop(0, '#ffd257'); gr.addColorStop(0.6, '#ff8a1f'); gr.addColorStop(1, '#ff5a1f');
-    g.fillStyle = gr; g.fill(); g.fillStyle = 'rgba(255,250,220,0.9)'; g.beginPath(); g.ellipse(x, y - fl * 0.1, fl * 0.2, fl * 0.38, 0, 0, 7); g.fill(); g.restore();
+  const sky = (g, p, x, y, w, h) => { g.fillStyle = vgrad(g, y, y + h, p.dark ? ['#0d1c44', '#2a4680'] : ['#7fc2f2', '#e3f3ff']); g.fillRect(x, y, w, h); };
+
+  // radiant: sunlight reaching the leaves of a plant on a hill
+  function leaf2(g, x, y, s, ang) {
+    g.save(); g.translate(x, y); g.rotate(ang);
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(s * 0.3, -s * 0.44, s * 0.78, -s * 0.36, s, 0); g.bezierCurveTo(s * 0.78, s * 0.36, s * 0.3, s * 0.44, 0, 0); g.closePath();
+    const gr = g.createLinearGradient(0, -s * 0.4, 0, s * 0.4); gr.addColorStop(0, '#8ede6a'); gr.addColorStop(0.55, '#4caf50'); gr.addColorStop(1, '#2c7a34');
+    g.fillStyle = gr; g.fill(); g.strokeStyle = '#1f5a26'; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = 'rgba(235,255,225,0.75)'; g.lineWidth = 1.1; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(2, 0); g.lineTo(s * 0.9, 0); g.stroke();
+    for (let i = 1; i <= 3; i++) { const vx = s * i * 0.21; g.beginPath(); g.moveTo(vx, 0); g.lineTo(vx + s * 0.13, -s * 0.17); g.moveTo(vx, 0); g.lineTo(vx + s * 0.13, s * 0.17); g.stroke(); }
+    g.restore();
   }
+  function sceneRadiant(g, p, x, y, w, h, t) {
+    sky(g, p, x, y, w, h);
+    const sx = x + 36, sy = y + 40;
+    g.save(); const glow = g.createRadialGradient(sx, sy, 8, sx, sy, 62); glow.addColorStop(0, 'rgba(255,224,110,0.75)'); glow.addColorStop(1, 'rgba(255,224,110,0)');
+    g.fillStyle = glow; circ(g, sx, sy, 62); g.restore();
+    g.save(); g.translate(sx, sy); g.rotate(t * 0.2); g.fillStyle = 'rgba(255,196,50,0.85)';
+    for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(-3.5, -24); g.lineTo(0, -33 - (i % 2) * 6); g.lineTo(3.5, -24); g.closePath(); g.fill(); }
+    g.restore();
+    g.save(); const sg = g.createRadialGradient(sx - 6, sy - 6, 2, sx, sy, 21); sg.addColorStop(0, '#fff8c8'); sg.addColorStop(0.55, '#ffd23f'); sg.addColorStop(1, '#f5a01e');
+    g.fillStyle = sg; circ(g, sx, sy, 20); g.restore();
+    // the hill and the plant
+    g.save(); g.beginPath(); g.moveTo(x, y + h - 40); g.quadraticCurveTo(x + w * 0.62, y + h - 76, x + w, y + h - 48); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.closePath();
+    g.fillStyle = vgrad(g, y + h - 70, y + h, p.dark ? ['#3f8a46', '#1d4a27'] : ['#86cf6e', '#4c9a45']); g.fill(); g.restore();
+    // the stem, and three leaves along it (a point on the stem: st(0) at the ground, st(1) at the tip)
+    const sw = Math.sin(t * 1.3) * 0.05, bx = x + 100, by = y + h - 62, tipY = y + 120;
+    const st = v => ({ x: (1 - v) * (1 - v) * bx + 2 * v * (1 - v) * (bx + 12) + v * v * (bx - 4), y: (1 - v) * (1 - v) * by + 2 * v * (1 - v) * lerp(by, tipY, 0.5) + v * v * tipY });
+    g.save(); g.strokeStyle = '#2c6e30'; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + 12, lerp(by, tipY, 0.5), bx - 4, tipY); g.stroke(); g.restore();
+    const L1 = st(0.3), L2 = st(0.62), L3 = st(1);
+    leaf2(g, L1.x, L1.y, 46, -0.4 + sw); leaf2(g, L2.x, L2.y, 48, -2.7 - sw); leaf2(g, L3.x, L3.y + 2, 36, -1.9 + sw);
+    // light from the Sun travels to the leaves (yellow: light, not heat)
+    const lc = p.dark ? '#ffd257' : '#e0a400';
+    [[L2.x - 30, L2.y - 6], [L1.x + 12, L1.y - 14], [L3.x - 8, L3.y - 10]].forEach((q, i) => { const d = Math.hypot(q[0] - sx, q[1] - sy), ux = (q[0] - sx) / d, uy = (q[1] - sy) / d;
+      heatWave(g, p, sx + ux * 26, sy + uy * 26, q[0], q[1], t, 1, { n: 2, off: i * 0.31, len: 18, amp: 2.6, col: lc, speed: 0.4 }); });
+  }
+
+  // thermal: a pan on a gas burner; heat moves from the flames into the pan, and its base glows
+  function sceneThermal(g, p, x, y, w, h, t) {
+    g.fillStyle = vgrad(g, y, y + h, p.dark ? ['#2b2236', '#1a1626'] : ['#fff6ea', '#f6e0c8']); g.fillRect(x, y, w, h);
+    const cy = y + h - 96, cx = x + 66;
+    // a warm glow on the wall behind the pan
+    g.save(); const wg = g.createRadialGradient(cx, cy - 40, 4, cx, cy - 40, 90); wg.addColorStop(0, 'rgba(255,120,50,0.35)'); wg.addColorStop(1, 'rgba(255,120,50,0)'); g.fillStyle = wg; g.fillRect(x, y, w, h); g.restore();
+    // the stove: a top, a front with two knobs and an oven door
+    g.fillStyle = vgrad(g, cy, y + h, p.dark ? ['#4a5470', '#2a3149'] : ['#e3e7ee', '#b4bcc9']); g.fillRect(x, cy, w, h); g.fillStyle = p.dark ? '#5d688a' : '#f4f6f9'; g.fillRect(x, cy, w, 3);
+    g.save(); g.fillStyle = p.dark ? '#1b2236' : '#2b2f38'; g.fillRect(x, cy + 8, w, 3);
+    [x + 34, x + 98].forEach(kx => { ball3(g, kx, cy + 26, 7, p.dark ? '#8a94a6' : '#c9d0db', '#1d2433'); g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.beginPath(); g.moveTo(kx, cy + 26); g.lineTo(kx + 4, cy + 21); g.stroke(); });
+    g.fillStyle = p.dark ? 'rgba(10,14,28,0.5)' : 'rgba(29,36,51,0.14)'; rrect(g, x + 14, cy + 42, w - 28, h, 6); g.fill();
+    g.strokeStyle = p.dark ? '#5d688a' : '#8a94a6'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 40, cy + 52); g.lineTo(x + w - 40, cy + 52); g.stroke(); g.restore();
+    // the burner and its blue flames
+    g.save(); g.fillStyle = vgrad(g, cy - 12, cy + 4, ['#5a6272', '#22262e']); g.beginPath(); g.ellipse(cx, cy - 2, 46, 8, 0, 0, 7); g.fill(); g.fillStyle = '#2b2f38'; g.beginPath(); g.ellipse(cx, cy - 8, 26, 5, 0, 0, 7); g.fill(); g.restore();
+    for (let i = 0; i < 7; i++) {
+      const fx = cx - 24 + i * 8, fh = 13 + Math.sin(t * 11 + i * 1.7) * 2.5 + (i % 2) * 2, fy = cy - 9;
+      g.save(); if (p.dark) { g.shadowColor = '#5b8cff'; g.shadowBlur = 8; }
+      g.beginPath(); g.moveTo(fx - 3.5, fy); g.quadraticCurveTo(fx - 3, fy - fh * 0.6, fx, fy - fh); g.quadraticCurveTo(fx + 3, fy - fh * 0.6, fx + 3.5, fy); g.closePath();
+      g.fillStyle = vgrad(g, fy - fh, fy, ['rgba(160,200,255,0.5)', '#3d7bff']); g.fill(); g.restore();
+    }
+    // the pan: a steel body, a dark rim, a long handle; its base glows red-hot
+    const pb = cy - 32, pt = pb - 30;
+    const panBody = () => { g.beginPath(); g.moveTo(cx - 52, pt); g.lineTo(cx - 44, pb - 6); g.quadraticCurveTo(cx - 42, pb, cx - 34, pb); g.lineTo(cx + 34, pb); g.quadraticCurveTo(cx + 42, pb, cx + 44, pb - 6); g.lineTo(cx + 52, pt); g.closePath(); };
+    g.save(); g.strokeStyle = '#2b2f38'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + 50, pt + 4); g.lineTo(cx + 84, pt - 10); g.stroke();
+    g.strokeStyle = '#4a5160'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 54, pt + 1); g.lineTo(cx + 82, pt - 11); g.stroke(); g.restore();
+    g.save(); panBody(); const mg = g.createLinearGradient(cx - 52, 0, cx + 52, 0); mg.addColorStop(0, '#3a404d'); mg.addColorStop(0.35, '#8a93a3'); mg.addColorStop(0.55, '#666f80'); mg.addColorStop(1, '#2f343f');
+    g.fillStyle = mg; g.fill(); g.clip();
+    const hot = 0.75 + Math.sin(t * 2.2) * 0.15, hg = g.createLinearGradient(0, pb, 0, pb - 22); hg.addColorStop(0, 'rgba(255,80,30,' + hot + ')'); hg.addColorStop(1, 'rgba(255,80,30,0)');
+    g.fillStyle = hg; g.fillRect(cx - 60, pb - 24, 120, 26); g.restore();
+    g.save(); panBody(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.6; g.stroke(); g.restore();
+    g.save(); g.beginPath(); g.ellipse(cx, pt, 52, 8, 0, 0, 7); g.fillStyle = '#1f242e'; g.fill(); g.strokeStyle = '#9aa3b2'; g.lineWidth = 2; g.stroke(); g.restore();
+    // an egg frying in it
+    g.save(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx - 6, pt, 22, 5, 0, 0, 7); g.fill(); g.fillStyle = '#ffb81f'; g.beginPath(); g.ellipse(cx - 4, pt - 1.5, 6.5, 3.6, 0, 0, 7); g.fill(); g.restore();
+    [-22, 0, 22].forEach((dx, j) => heatWave(g, p, cx + dx, cy - 10, cx + dx, pb + 2, t, 1, { n: 1, off: j * 0.33, len: 14, speed: 0.9, amp: 2.6 }));
+    // the hot pan heats the air above it
+    [-30, 0, 30].forEach((dx, j) => heatWave(g, p, cx + dx, pt - 14, cx + dx * 1.3, pt - 92, t, 0.8, { n: 1, off: j * 0.33 + 0.15, len: 18, speed: 0.45, amp: 2.8 }));
+  }
+
+  // chemical: a match burning over its box; heat moves out from the flame into the air
+  function sceneChemical(g, p, x, y, w, h, t) {
+    g.fillStyle = vgrad(g, y, y + h, p.dark ? ['#211b36', '#110f1f'] : ['#fff4dd', '#fbdcae']); g.fillRect(x, y, w, h);
+    const fx = x + 86, fy = y + 76;
+    g.save(); const gl = g.createRadialGradient(fx, fy, 4, fx, fy, 96); gl.addColorStop(0, 'rgba(255,170,60,0.55)'); gl.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gl; g.fillRect(x, y, w, h); g.restore();
+    // the matchbox
+    const bt = y + h - 50, bb = y + h - 22, bl = x + 16, br = x + 124;
+    g.save(); g.beginPath(); g.moveTo(bl, bt); g.lineTo(br, bt); g.lineTo(br + 12, bt - 12); g.lineTo(bl + 12, bt - 12); g.closePath(); g.fillStyle = '#5a8be0'; g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.moveTo(br, bt); g.lineTo(br + 12, bt - 12); g.lineTo(br + 12, bb - 12); g.lineTo(br, bb); g.closePath(); g.fillStyle = '#7a4a2a'; g.fill(); g.stroke();
+    g.fillStyle = vgrad(g, bt, bb, ['#3a6fd1', '#27519f']); g.fillRect(bl, bt, br - bl, bb - bt); g.strokeRect(bl, bt, br - bl, bb - bt);
+    g.fillStyle = '#ffe9a8'; rrect(g, bl + 8, bt + 5, br - bl - 16, bb - bt - 10, 4); g.fill();
+    const lx = (bl + br) / 2, ly = (bt + bb) / 2 + 5; g.fillStyle = '#e0301e'; g.beginPath(); g.moveTo(lx, ly - 13); g.bezierCurveTo(lx + 7, ly - 6, lx + 6, ly, lx, ly); g.bezierCurveTo(lx - 6, ly, lx - 7, ly - 6, lx, ly - 13); g.fill();
+    g.fillStyle = '#ffd257'; g.beginPath(); g.ellipse(lx, ly - 3.5, 2.4, 3.6, 0, 0, 7); g.fill(); g.restore();
+    // a soft shadow where the match rests
+    g.save(); g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(x + 46, bt - 5, 14, 3, 0, 0, 7); g.fill(); g.restore();
+    // the match, leaning to the right
+    const ang = Math.atan2(fx - (x + 46), (bt - 6) - (fy + 22)), L = Math.hypot(fx - (x + 46), (bt - 6) - (fy + 22));
+    g.save(); g.translate(x + 46, bt - 6); g.rotate(ang + Math.PI);
+    const sg = g.createLinearGradient(-4, 0, 4, 0); sg.addColorStop(0, '#c8955a'); sg.addColorStop(0.45, '#f2d39c'); sg.addColorStop(1, '#b98549');
+    g.fillStyle = sg; rrect(g, -3.5, -2, 7, L, 2); g.fill(); g.strokeStyle = 'rgba(29,36,51,0.5)'; g.lineWidth = 1; rrect(g, -3.5, -2, 7, L, 2); g.stroke();
+    g.fillStyle = '#2b2220'; rrect(g, -4, L - 10, 8, 10, 3); g.fill();   // charred where the flame has burned
+    const hg = g.createRadialGradient(-2, L + 2, 1, 0, L + 5, 9); hg.addColorStop(0, '#e2553b'); hg.addColorStop(1, '#6e1a10');
+    g.fillStyle = hg; g.beginPath(); g.ellipse(0, L + 5, 6.5, 9, 0, 0, 7); g.fill(); g.restore();
+    // the flame: a blue base, orange outside, pale yellow inside
+    const fl = 1 + Math.sin(t * 13) * 0.05 + Math.sin(t * 7.3) * 0.04, sway = Math.sin(t * 3.1) * 2.5;
+    g.save(); g.translate(fx, fy + 18);
+    const fpath = (s, dx) => { g.beginPath(); g.moveTo(dx * s, -46 * s * fl); g.bezierCurveTo(16 * s, -22 * s, 14 * s, 6 * s, 0, 8 * s); g.bezierCurveTo(-14 * s, 6 * s, -16 * s, -22 * s, dx * s, -46 * s * fl); g.closePath(); };
+    if (p.dark) { g.shadowColor = '#ff8a1f'; g.shadowBlur = 16; }
+    fpath(1, sway / 1.5); g.fillStyle = vgrad(g, -46, 8, ['#ffd257', '#ff8a1f', '#ff5a1f']); g.fill(); g.shadowBlur = 0;
+    fpath(0.58, sway / 2.5); g.fillStyle = vgrad(g, -28, 6, ['#fffbe0', '#ffe27a']); g.fill();
+    g.fillStyle = 'rgba(80,120,255,0.75)'; g.beginPath(); g.ellipse(0, 4, 6, 4, 0, 0, 7); g.fill(); g.restore();
+    // smoke drifting up
+    for (let i = 0; i < 4; i++) {
+      const life = ((t * 0.3 + i / 4) % 1), sx = fx + sway + Math.sin(life * 6 + i) * 6 + life * 10, sy = fy - 34 - life * 50;
+      g.save(); g.globalAlpha = (1 - life) * 0.45; g.fillStyle = p.dark ? '#8c93a8' : '#9aa3b2'; circ(g, sx, sy, 4 + life * 8); g.restore();
+    }
+    [[-1, -0.3], [1, -0.2], [-1, 0.25], [1, 0.3]].forEach(([sd, dy], i) => heatWave(g, p, fx + sd * 16, fy + 4 + dy * 40, fx + sd * 50, fy - 6 + dy * 50, t, 1, { n: 1, off: i * 0.25, len: 16, amp: 2.6 }));
+  }
+
+  // nuclear: in the Sun's core, two small nuclei join into a larger one with a flash, and a neutron flies off
   const NUC_P = '#f2a65a', NUC_N = '#c9ced8';
-  function nucleus(g, p, cx, cy, n, r, seed) {
-    for (let i = 0; i < n; i++) { const a = i * 2.4 + seed, d = r * 0.9 * Math.sqrt(i / n); SD.sphere(g, p, cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * 0.42, i % 2 ? NUC_N : NUC_P, '', INK_ON, false); }
+  function sceneNuclear(g, p, x, y, w, h, t) {
+    g.fillStyle = vgrad(g, y, y + h, ['#080c22', '#17123a']); g.fillRect(x, y, w, h);
+    // the Sun, its edge across the top, and a zoom into its core
+    const sx = x + w / 2, sy = y - 118, sr = 166;
+    g.save(); const halo = g.createRadialGradient(sx, sy, sr * 0.9, sx, sy, sr + 34); halo.addColorStop(0, 'rgba(255,190,70,0.65)'); halo.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = halo; circ(g, sx, sy, sr + 34);
+    const sg = g.createRadialGradient(sx, sy, sr * 0.6, sx, sy, sr); sg.addColorStop(0, '#fff0a0'); sg.addColorStop(0.75, '#ffb52e'); sg.addColorStop(1, '#f0601c');
+    g.fillStyle = sg; circ(g, sx, sy, sr); g.restore();
+    const cx = x + w / 2, cy = y + h * 0.54, R = 62, zx = sx + 18, zy = sy + sr - 6;
+    g.save(); g.strokeStyle = 'rgba(255,210,120,0.7)'; g.lineWidth = 1.2; g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(zx - 5, zy); g.lineTo(cx - R + 2, cy - 12); g.moveTo(zx + 5, zy); g.lineTo(cx + R - 2, cy - 12); g.stroke();
+    g.setLineDash([]); g.strokeStyle = '#ffd27a'; g.lineWidth = 1.6; g.beginPath(); g.arc(zx, zy, 5, 0, 7); g.stroke(); g.restore();
+    // inside the core: hot plasma that churns slowly
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+    const pg = g.createRadialGradient(cx, cy, 4, cx, cy, R); pg.addColorStop(0, '#9a3414'); pg.addColorStop(1, '#3a0c08'); g.fillStyle = pg; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 0.25 * (i % 2 ? 1 : -1), d = R * (0.35 + 0.35 * rnd(i, 41)), bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d;
+      const bg = g.createRadialGradient(bx, by, 1, bx, by, 22); bg.addColorStop(0, 'rgba(255,140,60,0.32)'); bg.addColorStop(1, 'rgba(255,140,60,0)'); g.fillStyle = bg; circ(g, bx, by, 22); }
+    // one fusion every 3.2 s: 2 nucleons + 3 nucleons → 4 nucleons + a neutron
+    const f = (t / 3.2) % 1, join = ease(seg(f, 0.05, 0.42)), after = seg(f, 0.44, 0.92), al = seg(f, 0, 0.06) * (1 - seg(f, 0.9, 1)), r = 8.5, q = r / 6.5;
+    g.globalAlpha = al;
+    const grp = (ox, oy, list) => list.forEach(n => ball3(g, ox + n[0] * q, oy + n[1] * q, r, n[2] ? NUC_N : NUC_P));
+    if (f < 0.44) {
+      grp(lerp(cx - 40, cx - 10, join), lerp(cy - 20, cy, join), [[-4, 0, 1], [4, 0, 0]]);
+      grp(lerp(cx + 40, cx + 10, join), lerp(cy + 20, cy, join), [[-4, 3, 1], [4, 3, 1], [0, -4, 0]]);
+    } else {
+      grp(cx - after * 8, cy + after * 6, [[-4.5, -4.5, 0], [4.5, -4.5, 1], [-4.5, 4.5, 1], [4.5, 4.5, 0]]);
+      ball3(g, cx + 12 + after * 34, cy - 8 - after * 30, r, NUC_N);
+    }
+    const fl = seg(f, 0.4, 0.46) * (1 - seg(f, 0.46, 0.8));
+    if (fl > 0) { g.globalAlpha = fl; const fg = g.createRadialGradient(cx, cy, 0, cx, cy, 56); fg.addColorStop(0, 'rgba(255,255,235,1)'); fg.addColorStop(0.4, 'rgba(255,230,140,0.8)'); fg.addColorStop(1, 'rgba(255,200,90,0)');
+      g.fillStyle = fg; circ(g, cx, cy, 56);
+      g.strokeStyle = 'rgba(255,250,210,0.9)'; g.lineWidth = 2; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, r1 = 14 + fl * 6, r2 = 24 + (1 - fl) * 22; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); g.stroke(); } }
+    g.restore();
+    g.save(); g.strokeStyle = '#ffb52e'; g.lineWidth = 2.2; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.stroke(); g.restore();
+    // which sphere is which
+    ball3(g, x + 16, y + h - 16, 5, NUC_P); text(g, 'proton', x + 25, y + h - 12, '#e8ecf6', 10.5, 700, 'left');
+    ball3(g, x + 84, y + h - 16, 5, NUC_N); text(g, 'neutron', x + 93, y + h - 12, '#e8ecf6', 10.5, 700, 'left');
   }
-  const TYPES = [['radiant', 'sunlight on a leaf'], ['thermal', 'a hot pan'], ['chemical', 'a match'], ['nuclear', 'nuclei joining in the Sun'], ['potential', 'water behind a dam']];
-  const energyTypes = framed(760, 300, (g, W, H, k, p) => {
-    const t = k.t, pw = 140, gap = 8, x0 = (W - (pw * 5 + gap * 4)) / 2, y0 = 16, ph = 268;
-    TYPES.forEach((ty, i) => {
-      const a = clamp(k.f - i, 0, 1); if (a <= 0) return;
-      const x = x0 + i * (pw + gap), cx = x + pw / 2, cy = y0 + 110;
-      fade(g, a, () => {
-        panelFrame(g, p, x, y0, pw, ph);
-        if (i === 0) {   // light from the Sun reaches a leaf
-          sun(g, x + 30, y0 + 40, 16, t);
-          for (let j = 0; j < 3; j++) { const f = ((t * 0.7 + j / 3) % 1); g.save(); g.globalAlpha = Math.sin(Math.PI * f); g.strokeStyle = '#e0a400'; g.lineWidth = 2.4; g.lineCap = 'round';
-            const sx = lerp(x + 46, cx + 14, f), sy = lerp(y0 + 56, cy + 30, f); g.beginPath(); g.moveTo(sx - 9, sy - 9); g.lineTo(sx + 3, sy + 3); g.stroke(); g.restore(); }
-          g.save(); g.strokeStyle = '#2b6b2e'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx + 22, y0 + 196); g.quadraticCurveTo(cx + 16, cy + 60, cx + 10, cy + 30); g.stroke(); g.restore();
-          leaf(g, cx + 10, cy + 30, 52, -0.5); leaf(g, cx + 16, cy + 70, 42, -2.6);
-        } else if (i === 1) {   // a pan on a burner: heat moves from the flame into the pan
-          hotPlate(g, p, cx, cy + 70, 104, 1);
-          g.save(); g.fillStyle = p.metal; rrect(g, cx - 42, cy + 30, 84, 34, 6); g.fill(); g.fillRect(cx + 40, cy + 36, 22, 7); g.restore();
-          [-24, 0, 24].forEach((dx, j) => heatWave(g, p, cx + dx, cy + 68, cx + dx, cy + 40, t, 1, { n: 1, off: j * 0.33, len: 14, speed: 0.8 }));
-        } else if (i === 2) {   // a match burning
-          g.save(); g.translate(cx - 6, cy + 70); g.rotate(-0.25); g.fillStyle = '#e8c48a'; rrect(g, -4, -80, 8, 96, 2); g.fill(); g.strokeStyle = hexA(INK_ON, 0.6); g.lineWidth = 1.2; rrect(g, -4, -80, 8, 96, 2); g.stroke();
-          g.fillStyle = '#8a2a1e'; g.beginPath(); g.ellipse(0, -84, 6.5, 9, 0, 0, 7); g.fill(); flame(g, 0, -92, 18, t); g.restore();
-        } else if (i === 3) {   // two small nuclei join, with a flash
-          const f = (t * 0.45) % 1, join = ease(seg(f, 0.1, 0.5));
-          nucleus(g, p, lerp(cx - 42, cx - 9, join), cy, 5, 18, 0); nucleus(g, p, lerp(cx + 42, cx + 9, join), cy, 5, 18, 1);
-          const fl = seg(f, 0.48, 0.52) * (1 - seg(f, 0.52, 0.9));
-          if (fl > 0) { g.save(); g.globalAlpha = fl; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 60); gr.addColorStop(0, 'rgba(255,250,220,0.95)'); gr.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = gr; circ(g, cx, cy, 60); g.restore(); }
-        } else {   // water held behind a dam, falling through
-          const db = y0 + 196;
-          g.save(); g.fillStyle = hexA(p.water, 1); g.beginPath(); g.moveTo(x + 8, cy - 40); g.lineTo(cx + 2, cy - 40); g.lineTo(cx + 2, db); g.lineTo(x + 8, db); g.closePath(); g.fill();
-          g.fillStyle = p.dark ? '#5a6584' : '#b7c0cc'; g.beginPath(); g.moveTo(cx, cy - 56); g.lineTo(cx + 16, cy - 56); g.lineTo(cx + 34, db); g.lineTo(cx, db); g.closePath(); g.fill(); outline(g, p, 1.8); g.stroke();
-          g.fillStyle = hexA(p.water, 1); g.fillRect(cx + 34, db - 16, x + pw - 8 - cx - 34, 16);
-          for (let j = 0; j < 5; j++) { const f = ((t * 0.9 + j / 5) % 1); g.fillStyle = hexA(p.dark ? '#7fb4ff' : '#4a90d9', 0.8); circ(g, cx + 22 + f * 30, lerp(db - 40, db - 16, f), 3); }
-          g.restore();
-          varrow(g, x + 22, cy - 32, db - 8, p.dim, 1.6);
-        }
-        text(g, ty[0], cx, y0 + ph - 38, p.ink, 15, 700);
-        text(g, ty[1], cx, y0 + ph - 18, p.dim, 11, 700);
-      });
-    });
-  });
+
+  // potential: water held behind a dam falls through a pipe and turns a turbine at the dam's foot
+  function scenePotential(g, p, x, y, w, h, t) {
+    sky(g, p, x, y, w, h);
+    const gy = y + h - 30;
+    // hills far off, and the ground
+    g.save(); g.fillStyle = p.dark ? '#24406a' : '#b4d6c2'; g.beginPath(); g.moveTo(x, y + 96); g.quadraticCurveTo(x + 40, y + 62, x + 82, y + 84); g.quadraticCurveTo(x + 118, y + 58, x + w, y + 80); g.lineTo(x + w, gy); g.lineTo(x, gy); g.closePath(); g.fill(); g.restore();
+    g.fillStyle = vgrad(g, gy, y + h, p.dark ? ['#4a3a2c', '#2a211b'] : ['#9c7a55', '#735638']); g.fillRect(x, gy, w, y + h - gy);
+    g.fillStyle = p.dark ? '#3f8a46' : '#6fbf5e'; g.fillRect(x, gy, w, 4);
+    // the reservoir, deeper blue further down, with ripples on top
+    const dl = x + 60, top = y + 78, sl = y + 92;
+    g.fillStyle = vgrad(g, sl, gy, p.dark ? ['#3a7cc8', '#123566'] : ['#7cc0f0', '#2a6fb3']); g.fillRect(x, sl, dl - x, gy - sl + 2);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 1.4; g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const rx = x + 8 + ((t * 8 + i * 18) % 46); g.beginPath(); g.moveTo(rx, sl + 6 + i * 7); g.lineTo(rx + 8, sl + 6 + i * 7); g.stroke(); } g.restore();
+    g.save(); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, sl); g.lineTo(dl, sl); g.stroke(); g.restore();
+    // the dam: a concrete wedge, lit on its top
+    g.save(); g.beginPath(); g.moveTo(dl, top); g.lineTo(dl + 14, top); g.lineTo(dl + 48, gy); g.lineTo(dl, gy); g.closePath();
+    const cg = g.createLinearGradient(dl, 0, dl + 48, 0); cg.addColorStop(0, p.dark ? '#7d879c' : '#e3e6eb'); cg.addColorStop(1, p.dark ? '#4c556b' : '#a6aebb');
+    g.fillStyle = cg; g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 1.4; g.stroke();
+    g.strokeStyle = 'rgba(29,36,51,0.18)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { const yy = lerp(top, gy, i / 4); g.beginPath(); g.moveTo(dl, yy); g.lineTo(dl + 14 + 34 * i / 4, yy); g.stroke(); }
+    g.fillStyle = p.dark ? '#9aa3b8' : '#f4f6f9'; g.fillRect(dl - 2, top - 3, 18, 4); g.restore();
+    // the pipe from low in the reservoir down to the turbine, water rushing through it
+    const tx = x + 122, ty = gy - 18, ix = dl, iy = gy - 46;
+    g.save(); g.lineCap = 'round'; g.strokeStyle = '#2b2f38'; g.lineWidth = 9; g.beginPath(); g.moveTo(ix, iy); g.lineTo(tx - 10, ty - 2); g.stroke();
+    g.strokeStyle = p.dark ? '#7fc4ff' : '#9fd6ff'; g.lineWidth = 3.4; g.setLineDash([6, 5]); g.lineDashOffset = -t * 36; g.beginPath(); g.moveTo(ix + 2, iy + 1); g.lineTo(tx - 12, ty - 3); g.stroke(); g.restore();
+    // the powerhouse at the foot of the dam, cut open to show the turbine
+    const hl = x + 100, hr = x + w - 2, ht = gy - 42;
+    g.save(); g.fillStyle = vgrad(g, ht, gy, p.dark ? ['#5d6784', '#3a4360'] : ['#eef1f6', '#c3cad6']); g.fillRect(hl, ht, hr - hl, gy - ht);
+    g.strokeStyle = '#1d2433'; g.lineWidth = 1.4; g.strokeRect(hl, ht, hr - hl, gy - ht);
+    g.fillStyle = p.dark ? '#2b3550' : '#4a5160'; g.fillRect(hl - 3, ht - 6, hr - hl + 6, 7); g.restore();
+    g.save(); g.beginPath(); g.arc(tx, ty, 16, 0, 7); g.fillStyle = p.dark ? '#0d1530' : '#1d3a5c'; g.fill(); g.clip();
+    g.strokeStyle = 'rgba(127,196,255,0.45)'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(tx, ty, 6 + i * 4, t * 4 + i, t * 4 + i + 2.2); g.stroke(); }
+    g.translate(tx, ty); g.rotate(t * 3.2);
+    for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(2, -2); g.quadraticCurveTo(8, -9, 14, -4); g.lineTo(14, 0); g.quadraticCurveTo(8, -3, 2, 2); g.closePath(); g.fillStyle = '#c9d2de'; g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 0.8; g.stroke(); }
+    g.restore();
+    g.save(); g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.beginPath(); g.arc(tx, ty, 16, 0, 7); g.stroke(); ball3(g, tx, ty, 3.4, '#8a94a6', '#1d2433'); g.restore();
+    // the water leaves the turbine and flows on downstream
+    g.save(); g.fillStyle = p.dark ? '#2c6cb0' : '#5aa6e6'; g.fillRect(hl, gy, hr - hl + 2, 8);
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.3; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const rx = hl + ((t * 22 + i * 16) % (hr - hl - 6)); g.beginPath(); g.moveTo(rx, gy + 4); g.lineTo(rx + 6, gy + 4); g.stroke(); } g.restore();
+  }
+
+  const TYPES = [['radiant', 'sunlight on a leaf', sceneRadiant], ['thermal', 'a hot pan', sceneThermal], ['chemical', 'a burning match', sceneChemical],
+    ['nuclear', 'nuclei joining in the Sun', sceneNuclear], ['potential', 'water behind a dam', scenePotential]];
+  // one card: its scene in a window, its name under it
+  const TPW = 164, TPH = 384;
+  function typeCardAt(g, p, ty, x, y0, t) {
+    const wx = x + 8, wy = y0 + 8, ww = TPW - 16, wh = 304;
+    typeCard(g, p, x, y0, TPW, TPH);
+    g.save(); rrect(g, wx, wy, ww, wh, 10); g.clip(); ty[2](g, p, wx, wy, ww, wh, t); g.restore();
+    g.save(); g.strokeStyle = p.dark ? 'rgba(255,255,255,0.08)' : 'rgba(29,36,51,0.12)'; g.lineWidth = 1; rrect(g, wx, wy, ww, wh, 10); g.stroke(); g.restore();
+    text(g, ty[0], x + TPW / 2, y0 + TPH - 42, p.ink, 18, 700);
+    text(g, ty[1], x + TPW / 2, y0 + TPH - 18, p.dim, 13, 700);
+  }
+  const energyTypes = framed(880, 400, (g, W, H, k, p) => TYPES.forEach((ty, i) => typeCardAt(g, p, ty, 10 + i * (TPW + 10), 8, k.t)));
 
   // ========== 6.1 Thermal and chemical energy, up close ==========
   // thermal: the particles in a pan move faster as heat moves in from the burner. chemical: CH₄ and 2 O₂ burn; the
@@ -477,8 +648,10 @@
   }
   const focus = framed(760, 320, (g, W, H, k, p) => {
     const t = k.t;
+    // both panels are on the stage from the start (no slide starts blank, teacher 2026-12-16): step 1 turns the
+    // burner on, step 2 burns the methane
     // thermal
-    fade(g, clamp(k.f, 0, 1), () => {
+    fade(g, 1, () => {
       const cx = 220, u1 = k.s >= 1 ? (k.s === 1 ? k.u : 99) : 0, hot = ease(seg(u1, 0.3, 6));
       text(g, 'thermal energy: particles moving', cx, 24, p.ink, 14, 700);
       hotPlate(g, p, cx, 262, 200, k.s >= 1 ? 1 : 0);
@@ -492,7 +665,7 @@
       probe(g, p, cx - 56, 70, 210, lerp(20, 60, hot), { x: cx - 150, y: 92 }, 1);
     });
     // chemical
-    fade(g, clamp(k.f - 1, 0, 1), () => {
+    fade(g, 1, () => {
       const cx = 560, u2 = k.s >= 2 ? k.u : 0, kk = seg(u2, 0.6, 2.4);
       text(g, 'chemical energy: stored in bonds', cx, 24, p.ink, 14, 700);
       const fl = seg(u2, 0.4, 0.7) * (1 - seg(u2, 1.4, 2.2));
@@ -590,17 +763,22 @@
     probe(g, p, cx + 44, y - 46, bot - 30, T, { x: cx + (kind === 'mg' ? -96 : 96), y: 66 }, kind === 'mg' ? 2 : 1);
     return T;
   }
-  const demo = framed(760, 340, (g, W, H, k, p) => {
+  // Each beaker sits over its own half of the stage (not of the 760 frame), so it stays right above its two equations,
+  // which the Guide sets in two columns under the picture (.th-pair in thermo.css).
+  const demo = (g, W, H, k) => {
+    const w0 = 760, h0 = 340, p = pal(); SD.bg(g, W, H, p);
+    const s = Math.min(W / w0, H / h0), ox = (W - w0 * s) / 2, cA = (W / 4 - ox) / s, cB = (3 * W / 4 - ox) / s;
+    g.save(); g.translate(ox, (H - h0 * s) / 2); g.scale(s, s);
     const t = k.t, runA = k.s === 1 ? k.u : k.s > 1 ? 99 : 0, runB = k.s === 2 ? k.u : 0;
-    demoBeaker(g, p, 210, k, 'mg', runA, t);
-    text(g, 'Mg(s) in HCl(aq)', 210, 300, p.ink, 14, 700);
-    fade(g, seg(runA, 0.3, 0.8), () => text(g, 'heat: the reaction → the water', 210, 322, p.heat, 12, 700));
-    fade(g, clamp(k.f - 1, 0, 1), () => {
-      demoBeaker(g, p, 550, k, 'nh4', runB, t);
-      text(g, 'NH₄NO₃(s) in water', 550, 300, p.ink, 14, 700);
-      fade(g, seg(runB, 0.3, 0.8), () => text(g, 'heat: the water → the dissolving solid', 550, 322, p.heat, 12, 700));
-    });
-  });
+    demoBeaker(g, p, cA, k, 'mg', runA, t);
+    text(g, 'Mg(s) in HCl(aq)', cA, 300, p.ink, 14, 700);
+    fade(g, seg(runA, 0.3, 0.8), () => text(g, 'heat: the reaction → the water', cA, 322, p.heat, 12, 700));
+    // both beakers from the start; step 2 adds the NH₄NO₃
+    demoBeaker(g, p, cB, k, 'nh4', runB, t);
+    text(g, 'NH₄NO₃(s) in water', cB, 300, p.ink, 14, 700);
+    fade(g, seg(runB, 0.3, 0.8), () => text(g, 'heat: the water → the dissolving solid', cB, 322, p.heat, 12, 700));
+    g.restore();
+  };
 
   // ========== 6.3 Types of enthalpy: five panels, the plan's Table 6.3 values ==========
   const ENTH = [['neutralization', '−56.2 kJ/mol', 'out'], ['ionization', '+56.2 kJ/mol', 'in'], ['fusion', '+6.01 kJ/mol', 'in'], ['vaporization', '+44.0 kJ/mol', 'in'], ['reaction', '−180.2 kJ', 'out']];
@@ -608,7 +786,7 @@
   const enthTypes = framed(760, 320, (g, W, H, k, p) => {
     const t = k.t, pw = 140, gap = 8, x0 = (W - (pw * 5 + gap * 4)) / 2, y0 = 12, ph = 296;
     ENTH.forEach((en, i) => {
-      const a = clamp(k.f - i, 0, 1); if (a <= 0) return;
+      const a = 1;   // all five panels from the start, no steps (like Types of energy, teacher 2026-12-16)
       const x = x0 + i * (pw + gap), cx = x + pw / 2, cy = y0 + 118, cyc = (t * 0.3 + i * 0.2) % 1;
       fade(g, a, () => {
         panelFrame(g, p, x, y0, pw, ph);
@@ -649,6 +827,8 @@
   // ========== 6.3 Standard enthalpy of formation ==========
   // the elements in their standard states come together into 1 mol of the compound; heat moves out into the air.
   // Each step shows one: H₂O(l), CO₂(g), CaCO₃(s), then O₂(g), an element already in its standard state (ΔH°f = 0).
+  // Before the first step the first equation is already there with its elements apart (no slide starts blank);
+  // step 1 brings them together.
   const FORM = [
     { eq: 'H₂(g) + ½ O₂(g) → H₂O(l)', dh: 'ΔH°f = −285.8 kJ/mol',
       at: [['H', -150, -18, 104, -22], ['H', -150, 18, 136, -22], ['O', -23, 0, 120, 6]],
@@ -664,7 +844,6 @@
   ];
   const formation = framed(640, 300, (g, W, H, k, p) => {
     const i = clamp(k.s, 1, 4) - 1, F = FORM[i], t = k.t, u = k.s >= 1 ? k.u : 0, kk = F.zero ? 0 : ease(seg(u, 0.5, 2.2)), cx = W / 2 + 10, cy = 150;
-    if (k.s < 1) { text(g, 'formation: 1 mol of a compound from its elements', W / 2, H / 2, p.dim, 15, 700); return; }
     text(g, F.eq, W / 2, 34, p.ink, 17, 700);
     text(g, F.dh, W / 2, 62, F.zero ? p.ink : p.heat, 15, 700);
     // graphite: a small sheet of hexagons under the C atom; calcium metal: a block
@@ -689,6 +868,72 @@
     else text(g, 'already an element in its standard state', W / 2, H - 14, p.dim, 13, 700);
   });
 
+  // ========== 6.3 A whole reaction from formation enthalpies: CaCO₃(s) → CaO(s) + CO₂(g) ==========
+  // An enthalpy ladder, read left to right. The elements sit at 0. Step 1 breaks CaCO₃ up into its elements: the reverse
+  // of forming it, so +1206.9 kJ (heat moves in). Step 2 forms CaO from them (−635.6 kJ), step 3 forms CO₂ (−393.5 kJ),
+  // heat moving out each time. Step 4 compares the products with the reactant: ΔH = +177.8 kJ.
+  // Each level holds the whole system at that point; the same five atoms move from level to level.
+  // Before the first step: CaCO₃ on its level and the elements' level, labelled (no slide starts blank).
+  // Positions follow k.f (the stage's animated state), so Back moves the atoms back too.
+  const WH = { E: 70, R: 460 }, whY = kJ => WH.E - kJ * (WH.R - WH.E) / 1206.9;
+  WH.M = whY(-635.6); WH.P = whY(-1029.1);
+  // atoms: Ca, C, O, O, O. One row of positions per level: CaCO₃, the elements, CaO + C + O₂, CaO + CO₂
+  const WHA = ['Ca', 'C', 'O', 'O', 'O'];
+  const WHP = [
+    [[46, WH.R - 26], [100, WH.R - 34], [100, WH.R - 62], [76, WH.R - 20], [124, WH.R - 20]],
+    [[210, WH.E - 20], [246, WH.E - 20], [278, WH.E - 20], [308, WH.E - 20], [344, WH.E - 20]],
+    [[432, WH.M - 20], [500, WH.M - 20], [535, WH.M - 20], [565, WH.M - 20], [458, WH.M - 20]],
+    [[630, WH.P - 20], [710, WH.P - 20], [682, WH.P - 20], [738, WH.P - 20], [656, WH.P - 20]]
+  ];
+  const WHB = [[[1, 2, 2], [1, 3, 1], [1, 4, 1]], [[2, 3, 2]], [[2, 3, 2]], [[1, 2, 2], [1, 3, 2]]];
+  // the levels: y, x from, x to, label, the step it comes in with
+  const WHL = [[WH.R, 28, 150, 'CaCO₃(s)', 0], [WH.E, 190, 362, 'Ca(s) + C(graphite) + 3/2 O₂(g)', 0],
+    [WH.M, 412, 582, 'CaO(s) + C(graphite) + O₂(g)', 2], [WH.P, 612, 752, 'CaO(s) + CO₂(g)', 3]];
+  const wholeRxn = framed(760, 520, (g, W, H, k, p) => {
+    const f = clamp(k.f, 0, 4), t = k.t, i = Math.min(3, Math.floor(f)), e = ease(f - i), j = Math.min(3, i + 1);
+    const R = a => a === 'Ca' ? 14 : 11.5;
+    // the enthalpy axis: higher is more energy
+    varrow(g, 10, WH.R + 14, 24, p.dim, 2);
+    text(g, 'H', 20, 30, p.dim, 14, 700, 'left');
+    // the levels, each in with its step; the elements' level is 0 kJ
+    WHL.forEach(([y, x0, x1, lab, st]) => fade(g, st ? seg(f, st - 0.6, st) : 1, () => {
+      g.save(); g.strokeStyle = p.ink; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.restore();
+      text(g, lab, (x0 + x1) / 2, y + 22, p.dim, 14, 700);
+    }));
+    text(g, '0 kJ', 368, WH.E + 5, p.dim, 13, 700, 'left');
+    // the arrows and their ΔH, each with its step
+    const arr = (st, x, y1, y2, dh, what, side, ly) => fade(g, seg(f, st - 1, st - 0.3), () => {
+      varrow(g, x, y1, y2, p.heat, 2.8);
+      const ax = side === 'left' ? x - 10 : x + 10, al = side === 'left' ? 'right' : 'left';
+      text(g, dh, ax, ly, p.heat, 17, 700, al);
+      text(g, what, ax, ly + 19, p.dim, 13.5, 700, al);
+    });
+    arr(1, 168, WH.R, WH.E, '+1206.9 kJ', 'break up CaCO₃', 'left', 250);
+    arr(2, 398, WH.E + 6, WH.M, '−635.6 kJ', 'form CaO', 'right', 165);
+    arr(3, 598, WH.M + 6, WH.P, '−393.5 kJ', 'form CO₂', 'left', 330);
+    // step 4: the reactant's level carried across, and the whole reaction's ΔH
+    fade(g, seg(f, 3, 3.7), () => {
+      g.save(); g.strokeStyle = p.dim; g.lineWidth = 1.6; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(154, WH.R); g.lineTo(752, WH.R); g.stroke(); g.restore();
+      varrow(g, 618, WH.R, WH.P + 2, p.heat, 2.8);
+      text(g, 'ΔH = +177.8 kJ', 608, WH.R - 16, p.heat, 17, 700, 'right');
+    });
+    // heat: into the system while CaCO₃ breaks up, out of each compound as it forms
+    const pos = WHA.map((a, n) => [lerp(WHP[i][n][0], WHP[j][n][0], e), lerp(WHP[i][n][1], WHP[j][n][1], e)]);
+    const hk = Math.sin(Math.PI * clamp(f - i, 0, 1));
+    if (f < 4 && hk > 0.02) {
+      const grp = i === 0 ? [0, 1, 2, 3, 4] : i === 1 ? [0, 4] : [1, 2, 3];
+      const cx = grp.reduce((s, n) => s + pos[n][0], 0) / grp.length, cy = grp.reduce((s, n) => s + pos[n][1], 0) / grp.length;
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([dx, dy], q) => i === 0
+        ? heatWave(g, p, cx + dx * 84, cy + dy * 56, cx + dx * 40, cy + dy * 28, t, hk, { n: 1, off: q * 0.25, len: 16 })
+        : heatWave(g, p, cx + dx * 36, cy + dy * 24, cx + dx * 80, cy + dy * 52, t, hk, { n: 1, off: q * 0.25, len: 16 }));
+    }
+    // the bonds: the old ones fade as the atoms leave, the new ones come in as they arrive
+    const key = b => b.join(','), had = WHB[i].map(key), will = WHB[j].map(key);
+    WHB[i].forEach(b => stick(g, p, pos[b[0]], pos[b[1]], b[2], will.includes(key(b)) ? 1 : 1 - seg(e, 0, 0.35)));
+    WHB[j].forEach(b => { if (!had.includes(key(b))) stick(g, p, pos[b[0]], pos[b[1]], b[2], seg(e, 0.65, 1)); });
+    WHA.forEach((a, n) => SD.sphere(g, p, pos[n][0], pos[n][1], R(a), AT[a], a, a === 'C' ? '#ffffff' : INK_ON));
+  });
+
   global.ThermoDraw = { pal, text, measure, heatWave, varrow, harrow, probe, reader, boundary, fade, hotPlate, framed, seg, lerp, fix, INK_ON, kettleDraw, stick, combust,
-    systems, icePack, kettle, engine, energyTypes, focus, upExo, upEndo, demo, enthTypes, formation };
+    systems, icePack, kettle, engine, energyTypes, focus, upExo, upEndo, demo, enthTypes, formation, wholeRxn };
 })(window);

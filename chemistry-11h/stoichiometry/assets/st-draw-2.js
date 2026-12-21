@@ -190,12 +190,13 @@
     }
     const dt = clamp(t - concTank.lastT, 0, 0.05); concTank.lastT = t;
     CONC.forEach((s, i) => {
+      // the three solutions are in their beakers from the start (no slide starts blank, teacher 2026-12-16);
+      // each step names one: its moles, its volume and its concentration
       const G = CONC_G(W, i), k = ease(seg(f, i, i + 1)), { b, box } = concTank.bs[i];
       T.step(b, box, dt);
-      const level = k > 0.005 ? G.bot - G.per * s.L * k : null, full = G.bot - G.per * s.L;
+      const level = G.bot - G.per * s.L, full = G.bot - G.per * s.L;
       // graduation marks every 0.25 L (no numbers), so the 1.00 L and 2.00 L levels sit on a mark
       beaker(g, p, G.cx - G.rx, G.top, 2 * G.rx, G.bot - G.top, level, { col: CUSO4, a: cuAlpha(s.c, p) }, { tick: G.per * 0.25, inside: () => {
-        g.globalAlpha *= Math.min(1, k * 1.4);
         T.draw(g, b, { x: G.cx - box.w / 2, y: full - G.ry * 0.2, w: box.w, h: box.h }, p);
       } });
       if (k > 0.02) {
@@ -408,7 +409,8 @@
     const ci = 0.5, cf = 0.05, by = H - 60, bx = 44, bw = 112, btop = by - 132, bsurf = btop + 30, bcx = bx + bw / 2;
     const F = flaskGeom(630, by, 42), MID = 372, EQ_X = 24, EQ_Y = 44, EQ_S = 28, CAP = 15, S2 = 18, S3 = 22;
     // the moments, step by step
-    const showB = ease(seg(f, 0, 0.4)), showF = ease(seg(f, 0.15, 0.55)), onCi = seg(f, 0.55, 1);
+    // the beaker and the flask are on the bench from the start (no slide starts blank, teacher 2026-12-16)
+    const showB = 1, showF = 1, onCi = seg(f, 0.55, 1);
     const pipIn = ease(seg(f, 1, 1.15)), dip = ease(seg(f, 1.05, 1.4)), draw = ease(seg(f, 1.4, 1.75)), vLab = ease(seg(f, 1.68, 1.78)), onVi = seg(f, 1.76, 2);
     const lift = ease(seg(f, 2, 2.25)), toMid = ease(seg(f, 2.2, 2.55)), tag1 = ease(seg(f, 2.5, 2.65)), tag2 = ease(seg(f, 2.65, 2.78)), strike = ease(seg(f, 2.76, 2.88)), merge = seg(f, 2.86, 3);
     const toF = ease(seg(f, 3, 3.4)), rise = ease(seg(f, 3.04, 3.3)), lower = ease(seg(f, 3.4, 3.55)), drain = ease(seg(f, 3.55, 3.85));

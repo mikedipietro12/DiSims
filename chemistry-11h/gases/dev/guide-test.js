@@ -252,6 +252,8 @@
     AB.apply(document.getElementById('p6-add'), true);
     (function () {
       const btns = document.querySelectorAll('#right .gas-add .btn'), sum = document.querySelector('#right .gas-sum');
+      ok(AB.cur().mix.N2 === 12 && /0\.60 atm/.test(sum.textContent), 'partial pressures: the box starts with 12 N₂, 0.60 atm (no slide starts blank)');
+      [...btns].find(b => /Empty/.test(b.textContent)).click();
       btns[0].click(); btns[0].click(); btns[1].click();
       ok(/0\.10 atm \+ 0\.05 atm = <b>0\.15 atm/.test(sum.innerHTML), 'partial pressures: 2 N₂ and 1 O₂ give 0.10 + 0.05 = 0.15 atm (' + sum.textContent + ')');
       AB.cur().steps.all();
@@ -276,7 +278,7 @@
     AB.apply(document.getElementById('p8-urms'), true);
     (function () {
       const U = AB.cur().urms, fs = k => parseFloat(U.eq.querySelector('[data-v="' + k + '"]').style.fontSize);
-      const stp = AB.cur().steps; ok(!!stp && stp.length === 4, 'u_rms: the four curves come in on four Next steps');
+      const stp = AB.cur().steps; ok(!!stp && stp.length === 3, 'u_rms: the first curve is there from the start, the other three come in on Next step');
       ok(/684 m\/s/.test(U.out.textContent), 'u_rms: CH₄ at 300 K starts at 684 m/s (' + U.out.textContent + ')');
       const t0 = fs('T'), u0 = fs('u');
       U.T.value = 1200; U.T.dispatchEvent(new Event('input'));

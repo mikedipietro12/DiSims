@@ -333,7 +333,8 @@
         tabs: [['life', 'Everyday rates'], ['mg', 'Rate of a reaction'], ['zn', 'Time from a rate']],
         load(tab) {
           // the question alone, then one everyday rate around it per Next step, then four near-rates in the corners,
-          // then a last step marks those four "not a rate"
+          // then a last step marks those four "not a rate". The question alone is the opening picture: it stays
+          // (teacher 2026-12-16), an exception to "no slide starts blank"
           if (tab === 'life') {
             const rates = D.LIFE.filter(l => !l.not), nots = D.LIFE.filter(l => l.not), say = l => l.name + ' in ' + l.unit;
             stepPic(380, (g, W, H, f, t) => D.rateIntro(g, W, H, f, t), '“What is a rate?” in the middle, with rates from everyday life around it: ' +
@@ -370,17 +371,18 @@
       'p11-graph': {
         tabs: [['data', 'The readings'], ['draw', 'Draw the other side']],
         load(tab) {
-          // the question on top, the graph across the stage, one Next step each: the readings, the line, the equation.
-          // Going back shows that step as it ends, without playing it again.
+          // the question on top, the graph across the stage with its readings already on it (no slide starts blank,
+          // teacher 2026-12-16); one Next step each: the line, the equation. Going back shows that step as it ends,
+          // without playing it again.
           if (tab === 'data') {
             top.appendChild(el('p', 'kin-stage-q', 'Is this a graph of a reactant or a product?'));
             const it = { hover: null }, a = K.anim(), at = { n: 0, t0: -1e9 };
             K.cur().anim = a;
             pic(400, (g, W, H, t) => {
               if (a.target !== at.n) { at.t0 = a.target > at.n && a.f !== a.target ? t : -1e9; at.n = a.target; }   // a.f = target: a dev jump (?steps), no replay
-              D.h2Steps(g, W, H, at.n, t - at.t0, it, { still: true });   // no rates hover here: that is the next section
+              D.h2Steps(g, W, H, at.n + 1, t - at.t0, it, { still: true });   // no rates hover here: that is the next section
             }, '[H₂] against time: 2.45, 1.55, 1.00, 0.68, 0.47, 0.36 and 0.26 mol/L every 100 s from 0 to 600 s. Last, the equation H₂(g) + I₂(g) → 2 HI(g), with H₂ marked as a reactant: it is used up.', null, 680);
-            K.steps([{ state: 1 }, { state: 2 }, { state: 3 }], a, { reserve: true });
+            K.steps([{ state: 1 }, { state: 2 }], a, { reserve: true });
             return;
           }
           // draw the other side: the students draw with a mouse or a finger, then the real shape draws in over theirs
@@ -465,6 +467,7 @@
         });
         // step i (0 to 5): factor i large in the middle of the grid, the earlier ones in their places and faded;
         // the next step sends it to its place and brings the next one in. Step 6: all six in place, at full.
+        // The first factor is there from the start (no slide starts blank, teacher 2026-12-16).
         // Tiles not yet shown keep their space (is-off), so the grid never moves.
         let cur = -1;
         const big = t => {
@@ -486,8 +489,11 @@
           });
           cur = i;
         };
-        new ResizeObserver(() => { if (cur >= 0 && cur < T.length && grid.isConnected) tiles[cur].style.transform = big(tiles[cur]); }).observe(grid);
-        S.stepper(T.concat([0]).map(() => ({})), (i, ln, fwd) => show(i, fwd), left);
+        new ResizeObserver(() => {
+          if (!(cur >= 0 && cur < T.length && grid.isConnected)) return;
+          const t = tiles[cur], tr = t.style.transition; t.style.transition = 'none'; t.style.transform = big(t); void t.offsetWidth; t.style.transition = tr;
+        }).observe(grid);
+        S.stepper(T.map(() => ({})), (i, ln, fwd) => show(i + 1, fwd || i < 0), left);
         K.cur().tiles = tiles;   // dev
       } },
       'p12-surface': {
@@ -656,7 +662,8 @@
           else pic(300, (g, W, H) => D.keScene(g, W, H, 25, { cat: true }), 'The KE curve with two Ea lines: without a catalyst (53 kJ) and with one (30 kJ). Far more particles have at least the lower Ea.');
         }
       },
-      'p14-catmech': { load() { mech(KC.MECH.ocl, { seq: ['row', 'row', 'row', 'sum', 'strike', 'overall', 'roles'] }); } },
+      // step 1 is there from the start (no slide starts blank, teacher 2026-12-16); Next step adds steps 2 and 3, then the sum
+      'p14-catmech': { load() { mech(KC.MECH.ocl, { show: 1, seq: ['row', 'row', 'sum', 'strike', 'overall', 'roles'] }); } },
       'p14-real': {
         tabs: [['ozone', 'Ozone'], ['converter', 'Catalytic converter'], ['enzyme', 'Enzymes'], ['so3', 'Sulfuric acid'], ['acid', 'Acid catalysis']],
         load(tab) {

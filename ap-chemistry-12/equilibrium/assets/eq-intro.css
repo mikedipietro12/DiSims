@@ -290,6 +290,11 @@ body.learn-mode .g-cases{margin-bottom:0;}
 .anim-flip .fl-j:nth-of-type(3n){animation-duration:1.3s;animation-delay:-1.1s;}
 @keyframes fl-p{0%,42%{fill:var(--eq-a)}50%,92%{fill:var(--eq-b)}100%{fill:var(--eq-a)}}
 @keyframes fl-j{from{transform:translate(-2px,1.5px)}to{transform:translate(2px,-1.5px)}}
+/* Sandboxes list (sandboxes.html): two cards side by side; the Rates Sandbox tile is the lava lamp (orbs move by SMIL) */
+.path.path-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.anim-lava .lv-blob{transform-box:fill-box;transform-origin:center;animation:lv-wob 3.2s ease-in-out infinite alternate;}
+.anim-lava .lv-b{animation-delay:-1.6s;}
+@keyframes lv-wob{from{transform:scale(1,0.96)}to{transform:scale(0.96,1.03)}}
 
 /* Le Châtelier: a weight tips the balance, particles shift to the other side, and it levels again */
 .anim-shift .sh-beam{transform-origin:120px 58px;animation:sh-beam 10s ease-in-out infinite;}

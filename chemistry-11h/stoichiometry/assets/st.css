@@ -270,6 +270,7 @@ body.learn-mode .ab-stage .st-cj-list{font-size:clamp(1.3rem,2vw,2.1rem);}
 .st-cj-fit>.st-cj{font-size:min(1em,4.3cqi);}
 /* tables revealed one row at a time: a hidden row keeps its space, so the stage never changes size */
 .st-big-table tr.is-hidden{visibility:hidden;}
+.st-big-table tr.is-open td{visibility:hidden;}
 .st-big-table{font-size:1.05rem;}
 /* presentation view: a table slide (Strong or concentrated?, Working safely, The strong acids) sits in the middle of the
    stage, large, rather than at the top with empty space under it (teacher, 2026-12-03) */

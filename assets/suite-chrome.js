@@ -6,8 +6,10 @@
     links.forEach(function (a) {
       var room = a.getAttribute('data-room');
       var href = (a.getAttribute('href') || '').split('/').pop();
+      // data-also: other pages of the same room (e.g. a list page and the sims it lists)
+      var also = (a.getAttribute('data-also') || '').split(/\s+/);
       var current =
-        path === href ||
+        path === href || (path !== '' && also.indexOf(path) >= 0) ||
         (room === 'hub' && (path === '' || path === 'index.html')) ||
         (room === 'guide' && path === 'guide.html') ||
         (room === 'sandbox' && path === 'sandbox.html') ||

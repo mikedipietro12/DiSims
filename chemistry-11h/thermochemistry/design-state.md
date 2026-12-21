@@ -1,6 +1,6 @@
 # Design State: Thermochemistry (Chemistry 11H, Unit 6)
 
-_Last updated: 2026-12-16 (section 1 built: Parts 6.1 to 6.5)_
+_Last updated: 2026-12-16 (section 1 built: Parts 6.1 to 6.5; 6.1 review changes made)_
 
 ## Brief
 - **Problem:** how much energy does a reaction give off or take in, found three ways: measured (calorimetry), added
@@ -53,3 +53,5 @@ _Last updated: 2026-12-16 (section 1 built: Parts 6.1 to 6.5)_
 | 2026-12-16 | design-plan | Build plan written: section 1 scene by scene, practice list, sections 2 and 3 outlined | Plan |
 | 2026-12-16 | data | NH₄NO₃ dissolving = +25.7 kJ/mol (measured, CRC 25.69), not from the formation table (OpenStax NO₃⁻ would give +28.1); metals' c from OpenStax Table 5.1 (Al 0.897, Fe 0.449, Cu 0.385) | Numbers only from thermo-data.md |
 | 2026-12-16 | design-lead | Section 1 built: worked examples stack problem → picture → working; Q carries one extra digit (16.34 kJ) so ΔH rounds right; numbers never break from their units; 6.1 opens on the soup pot with system and surroundings named | Build |
+| 2026-12-16 | user | 6.1 review: no slide starts blank (soup systems all loaded, Next step brings the practice cards; Types of energy all loaded, no steps); first law equation coloured like the stage (system indigo, surroundings teal, `p.sys` / `p.surr`, `.th-sys` / `.th-sur`) with a red heat arrow flowing over the = toward the absorber; kettle and engine name their system and surroundings; Types of energy redrawn as shaded scene cards, a turbine in the dam | Teacher review of section 1 |
+| 2026-12-16 | user | First law signs: the side that loses energy is negative, the side that gains it positive. Exothermic (engine) −ΔE system = +ΔE surroundings; endothermic (ice pack, kettle) +ΔE system = −ΔE surroundings | Teacher review of 6.1 |

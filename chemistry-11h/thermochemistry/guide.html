@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../../ap-chemistry-12/equilibrium/assets/ice.css?v=20261208a">
   <link rel="stylesheet" href="../../ap-chemistry-12/acids-bases/assets/ab.css?v=20261209a">
   <link rel="stylesheet" href="../stoichiometry/assets/st.css?v=27">
-  <link rel="stylesheet" href="assets/thermo.css?v=1">
+  <link rel="stylesheet" href="assets/thermo.css?v=7">
   <script src="../../assets/theme.js"></script>
   <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icons/favicon-32.png" sizes="32x32" type="image/png">
@@ -56,6 +56,11 @@
       <a href="#p3-types"><span class="pp-title">Part 6.3: Types of Enthalpy</span><span class="pp-teaser">Five kinds of enthalpy change, then the standard enthalpy of formation.</span></a>
       <a href="#p4-same"><span class="pp-title">Part 6.4: Q = mcΔT Review</span><span class="pp-teaser">Specific heat, and solving for any one of the variables.</span></a>
       <a href="#p5-cup"><span class="pp-title">Part 6.5: Calorimetry</span><span class="pp-teaser">Coffee cup and bomb calorimeters, from a temperature change to ΔH.</span></a>
+      <a href="#s2-brief"><span class="pp-title">Section 2: Stoichiometry Methods</span><span class="pp-teaser">Adding up reactions and bonds we already know, Parts 6.6 and 6.7.</span></a>
+      <a href="#p6-mgo"><span class="pp-title">Part 6.6: Hess’s Law</span><span class="pp-teaser">Flip, multiply and add equations to find ΔH.</span></a>
+      <a href="#p7-lewis"><span class="pp-title">Part 6.7: Bond Energy</span><span class="pp-teaser">Bonds broken take energy in; bonds formed release it.</span></a>
+      <a href="#s3-brief"><span class="pp-title">Section 3: Theoretical Methods</span><span class="pp-teaser">Calculating ΔH from tables, Part 6.8.</span></a>
+      <a href="#p8-direct"><span class="pp-title">Part 6.8: The Direct Method</span><span class="pp-teaser">ΔH° from standard enthalpies of formation.</span></a>
     </nav>
 
     <!-- Section 1 opens with its Before we begin (full width). Each Part has its own title, its sections and a dock for
@@ -103,7 +108,7 @@
           <strong>Open system:</strong> energy and matter can both leave or come in.<br>
           <strong>Closed system:</strong> energy can leave or come in, but matter can’t.<br>
           <strong>Isolated system:</strong> neither energy nor matter can leave or come in.</p>
-          <p>In the simulation, click the “Next step” button to see soup as an open, a closed and an isolated system. Then try the three cards under it.</p>
+          <p>In the simulation, we see soup as an open, a closed and an isolated system. Click the “Next step” button to try three examples.</p>
         </article>
 
         <article class="guide-beat" id="p1-first" data-nav="6.1 The first law" data-badge="6.1 The first law">
@@ -111,10 +116,13 @@
           <p><strong>First law of thermodynamics:</strong> energy can’t be made or destroyed, only moved from one place to another or changed from one type to another.</p>
           <p>That means whatever energy the system loses, the surroundings gain, and whatever the system gains, the surroundings lose:<br>
           <strong>ΔE<sub>system</sub> = −ΔE<sub>surroundings</sub></strong></p>
+          <p>The side that loses energy is negative, and the side that gains it is positive.<br>
+          <strong>Exothermic:</strong> the system loses energy to the surroundings, so −ΔE<sub>system</sub> = +ΔE<sub>surroundings</sub>.<br>
+          <strong>Endothermic:</strong> the system gains energy from the surroundings, so +ΔE<sub>system</sub> = −ΔE<sub>surroundings</sub>.</p>
           <p><strong>Ice pack:</strong> the pack (the system) takes heat in from your hand (the surroundings). The pack gets colder because heat leaves your hand.<br>
-          <strong>Kettle:</strong> electrical energy is changed to thermal energy, and heat moves from the element into the water until it boils.<br>
-          <strong>Car engine:</strong> the chemical energy in the fuel is changed to thermal energy, and then to motion. Most of the energy leaves as heat, which is why an engine needs coolant.</p>
-          <p>In the simulation, click the “Next step” button to start each one. Use the tabs to switch between the ice pack, the kettle and the car engine.</p>
+          <strong>Kettle:</strong> the water (the system) takes heat in from the element (the surroundings). Electrical energy is changed to thermal energy, and heat moves from the element into the water until it boils.<br>
+          <strong>Car engine:</strong> the burning fuel and air (the system) release heat into the cylinder and the coolant (the surroundings). The chemical energy in the fuel is changed to thermal energy, and then to motion. Most of the energy leaves as heat, which is why an engine needs coolant.</p>
+          <p>In the simulation, click the “Next step” button to start each one. The red arrow in the equation shows which way the heat moves. Use the tabs to switch between the ice pack, the kettle and the car engine.</p>
         </article>
 
         <article class="guide-beat" id="p1-types" data-nav="6.1 Types of energy" data-badge="6.1 Types of energy">
@@ -124,8 +132,8 @@
           <strong>Thermal:</strong> energy from the motion of particles, for example a hot pan.<br>
           <strong>Chemical:</strong> energy stored in the bonds of a substance, for example the head of a match.<br>
           <strong>Nuclear:</strong> energy stored in the nucleus of an atom, for example nuclei joining in the Sun.<br>
-          <strong>Potential:</strong> stored energy because of position, for example water held behind a dam.</p>
-          <p>In the simulation, click the “Next step” button to see an example of each type.</p>
+          <strong>Potential:</strong> stored energy because of position, for example water held behind a dam. As the water falls through the dam, it turns a turbine.</p>
+          <p>The simulation shows an example of each type.</p>
         </article>
 
         <article class="guide-beat" id="p1-focus" data-nav="6.1 Thermal and chemical" data-badge="6.1 Thermal and chemical">
@@ -233,6 +241,16 @@
           <p>In the simulation, click the “Next step” button to see three formation equations. Then try the “Which is a formation equation?” tab.</p>
         </article>
 
+        <article class="guide-beat" id="p3-whole" data-nav="6.3 A whole reaction" data-badge="6.3 A whole reaction">
+          <h2>Formation Enthalpies for a Whole Reaction</h2>
+          <p>We can use enthalpies of formation to find ΔH for a whole reaction. Heating limestone makes lime:<br>
+          CaCO<sub>3</sub>(s) → CaO(s) + CO<sub>2</sub>(g)</p>
+          <p><strong>Break up the reactant:</strong> breaking CaCO<sub>3</sub> into its elements is its formation equation in reverse. It takes the same size of ΔH with the opposite sign. Forming CaCO<sub>3</sub> releases 1206.9 kJ, so breaking it up absorbs 1206.9 kJ: ΔH = +1206.9 kJ.<br>
+          <strong>Form the products:</strong> the elements then form CaO (ΔH°<sub>f</sub> = −635.6 kJ/mol) and CO<sub>2</sub> (ΔH°<sub>f</sub> = −393.5 kJ/mol), releasing heat each time.</p>
+          <p><strong>Add them up:</strong> ΔH = +1206.9 kJ + (−635.6 kJ) + (−393.5 kJ) = +177.8 kJ. More heat is absorbed than released, so the reaction is endothermic. This is why a lime kiln has to be kept hot.</p>
+          <p>In the simulation, click the “Next step” button to break up the CaCO<sub>3</sub>, then form each product.</p>
+        </article>
+
       </div>
       <div class="stage-dock"></div>
     </div>
@@ -320,6 +338,160 @@
       <div class="stage-dock"></div>
     </div>
     </section>
+
+    <!-- ================= Section 2, Part 6.6 ================= -->
+    <section class="guide-part part-start" id="part-6" aria-labelledby="s2-title">
+    <article class="guide-beat brief-beat" id="s2-brief" data-nav="Section 2: Before we begin" data-badge="Section 2: Before we begin">
+      <h2 id="s2-title">Section 2: Stoichiometry Methods for Calculating the Change in Energy</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will use our lab data to prove that Hess’s law works. (6.6)</li>
+            <li>We will rearrange equations to solve for ΔH. (6.6)</li>
+            <li>We will review Lewis structures and see how they tell us the energy in a reaction. (6.7)</li>
+            <li>We will use bond energy to find ΔH. (6.7)</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Applying and innovating:</strong> I can use multiple strategies to solve problems. (6.6)</li>
+            <li><strong>Processing and analyzing data and information:</strong> I can use Lewis structures to count the bonds broken and the bonds formed in a reaction. (6.7)</li>
+            <li><strong>Applying and innovating:</strong> I can use bond energies to estimate ΔH for a reaction, and explain why it is an estimate. (6.7)</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <header class="th-part-head"><h2>Part 6.6: Hess’s Law</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p6-mgo" data-nav="6.6 Finding what we can’t measure" data-badge="6.6 Finding what we can’t measure">
+          <h2>Hess’s Law: Finding What We Can’t Measure</h2>
+          <p>In Part 6.5, we saw that we can’t measure ΔH°<sub>f</sub> of MgO in a calorimeter, because burning magnesium is too hot and too bright. What we could measure was Mg in HCl and MgO in HCl.</p>
+          <p><strong>Hess’s law:</strong> when we add equations together, we add their ΔH values too. ΔH for a reaction is the same whether it happens in one step or in many.</p>
+          <p>That means we can find ΔH for a reaction we can’t measure by adding up reactions we can. In class, we will check this with our own lab data.</p>
+          <p>In the simulation, click the “Next step” button to add each reaction to the energy ladder. The last step crosses out what is on both sides.</p>
+        </article>
+
+        <article class="guide-beat" id="p6-paper" data-nav="6.6 Hess’s law on paper" data-badge="6.6 Hess’s law on paper">
+          <h2>Hess’s Law on Paper</h2>
+          <p>To use Hess’s law, we rearrange the equations we are given until they add up to the one we want.</p>
+          <p><strong>Flip an equation:</strong> the reactants and products swap sides, and ΔH changes sign.<br>
+          <strong>Multiply an equation:</strong> every coefficient is multiplied, and so is ΔH.<br>
+          <strong>Add them up:</strong> anything on both sides cancels, and the ΔH values add.</p>
+          <p><strong>Tip:</strong> start with a substance that is in only one of the given equations. Where it sits in the equation we want tells us whether to flip, and its coefficient tells us what to multiply by.</p>
+          <p>In the simulation, click the “Next step” button to flip, multiply and add the equations.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Part 6.7 ================= -->
+    <section class="guide-part part-start" id="part-7" aria-labelledby="p7-title">
+    <header class="th-part-head"><h2 id="p7-title">Part 6.7: Bond Energy</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p7-lewis" data-nav="6.7 Counting bonds" data-badge="6.7 Counting bonds">
+          <h2>Counting Bonds</h2>
+          <p>Last year, we learned to draw Lewis structures. Now we will use them to count the bonds in a reaction.</p>
+          <p><strong>Breaking a bond:</strong> takes energy in (endothermic).<br>
+          <strong>Forming a bond:</strong> releases energy (exothermic).<br>
+          <strong>Bond energy:</strong> the energy needed to break 1 mol of a bond in the gas phase, in kJ/mol.</p>
+          <p>In a reaction, every bond in the reactants breaks, and every bond in the products forms.</p>
+          <p>In the simulation, click the “Next step” button to count the bonds broken and the bonds formed.</p>
+        </article>
+
+        <article class="guide-beat" id="p7-bonds" data-nav="6.7 Using bond energy" data-badge="6.7 Using bond energy">
+          <h2>Using Bond Energy</h2>
+          <p><strong>ΔH = Σ(bonds broken) − Σ(bonds formed)</strong></p>
+          <p>If forming the new bonds releases more energy than breaking the old ones takes in, ΔH is negative and the reaction is exothermic.</p>
+          <p><strong>Recall:</strong> use C=O = 804 kJ/mol for CO<sub>2</sub>, and 741 kJ/mol for every other C=O.</p>
+          <p>In the simulation, click the “Next step” button to break the bonds, then form the new ones. Use the tabs to switch reactions.</p>
+        </article>
+
+        <article class="guide-beat" id="p7-estimate" data-nav="6.7 Why it’s an estimate" data-badge="6.7 Why it’s an estimate">
+          <h2>Why Bond Energy Is an Estimate</h2>
+          <p>A bond energy in the table is an average over many different molecules. The same bond is a little stronger in some molecules and a little weaker in others.</p>
+          <p><strong>For example:</strong> C=O in CO<sub>2</sub> (804 kJ/mol) is stronger than the average C=O (741 kJ/mol). With the average, our answer for burning methane would be −682 kJ instead of −808 kJ.</p>
+          <p>That means bond energy gives an estimate. In Part 6.8, we will find −802.5 kJ from the formation tables, which are measured for each compound.</p>
+          <p>In the simulation, click the “Next step” button to compare the answers.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="s2-practice" data-nav="Practice: Section 2" data-badge="Practice: Section 2">
+          <h2>Practice: Stoichiometry Methods</h2>
+          <p>Now it is your turn. Use the bond energy table, with C=O = 804 kJ/mol for CO<sub>2</sub>.</p>
+          <p>Work each problem in your notebook, then click “Show the answer” to check it one line at a time.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
+
+    <!-- ================= Section 3, Part 6.8 ================= -->
+    <section class="guide-part part-start" id="part-8" aria-labelledby="s3-title">
+    <article class="guide-beat brief-beat" id="s3-brief" data-nav="Section 3: Before we begin" data-badge="Section 3: Before we begin">
+      <h2 id="s3-title">Section 3: Theoretical Methods for Calculating the Change in Energy</h2>
+      <div class="brief-cols">
+        <div class="brief-block">
+          <h3>Learning intentions</h3>
+          <ul>
+            <li>We will use the direct method to find ΔH. (6.8)</li>
+            <li>We will learn what “standard enthalpy” and “standard enthalpy of formation” mean. (6.8)</li>
+          </ul>
+        </div>
+        <div class="brief-block cc">
+          <h3>Curricular competencies</h3>
+          <ul>
+            <li><strong>Processing and analyzing data and information:</strong> I can use standard enthalpies of formation to calculate ΔH° for a reaction. (6.8)</li>
+            <li><strong>Communicating:</strong> I can write the formation equation for a compound and explain why an element in its standard state has ΔH°<sub>f</sub> = 0. (6.8)</li>
+            <li><strong>Evaluating:</strong> I can compare the ΔH found by calorimetry, Hess’s law, bond energy and the direct method, and explain which is most reliable and why. (6.8)</li>
+            <li><strong>Applying and innovating:</strong> I can use multiple strategies to solve problems. (6.8)</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <header class="th-part-head"><h2>Part 6.8: The Direct Method</h2></header>
+    <div class="guide-layout">
+      <div class="guide-rail">
+
+        <article class="guide-beat" id="p8-direct" data-nav="6.8 The direct method" data-badge="6.8 The direct method">
+          <h2>The Direct Method</h2>
+          <p>In Part 6.3, we found ΔH for a whole reaction by breaking the reactant up into its elements, then forming the products. The direct method writes that as one line.</p>
+          <p><strong>Standard enthalpy change (ΔH°):</strong> ΔH for a reaction at 25 °C and 1 atm.<br>
+          <strong>Direct method:</strong> ΔH° = Σ nΔH°<sub>f</sub>(products) − Σ nΔH°<sub>f</sub>(reactants)<br>
+          <strong>n:</strong> the coefficient of each substance in the balanced equation.</p>
+          <p>Subtracting the reactants is the same as breaking them up: it flips the sign of their ΔH°<sub>f</sub>. <strong>Recall:</strong> an element in its standard state has ΔH°<sub>f</sub> = 0.</p>
+          <p>In the simulation, click the “Next step” button to work through each example. Use the tabs to switch reactions.</p>
+        </article>
+
+        <article class="guide-beat" id="p8-compare" data-nav="6.8 Three ways, one answer" data-badge="6.8 Three ways, one answer">
+          <h2>Three Ways, One Answer</h2>
+          <p>We have now found ΔH three ways: we measured it (calorimetry), added it up from reactions and bonds we already know (Hess’s law, bond energy), and calculated it from tables (the direct method).</p>
+          <p><strong>Calorimetry:</strong> a real measurement, but some heat always escapes the cup.<br>
+          <strong>Hess’s law:</strong> as good as the reactions we add up.<br>
+          <strong>Bond energy:</strong> an estimate, because bond energies are averages.<br>
+          <strong>Direct method:</strong> the most reliable, because each ΔH°<sub>f</sub> was carefully measured for that compound.</p>
+          <p>In the simulation, click the “Next step” button to compare each method with the tables.</p>
+        </article>
+
+        <article class="guide-beat guide-beat-end practice-beat" id="s3-practice" data-nav="Practice: Section 3" data-badge="Practice: Section 3">
+          <h2>Practice: Theoretical Methods</h2>
+          <p>Now it is your turn. Use the formation table for every ΔH°<sub>f</sub>.</p>
+          <p>Work each problem in your notebook, then click “Show the answer” to check it one line at a time.</p>
+        </article>
+
+      </div>
+      <div class="stage-dock"></div>
+    </div>
+    </section>
   </div>
 
   <script src="../../assets/suite-chrome.js?v=2"></script>
@@ -333,9 +505,10 @@
   <script src="../stoichiometry/assets/st-chem.js?v=2"></script>
   <script src="../stoichiometry/assets/st-kit.js?v=7"></script>
   <script src="../stoichiometry/assets/st-draw.js?v=13"></script>
-  <script src="assets/thermo-draw.js?v=2"></script>
-  <script src="assets/thermo-draw-lab.js?v=2"></script>
-  <script src="assets/thermo-guide.js?v=2"></script>
+  <script src="assets/thermo-draw.js?v=6"></script>
+  <script src="assets/thermo-draw-lab.js?v=3"></script>
+  <script src="assets/thermo-draw-paper.js?v=1"></script>
+  <script src="assets/thermo-guide.js?v=10"></script>
   <script src="../../ap-chemistry-12/acids-bases/assets/ab-guide.js?v=20261209a"></script>
   <script src="../../assets/chem-text.js?v=20261128a"></script>
 </body>

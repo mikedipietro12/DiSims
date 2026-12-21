@@ -81,18 +81,31 @@ with more specific build rules; those add to this file, they don't replace it.
   take their ink and panel colours from `assets/canvas-ink.js`; ink drawn on a light object (an ion's label, a mark on
   the glass) stays dark in both themes. Check a Guide with
   `assets/dev/guide-consistency-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
-- **Inside the stage: stack, don't split** (user, 2026-12-10). A Guide's stage reads top to bottom: the given (the
-  balanced equation, the problem) large and centred in the top strip, the picture in the middle across the full width,
-  then the question card, choices or working under it. Don't set the picture beside a column of cards or working (a
-  left / right split, `is-side`): that is no longer a default for any Guide. Short questions under a picture sit in one
-  row (`cols-2`, `cols-3`) so the picture keeps the room. Kinetics Guide 1 is the model; older Guides that still split
-  (the Acids and Bases Guides 3 and 4, the ICE tables) change when the teacher asks.
+- **Inside the stage: stack, don't split, except worked examples** (user, 2026-12-10; worked examples 2026-12-16).
+  A Guide's stage reads top to bottom: the given (the balanced equation, the problem) large and centred in the top
+  strip, the picture in the middle across the full width, then the question cards, choices or demo equations under it.
+  Short questions under a picture sit in one row (`cols-2`, `cols-3`) so the picture keeps the room. Kinetics Guide 1
+  is the model.
+  - **Worked examples happen on the side.** A worked calculation that fills in line by line puts the question across
+    the top, the picture on the left and the working on the right, so every line stays in view as it is written
+    (stacked under the picture, the first lines scrolled away in presentation view). The Thermochemistry Guide's
+    `example()` (`chemistry-11h/thermochemistry/assets/thermo-guide.js`, `.th-side` in `thermo.css`) is the model: it
+    adds `is-side` to the grid and moves the working into the right column. The page view and narrow screens still
+    stack. Older Guides that still stack their worked examples change when the teacher asks.
+  - Everything else stays stacked: no picture beside a column of question cards or choices.
 - **Guides on narrow screens alternate text and simulation** (user, 2026-11-27). At 860 px and under (phones and
   tablet portrait) each section's text is followed by its stage, then the next section's text, instead of the stage
   sitting at the top while the text scrolls under or away from it. `assets/guide-inline.js` does this for every
   Guide: it moves the one stage into a slot under the section in view and leaves a still copy in the slot it left.
   A new Guide hooks into it the same way (see the comment at the top of the file); check it with
   `assets/dev/guide-inline-check.html?page=<guide path>` through `.claude/scripts/run-page.sh`.
+- **No slide starts blank** (user, 2026-12-16, first asked for Thermochemistry, then every Guide). When a Guide section
+  opens, its stage already shows its picture: the systems, beakers, graphs with their readings, the table, the first
+  item of a list. Next step only adds to it (an animation, a label, the next item, the answer); it never brings in the
+  picture itself. Where items come in one at a time, the first is there from the start. A worked calculation that
+  shows only its question until Next step is fine (see below), and so is a blank drawing pad. Kept as they were
+  (user, 2026-12-16): Kinetics "What is a rate?" opens on the question alone, and the AP Acids and Bases charts
+  (the Ka ladders, the Ka against Kb bars) start empty and fill in by step.
 - **Worked steps: no explanations by default** (user, 2026-12-07). Clicking through a worked example fills the ICE
   table and the working lines only; the teacher explains in class. Each step's note sits behind a "Show full
   explanation" checkbox under the stage (off by default, in both views, remembered in the browser), for students
@@ -159,7 +172,8 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
 
 - `ap-chemistry-12/` → `kinetics/` (hub + `guide-1.html`, `rate-laws/`, and `sandboxes.html`, which lists the three sandboxes:
   collision theory, the KE distribution (`maxwell-boltzmann.html`) and Beer's law),
-  `equilibrium/` (intro suite + `le-chatelier.html`), `solubility/`, `acids-bases/` (hub + `titration.html`),
+  `equilibrium/` (intro suite + `le-chatelier.html`; `sandboxes.html` lists the two sandboxes, `sandbox.html` (vessel) and
+  `rate-sandbox.html` (rates, the lava lamp shared with the Guide through `assets/eq-lava.js`)), `solubility/`, `acids-bases/` (hub + `titration.html`),
   `electrochemistry/` (hub + `guide.html`).
 - `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
 - `other/` → sims outside a course (`bc-tides.html`).
