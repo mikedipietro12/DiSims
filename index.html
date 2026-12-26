@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/suite.css?v=20261214a">
   <link rel="stylesheet" href="https://use.typekit.net/uun6ema.css">
-  <link rel="stylesheet" href="./assets/courses.css?v=11">
+  <link rel="stylesheet" href="./assets/courses.css?v=13">
   <!-- Google Analytics (G-R43GYK8H48): loads only on the live site, not on local copies -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -90,38 +90,53 @@
       </li>
     </ol>
 
-    <!-- Text for students and for search engines: what the site is, in the words students search with, and a link into every unit -->
-    <section class="site-intro" aria-labelledby="intro-title">
-      <h2 id="intro-title">Free chemistry simulations and online labs</h2>
-      <p>Atomic Simulations is a free set of interactive chemistry simulations, virtual labs and step-by-step guides for AP Chemistry and Chemistry 11 Honours. Each one shows what the atoms, ions and molecules are doing, then works through the calculations the way we do them in class.</p>
-      <p>Use it for chemistry help when a topic isn’t clicking, to review before a test or the AP Chemistry exam, or to follow along when your teacher projects a simulation. There is no account to make and nothing to install.</p>
-
-      <div class="site-topics">
-        <div>
-          <h3><a href="./ap-chemistry-12/">AP Chemistry 12 simulations</a></h3>
-          <ul>
-            <li><a href="./ap-chemistry-12/kinetics/">Kinetics</a>: collision theory, the Maxwell-Boltzmann distribution, Beer’s law and rate laws</li>
-            <li><a href="./ap-chemistry-12/equilibrium/">Equilibrium</a>: Le Châtelier’s principle, ICE tables, Kc and Kp, and Gibbs free energy</li>
-            <li><a href="./ap-chemistry-12/solubility/">Solubility</a>: Ksp, molar solubility and predicting precipitates</li>
-            <li><a href="./ap-chemistry-12/acids-bases/">Acids and bases</a>: Ka and Kb, pH, indicators, buffers and a <a href="./ap-chemistry-12/acids-bases/titration.html">weak acid titration lab</a></li>
-            <li><a href="./ap-chemistry-12/electrochemistry/">Electrochemistry</a>: redox, electrochemical cells and electrolysis</li>
-          </ul>
+    <!-- One dropdown, closed to start: the About text (same words as about/index.html, change both together), then what the
+         site covers with a link into every unit. Search engines still read it while it is closed. -->
+    <details class="site-about">
+      <summary>About this site</summary>
+      <div class="site-about-body">
+        <div class="site-about-text">
+          <p>Most of chemistry happens at a scale no one can see, but we can all imagine. For fifteen years of teaching chemistry in BC, I’ve tried to give students a visual language for those invisible interactions: drawings, physical models, simulations, and even some candy.</p>
+          <p>I always wanted to build my own simulations, ones that showed concepts exactly the way I explain and draw them in class. Coding was out of reach for me for a long time. AI tools (Claude, working in VS Code) changed that and let me turn the pictures in my head into something students can use.</p>
+          <p>It started with a titration simulator. From there I worked through the curriculum unit by unit, and the site now covers the BC Chemistry 11 and 12 curricula with sprinkles of AP Chemistry.</p>
+          <p>For Chemistry 12, this site is best taught with the accompanying textbook, <a href="https://westerncampus.ca/shop/books/chemistry-12-workbook/" target="_blank" rel="noopener">Hebden 12</a>.</p>
+          <p><strong>On using AI:</strong> AI wrote all of the code, but the chemistry, the teaching choices, and the ways each concept is shown are mine. I check every simulation against my own understanding and against the references I’ve taught from for years: the College Board AP Chemistry Course and Exam Description, Hebden Chemistry 11 and 12, and Chang’s Chemistry.</p>
+          <p><strong>A note on models:</strong> Every simulation is a model, and models simplify. Where a simulation leaves something out, I try to say so, because knowing a model’s limits is part of learning chemistry. These attempt to keep things as “real” as possible, but prioritize the visualization over the “realness” of the chemistry.</p>
+          <p><strong>Who it’s for:</strong> Students reviewing on their own, and teachers who want to project a simulation or assign one. Everything is free to use, but <a href="https://buymeacoffee.com/soev" target="_blank" rel="noopener">any support</a> is greatly appreciated.</p>
+          <p><strong>Feedback:</strong> If you find an error or have an idea for a new simulation, I’d love to hear it: <a href="./about/#contact">send me a message</a>.</p>
+          <p class="about-sign">— M DiPietro</p>
         </div>
-        <div>
-          <h3><a href="./chemistry-11h/">Chemistry 11 simulations</a></h3>
-          <ul>
-            <li><a href="./chemistry-11h/atomic-structure/">Atomic structure</a>: isotopes, ionization energy, photoelectron spectroscopy (PES) and electron configurations</li>
-            <li><a href="./chemistry-11h/bonding/">Bonding</a>: Lewis structures, VSEPR shapes and hybridization, with a <a href="./chemistry-11h/bonding/lab.html">Lewis structure drawing lab</a></li>
-            <li><a href="./chemistry-11h/imf/">Intermolecular forces</a>: London dispersion, dipole-dipole forces and hydrogen bonding</li>
-            <li><a href="./chemistry-11h/stoichiometry/">Stoichiometry and solutions</a>: moles, limiting reactants, dilutions, net ionic equations, acids and bases, and redox</li>
-            <li><a href="./chemistry-11h/gases/guide.html">Gas laws</a>: gas variables, partial pressures and kinetic molecular theory</li>
-            <li><a href="./chemistry-11h/thermochemistry/">Thermochemistry</a>: calorimetry, Hess’s law, bond energy and enthalpy of formation</li>
-          </ul>
+        <div class="site-about-text site-covers">
+          <h2>Free chemistry simulations and online labs</h2>
+          <p>Atomic Simulations is a free set of interactive chemistry simulations, virtual labs and step-by-step guides for AP Chemistry and Chemistry 11 Honours. Each one shows what the atoms, ions and molecules are doing, then works through the calculations the way we do them in class.</p>
+          <p>Use it for chemistry help when a topic isn’t clicking, to review before a test or the AP Chemistry exam, or to follow along when your teacher projects a simulation. There is no account to make and nothing to install.</p>
+
+          <div class="site-topics">
+            <div>
+              <h3><a href="./ap-chemistry-12/">AP Chemistry 12 simulations</a></h3>
+              <ul>
+                <li><a href="./ap-chemistry-12/kinetics/">Kinetics</a>: collision theory, the Maxwell-Boltzmann distribution, Beer’s law and rate laws</li>
+                <li><a href="./ap-chemistry-12/equilibrium/">Equilibrium</a>: Le Châtelier’s principle, ICE tables, Kc and Kp, and Gibbs free energy</li>
+                <li><a href="./ap-chemistry-12/solubility/">Solubility</a>: Ksp, molar solubility and predicting precipitates</li>
+                <li><a href="./ap-chemistry-12/acids-bases/">Acids and bases</a>: Ka and Kb, pH, indicators, buffers and a <a href="./ap-chemistry-12/acids-bases/titration.html">weak acid titration lab</a></li>
+                <li><a href="./ap-chemistry-12/electrochemistry/">Electrochemistry</a>: redox, electrochemical cells and electrolysis</li>
+              </ul>
+            </div>
+            <div>
+              <h3><a href="./chemistry-11h/">Chemistry 11 simulations</a></h3>
+              <ul>
+                <li><a href="./chemistry-11h/atomic-structure/">Atomic structure</a>: isotopes, ionization energy, photoelectron spectroscopy (PES) and electron configurations</li>
+                <li><a href="./chemistry-11h/bonding/">Bonding</a>: Lewis structures, VSEPR shapes and hybridization, with a <a href="./chemistry-11h/bonding/lab.html">Lewis structure drawing lab</a></li>
+                <li><a href="./chemistry-11h/imf/">Intermolecular forces</a>: London dispersion, dipole-dipole forces and hydrogen bonding</li>
+                <li><a href="./chemistry-11h/stoichiometry/">Stoichiometry and solutions</a>: moles, limiting reactants, dilutions, net ionic equations, acids and bases, and redox</li>
+                <li><a href="./chemistry-11h/gases/guide.html">Gas laws</a>: gas variables, partial pressures and kinetic molecular theory</li>
+                <li><a href="./chemistry-11h/thermochemistry/">Thermochemistry</a>: calorimetry, Hess’s law, bond energy and enthalpy of formation</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <p class="site-about"><a href="./about/" class="about-link">About this site</a></p>
+    </details>
     <p class="site-note">AP® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this site.</p>
   </div>
   <script src="assets/hub-tiles.js?v=2"></script>
