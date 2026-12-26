@@ -239,3 +239,14 @@
   .course-hub .site-intro{padding:1.25rem 1.15rem 1.4rem;}
   .course-hub .site-topics{grid-template-columns:1fr;}
 }
+
+/* ---------- Pre-Knowledge Check-In: an outlined flask fills. Post-Learning Check-In: three ticks go in ---------- */
+.anim-pre .pr-liq{animation:pr-liq 8s ease-in-out infinite !important;}
+.anim-post .ps-t1,.anim-post .ps-t2,.anim-post .ps-t3{stroke-dasharray:100 200;}
+.anim-post .ps-t1{animation:ps-t1 8s ease-out infinite !important;}
+.anim-post .ps-t2{animation:ps-t2 8s ease-out infinite !important;}
+.anim-post .ps-t3{animation:ps-t3 8s ease-out infinite !important;}
+@keyframes pr-liq{0%,8%{transform:translateY(72px)}30%,44%{transform:translateY(38px)}64%,90%{transform:translateY(0)}100%{transform:translateY(72px)}}
+@keyframes ps-t1{0%,8%{stroke-dashoffset:100;opacity:0}9%{opacity:1}16%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ps-t2{0%,26%{stroke-dashoffset:100;opacity:0}27%{opacity:1}34%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ps-t3{0%,44%{stroke-dashoffset:100;opacity:0}45%{opacity:1}52%,92%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}}

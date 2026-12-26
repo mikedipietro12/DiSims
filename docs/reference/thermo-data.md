@@ -67,7 +67,8 @@ Every number in the Thermochemistry Guide comes from this file.
 | BaSO₄(s) | −1473.2 | Ba²⁺(aq) | −537.6 |
 | Ag⁺(aq) | 105.6 | SO₄²⁻(aq) | −909.3 |
 | K⁺(aq) | −252.4 | NO₃⁻(aq) | −205.0 |
-| Mg²⁺(aq) | −466.9 | | |
+| Mg²⁺(aq) | −466.9 | Cu²⁺(aq) | 64.77 |
+| Zn²⁺(aq) | −153.9 | | |
 
 AgCl(s) is −127.0 in both sources.
 

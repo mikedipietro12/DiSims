@@ -33,7 +33,7 @@ _Last updated: 2026-12-16 (section 1 built: Parts 6.1 to 6.5; 6.1 review changes
 2. c = 4.18 J/(g·°C); Q = mcΔT, then ΔH = −Q ÷ mol; numbers only from `docs/reference/thermo-data.md`
 3. Q = mcΔT is a substitution; moles and J → kJ are unit analysis; Hess / bond energy / direct method are sums
 4. Practice problems our own, the plan's as written (typos fixed), BaSO₄ replaced by AgCl
-5. No hub wiring, stub pages or sitemap entries until the teacher says so
+5. No hub wiring, stub pages or sitemap entries until the teacher says so (said so 2026-12-26: live)
 6. Repo rules: teacher's voice, no personification, no eyebrow labels, no dot grids, no em dashes in student copy,
    laptop + tablet (Guides at 390 px too), dark mode on every page
 
@@ -60,3 +60,4 @@ _Last updated: 2026-12-16 (section 1 built: Parts 6.1 to 6.5; 6.1 review changes
 | 2026-12-22 | user | 6.6 opens on its own slide, "Why we need Hess's law" (p6-why, whyCO): graphite burns in a sealed jar in a calorimeter until the O₂ runs out, making CO and CO₂ together; the one heat reading is split between them with a line that won't settle. The burning jar left the worked example, so its ladder gets the whole picture | Show why before solving the first example |
 | 2026-12-22 | user | Hess's law is shown as the equations themselves, filling the stage, no working beside them and no ladder (TD.hessSteps): the equation we want highlighted · ΔH at the side · the same substances lit in the givens, the wrong-side one labelled · flip · sign turns over ("now endothermic") · coefficient check and multiply if needed · cancel (a part cancel says what is left over) · ΔH values add · what is left equals the equation we want. 6.6 on paper: the CH₄ example, then a Your turn tab (2 C + H₂ → C₂H₂, +227.4 kJ) to solve before clicking through | Teacher: keep it visual |
 | 2026-12-22 | user | Hess cancelling, one substance at a time: marked with a pale red highlighter (on both sides), grows, shrinks back, crossed out; when all are crossed out they go with the + and → signs, leaving the blue and green (and any part left over, e.g. ½ O₂). Last step: they slide down and join into the equation we want | Teacher's animation |
+| 2026-12-26 | user | Gone live: unit hub `index.html` (Pre-Knowledge Check-In, Guide, Post-Learning Check-In), the 11H Unit 6 tile opens it (was Coming soon), Guide and check-ins public (Analytics, search tags, `sitemap.xml`, home page list) | 'add both, and wire thermo in and remove the coming soon' |

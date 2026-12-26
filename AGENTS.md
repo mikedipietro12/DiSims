@@ -166,6 +166,26 @@ with more specific build rules; those add to this file, they don't replace it.
   - The Unit 4 drawings follow these: `StDraw.beaker` and `StDraw.balance` (`chemistry-11h/stoichiometry/assets/st-draw.js`),
     `StDraw2.flask` and `StDraw2.pipette` (`st-draw-2.js`). Reuse them, or copy them as the starting point.
 
+## Check-in rooms
+
+Each unit gets a Pre-Knowledge Check-In and a Post-Learning Check-In (user, 2026-12-25). Questions are written and reviewed in
+`docs/CHECK-INS.md` before a page is built. That file is public: nothing from a real test goes in it (tests stay in `private/tests/`).
+
+- **One engine, one data file per unit.** `assets/checkin.js` and `checkin.css` run every room; `assets/checkin-tools.js` holds the drawn
+  tools. The Thermochemistry Pre check-in (`check-in.html`, `assets/thermo-checkin-data.js`) is the model.
+- **Answer boxes and choices are allowed here.** This is the one exception to "Practice sets: questions and 'Show the answer' only":
+  the rooms need answers to recommend what to redo. Guides stay as they are.
+- **Pre check-in:** nothing is marked until the end, every question has “I’m not sure yet”, it isn't for marks and it never locks the
+  unit. Results are a bench of tools, each coloured in by half for every right answer (user, 2026-12-26), then the exact Guide
+  sections to redo, then “See my answers”. Results stay with the student: Copy and Print, no names, nothing sent.
+- **Post check-in:** `assets/checkin-post.js`; `final-practice.html` with `assets/thermo-post-data.js` is the model. Part A is marked on
+  Check, with the working. In multiple choice the right option is highlighted in the list, not written below (user, 2026-12-26). Part B is written (or done in a notebook), compared with a sample answer and ticked off by the student;
+  nothing written is marked for them. Results give at most two links per competency.
+- **Bonding and IMF end in a creative project, not a test** (user, 2026-12-26), so their Post rooms get ready for the project.
+- Eₐ is `E<sub>a</sub>` in page text: the fonts have no subscript a.
+- **Check** with `dev/run.html?page=check-in.html&test=checkin-test.js` (Post: `page=final-practice.html&test=final-practice-test.js`) through `.claude/scripts/run-page.sh`: every answer
+  recalculated, whole runs played through, every link opened, 390 px.
+
 ## Folder layout
 
 The folders mirror the site (user, 2026-11-25): one folder per course hub, one subfolder per unit, sims inside.
@@ -175,7 +195,8 @@ The folders mirror the site (user, 2026-11-25): one folder per course hub, one s
   `equilibrium/` (intro suite + `le-chatelier.html`; `sandboxes.html` lists the two sandboxes, `sandbox.html` (vessel) and
   `rate-sandbox.html` (rates, the lava lamp shared with the Guide through `assets/eq-lava.js`)), `solubility/`, `acids-bases/` (hub + `titration.html`),
   `electrochemistry/` (hub + `guide.html`).
-- `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3).
+- `chemistry-11h/` → `atomic-structure/` (Unit 1), `bonding/` (Unit 2), `imf/` (Unit 3), `stoichiometry/` (Unit 4), `gases/` (Unit 5, one
+  Guide), `thermochemistry/` (Unit 6: hub with `check-in.html`, `guide.html`, `final-practice.html`).
 - `other/` → sims outside a course (`bc-tides.html`).
 - `assets/` at the root holds files several suites share: `suite.css` and `suite-chrome.js` (the shared suite
   chrome), `courses.css`, `home.css`, `section-jump.js`, `guide-inline.js` (Guides on narrow screens), `answer-keep.js` (answers that stay), `theme.js` (dark mode) and
