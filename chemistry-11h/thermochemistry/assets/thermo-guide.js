@@ -21,12 +21,13 @@
 
     // ---------- a picture driven by Next step ----------
     // draw(g, W, H, k): k = { f, s, u, t } (thermo-draw.js). lines: a number of steps, or the lines themselves
-    function pic(hgt, draw, aria) {
+    // onStep(s): called with the step reached whenever it changes (Next step or Back)
+    function pic(hgt, draw, aria, onStep) {
       const a = K.anim(); K.cur().anim = a;
       let last = null, t0 = 0;
       K.canvas(hgt, (g, W, H, t, dt) => {
         K.stepAnim(a, dt);
-        if (a.target !== last) { last = a.target; t0 = t; }
+        if (a.target !== last) { last = a.target; t0 = t; if (onStep) onStep(a.target); }
         draw(g, W, H, { f: a.f, s: a.target, u: t - t0 + U0, t });
       }, null, aria);
       return a;
@@ -43,11 +44,19 @@
     // screens keep one column, the working under the picture.
     function example(o) {
       K.top.appendChild(el('div', 'ab-calc-q st-calc-q', nb(o.q)));   // a number never parts from its unit
-      const a = pic(o.h, o.draw, o.aria);
+      const a = pic(o.h, o.draw, o.aria, marks);
       K.work(o.lines, a);
       K.grid.classList.add('is-side', 'th-side');
       Array.from(left.children).filter(c => !c.classList.contains('ab-canvas-wrap')).forEach(c => right.appendChild(c));
       fitWork(o.lines);
+    }
+    // Hess's law step by step: the equation we want across the top, the given equations as the picture, Next step only
+    // (no working lines). The highlights in the top strip follow the step (marks).
+    function hess(draw, q, aria) {
+      K.top.appendChild(el('div', 'ab-calc-q st-calc-q', nb(q)));
+      const a = pic(Math.round(760 * draw.h0 / 800), draw, aria, marks);   // the scene's own shape, so it fills the stage's width
+      const lines = []; for (let s = 1; s <= draw.steps; s++) lines.push({ state: s });
+      S.steps(lines, a);
     }
     // The working as large as it can be with every line kept on one line (teacher, 2026-12-16): the largest font size
     // at which every line fits the column's width without wrapping and, in presentation view (where the column has a
@@ -84,6 +93,16 @@
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => '<sup>' + [...m].map(c => c === '⁺' ? '+' : c === '⁻' ? '−' : SUPD.indexOf(c)).join('') + '</sup>');
     // a species that cancels in a Hess's law sum: struck on the last check, like a unit that cancels
     const X = sp => '<span class="ua-step">' + x(u2h(sp)) + '</span>';
+    // Hess's law starts by finding what we need (teacher, 2026-12-22): the reactants (blue) and products (green) of the
+    // equation we want are highlighted, then the same substances in the given equations, so one on the wrong side shows
+    // which equation flips; before multiplying, the coefficients are checked the same way. HL(sp, 'r' or 'p', at): a
+    // highlighted substance; with at, the highlight comes on at that step (marks()), without it, it is always on.
+    // The colours are the stage's too (thermo-draw-paper.js HLC); .th-hl in thermo.css.
+    const HL = (sp, kind, at) => '<span class="th-hl th-hl-' + kind + (at == null ? ' is-on' : '') + '"' + (at == null ? '' : ' data-at="' + at + '"') + '>' + u2h(sp) + '</span>';
+    const need = (r, pr) => 'Reactants: ' + r.map(sp => HL(sp, 'r')).join(', ') + '&emsp;Product' + (pr.length > 1 ? 's' : '') + ': ' + pr.map(sp => HL(sp, 'p')).join(', ');
+    function marks(st) {
+      [K.top, left, right].forEach(r => r.querySelectorAll('.th-hl[data-at]').forEach(e => e.classList.toggle('is-on', st >= +e.dataset.at)));
+    }
 
     // a number never parts from its unit at a line break
     const nb = q => q.replace(/(\d) (?=°C|mL\b|g\b|kJ|J\b|L\b|mol)/g, '$1&nbsp;');
@@ -136,22 +155,34 @@
     const given = (eqs) => eqs.map((e, i) => '<br>(' + (i + 1) + ') ' + u2h(e[0]) + '&emsp;ΔH = ' + e[1]).join('');
     const PRAC_2 = [
       { q: 'Find ΔH for C(diamond) → C(graphite), using:' + given([['C(graphite) + O₂(g) → CO₂(g)', '−393.5 kJ'], ['C(diamond) + O₂(g) → CO₂(g)', '−395.4 kJ']]),
-        work: ['(2) as written: ' + u2h('C(diamond) + O₂(g) → CO₂(g)') + '&emsp;ΔH = −395.4 kJ',
+        work: [need(['C(diamond)'], ['C(graphite)']),
+          HL('C(graphite)', 'p') + ' is a reactant in (1), so (1) flips. ' + HL('C(diamond)', 'r') + ' is a reactant in (2), as we need.',
+          'The coefficients match, so nothing is multiplied.',
+          '(2) as written: ' + u2h('C(diamond) + O₂(g) → CO₂(g)') + '&emsp;ΔH = −395.4 kJ',
           'Flip (1): ' + u2h('CO₂(g) → C(graphite) + O₂(g)') + '&emsp;ΔH = +393.5 kJ',
           u2h('O₂(g) and CO₂(g) are on both sides, so they cancel: C(diamond) → C(graphite)'),
           'ΔH = −395.4 kJ + 393.5 kJ = <b>−1.9 kJ</b>'] },
       { q: 'Find ΔH for ' + u2h('2 S(s) + 3 O₂(g) → 2 SO₃(g)') + ', using:' + given([['S(s) + O₂(g) → SO₂(g)', '−296.1 kJ'], ['2 SO₂(g) + O₂(g) → 2 SO₃(g)', '−198.2 kJ']]),
-        work: ['Multiply (1) by 2: ' + u2h('2 S(s) + 2 O₂(g) → 2 SO₂(g)') + '&emsp;ΔH = 2 × (−296.1 kJ) = −592.2 kJ',
+        work: [need(['2 S(s)', '3 O₂(g)'], ['2 SO₃(g)']),
+          HL('S(s)', 'r') + ' is a reactant in (1) and ' + HL('SO₃(g)', 'p') + ' is a product in (2), so nothing flips. ' + HL('O₂(g)', 'r') + ' is in both equations, so we don’t use it to decide.',
+          'We need ' + HL('2 S(s)', 'r') + ', but (1) has only ' + HL('S(s)', 'r') + '. ' + HL('2 SO₃(g)', 'p') + ' matches (2).',
+          'Multiply (1) by 2: ' + u2h('2 S(s) + 2 O₂(g) → 2 SO₂(g)') + '&emsp;ΔH = 2 × (−296.1 kJ) = −592.2 kJ',
           '(2) as written: ΔH = −198.2 kJ',
           u2h('2 SO₂(g) cancels, and 2 O₂(g) + O₂(g) = 3 O₂(g): 2 S(s) + 3 O₂(g) → 2 SO₃(g)'),
           'ΔH = −592.2 kJ + (−198.2 kJ) = <b>−790.4 kJ</b>'] },
       { q: 'Find ΔH for ' + u2h('N₂(g) + 2 O₂(g) → 2 NO₂(g)') + ', using:' + given([['N₂(g) + O₂(g) → 2 NO(g)', '+180.8 kJ'], ['2 NO₂(g) → 2 NO(g) + O₂(g)', '+113.1 kJ']]),
-        work: ['(1) as written: ΔH = +180.8 kJ',
+        work: [need(['N₂(g)', '2 O₂(g)'], ['2 NO₂(g)']),
+          HL('N₂(g)', 'r') + ' is a reactant in (1), as we need. ' + HL('NO₂(g)', 'p') + ' is a reactant in (2), so (2) flips. ' + HL('O₂(g)', 'r') + ' is in both equations, so we don’t use it to decide.',
+          HL('N₂(g)', 'r') + ' and ' + HL('2 NO₂(g)', 'p') + ' match, so nothing is multiplied.',
+          '(1) as written: ΔH = +180.8 kJ',
           'Flip (2): ' + u2h('2 NO(g) + O₂(g) → 2 NO₂(g)') + '&emsp;ΔH = −113.1 kJ',
           u2h('2 NO(g) cancels, and O₂(g) + O₂(g) = 2 O₂(g): N₂(g) + 2 O₂(g) → 2 NO₂(g)'),
           'ΔH = 180.8 kJ + (−113.1 kJ) = <b>+67.7 kJ</b>'] },
       { q: 'Find ΔH for ' + u2h('C₂H₄(g) + H₂(g) → C₂H₆(g)') + ', using:' + given([['C₂H₄(g) + 3 O₂(g) → 2 CO₂(g) + 2 H₂O(l)', '−1411.0 kJ'], ['C₂H₆(g) + 7/2 O₂(g) → 2 CO₂(g) + 3 H₂O(l)', '−1560.4 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ']]),
-        work: ['(1) and (3) as written: ΔH = −1411.0 kJ and −285.8 kJ',
+        work: [need(['C₂H₄(g)', 'H₂(g)'], ['C₂H₆(g)']),
+          HL('C₂H₄(g)', 'r') + ' is a reactant in (1) and ' + HL('H₂(g)', 'r') + ' is a reactant in (3), as we need. ' + HL('C₂H₆(g)', 'p') + ' is a reactant in (2), so (2) flips.',
+          'The coefficients match, so nothing is multiplied.',
+          '(1) and (3) as written: ΔH = −1411.0 kJ and −285.8 kJ',
           'Flip (2): ' + u2h('2 CO₂(g) + 3 H₂O(l) → C₂H₆(g) + 7/2 O₂(g)') + '&emsp;ΔH = +1560.4 kJ',
           u2h('Cancel 2 CO₂(g), 3 H₂O(l) (2 + 1) and 7/2 O₂(g) (3 + ½): C₂H₄(g) + H₂(g) → C₂H₆(g)'),
           'ΔH = −1411.0 kJ + (−285.8 kJ) + 1560.4 kJ = <b>−136.4 kJ</b>'] },
@@ -403,31 +434,31 @@
       's1-practice': { load() { practice(PRAC_1.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } },
 
       // ===== Section 2, Part 6.6: Hess's law =====
-      // the first example as a ladder (taste pick): ΔH°f of MgO from the two reactions measured in 6.5 and water's
-      // formation. What cancels is struck on the last check, like units that cancel.
-      'p6-mgo': { relayout: true, load() {
-        example({ h: K.presenting() ? 680 : 440, draw: TD.hessMgO,
-          q: 'Find ΔH for ' + u2h('Mg(s) + ½ O₂(g) → MgO(s)') + ', using:' + given([['Mg(s) + 2 HCl(aq) → MgCl₂(aq) + H₂(g)', '−466.9 kJ'], ['MgO(s) + 2 HCl(aq) → MgCl₂(aq) + H₂O(l)', '−150.9 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ']]),
-          aria: 'An enthalpy ladder. It starts at Mg + ½ O₂ + 2 HCl. Reaction (1) steps down 466.9 kJ to MgCl₂ + H₂ + ½ O₂. Reaction (3) steps down 285.8 kJ more, to MgCl₂ + H₂O. Reaction (2), flipped, steps back up 150.9 kJ to MgO + 2 HCl. From start to finish: ΔH = −601.8 kJ.',
-          lines: [
-            { state: 1, eqn: '(1)&emsp;' + u2h('Mg(s)') + ' + ' + X('2 HCl(aq)') + ' → ' + X('MgCl₂(aq)') + ' + ' + X('H₂(g)') + '&emsp;ΔH = −466.9 kJ' },
-            { state: 2, eqn: '(3)&emsp;' + X('H₂(g)') + ' + ' + u2h('½ O₂(g)') + ' → ' + X('H₂O(l)') + '&emsp;ΔH = −285.8 kJ' },
-            { state: 3, eqn: '(2) flipped&emsp;' + X('MgCl₂(aq)') + ' + ' + X('H₂O(l)') + ' → ' + u2h('MgO(s)') + ' + ' + X('2 HCl(aq)') + '&emsp;ΔH = +150.9 kJ' },
-            { state: 4, eqn: u2h('Mg(s) + ½ O₂(g) → MgO(s)') + '&emsp;ΔH = −466.9 kJ + (−285.8 kJ) + 150.9 kJ = <b>−601.8 kJ</b>' }
-          ] });
+      // why we need Hess's law (teacher, 2026-12-22: before the first example is solved). The reaction we want across the
+      // top; carbon burns in a calorimeter and makes CO and CO₂ together, so the one heat reading holds two reactions.
+      // The picture only, no lines under it (teacher, 2026-12-22).
+      'p6-why': { load() {
+        K.top.appendChild(el('div', 'ab-calc-q st-calc-q', u2h('C(graphite) + ½ O₂(g) → CO(g)') + '&emsp;ΔH = ?'));
+        show(360, TD.whyCO, 3, 'A calorimeter: a sealed glass jar sits in the water, with a piece of graphite on a dish and five O₂ molecules. Step 1: the graphite burns until the O₂ is used up. Heat moves out of the jar into the water and the probe climbs from 22.00 °C to 27.40 °C. The O₂ is gone, and in its place are 4 CO and 3 CO₂ molecules. Step 2: one bar, the heat the water took in. Step 3: the bar is split between CO and CO₂, but the line between them keeps moving, with a question mark on each side.');
       } },
-      // every example after: the equations flip and double on the stage (taste pick), the ΔH working on the right
-      'p6-paper': { relayout: true, load() {
-        example({ h: K.presenting() ? 600 : 420, draw: TD.hessCH4,
-          q: 'Find ΔH for ' + u2h('C(graphite) + 2 H₂(g) → CH₄(g)') + ', using:' + given([['C(graphite) + O₂(g) → CO₂(g)', '−393.5 kJ'], ['H₂(g) + ½ O₂(g) → H₂O(l)', '−285.8 kJ'], ['CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)', '−890.5 kJ']]),
-          aria: 'The three equations, one under the other. Equation (3) flips: its two sides swap places, and its ΔH turns over from −890.5 kJ to +890.5 kJ. Equation (2) is multiplied by 2: each coefficient doubles, and its ΔH becomes −571.6 kJ. CO₂, 2 H₂O and 2 O₂ are on both sides, so they are crossed out. What is left adds up to C(graphite) + 2 H₂(g) → CH₄(g), ΔH = −74.6 kJ.',
-          lines: [
-            { state: 1, eqn: u2h('CH₄(g)') + ' has to be a product, so flip (3):&emsp;ΔH = +890.5 kJ' },
-            { state: 2, eqn: 'We need ' + u2h('2 H₂(g)') + ', so multiply (2) by 2:&emsp;ΔH = 2 × (−285.8 kJ) = −571.6 kJ' },
-            { state: 3, eqn: '(1) stays as written. Cancel what is on both sides: ' + u2h('CO₂(g), 2 H₂O(l), 2 O₂(g)') },
-            { state: 4, eqn: 'ΔH = −393.5 kJ + (−571.6 kJ) + 890.5 kJ = <b>−74.6 kJ</b>' }
-          ] });
+      // Hess's law step by step (teacher, 2026-12-22): the given equations are the whole picture, with no working beside
+      // them. The equation we want is across the top, its reactants and products highlighted on step 1; the rest happens
+      // on the stage (TD.hessSteps in thermo-draw-paper.js). ΔH°f of CO first; why we can't measure it is the slide
+      // before (p6-why).
+      'p6-co': { relayout: true, load() {
+        hess(TD.hessCO, 'Find ΔH for ' + HL('C(graphite)', 'r', 1) + ' + ' + HL('½ O₂(g)', 'r', 1) + ' → ' + HL('CO(g)', 'p', 1),
+          'Two equations, one under the other: (1) C(graphite) + O₂ → CO₂, and (2) CO + ½ O₂ → CO₂. Step 1 highlights the reactants and the product of the equation we want. Step 2 shows each ΔH at the side: −393.5 kJ and −283.0 kJ. Step 3 highlights C(graphite) in (1) and CO in (2), where CO is on the reactant side: it needs to be a product. Step 4 flips (2). Step 5 turns its ΔH over to +283.0 kJ: the sign changes, and it is now endothermic. Step 6 crosses out what is on both sides: CO₂, and ½ O₂, which leaves ½ O₂ of the O₂ in (1). Step 7 adds the ΔH values: −393.5 kJ + 283.0 kJ = −110.5 kJ. Step 8: what is left is C(graphite) + ½ O₂ → CO, ΔH = −110.5 kJ, the same as the equation we want.');
       } },
+      // the same steps with a flip and a multiply, then one for the students to try before they click through
+      'p6-paper': {
+        tabs: [['ex', 'Example'], ['try', 'Your turn']], relayout: true,
+        load(tab) {
+          if (tab === 'ex') hess(TD.hessCH4, 'Find ΔH for ' + HL('C(graphite)', 'r', 1) + ' + ' + HL('2 H₂(g)', 'r', 1) + ' → ' + HL('CH₄(g)', 'p', 1),
+            'Three equations: (1) C(graphite) + O₂ → CO₂, −393.5 kJ; (2) H₂ + ½ O₂ → H₂O(l), −285.8 kJ; (3) CH₄ + 2 O₂ → CO₂ + 2 H₂O(l), −890.5 kJ. The reactants and the product we want are highlighted, then the same substances in the given equations. CH₄ is on the reactant side of (3), so (3) flips and its ΔH becomes +890.5 kJ: now endothermic. We need 2 H₂ but (2) has 1, so (2) is multiplied by 2 and its ΔH becomes −571.6 kJ. CO₂, 2 H₂O and the O₂ are on both sides and are crossed out. ΔH = −393.5 kJ + (−571.6 kJ) + 890.5 kJ = −74.6 kJ. What is left is C(graphite) + 2 H₂ → CH₄, the same as the equation we want.');
+          else hess(TD.hessC2H2, 'Find ΔH for ' + HL('2 C(graphite)', 'r', 1) + ' + ' + HL('H₂(g)', 'r', 1) + ' → ' + HL('C₂H₂(g)', 'p', 1),
+            'Your turn. Three equations: (1) C(graphite) + O₂ → CO₂, −393.5 kJ; (2) H₂ + ½ O₂ → H₂O(l), −285.8 kJ; (3) C₂H₂ + 5/2 O₂ → 2 CO₂ + H₂O(l), −1300.2 kJ. Clicking through: C₂H₂ is on the reactant side of (3), so (3) flips and its ΔH becomes +1300.2 kJ. We need 2 C(graphite) but (1) has 1, so (1) is multiplied by 2: −787.0 kJ. 2 CO₂, H₂O and the O₂ cancel. ΔH = −787.0 kJ + (−285.8 kJ) + 1300.2 kJ = +227.4 kJ. What is left is 2 C(graphite) + H₂ → C₂H₂.');
+        }
+      },
 
       // ===== Part 6.7: Bond energy =====
       'p7-lewis': { load() {
@@ -480,7 +511,7 @@
         }
       },
       'p8-compare': { load() {
-        show(330, TD.compare, 2, 'Three cards. Calorimetry: Mg in HCl measured −467 kJ/mol, the table gives −466.9. Hess’s law: ΔH°f of MgO from three reactions, −601.8 kJ/mol, the same as the table. Bond energy: burning CH₄, −808 kJ, against −802.5 kJ from the direct method.');
+        show(330, TD.compare, 2, 'Three cards. Calorimetry: Mg in HCl measured −467 kJ/mol, the table gives −466.9. Hess’s law: ΔH°f of CO from two reactions, −110.5 kJ/mol, the same as the table. Bond energy: burning CH₄, −808 kJ, against −802.5 kJ from the direct method.');
       } },
       's3-practice': { load() { practice(PRAC_3.map(it => Object.assign({}, it, { q: nb(it.q) })), { show: true }); } }
     };

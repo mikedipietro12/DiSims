@@ -54,3 +54,12 @@ body.learn-mode .ab-stage .ice-grid.is-side.th-side{grid-template-columns:minmax
 body.learn-mode .ab-stage .ice-grid.th-side .ice-left{justify-content:center;}
 /* the working sized to fit (thermo-guide.js fitWork): every line kept on one line */
 .ab-calc.th-fit .ab-calc-line{white-space:nowrap;}
+
+/* Hess's law (6.6): what we need, highlighted (thermo-guide.js HL). The reactants of the equation we want blue, its
+   products green, the same colours as on the stage (thermo-draw-paper.js HLC). data-at: comes on at that step. */
+.th-hl{border-radius:0.3em;padding:0 0.14em;margin:0 -0.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .35s ease;}
+.th-hl-r.is-on{background:#c4defc;}
+.th-hl-p.is-on{background:#c6ebbd;}
+:root[data-theme="dark"] .th-hl-r.is-on{background:rgba(88,150,255,0.40);}
+:root[data-theme="dark"] .th-hl-p.is-on{background:rgba(70,190,100,0.40);}
+@media (prefers-reduced-motion: reduce){.th-hl{transition:none;}}

@@ -36,7 +36,7 @@
     const cv = document.createElement('canvas'); cv.width = 1520; cv.height = 900; const g = cv.getContext('2d');
     const scenes = [['systems', 1, 330], ['icePack', 1, 380], ['kettle', 1, 380], ['engine', 1, 380], ['energyTypes', 0, 340], ['focus', 2, 320],
       ['upExo', 4, 360], ['upEndo', 4, 360], ['demo', 2, 340], ['enthTypes', 5, 320], ['formation', 4, 300], ['wholeRxn', 4, 440], ['sameHeat', 1, 370], ['kettleEx', 1, 380],
-      ['copperBlock', 1, 340], ['cupAgCl', 2, 380], ['cupMg', 2, 380], ['cupMgO', 2, 380], ['bomb', 2, 360]];
+      ['copperBlock', 1, 340], ['cupAgCl', 2, 380], ['cupMg', 2, 380], ['cupMgO', 2, 380], ['bomb', 2, 360], ['whyCO', 3, 330], ['hessCO', 8, 380], ['hessCH4', 10, 460], ['hessC2H2', 10, 460]];
     ['Q', 'm', 'dT'].forEach(u => { TD['find_' + u] = TD.findVar({ m: 100, Q: 10, T1: 20, T2: 30, unknown: u }); scenes.push(['find_' + u, 1, 340]); });
     scenes.forEach(([name, max, H]) => {
       let err = null, at = null;
@@ -72,6 +72,15 @@
       st.next();
       ok(held && grid.classList.contains('ua-checked') && st.index === st.length, 'coffee cup: the units stay until the last step crosses them out (' + st.length + ' steps)');
     })();
+    // Hess's law (teacher, 2026-12-22): step 1 highlights what we need in the equation we want, step 2 the same
+    // substances in the given equations (on the stage), and Back takes them away again
+    [['p6-co', 3, 0], ['p6-paper', 3, 0]].forEach(([id, want, given]) => {
+      AB.apply(document.getElementById(id), true);
+      const st = AB.cur().steps, cc = AB.cur().canvases[0], top = document.getElementById('top');
+      const on = () => { cc.draw(cc.g, cc.w, cc.h, 5, 0.1); return top.querySelectorAll('.th-hl.is-on').length; };
+      st.reset(); const n0 = on(); st.next(); const n1 = on(); st.next(); const n2 = on(); st.back(); st.back(); const nb = on();
+      ok(n0 === 0 && n1 === want && n2 === want + given && nb === 0, id + ': what we need is highlighted on steps 1 and 2 (' + [n0, n1, n2, nb].join(', ') + ')');
+    });
     // practice: questions and Show the answer only
     AB.apply(document.getElementById('s1-practice'), true);
     const items = document.querySelectorAll('#stage .st-item');
